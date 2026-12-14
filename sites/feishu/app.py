@@ -768,7 +768,13 @@ def web_wiki(node_id: str | None = None):
                    ORDER BY d.is_pinned DESC, d.updated_at DESC"""
             ).fetchall()
         ]
-        return render_template("web/wiki.html", nav_active="docs", wiki_docs=rows)
+        return render_template(
+            "web/wiki.html",
+            nav_active="docs",
+            wiki_docs=rows,
+            pinned_docs=[r for r in rows if r.get("is_pinned")],
+            all_docs_tree=rows,
+        )
     finally:
         conn.close()
 

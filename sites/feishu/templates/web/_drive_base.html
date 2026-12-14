@@ -15,7 +15,7 @@
   </button>
   <a class="docs-nav-item {% if drive_section == 'home' %}active{% endif %}" href="/drive/home">{{ ic.home_ico(15) }} 主页</a>
   <a class="docs-nav-item {% if drive_section == 'me' %}active{% endif %}" href="/drive/me">{{ ic.folder(15) }} 云盘</a>
-  <a class="docs-nav-item" href="/wiki">{{ ic.wiki(15) }} 知识库</a>
+  <a class="docs-nav-item {% if drive_section == 'wiki' %}active{% endif %}" href="/wiki">{{ ic.wiki(15) }} 知识库</a>
   <a class="docs-nav-item" href="/minutes/home">{{ ic.mic(15) }} 智能纪要</a>
 
   <div class="docs-side-sec">置顶文档</div>

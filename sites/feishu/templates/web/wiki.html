@@ -1,58 +1,65 @@
-{% extends "web/base.html" %}
-{% import "_icons.html" as ic %}
-{% block title %}知识库 - 飞书{% endblock %}
-{% block content %}
-<aside class="docs-side">
-  <div style="display:flex;align-items:center;gap:8px;padding:4px 8px 12px;font-weight:700;font-size:15px">
-    {{ ic.doc_badge('wiki', 20) }}
-    <span>飞书知识库</span>
-  </div>
-  <a class="docs-nav-item active" href="/wiki">{{ ic.home_ico(15) }} 知识库主页</a>
-  <a class="docs-nav-item" href="/docs">{{ ic.folder(15) }} 全部云文档</a>
-  <a class="docs-nav-item" href="/base">{{ ic.doc_badge('sheet', 15) }} 多维表格</a>
-  <div class="docs-side-sec">常用知识空间</div>
-  {% for d in wiki_docs %}
-  <a class="docs-nav-item" href="/docs/{{ d.id }}">
-    {{ ic.doc_badge(d.doc_type, 15) }}
-    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ d.title }}</span>
-  </a>
-  {% endfor %}
-</aside>
+{% extends "web/_drive_base.html" %}
+{% set drive_section = 'wiki' %}
+{% block title %}知识库 - 飞书云文档{% endblock %}
+{% block drive_heading %}知识库{% endblock %}
+{% block drive_body %}
+  <!-- 3 Quick Action Cards matching real feishu.cn/wiki: 新建 / 模板库 / 新建知识库 -->
+  <div class="docs-action-cards">
+    <button type="button" class="docs-acard" data-new-doc-type="doc" style="justify-content:space-between">
+      <span style="display:flex;align-items:center;gap:12px">
+        {{ ic.doc_badge('doc', 34) }}
+        <span style="text-align:left"><span style="display:block;font-weight:600;font-size:14px">新建</span><span style="display:block;font-size:12px;color:var(--fs-text-3)">新建文档开始协作</span></span>
+      </span>
+      <span style="color:var(--fs-text-3);font-size:13px">⌄</span>
+    </button>
 
-<section class="docs-main">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
-    <div>
-      <h1 style="margin:0 0 4px;font-size:20px">团队知识库空间</h1>
-      <div style="font-size:12.5px;color:var(--fs-text-3)">沉淀研发规范、架构设计、产品发布稿与入职指南</div>
-    </div>
-    <a class="fs-btn primary" href="/docs">{{ ic.plus(14) }} 前往云文档新建</a>
+    <a class="docs-acard" href="/docs?tab=templates" style="justify-content:space-between">
+      <span style="display:flex;align-items:center;gap:12px">
+        {{ ic.doc_badge('wiki', 34) }}
+        <span style="text-align:left"><span style="display:block;font-weight:600;font-size:14px">模板库</span><span style="display:block;font-size:12px;color:var(--fs-text-3)">选择模板快速新建</span></span>
+      </span>
+    </a>
+
+    <button type="button" class="docs-acard" data-new-doc-type="wiki" style="justify-content:space-between">
+      <span style="display:flex;align-items:center;gap:12px">
+        <img src="/static/feishu_cdn/apps/wiki.webp" alt="" style="width:34px;height:34px;border-radius:8px;display:block;flex-shrink:0">
+        <span style="text-align:left"><span style="display:block;font-weight:600;font-size:14px">新建知识库</span><span style="display:block;font-size:12px;color:var(--fs-text-3)">让知识创造价值</span></span>
+      </span>
+    </button>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <h2 style="font-size:15px;font-weight:600;margin:0;color:var(--fs-text-1)">全部知识库</h2>
+    <button type="button" class="fs-input" data-open-modal="cmdk-modal" style="width:220px;height:30px;display:flex;align-items:center;gap:6px;color:var(--fs-text-3);font-size:12.5px;cursor:pointer;text-align:left;background:#fff">
+      {{ ic.search(13) }} <span>搜索知识库</span>
+    </button>
   </div>
 
   <div class="wiki-space-grid">
     <a class="wiki-space-card" href="/docs/doc_arch_v2">
       {{ ic.doc_badge('wiki', 36) }}
       <div>
-        <div style="font-weight:600;font-size:15px;margin-bottom:4px">星云引擎架构空间</div>
-        <div style="font-size:12.5px;color:var(--fs-text-3)">核心架构设计、接口协议与性能压测规范</div>
+        <div style="font-weight:600;font-size:14.5px;margin-bottom:3px">星云引擎架构空间</div>
+        <div style="font-size:12px;color:var(--fs-text-3)">核心架构设计、接口协议与性能压测规范</div>
       </div>
     </a>
     <a class="wiki-space-card" href="/docs/doc_launch_blog">
       {{ ic.doc_badge('doc', 36) }}
       <div>
-        <div style="font-weight:600;font-size:15px;margin-bottom:4px">产品与技术发布</div>
-        <div style="font-size:12.5px;color:var(--fs-text-3)">Q4 版本发布稿、客户案例与评审记录</div>
+        <div style="font-weight:600;font-size:14.5px;margin-bottom:3px">产品与技术发布</div>
+        <div style="font-size:12px;color:var(--fs-text-3)">Q4 版本发布稿、客户案例与评审记录</div>
       </div>
     </a>
     <a class="wiki-space-card" href="/docs/doc_onboarding">
       {{ ic.doc_badge('sheet', 36) }}
       <div>
-        <div style="font-weight:600;font-size:15px;margin-bottom:4px">研发规范与入职手册</div>
-        <div style="font-size:12.5px;color:var(--fs-text-3)">开发环境配置、代码评审清单与团队制度</div>
+        <div style="font-weight:600;font-size:14.5px;margin-bottom:3px">研发规范与入职手册</div>
+        <div style="font-size:12px;color:var(--fs-text-3)">开发环境配置、代码评审清单与团队制度</div>
       </div>
     </a>
   </div>
 
-  <h2 style="font-size:15px;margin:0 0 12px">知识库目录文档</h2>
+  <h2 style="font-size:14.5px;font-weight:600;margin:20px 0 10px;color:var(--fs-text-2)">知识库目录文档</h2>
   <table class="docs-table">
     <thead>
       <tr>
@@ -78,5 +85,4 @@
       {% endfor %}
     </tbody>
   </table>
-</section>
 {% endblock %}
