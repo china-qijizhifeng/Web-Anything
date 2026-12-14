@@ -1,0 +1,8 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<form method="post" class="mc-box"><label>旅行笔记<textarea name="body" rows="7" maxlength="2000" required placeholder="记录一路上的风景和故事">{{ '#冬季反向游 ' if request.args.get('topic')=='winter' }}</textarea></label><button class="m-btn">保存草稿</button></form>
+<h2>我的草稿 · {{ drafts|length }}</h2>{% for d in drafts %}<div class="mc-box" style="white-space:pre-wrap">{{ d.body }}</div>{% endfor %}
+</section>
+{% endblock %}

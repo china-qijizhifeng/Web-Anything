@@ -1,0 +1,11 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+{% for h in hotels %}
+<div class="mc-box"><a class="mc-row" href="/m/hotels/{{ h.id }}"><img src="{{ h.image }}" alt=""><div>{{ h.name }}<br><b>¥{{ h.price }} 起</b></div></a>
+<form class="mc-line" method="post"><button name="remove" value="{{ h.id }}">移除</button><a class="m-btn" href="/m/hotels/{{ h.id }}">选房预订</a></form></div>
+{% else %}<div class="mc-hero"><strong>购物车还是空的</strong>在酒店详情页可将心仪酒店加入购物车</div>{% endfor %}
+<a class="mc-box mc-link" href="/m/hotels">挑选酒店 ›</a>
+</section>
+{% endblock %}

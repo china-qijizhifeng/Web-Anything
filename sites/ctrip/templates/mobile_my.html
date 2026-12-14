@@ -4,7 +4,7 @@
 <!-- V8.98.2 Champagne Gold Ambient Hero for 黄金贵宾 -->
 <section class="m-my-hero m-my-hero--gold">
   <div class="m-my-top-actions">
-    <a href="/m/trips" class="m-my-top-btn">
+    <a href="/m/scan" class="m-my-top-btn">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 7V5.5A1.5 1.5 0 0 1 5.5 4H7"></path>
         <path d="M17 4h1.5A1.5 1.5 0 0 1 20 5.5V7"></path>
@@ -44,20 +44,20 @@
 
   <!-- User Header -->
   <div class="m-vip-head" style="margin-bottom:10px;">
-    <img class="m-avatar" src="{{ profile.avatar }}" alt="尊敬的会员">
+    <img class="m-avatar" src="{{ profile.avatar }}" alt="{{ profile.nickname }}">
     <div style="flex:1;min-width:0;">
       <div style="display:flex;align-items:center;gap:8px;">
-        <span style="font-size:17px;font-weight:800;color:#1F2937;">尊敬的会员</span>
+        <span style="font-size:17px;font-weight:800;color:#1F2937;">{{ profile.nickname }}</span>
         <a href="/m/profile" class="m-my-home-chip">主页 ›</a>
       </div>
-      <div style="font-size:11px;color:#6B7280;margin-top:3px;">粉丝 0 &nbsp; 关注 0 &nbsp; 获赞 0 &nbsp; 赞过 0</div>
+      <div class="mc-muted">常用出行人 {{ pax_count }} 位　·　累计订单 {{ order_counts.all }} 笔</div>
     </div>
   </div>
 
   <!-- V8.98.2 Warm Gold 3-Privilege VIP Card (Soft Sheen, Faceted Diamond & Coin Badge) -->
   <div class="m-gold-vip-card m-gold-vip-card--v4">
     <div class="m-gold-vip-card__top">
-      <div style="display:flex;align-items:center;gap:5px;">
+      <a href="/m/vip" style="display:flex;align-items:center;gap:5px;">
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
           <defs>
             <linearGradient id="myVipDia" x1="0" y1="0" x2="1" y2="1">
@@ -72,9 +72,9 @@
           <line x1="2" y1="9.5" x2="22" y2="9.5" stroke="#FFF4D1" stroke-width="0.7" stroke-opacity="0.7"></line>
         </svg>
         <strong style="font-size:14px;color:#6B440E;">{{ profile.member_level }}</strong>
-        <span style="font-size:11px;color:#9A7034;">会员中心 ›</span>
-      </div>
-      <div class="m-gold-vip-card__promo-box m-gold-vip-card__promo-box--v4">
+        <span style="font-size:11px;color:#815820;">会员中心 ›</span>
+      </a>
+      <a href="/m/points" class="m-gold-vip-card__promo-box m-gold-vip-card__promo-box--v4">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;">
           <defs>
             <linearGradient id="jiduofenCoin" x1="0" y1="0" x2="1" y2="1">
@@ -90,10 +90,10 @@
           <strong>携程积多分 ›</strong>
           <span>积分抵¥{{ sync.points // 100 }}</span>
         </div>
-      </div>
+      </a>
     </div>
     <div class="m-gold-priv-grid">
-      <div class="m-gold-priv-item">
+      <a href="/m/vip?tab=boost" class="m-gold-priv-item">
         <span class="m-gold-priv-ic m-gold-priv-ic--v4">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 3c2.8 2.4 4.2 5.4 4.2 9.4l-4.2 3-4.2-3C7.8 8.4 9.2 5.4 12 3z" fill="#FFFDF5"></path>
@@ -106,8 +106,8 @@
           <div class="m-gold-priv-t">1.5倍</div>
           <div class="m-gold-priv-s">积分加速</div>
         </div>
-      </div>
-      <div class="m-gold-priv-item">
+      </a>
+      <a href="/m/vip?tab=yoyo" class="m-gold-priv-item">
         <span class="m-gold-priv-ic m-gold-priv-ic--v4">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <polygon points="7,5 17,5 21,10 12,20 3,10" fill="#FFFDF5"></polygon>
@@ -120,8 +120,8 @@
           <div class="m-gold-priv-t">YOYO会员系列</div>
           <div class="m-gold-priv-s">专属兑换</div>
         </div>
-      </div>
-      <div class="m-gold-priv-item">
+      </a>
+      <a href="/m/vip?tab=upgrade" class="m-gold-priv-item">
         <span class="m-gold-priv-ic m-gold-priv-ic--v4">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect x="4" y="6" width="12" height="14" rx="1.8" fill="#FFFDF5"></rect>
@@ -133,9 +133,9 @@
         </span>
         <div>
           <div class="m-gold-priv-t">房型升级</div>
-          <div class="m-gold-priv-s">免费升房</div>
+          <div class="m-gold-priv-s">查看礼遇</div>
         </div>
-      </div>
+      </a>
     </div>
   </div>
 </section>
@@ -149,7 +149,7 @@
         <div class="m-stat-lbl">收藏</div>
       </a>
       <a href="/m/history">
-        <div class="m-stat-num">7</div>
+        <div class="m-stat-num">{{ history_count }}</div>
         <div class="m-stat-lbl">浏览历史</div>
       </a>
       <a href="/m/points" style="position:relative;">
@@ -190,7 +190,7 @@
       <span>待出行</span>
       {% if order_counts.upcoming > 0 %}<em class="m-mini-dot">{{ order_counts.upcoming }}</em>{% endif %}
     </a>
-    <a class="m-my-order-item" href="/m/trips">
+    <a class="m-my-order-item" href="/m/refunds">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#1F2937" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="8.8"></circle>
         <path d="M9.2 8.2l2.8 3.2 2.8-3.2"></path>
@@ -283,29 +283,29 @@
   <div class="m-card" style="padding:11px 12px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
       <span style="font-size:15px;font-weight:800;color:#0F294D;">我的钱包</span>
-      <a href="/m/wallet" style="font-size:11px;color:#8592A6;">现金 · 返现 · 礼品卡 ›</a>
+      <a href="/m/wallet" style="font-size:11px;color:#576983;">现金 · 返现 · 礼品卡 ›</a>
     </div>
     <div class="m-stat-grid m-wallet-grid" style="margin-top:0;padding-top:0;border-top:0;">
-      <a href="/m/wallet">
+      <a href="/m/finance/business">
         <div class="m-stat-num">100万</div>
         <div class="m-stat-lbl m-wallet-mid">生意人贷</div>
-        <div class="m-wallet-sub">最高可借</div>
+        <div class="m-wallet-sub">金额试算</div>
       </a>
-      <a href="/m/wallet" style="position:relative;">
-        <span class="m-wallet-red-tag">查额度</span>
+      <a href="/m/finance/naquhua" style="position:relative;">
+        <span class="m-wallet-red-tag">算分期</span>
         <div class="m-stat-num">10万</div>
         <div class="m-stat-lbl m-wallet-mid">拿去花</div>
-        <div class="m-wallet-sub">最高额度</div>
+        <div class="m-wallet-sub">分期试算</div>
       </a>
-      <a href="/m/wallet">
+      <a href="/m/finance/credit">
         <div class="m-stat-num">20万</div>
         <div class="m-stat-lbl m-wallet-mid">信用贷</div>
-        <div class="m-wallet-sub">最高可借</div>
+        <div class="m-wallet-sub">金额试算</div>
       </a>
-      <a href="/m/wallet">
-        <div class="m-stat-num">10+家</div>
+      <a href="/m/finance/bank-offers">
+        <div class="m-stat-num">查优惠</div>
         <div class="m-stat-lbl m-wallet-mid">银行优惠</div>
-        <div class="m-wallet-sub">持续更新</div>
+        <div class="m-wallet-sub">支付帮助</div>
       </a>
     </div>
   </div>
@@ -314,7 +314,7 @@
 <!-- APK 3-Column Pastel Promo Cards with Soft Illustrated Watermarks -->
 <section class="m-sec">
   <div class="m-my-pastel-grid">
-    <a href="/m/trips" class="m-my-pastel m-my-pastel--mint">
+    <a href="/m/footprints" class="m-my-pastel m-my-pastel--mint">
       <img class="m-my-pastel__art" src="/assets/guides/0506d48aa009e6103fa4da89.png" alt="" aria-hidden="true">
       <strong>旅行足迹</strong>
       <span>用脚步丈量世界</span>
@@ -322,12 +322,12 @@
     <a href="/m/elder-card" class="m-my-pastel m-my-pastel--lav">
       <img class="m-my-pastel__art" src="/assets/guides/408657dd1ba5c556218094e0.png" alt="" aria-hidden="true">
       <strong>老友亲情卡</strong>
-      <span>帮长辈解锁福利</span>
+      <span>亲情联系人</span>
     </a>
     <a href="/m/service?tab=corporate" class="m-my-pastel m-my-pastel--sky">
       <img class="m-my-pastel__art" src="/assets/official/f0256a8206c0b497059e08c9.png" alt="" aria-hidden="true">
-      <strong>加盟合作</strong>
-      <span>诚邀共创双赢</span>
+      <strong>企业商旅</strong>
+      <span>差旅报销服务</span>
     </a>
   </div>
 </section>
@@ -339,7 +339,7 @@
     <a href="/m/community">携程社区 ›</a>
   </div>
   <div class="m-my-creator-row">
-    <a href="/m/community" class="m-my-creator-pill">
+    <a href="/m/community/tasks" class="m-my-creator-pill">
       <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
         <defs>
           <linearGradient id="myGiftPk" x1="0" y1="0" x2="1" y2="1">
@@ -355,7 +355,7 @@
       </svg>
       <span>有奖任务</span>
     </a>
-    <a href="/m/community" class="m-my-creator-pill">
+    <a href="/m/community/new" class="m-my-creator-pill">
       <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
         <defs>
           <linearGradient id="myCoinOr" x1="0" y1="0" x2="1" y2="1">
@@ -369,7 +369,7 @@
       </svg>
       <span>新手福利</span>
     </a>
-    <a href="/m/community" class="m-my-creator-pill">
+    <a href="/m/community/creator" class="m-my-creator-pill">
       <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
         <defs>
           <linearGradient id="myFoldPu" x1="0" y1="0" x2="1" y2="1">
@@ -384,11 +384,11 @@
       <span>创作中心</span>
     </a>
   </div>
-  <a href="/m/community" class="m-my-topic-card">
+  <a href="/m/community/topics" class="m-my-topic-card">
     <img src="/assets/hotels/0d89409598177354bec0ab44.jpg" alt="冬季反向游">
     <div style="flex:1;min-width:0;">
       <div style="font-size:13px;font-weight:800;color:#111827;">#冬季反向游</div>
-      <div style="font-size:11px;color:#8592A6;margin-top:2px;">精选话题，助你上热门</div>
+      <div style="font-size:11px;color:#576983;margin-top:2px;">分享你的避寒路线</div>
     </div>
     <span class="m-my-topic-btn">立即参与</span>
   </a>

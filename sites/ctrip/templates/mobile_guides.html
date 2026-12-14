@@ -1,0 +1,12 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<nav class="mc-tabs mc-cities">{% for g in guides %}
+<a href="?city={{ g.city }}" class="{{ 'selected' if g.city==guide.city }}">{{ g.city }}</a>{% endfor %}</nav>
+<div class="mc-hero">{{ guide.province }}<strong>{{ guide.city }}</strong>{{ guide.best_season }}<p><a href="/m/ai-planner?city={{ guide.city }}">规划行程 ›</a></p></div>
+<h2>当地必游</h2>
+{% for s in sights %}<article class="mc-box"><div class="mc-row"><img src="{{ s.image }}" alt=""><div><h3>{{ s.name }} · {{ s.score }} 分</h3><small>{{ s.tag }}</small></div></div><p>{{ s.desc }}</p></article>{% endfor %}
+<a class="mc-link" href="/m/community/{{ guide.slug }}">查看完整攻略 ›</a>
+</section>
+{% endblock %}

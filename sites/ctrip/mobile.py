@@ -7,6 +7,7 @@ import re
 from urllib.parse import urlencode
 
 from flask import abort, jsonify, redirect, render_template, request
+from mobile_account import ensure_history, install_account
 from rail_catalog import entries as rail_entries
 
 TODAY = datetime.date(2026, 11, 4)
@@ -318,6 +319,13 @@ def _enrich_mobile_order(row, detail_row, checkins: dict) -> dict:
     return item
 
 
+def record_visit(conn, kind, row):
+    ensure_history(conn)
+    with conn:
+        conn.execute("INSERT OR REPLACE INTO mobile_history(kind,item,title,image,city) VALUES(?,?,?,?,?)",
+                     (kind, row['id'], row['name'], row['image'], row['city']))
+
+
 def install(app, connect):
     @app.get('/m')
     @app.get('/m/')
@@ -473,6 +481,7 @@ def install(app, connect):
             row = conn.execute('SELECT * FROM scenic_tickets WHERE id = ?', (ticket_id,)).fetchone()
             if not row:
                 abort(404)
+            record_visit(conn, 'ticket', row)
             ticket = dict(row)
             passengers = _load_passengers(conn)
         finally:
@@ -981,6 +990,7 @@ def install(app, connect):
             row = conn.execute('SELECT * FROM hotels WHERE id = ?', (hotel_id,)).fetchone()
             if not row:
                 abort(404)
+            record_visit(conn, 'hotel', row)
             hotel = dict(row)
             rooms = [
                 dict(r)
@@ -1842,7 +1852,8 @@ def install(app, connect):
         conn = connect()
         try:
             all_orders = [dict(r) for r in conn.execute('SELECT id, status FROM orders WHERE deleted = 0').fetchall()]
-            favs = [dict(r) for r in conn.execute('SELECT * FROM favorites ORDER BY id DESC LIMIT 4').fetchall()]
+            ensure_history(conn)
+            history_count = conn.execute('SELECT COUNT(*) FROM mobile_history').fetchone()[0]
             pax_count = int(conn.execute('SELECT COUNT(*) FROM frequent_passengers').fetchone()[0])
         finally:
             conn.close()
@@ -1855,7 +1866,7 @@ def install(app, connect):
         }
         ctx.update({
             'order_counts': order_counts,
-            'favorites_preview': favs,
+            'history_count': history_count,
             'pax_count': pax_count,
         })
         return render_template('mobile_my.html', **ctx)
@@ -1873,6 +1884,8 @@ def install(app, connect):
             if not already:
                 conn.execute('UPDATE mobile_state SET daily_signed_in = 1 WHERE id = 1')
                 conn.execute('UPDATE user_profile SET points = points + 20 WHERE id = 1')
+                conn.execute("INSERT INTO user_points_ledger(created_at,order_ref,summary,delta) VALUES(?,?,?,20)",
+                             (NOW_STR, 'MOBILE-SIGN', '手机签到奖励'))
                 conn.execute(
                     'INSERT INTO notifications (title, category, content, sent_at, is_read, order_id, deleted) '
                     'VALUES (?,?,?,?,0,?,0)',
@@ -2084,11 +2097,10 @@ def install(app, connect):
             order['kind_label'] = kind_map.get(order.get('kind', ''), '行程')
             timeline = [s.strip() for s in str(order.get('timeline') or '').split('|') if s.strip()]
         return render_template(
-            'mobile_subpage.html',
-            mode='order_detail',
+            'mobile_order_detail.html',
             page_title='订单详情 - 携程旅行',
             page_heading='订单详情',
-            back_href='/m/trips',
+            back_href='/m/my',
             active_tab='trips',
             unread_count=snap['unread_count'],
             sync=snap,
@@ -2096,137 +2108,7 @@ def install(app, connect):
             timeline=timeline,
         )
 
-    @app.get('/m/ai-planner')
-    def mobile_ai_planner():
-        city = (request.args.get('city') or '上海').strip()
-        try:
-            days = max(2, min(5, int(request.args.get('days') or 3)))
-        except ValueError:
-            days = 3
-        cities = ['上海', '北京', '杭州', '成都', '三亚', '广州']
-        if city not in cities:
-            city = '上海'
-        itinerary = [
-            {'title': f'抵达{city} · 核心商圈入住与夜景漫步', 'desc': f'建议预订{city}地铁沿线高分酒店，办理入住后前往地标商圈体验城市夜景与地道美食。'},
-            {'title': f'{city}必游经典地标深度一日游', 'desc': f'上午优先错峰打卡{city}热门 5A 景区（提前在携程购票扫码直入），下午漫步历史街区。'},
-            {'title': f'轻松返程 · 伴手礼与接送机衔接', 'desc': '酒店含双早睡到自然醒，预约携程专车送站/送机，离店后一键导出电子行程报销单。'},
-            {'title': f'{city}周边秘境与休闲度假', 'desc': f'适合放慢节奏体验{city}周边温泉/公园或亲子主题乐园，享受黄金贵宾延迟退房礼遇。'},
-            {'title': f'深度文化体验与完美收官', 'desc': '打卡城市博物馆与网红咖啡馆，整理行程足迹并在社区发布游记领携程积分。'},
-        ][:days]
-        conn = connect()
-        try:
-            snap = _get_sync_snapshot(conn)
-        finally:
-            conn.close()
-        return render_template(
-            'mobile_subpage.html',
-            mode='ai_planner',
-            page_title='AI行程规划 - 携程旅行',
-            page_heading='AI行程规划',
-            back_href='/m',
-            active_tab='home',
-            unread_count=snap['unread_count'],
-            sync=snap,
-            cities=cities,
-            selected_city=city,
-            days=days,
-            itinerary=itinerary,
-        )
-
-    @app.get('/m/wallet')
-    def mobile_wallet():
-        conn = connect()
-        try:
-            snap = _get_sync_snapshot(conn)
-            prof_row = conn.execute('SELECT * FROM user_profile WHERE id = 1').fetchone()
-            profile = dict(prof_row) if prof_row else {'wallet_balance': 260}
-        finally:
-            conn.close()
-        return render_template(
-            'mobile_subpage.html',
-            mode='wallet',
-            page_title='我的钱包与优惠券 - 携程旅行',
-            page_heading='钱包 · 积分与优惠券',
-            back_href='/m/my',
-            active_tab='my',
-            unread_count=snap['unread_count'],
-            sync=snap,
-            profile=profile,
-        )
-
-    @app.get('/m/service')
-    def mobile_service():
-        tab = (request.args.get('tab') or 'support').strip()
-        conn = connect()
-        try:
-            snap = _get_sync_snapshot(conn)
-        finally:
-            conn.close()
-        return render_template(
-            'mobile_subpage.html',
-            mode='service',
-            tab=tab,
-            page_title=('企业商旅 - 携程旅行' if tab == 'corporate' else '在线客服 - 携程旅行'),
-            page_heading=('企业商旅' if tab == 'corporate' else '携程在线客服'),
-            back_href='/m/my',
-            active_tab='my',
-            unread_count=snap['unread_count'],
-            sync=snap,
-        )
-
-    @app.get('/m/favorites')
-    @app.get('/m/history')
-    @app.get('/m/points')
-    @app.get('/m/coupons')
-    @app.get('/m/passengers')
-    @app.get('/m/vouchers')
-    @app.get('/m/gift-cards')
-    @app.get('/m/checklist')
-    @app.get('/m/cart')
-    @app.get('/m/settings')
-    @app.get('/m/profile')
-    @app.get('/m/elder-card')
-    def mobile_my_subpage():
-        sub_kind = request.path.removeprefix('/m/').strip('/')
-        meta_map = {
-            'favorites': ('我的收藏', '我的收藏 - 携程旅行'),
-            'history': ('浏览历史', '浏览历史 - 携程旅行'),
-            'points': ('我的积分', '我的积分 - 携程旅行'),
-            'coupons': ('优惠券', '优惠券 - 携程旅行'),
-            'passengers': ('常用信息', '常用出行人与地址 - 携程旅行'),
-            'vouchers': ('报销凭证', '电子发票与报销凭证 - 携程旅行'),
-            'gift-cards': ('携程礼品卡', '礼品卡 · 任我行 - 携程旅行'),
-            'checklist': ('出行清单', '出行检查清单 - 携程旅行'),
-            'cart': ('购物车', '旅行购物车 - 携程旅行'),
-            'settings': ('设置', '系统设置 - 携程旅行'),
-            'profile': ('个人主页', '我的个人主页 - 携程旅行'),
-            'elder-card': ('老友亲情卡', '老友亲情卡 - 携程旅行'),
-        }
-        heading, title = meta_map[sub_kind]
-        conn = connect()
-        try:
-            snap = _get_sync_snapshot(conn)
-            prof_row = conn.execute('SELECT * FROM user_profile WHERE id = 1').fetchone()
-            profile = dict(prof_row) if prof_row else {'wallet_balance': 260, 'nickname': '尊敬的会员', 'member_level': '黄金贵宾'}
-            favs = [dict(r) for r in conn.execute('SELECT * FROM favorites ORDER BY id DESC LIMIT 12').fetchall()]
-            pax = _load_passengers(conn)
-            hotels = [dict(r) for r in conn.execute('SELECT id, name, city, score, price AS min_price, image FROM hotels LIMIT 6').fetchall()]
-        finally:
-            conn.close()
-        return render_template(
-            'mobile_subpage.html',
-            mode=sub_kind,
-            page_title=title,
-            page_heading=heading,
-            back_href='/m/my',
-            active_tab='my',
-            unread_count=snap['unread_count'],
-            sync=snap,
-            profile=profile,
-            favorites=favs,
-            passengers=pax,
-            recent_hotels=hotels,
-        )
+    install_account(app, connect, _base_ctx, _load_passengers, _verify_code)
 
     # ------------------------------------------------------------------
     # 10. 双端联动同屏工作台 (/dual)

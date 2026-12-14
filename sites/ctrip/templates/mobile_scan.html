@@ -1,0 +1,8 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<div class="mc-hero">订单识别<strong>扫描订单二维码</strong><label>拍照或选择图片<input id="mc-photo" type="file" accept="image/*" capture="environment"></label><p role="status"></p></div>
+<form class="mc-box"><label>也可输入订单号或核验码<input name="code" required></label>{% if failed %}<p class="mc-error">未找到订单，请核对号码</p>{% endif %}<button class="m-btn">查询订单</button></form>
+</section>
+{% endblock %}

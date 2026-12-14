@@ -1,0 +1,12 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<div class="mc-hero mc-gold">{{ profile.member_level }} · 可用积分<strong>{{ '{:,}'.format(sync.points) }}</strong>
+<a href="/m/community/tasks">签到赚积分 ›</a></div>
+<h2>积分明细</h2>
+<div class="mc-box">{% for entry in ledger %}
+<div class="mc-line"><div>{{ entry.summary }}<br><time>{{ entry.created_at }}</time></div><b class="mc-link">{{ '%+d'|format(entry.delta) }}</b></div>
+{% endfor %}</div>
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+{% for o in orders %}<div class="mc-box"><small>{{ o.status }} · {{ o.id }}</small><h3>{{ o.title }}</h3><p>{{ o.timeline.split('|')[-1] }}</p>
+{% if o.status=='待出行' %}<button class="mc-link" data-refund="{{ o.id }}">取消订单（手续费 ¥{{ 0 if o.kind in ['hotel','ticket','car'] else 20 }}）</button>{% else %}<a class="mc-link" href="/m/orders/{{ o.id }}">查看进度 ›</a>{% endif %}</div>{% endfor %}
+<a class="mc-link" href="/m/service?q=退款">退款帮助 ›</a>
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "web/_drive_base.html" %}
+{% set drive_section = 'shared' %}
+{% block title %}与我共享 - 飞书云文档{% endblock %}
+{% block drive_heading %}与我共享{% endblock %}
+{% block drive_body %}
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div style="font-size:13px;color:var(--fs-text-2)">团队成员直接分享给你的协作文档与多维表格（共 {{ docs|length }} 份）</div>
+    <button type="button" class="fs-btn sm primary" data-new-doc-type="doc">新建共享协作文档</button>
+  </div>
+  <table class="docs-table">
+    <thead>
+      <tr>
+        <th style="width:42%">共享文档</th>
+        <th>共享人</th>
+        <th>权限</th>
+        <th>所在空间</th>
+        <th>最近更新 ↓</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in docs %}
+      <tr>
+        <td>
+          <a href="/docs/{{ d.id }}" style="display:inline-flex;align-items:center;gap:9px;font-weight:500">
+            {{ ic.doc_badge(d.doc_type, 20) }}
+            <span>{{ d.title }}</span>
+            {% if d.open_comments > 0 %}<span class="fs-tag orange">{{ d.open_comments }} 评论</span>{% endif %}
+          </a>
+        </td>
+        <td>
+          <span style="display:inline-flex;align-items:center;gap:6px">
+            {{ ic.avatar(d.avatar_url, d.avatar_bg, d.avatar_text, 22, 9) }}
+            <span>{{ d.owner_name }}</span>
+          </span>
+        </td>
+        <td><span class="fs-tag">可编辑</span></td>
+        <td style="color:var(--fs-text-2)">{{ d.folder }}</td>
+        <td style="color:var(--fs-text-3)">{{ d.updated_at | fmt_mdhm }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "web/_drive_base.html" %}
+{% set drive_section = 'trash' %}
+{% block title %}回收站 - 飞书云文档{% endblock %}
+{% block drive_heading %}回收站{% endblock %}
+{% block drive_body %}
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;margin-bottom:16px;background:#fff7e8;border:1px solid #ffe4ba;border-radius:8px;font-size:13px;color:#8c5200">
+    <span>移入回收站的文件默认保留 30 天，到期后自动彻底清理。</span>
+    <a href="/drive/home" class="fs-btn sm">返回主页</a>
+  </div>
+  <table class="docs-table">
+    <thead>
+      <tr>
+        <th style="width:45%">已归档文件</th>
+        <th>原所在位置</th>
+        <th>所有者</th>
+        <th>最近更新</th>
+        <th style="text-align:right">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in docs[:3] %}
+      <tr>
+        <td>
+          <span style="display:inline-flex;align-items:center;gap:9px;font-weight:500;color:var(--fs-text-2)">
+            {{ ic.doc_badge(d.doc_type, 20) }}
+            <span>{{ d.title }}</span>
+          </span>
+        </td>
+        <td style="color:var(--fs-text-3)">{{ d.folder }}</td>
+        <td style="color:var(--fs-text-3)">{{ d.owner_name }}</td>
+        <td style="color:var(--fs-text-3)">{{ d.updated_at | fmt_mdhm }}</td>
+        <td style="text-align:right"><a class="fs-btn sm" href="/docs/{{ d.id }}">恢复查看</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

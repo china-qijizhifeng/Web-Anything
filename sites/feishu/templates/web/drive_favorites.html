@@ -1,0 +1,23 @@
+{% extends "web/_drive_base.html" %}
+{% set drive_section = 'favorites' %}
+{% block title %}收藏 - 飞书云文档{% endblock %}
+{% block drive_heading %}收藏{% endblock %}
+{% block drive_body %}
+  <div style="font-size:13px;color:var(--fs-text-2);margin-bottom:16px">已星标收藏的高频参考文档与知识库条目（共 {{ docs|length }} 份）</div>
+  <div class="docs-grid-cards" style="display:grid">
+    {% for d in docs %}
+    <a class="docs-grid-card" href="/docs/{{ d.id }}">
+      <div style="display:flex;align-items:center;gap:10px">
+        {{ ic.doc_badge(d.doc_type, 28) }}
+        <strong style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ d.title }}</strong>
+      </div>
+      <div style="font-size:12px;color:var(--fs-text-3)">{{ d.folder }} · 更新于 {{ d.updated_at | fmt_mdhm }}</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:auto">
+        {{ ic.avatar(d.avatar_url, d.avatar_bg, d.avatar_text, 20, 9) }}
+        <span style="font-size:12px;color:var(--fs-text-2)">{{ d.owner_name }}</span>
+        <span class="fs-tag" style="margin-left:auto">★ 已收藏</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+{% endblock %}

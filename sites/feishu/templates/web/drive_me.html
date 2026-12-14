@@ -1,0 +1,49 @@
+{% extends "web/_drive_base.html" %}
+{% set drive_section = 'me' %}
+{% block title %}我的空间 - 飞书云盘{% endblock %}
+{% block drive_heading %}我的空间{% endblock %}
+{% block drive_body %}
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding:12px 16px;background:#f8f9fb;border:1px solid var(--fs-border);border-radius:10px">
+    <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+      <a href="/drive/me" style="color:{% if not active_folder %}var(--fs-blue);font-weight:600{% else %}var(--fs-text-2){% endif %}">全部文件</a>
+      <span style="color:var(--fs-text-3)">/</span>
+      <a href="/drive/me?folder=%E6%88%91%E7%9A%84%E6%96%87%E6%A1%A3%E5%BA%93" style="color:{% if active_folder == '我的文档库' %}var(--fs-blue);font-weight:600{% else %}var(--fs-text-2){% endif %}">我的文档库</a>
+      <a href="/drive/me?folder=%E7%9F%A5%E8%AF%86%E5%BA%93+%C2%B7+%E8%AE%BA%E6%96%87%E5%8F%91%E5%B8%83" style="color:{% if '论文' in active_folder %}var(--fs-blue);font-weight:600{% else %}var(--fs-text-2){% endif %}">论文发布</a>
+      <a href="/drive/me?folder=%E7%9F%A5%E8%AF%86%E5%BA%93+%C2%B7+%E7%A0%94%E5%8F%91%E8%A7%84%E8%8C%83" style="color:{% if '研发' in active_folder %}var(--fs-blue);font-weight:600{% else %}var(--fs-text-2){% endif %}">研发规范</a>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="fs-btn sm primary" data-new-doc-type="doc">+ 新建文档</button>
+      <button type="button" class="fs-btn sm" data-new-doc-type="sheet">+ 多维表格</button>
+    </div>
+  </div>
+
+  <div style="font-size:12.5px;color:var(--fs-text-3);margin-bottom:10px">共 {{ docs|length }} 个文件 · 归属：{{ current_user.name }}</div>
+  <table class="docs-table">
+    <thead>
+      <tr>
+        <th style="width:44%">名称</th>
+        <th>所在目录</th>
+        <th>类型</th>
+        <th>创建时间</th>
+        <th>最近修改 ↓</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in docs %}
+      <tr>
+        <td>
+          <a href="/docs/{{ d.id }}" style="display:inline-flex;align-items:center;gap:9px;font-weight:500">
+            {{ ic.doc_badge(d.doc_type, 20) }}
+            <span>{{ d.title }}</span>
+            {% if d.is_pinned %}<span class="fs-tag">置顶</span>{% endif %}
+          </a>
+        </td>
+        <td style="color:var(--fs-text-2)">{{ d.folder }}</td>
+        <td style="color:var(--fs-text-3)">{{ d.doc_type | upper }}</td>
+        <td style="color:var(--fs-text-3)">{{ d.created_at | fmt_mdhm }}</td>
+        <td style="color:var(--fs-text-3)">{{ d.updated_at | fmt_mdhm }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

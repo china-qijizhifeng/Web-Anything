@@ -1,0 +1,9 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<h3>发票抬头</h3>{% for i in invoices %}<div class="mc-box">{{ i.title }}<br><small>{{ i.kind }}　{{ i.tax_no }}</small></div>{% endfor %}
+<h2>已完成订单</h2>{% for o in orders %}<a class="mc-box" href="/m/orders/{{ o.id }}">{{ o.title }}<p>{{ o.travel_date }}　¥{{ o.total }}　查看明细 ›</p></a>{% else %}暂无已完成订单{% endfor %}
+<a class="mc-link" href="/m/service?q=发票">开票帮助 ›</a>
+</section>
+{% endblock %}

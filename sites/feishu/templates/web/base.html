@@ -8,6 +8,7 @@
 </head>
 <body data-current-uid="{{ current_user.uid }}">
   <div class="fs-shell">
+    {% if not hide_rail %}
     <!-- Official 156px Slate-Blue Feishu Web Navigation Rail (Calibrated to live feishu.cn step_12) -->
     <aside class="fs-rail" aria-label="飞书主导航">
       <div class="fs-rail-top">
@@ -75,6 +76,7 @@
         </a>
       </div>
     </aside>
+    {% endif %}
 
     <!-- User Switch & Status Popover -->
     <div class="fs-user-pop" id="fs-user-pop">

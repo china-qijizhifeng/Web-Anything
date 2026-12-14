@@ -1,0 +1,9 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<div class="mc-hero">已完成旅程<strong>{{ orders|length }} 次出行</strong></div>
+{% for o in orders %}<a class="mc-box" href="/m/orders/{{ o.id }}"><time>{{ o.travel_date }}</time><h3>{{ o.title }} ›</h3></a>{% endfor %}
+<a class="mc-link" href="/m/community/creator">写旅行笔记 ›</a>
+</section>
+{% endblock %}

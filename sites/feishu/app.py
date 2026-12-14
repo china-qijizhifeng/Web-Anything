@@ -347,30 +347,7 @@ def web_messenger():
         conn.close()
 
 
-@app.route("/docs")
-@app.route("/drive/home")
-@app.route("/drive/home/")
-@app.route("/drive/me")
-@app.route("/drive/me/")
-@app.route("/drive/shared")
-@app.route("/drive/shared/")
-@app.route("/drive/favorites")
-@app.route("/drive/favorites/")
-@app.route("/drive/trash")
-@app.route("/drive/trash/")
-def web_docs():
-    p = request.path.rstrip("/")
-    default_tab = "recent"
-    if p == "/drive/me":
-        default_tab = "mine"
-    elif p == "/drive/shared":
-        default_tab = "shared"
-    elif p == "/drive/favorites":
-        default_tab = "starred"
-    elif p == "/drive/trash":
-        default_tab = "trash"
-    tab = request.args.get("tab", default_tab).strip() or default_tab
-    folder = request.args.get("folder", "").strip()
+def _load_drive_context(tab: str, folder: str):
     conn = get_conn()
     try:
         user = get_current_user(conn)
@@ -392,19 +369,55 @@ def web_docs():
             sql += " WHERE " + " AND ".join(conds)
         sql += " ORDER BY d.is_pinned DESC, d.updated_at DESC"
         docs = [dict(r) for r in conn.execute(sql, params).fetchall()]
-        pinned_docs = [dict(r) for r in conn.execute("SELECT id, title, icon FROM docs WHERE is_pinned = 1 ORDER BY updated_at DESC").fetchall()]
-        all_docs_tree = [dict(r) for r in conn.execute("SELECT id, title, icon, folder FROM docs ORDER BY updated_at DESC LIMIT 12").fetchall()]
-        return render_template(
-            "web/docs.html",
-            nav_active="docs",
-            docs=docs,
-            pinned_docs=pinned_docs,
-            all_docs_tree=all_docs_tree,
-            active_tab=tab,
-            active_folder=folder,
-        )
+        pinned_docs = [dict(r) for r in conn.execute("SELECT id, title, icon, doc_type FROM docs WHERE is_pinned = 1 ORDER BY updated_at DESC").fetchall()]
+        all_docs_tree = [dict(r) for r in conn.execute("SELECT id, title, icon, doc_type, folder FROM docs ORDER BY updated_at DESC LIMIT 12").fetchall()]
+        return {
+            "nav_active": "docs",
+            "docs": docs,
+            "pinned_docs": pinned_docs,
+            "all_docs_tree": all_docs_tree,
+            "active_tab": tab,
+            "active_folder": folder,
+        }
     finally:
         conn.close()
+
+
+@app.route("/docs")
+@app.route("/drive/home")
+@app.route("/drive/home/")
+def web_docs():
+    tab = request.args.get("tab", "recent").strip() or "recent"
+    folder = request.args.get("folder", "").strip()
+    return render_template("web/docs.html", **_load_drive_context(tab, folder))
+
+
+@app.route("/drive/me")
+@app.route("/drive/me/")
+def web_drive_me():
+    folder = request.args.get("folder", "").strip()
+    return render_template("web/drive_me.html", **_load_drive_context("mine", folder))
+
+
+@app.route("/drive/shared")
+@app.route("/drive/shared/")
+def web_drive_shared():
+    folder = request.args.get("folder", "").strip()
+    return render_template("web/drive_shared.html", **_load_drive_context("shared", folder))
+
+
+@app.route("/drive/favorites")
+@app.route("/drive/favorites/")
+def web_drive_favorites():
+    folder = request.args.get("folder", "").strip()
+    return render_template("web/drive_favorites.html", **_load_drive_context("starred", folder))
+
+
+@app.route("/drive/trash")
+@app.route("/drive/trash/")
+def web_drive_trash():
+    folder = request.args.get("folder", "").strip()
+    return render_template("web/drive_trash.html", **_load_drive_context("trash", folder))
 
 
 @app.route("/docs/<doc_id>")
@@ -676,34 +689,55 @@ def _starlab_minutes_catalog() -> list[dict[str, Any]]:
 
 @app.route("/minutes")
 @app.route("/minutes/home")
-@app.route("/minutes/me")
-@app.route("/minutes/shared")
-@app.route("/minutes/trash")
 def web_minutes_list():
-    p = request.path.rstrip("/")
-    tab_map = {
-        "/minutes": ("home", "主页"),
-        "/minutes/home": ("home", "主页"),
-        "/minutes/me": ("me", "我的内容"),
-        "/minutes/shared": ("shared", "共享内容"),
-        "/minutes/trash": ("trash", "回收站"),
-    }
-    active_tab, page_title = tab_map.get(p, ("home", "主页"))
     q = request.args.get("q", "").strip()
     catalog = _starlab_minutes_catalog()
-    if active_tab == "me":
-        items = [m for m in catalog if m["owner"] == "林知行"]
-    elif active_tab == "shared":
-        items = [m for m in catalog if m["scope"] == "shared"] or catalog[:2]
-    elif active_tab == "trash":
-        items = catalog[-1:]
-    else:
-        items = catalog
     return render_template(
         "web/minutes.html",
-        active_tab=active_tab,
-        page_title=page_title,
+        active_tab="home",
+        page_title="主页",
+        minutes_list=catalog,
+        q=q,
+    )
+
+
+@app.route("/minutes/me")
+def web_minutes_me():
+    q = request.args.get("q", "").strip()
+    catalog = _starlab_minutes_catalog()
+    items = [m for m in catalog if m["owner"] == "林知行"]
+    return render_template(
+        "web/minutes_me.html",
+        active_tab="me",
+        page_title="我的内容",
         minutes_list=items,
+        q=q,
+    )
+
+
+@app.route("/minutes/shared")
+def web_minutes_shared():
+    q = request.args.get("q", "").strip()
+    catalog = _starlab_minutes_catalog()
+    items = [m for m in catalog if m["scope"] == "shared"] or catalog[:2]
+    return render_template(
+        "web/minutes_shared.html",
+        active_tab="shared",
+        page_title="共享内容",
+        minutes_list=items,
+        q=q,
+    )
+
+
+@app.route("/minutes/trash")
+def web_minutes_trash():
+    q = request.args.get("q", "").strip()
+    catalog = _starlab_minutes_catalog()
+    return render_template(
+        "web/minutes_trash.html",
+        active_tab="trash",
+        page_title="回收站",
+        minutes_list=catalog[-1:],
         q=q,
     )
 

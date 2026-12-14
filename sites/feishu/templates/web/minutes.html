@@ -1,138 +1,40 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ page_title }} - 飞书妙记</title>
-  <link rel="stylesheet" href="/static/feishu.css">
-  <style>
-    body { margin: 0; background: #fff; color: #1f2329; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; }
-    .fm-shell { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
-    .fm-side { background: #f8f9fa; border-right: 1px solid #eceef2; padding: 14px 12px; display: flex; flex-direction: column; justify-content: space-between; }
-    .fm-brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px 18px; text-decoration: none; color: #1f2329; font-size: 16px; font-weight: 600; }
-    .fm-logo { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #4b6bfb, #7c5dfa); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px; }
-    .fm-nav { display: flex; flex-direction: column; gap: 4px; }
-    .fm-nav a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: #1f2329; font-size: 14px; }
-    .fm-nav a:hover { background: #eff0f1; }
-    .fm-nav a.active { background: #e8f0ff; color: #3370ff; font-weight: 600; }
-    .fm-quota { background: #fff; border: 1px solid #e5e6eb; border-radius: 10px; padding: 14px; font-size: 12px; color: #646a73; }
-    .fm-quota-head { font-size: 13px; font-weight: 600; color: #1f2329; margin-bottom: 10px; display: flex; justify-content: space-between; }
-    .fm-quota-row { display: flex; justify-content: space-between; margin-top: 6px; }
-    .fm-main { display: flex; flex-direction: column; min-width: 0; }
-    .fm-topbar { height: 60px; border-bottom: 1px solid #f0f1f4; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .fm-search { width: 460px; max-width: 100%; height: 36px; border: 1px solid #dee0e3; border-radius: 8px; padding: 0 14px; font-size: 14px; color: #1f2329; background: #fff; outline: none; }
-    .fm-search:focus { border-color: #3370ff; }
-    .fm-top-right { display: flex; align-items: center; gap: 18px; font-size: 13px; }
-    .fm-top-right a { color: #646a73; text-decoration: none; }
-    .fm-top-right a:hover { color: #3370ff; }
-    .fm-ava { width: 30px; height: 30px; border-radius: 50%; background: {{ current_user.avatar_bg }}; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 600; text-decoration: none; }
-    .fm-body { padding: 24px 32px 48px; }
-    .fm-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-    .fm-head h1 { margin: 0; font-size: 20px; font-weight: 600; }
-    .fm-actions { display: flex; gap: 10px; }
-    .fm-btn-primary { background: #3370ff; color: #fff; border: 0; border-radius: 6px; padding: 8px 16px; font-size: 13px; font-weight: 500; cursor: pointer; }
-    .fm-btn { background: #fff; color: #1f2329; border: 1px solid #dee0e3; border-radius: 6px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
-    .fm-btn:hover { background: #f5f6f7; }
-    .fm-table { width: 100%; border-collapse: collapse; }
-    .fm-table th { text-align: left; font-size: 12.5px; font-weight: 500; color: #8f959e; padding: 10px 8px; border-bottom: 1px solid #eceef2; }
-    .fm-table td { padding: 14px 8px; border-bottom: 1px solid #f2f3f5; vertical-align: middle; font-size: 13.5px; color: #646a73; }
-    .fm-table tr:hover td { background: #f8f9fb; }
-    .fm-file-cell { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
-    .fm-thumb { width: 112px; height: 64px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #fff; position: relative; overflow: hidden; }
-    .fm-title { font-size: 14px; font-weight: 500; color: #1f2329; display: flex; align-items: center; gap: 8px; }
-    .fm-tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #e8f0ff; color: #3370ff; font-weight: 500; }
-    .fm-dur { font-size: 12px; color: #8f959e; margin-top: 5px; }
-    .fm-more-btn { background: transparent; border: 0; color: #8f959e; font-size: 16px; cursor: pointer; padding: 4px 8px; border-radius: 4px; }
-    .fm-more-btn:hover { background: #eff0f1; color: #1f2329; }
-  </style>
-</head>
-<body>
-  <div class="fm-shell">
-    <aside class="fm-side">
-      <div>
-        <a class="fm-brand" href="/minutes">
-          <span class="fm-logo">M</span>
-          <span>飞书妙记</span>
-        </a>
-        <nav class="fm-nav">
-          <a href="/minutes/home" class="{% if active_tab == 'home' %}active{% endif %}">🏠 主页</a>
-          <a href="/minutes/me" class="{% if active_tab == 'me' %}active{% endif %}">📁 我的内容</a>
-          <a href="/minutes/shared" class="{% if active_tab == 'shared' %}active{% endif %}">👥 共享内容</a>
-          <a href="/minutes/trash" class="{% if active_tab == 'trash' %}active{% endif %}">🗑 回收站</a>
-          <a href="/docs" style="margin-top:12px;color:#646a73;font-size:13px;">↗ 返回飞书云文档</a>
-        </nav>
-      </div>
-      <div class="fm-quota">
-        <div class="fm-quota-head"><span>我的权益</span><span>⌄</span></div>
-        <div class="fm-quota-row"><span>智能纪要</span><strong>不限量</strong></div>
-        <div class="fm-quota-row"><span>语音转文字</span><strong>剩余 300 分钟</strong></div>
-      </div>
-    </aside>
-
-    <div class="fm-main">
-      <header class="fm-topbar">
-        <input class="fm-search" id="fm-search" type="search" placeholder="搜索妙记" value="{{ q }}">
-        <div class="fm-top-right">
-          <a href="/">消息</a>
-          <a href="/meetings">视频会议</a>
-          <a href="/workplace">工作台</a>
-          <a class="fm-ava" href="/contacts" title="{{ current_user.name }}">{{ current_user.avatar_text }}</a>
-        </div>
-      </header>
-
-      <main class="fm-body">
-        <div class="fm-head">
-          <h1>{{ page_title }}</h1>
-          <div class="fm-actions">
-            <button type="button" class="fm-btn-primary" id="fm-rec-btn">🎤 录音</button>
-            <button type="button" class="fm-btn">↑ 上传 ⌄</button>
-            <button type="button" class="fm-btn">个人热词</button>
-          </div>
-        </div>
-
-        <table class="fm-table">
-          <thead>
-            <tr>
-              <th style="width:52%;">文件</th>
-              <th style="width:18%;">不限归属 ⌄</th>
-              <th style="width:22%;">最近创建/共享 ⌄</th>
-              <th style="width:8%;">操作</th>
-            </tr>
-          </thead>
-          <tbody id="fm-tbody">
-            {% for m in minutes_list %}
-            <tr data-title="{{ m.title }}">
-              <td>
-                <a class="fm-file-cell" href="/minutes/{{ m.id }}">
-                  <div class="fm-thumb" style="background:{{ m.thumb_bg }};">{{ m.thumb_label }}</div>
-                  <div>
-                    <div class="fm-title">{{ m.title }} <span class="fm-tag">{{ m.badge }}</span></div>
-                    <div class="fm-dur">{{ m.duration }}</div>
-                  </div>
-                </a>
-              </td>
-              <td>{{ m.owner }}</td>
-              <td>{{ m.created_str }}</td>
-              <td><button type="button" class="fm-more-btn" title="更多操作">···</button></td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </main>
+{% extends "web/_minutes_base.html" %}
+{% block minutes_body %}
+  <div class="fm-head">
+    <h1>{{ page_title }}</h1>
+    <div class="fm-actions">
+      <button type="button" class="fm-btn-primary" id="fm-rec-btn">🎤 录音</button>
+      <button type="button" class="fm-btn">↑ 上传 ⌄</button>
+      <button type="button" class="fm-btn">个人热词</button>
     </div>
   </div>
-  <script>
-    const s = document.getElementById('fm-search');
-    if (s) {
-      s.addEventListener('input', () => {
-        const kw = s.value.trim().toLowerCase();
-        document.querySelectorAll('#fm-tbody tr').forEach(tr => {
-          tr.style.display = !kw || (tr.dataset.title || '').toLowerCase().includes(kw) ? '' : 'none';
-        });
-      });
-    }
-    const rb = document.getElementById('fm-rec-btn');
-    if (rb) rb.onclick = () => { rb.textContent = rb.textContent.includes('停止') ? '🎤 录音' : '⏹ 停止录音 (00:05)'; };
-  </script>
-</body>
-</html>
+
+  <table class="fm-table">
+    <thead>
+      <tr>
+        <th style="width:52%;">文件</th>
+        <th style="width:18%;">不限归属 ⌄</th>
+        <th style="width:22%;">最近创建/共享 ⌄</th>
+        <th style="width:8%;">操作</th>
+      </tr>
+    </thead>
+    <tbody id="fm-tbody">
+      {% for m in minutes_list %}
+      <tr data-title="{{ m.title }}">
+        <td>
+          <a class="fm-file-cell" href="/minutes/{{ m.id }}">
+            <div class="fm-thumb" style="background:{{ m.thumb_bg }};">{{ m.thumb_label }}</div>
+            <div>
+              <div class="fm-title">{{ m.title }} <span class="fm-tag">{{ m.badge }}</span></div>
+              <div class="fm-dur">{{ m.duration }}</div>
+            </div>
+          </a>
+        </td>
+        <td>{{ m.owner }}</td>
+        <td>{{ m.created_str }}</td>
+        <td><button type="button" class="fm-more-btn" title="更多操作">···</button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

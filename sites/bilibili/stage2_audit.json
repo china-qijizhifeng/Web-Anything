@@ -283,7 +283,7 @@
   },
   "paginated_videos": 1129,
   "captured_detail_routes": 851,
-  "seed_sha256": "4d65005a568ecb8984b68edc58b77a85ea1c8e587e07d9664c1c27f17552f7a8",
+  "seed_sha256": "605344bf1464393470e95fd8065fe8074197271bdf6fa21afc6d2146ba21afd8",
   "reset_byte_identical": true,
   "browser_visual_gate": {
     "status": "not_run",

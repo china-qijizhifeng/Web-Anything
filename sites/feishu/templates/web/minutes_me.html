@@ -1,0 +1,45 @@
+{% extends "web/_minutes_base.html" %}
+{% block minutes_body %}
+  <div class="fm-head">
+    <h1>我的内容</h1>
+    <div class="fm-actions">
+      <button type="button" class="fm-btn-primary" id="fm-rec-btn">🎤 录音</button>
+      <button type="button" class="fm-btn">↑ 上传 ⌄</button>
+      <button type="button" class="fm-btn">个人热词</button>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-size:13px;color:#646a73">
+    <span>归属：{{ current_user.name }} · 共 {{ minutes_list|length }} 条会议纪要与录音</span>
+    <span style="padding:4px 10px;border:1px solid #dee0e3;border-radius:6px;background:#fff">创建时间 ⌄</span>
+  </div>
+
+  <table class="fm-table">
+    <thead>
+      <tr>
+        <th style="width:54%;">我的妙记</th>
+        <th style="width:18%;">所有者</th>
+        <th style="width:20%;">创建时间 ↓</th>
+        <th style="width:8%;">操作</th>
+      </tr>
+    </thead>
+    <tbody id="fm-tbody">
+      {% for m in minutes_list %}
+      <tr data-title="{{ m.title }}">
+        <td>
+          <a class="fm-file-cell" href="/minutes/{{ m.id }}">
+            <div class="fm-thumb" style="background:{{ m.thumb_bg }};">{{ m.thumb_label }}</div>
+            <div>
+              <div class="fm-title">{{ m.title }} <span class="fm-tag">{{ m.badge }}</span></div>
+              <div class="fm-dur">{{ m.duration }}</div>
+            </div>
+          </a>
+        </td>
+        <td>{{ m.owner }}</td>
+        <td>{{ m.created_str }}</td>
+        <td><button type="button" class="fm-more-btn" title="更多操作">···</button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

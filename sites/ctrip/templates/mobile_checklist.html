@@ -1,0 +1,11 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<div class="mc-hero">行前准备<strong>已完成 {{ items|sum(attribute='done') }} / {{ items|length }}</strong></div>
+<div class="mc-box">{% for item in items %}
+<form method="post" class="mc-line"><label><input type="checkbox" name="checked" {{ 'checked' if item.done }}>　{{ item.label }}</label><input type="hidden" name="toggle" value="{{ item.label }}"></form>
+{% endfor %}</div>
+<form method="post" class="mc-box mc-row"><input name="add" maxlength="40" placeholder="添加待办事项" required><button class="m-btn">添加</button></form>
+</section>
+{% endblock %}

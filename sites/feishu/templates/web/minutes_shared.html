@@ -1,0 +1,41 @@
+{% extends "web/_minutes_base.html" %}
+{% block minutes_body %}
+  <div class="fm-head">
+    <h1>共享内容</h1>
+    <div class="fm-actions">
+      <button type="button" class="fm-btn-primary" id="fm-rec-btn">🎤 录音</button>
+      <a class="fm-btn" href="/meetings">查看会议日程</a>
+    </div>
+  </div>
+
+  <div style="margin-bottom:14px;font-size:13px;color:#646a73">同事与项目组共享的音视频转写与智能纪要（共 {{ minutes_list|length }} 条）</div>
+
+  <table class="fm-table">
+    <thead>
+      <tr>
+        <th style="width:52%;">共享妙记</th>
+        <th style="width:18%;">共享人</th>
+        <th style="width:22%;">共享时间 ↓</th>
+        <th style="width:8%;">操作</th>
+      </tr>
+    </thead>
+    <tbody id="fm-tbody">
+      {% for m in minutes_list %}
+      <tr data-title="{{ m.title }}">
+        <td>
+          <a class="fm-file-cell" href="/minutes/{{ m.id }}">
+            <div class="fm-thumb" style="background:{{ m.thumb_bg }};">{{ m.thumb_label }}</div>
+            <div>
+              <div class="fm-title">{{ m.title }} <span class="fm-tag">{{ m.badge }}</span></div>
+              <div class="fm-dur">{{ m.duration }}</div>
+            </div>
+          </a>
+        </td>
+        <td>{{ m.owner }}</td>
+        <td>{{ m.created_str }}</td>
+        <td><a class="fm-btn" href="/minutes/{{ m.id }}">查看</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

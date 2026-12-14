@@ -7125,3 +7125,55 @@ select.m-input {
 .m-car-hero--kv-transfer .m-car-hero__kv-bg {
   object-position: center 74% !important;
 }
+
+/* Account navigation and compact forms */
+.mc {padding:14px 12px 30px; font-size:14px; line-height:1.55; color:#142d50; overflow-wrap:anywhere}
+.mc h2 {font-size:16px; margin:19px 3px 10px}
+.mc h3 {font-size:15px; margin:0}
+.mc p {margin:6px 0}
+.mc small,.mc-muted,.mc time {font-size:12px; color:#596c85}
+.mc-box,.mc-hero,.mc-ticket {display:block; padding:16px; background:white; border-radius:15px; box-shadow:0 3px 12px #10397409; margin-bottom:10px}
+.mc-hero {color:white; background:radial-gradient(circle at 94% 130%,#ffffff16 34%,transparent 34.5%),linear-gradient(112deg,#1249a4,#0074d6); padding:21px}
+.mc-hero strong {display:block; font-size:26px; margin:4px 0; font-variant-numeric:tabular-nums}
+.mc-gold {color:#583409; background:radial-gradient(circle at 95% 10%,#ffffff44 24%,transparent 24.5%),linear-gradient(120deg,#fff3d8,#f5cd81)}
+.mc-row,.mc-line,.mc-ticket,.mc-tabs {display:flex; gap:11px; align-items:center; justify-content:space-between}
+.mc-line {padding:13px 0}
+.mc-line+.mc-line {border-top:1px solid #ebeff6}
+.mc-row>div,.mc-line>div {flex:1; min-width:0}
+.mc :is(input:not([type=checkbox]),select,textarea) {width:100%; min-width:0; padding:11px; border-radius:10px; border:1px solid #dce4ef; background:#f8faff; font:inherit; color:inherit}
+.mc label {display:block;margin:10px 0;font-size:13px}
+.mc label :is(input,select) {margin-top:5px}
+.mc .m-btn {flex-shrink:0; background:linear-gradient(105deg,#0074dd,#085ce1); white-space:nowrap}
+.mc-link,.mc-tabs .selected {color:#0664cb; font-weight:650}
+.mc-tabs {margin:6px 0 15px; gap:4px}
+.mc-tabs a {flex:1; text-align:center; color:#546680; padding:8px 0}
+.mc-tabs .selected {background:#e0efff; border-radius:20px}
+.mc img {width:66px; height:66px; border-radius:11px; object-fit:cover}
+.mc summary {cursor:pointer; font-weight:600}
+.mc-ticket {padding:0 13px 0 0; background:linear-gradient(90deg,#fff3ea,#fff 38%); gap:12px}
+.mc-ticket>div:first-child {text-align:center; width:90px; flex-shrink:0; padding:19px 0; border-right:1px dashed #f4cfb6; color:#b53b09}
+.mc-ticket b {font-size:26px; line-height:1.25}
+.mc-ticket>div:nth-child(2) {flex:1}
+.mc-ticket h3 {font-size:14px}
+.mc-ticket .m-btn {height:33px; padding:0 12px; font-size:13px}
+.mc-icon {display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:50%; background:#e8f2ff; color:#135fc3; font-weight:bold; font-size:17px}
+.mc-gem {background:linear-gradient(140deg,#ffefbf,#f4ce83); color:#744514}
+.mc-error {color:#ae3000}
+.mc-cart-add {position:relative;z-index:6}
+.mc-cart-add button {position:absolute; right:14px;top:12px;border-radius:30px;padding:8px 12px;background:#102849e0;color:white}
+.m-gold-vip-card--v4 {position:relative}
+.m-gold-vip-card__top>a:first-child::after {content:""; position:absolute; inset:0}
+.m-gold-vip-card__top>a+a,.m-gold-priv-item {position:relative; z-index:1}
+.m-my-hero .m-vip-head span:first-child {overflow-wrap:anywhere}
+.m-stat-grid .m-stat-lbl,.m-wallet-grid .m-wallet-sub {color:#586982}
+.mc details.mc-line {display:block}
+.mc summary.mc-row {display:flex}
+.mc .mc-line label {margin:0;flex:1}
+.mc input[type=checkbox] {accent-color:#0668db;width:18px;height:18px;vertical-align:middle}
+.mc-line label:has(:checked) {color:#617489;text-decoration:line-through}
+.m-my-pub-head a,.m-my-pastel span,.m-gold-priv-s {color:#546177}
+.m-gold-priv-s {color:#80561c}
+.m-wallet-grid .m-wallet-red-tag {top:-16px !important; background:#ce303c}
+.mc input::placeholder {color:#617289}
+.mc .m-tag {color:#075db4}
+.mc .mc-tabs.mc-cities {display:grid;grid-template-columns:repeat(4,1fr)}

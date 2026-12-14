@@ -1,0 +1,9 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<div class="mc-hero">{{ page_heading }} · 每期本金<strong>¥{{ '%.2f'|format(amount/months) }}</strong>仅试算本金，未计利息及费用</div>
+<form class="mc-box"><label>试算金额（元）<input type="number" name="amount" min="1" max="{{ limit }}" value="{{ amount }}"></label><label>分期期数<input type="number" name="months" min="1" max="36" value="{{ months }}"></label><button class="m-btn">重新计算</button></form>
+<a class="mc-box" href="/m/wallet">我的钱包 ›</a>
+</section>
+{% endblock %}

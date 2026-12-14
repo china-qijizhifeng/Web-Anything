@@ -1,0 +1,50 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+
+<section class="m-sec">
+  <div class="m-card" style="padding:14px;background:linear-gradient(135deg,#EDF5FF 0%,#F6F2FF 100%);">
+    <div style="font-size:15px;font-weight:800;color:#0F294D;margin-bottom:4px;">携程 AI 行程规划师</div>
+    <div style="font-size:12px;color:#455873;margin-bottom:12px;">{{ guide.tagline }}</div>
+    <form method="get" action="/m/ai-planner" style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label class="m-field__label" for="m-ai-city">目的地城市</label>
+          <select id="m-ai-city" name="city" class="m-input">
+            {% for c in cities %}
+            <option value="{{ c }}" {% if c == selected_city %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="m-field__label" for="m-ai-days">出行天数</label>
+          <select id="m-ai-days" name="days" class="m-input">
+            {% for d in [2, 3, 4, 5] %}
+            <option value="{{ d }}" {% if d == days %}selected{% endif %}>{{ d }} 天 {{ d - 1 }} 晚</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="m-btn" style="width:100%;">生成专属路线</button>
+    </form>
+  </div>
+</section>
+
+<section class="m-sec">
+  <div class="m-sec-title">
+    <h2>{{ selected_city }} · {{ days }}日推荐行程</h2>
+    <a href="/m/hotels?city={{ selected_city | urlencode }}" class="m-sec-title__more">订同城酒店 ›</a>
+  </div>
+  {% for plan in itinerary %}
+  <div class="m-card" style="padding:12px;margin-bottom:10px;">
+    <div style="font-size:13.5px;font-weight:800;color:#0086F6;margin-bottom:4px;">Day {{ loop.index }} · {{ plan.title }}</div>
+    <div style="font-size:12px;color:#455873;line-height:1.6;">{% for key,period in [("morning","上午"),("afternoon","下午"),("evening","晚上")] %}{% if plan[key] %}<p><b>{{ period }}</b>　{{ plan[key] }}</p>{% endif %}{% endfor %}</div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <a href="/m/hotels?city={{ selected_city | urlencode }}" class="m-btn m-btn--ghost m-btn--sm">选周边酒店</a>
+      <a href="/m/tickets?city={{ selected_city | urlencode }}" class="m-btn m-btn--ghost m-btn--sm">购景区门票</a>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+
+{% endblock %}

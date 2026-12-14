@@ -1,0 +1,21 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+
+<section class="m-sec">
+  <div class="m-sec-title"><h2>我的收藏（{{ favorites|length }}）</h2></div>
+  {% for fav in favorites %}
+  <div class="m-card" style="padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:center;">
+    <img src="{{ fav.image }}" alt="{{ fav.title }}" style="width:68px;height:68px;border-radius:8px;object-fit:cover;">
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:14px;font-weight:800;color:#0F294D;">{{ fav.title }}</div>
+      <div style="font-size:11.5px;color:#66758C;margin-top:3px;">{{ fav.city }}{% if fav.score %} · {{ fav.score }}分{% endif %}{% if fav.price %} · ¥{{ fav.price }}起{% endif %}</div>
+    </div>
+    <a href="{{ fav.link }}" class="m-btn m-btn--sm">查看</a>
+  </div>
+  {% else %}
+  <div class="m-card" style="padding:20px;text-align:center;color:#66758C;">暂无收藏项目</div>
+  {% endfor %}
+</section>
+
+{% endblock %}

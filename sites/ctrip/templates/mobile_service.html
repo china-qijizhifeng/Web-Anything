@@ -1,0 +1,10 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+{% if corporate %}<div class="mc-hero">差旅服务<strong>企业出行</strong><a href="/m/vouchers">发票抬头与报销凭证 ›</a></div><a class="mc-box" href="/m/hotels">差旅酒店预订 ›</a>
+{% else %}<div class="mc-hero">您好，{{ profile.nickname }}<strong>{{ sync.upcoming_count }} 笔待出行订单</strong><a href="/m/refunds">订单取消与退款进度 ›</a></div>{% endif %}
+<form class="mc-box mc-row">{% if corporate %}<input type="hidden" name="tab" value="corporate">{% endif %}<input name="q" value="{{ q }}" placeholder="搜索常见问题"><button class="m-btn">搜索</button></form>
+{% for f in faqs %}<details class="mc-box"><summary>{{ f.title }}</summary><p style="white-space:pre-line">{{ f.answer }}</p></details>{% else %}未找到相关问题，请更换关键词{% endfor %}
+</section>
+{% endblock %}

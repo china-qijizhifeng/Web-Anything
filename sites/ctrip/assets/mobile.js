@@ -202,6 +202,7 @@
             showToast('今日已签到，当前积分 ' + data.points);
           } else {
             showToast('签到成功！+20 积分已入账（共 ' + data.points + ' 分）');
+            if (location.pathname === '/m/community/tasks') location.reload();
             notifyDual('daily-signin', { points: data.points, unread_count: data.unread_count });
           }
         })
@@ -1388,30 +1389,10 @@
             if (!data || !data.ok) return;
             var bal = qs('#m-wallet-balance');
             if (bal) bal.textContent = '¥' + Number(data.wallet_balance).toFixed(2);
-            showToast('充值成功 +¥' + amount + '（PC同步）');
+            showToast('充值成功 +¥' + amount);
             notifyDual('wallet-topup', { amount: amount });
           })
           .catch(function () { showToast('充值失败，请重试'); });
-      });
-    });
-    qsa('[data-m-claim-coupon]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var name = btn.getAttribute('data-m-claim-coupon') || '满减券';
-        fetch('/api/wallet/coupon-claim', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ name: name })
-        })
-          .then(function (r) { return r.json(); })
-          .then(function (data) {
-            if (!data || !data.ok) return;
-            var cnt = qs('#m-wallet-coupons');
-            if (cnt) cnt.textContent = data.coupons_count + ' 张';
-            btn.textContent = '已领取 ✓';
-            btn.disabled = true;
-            showToast('领券成功：' + name);
-          })
-          .catch(function () { showToast('领券失败'); });
       });
     });
   }
@@ -1432,3 +1413,37 @@
     notifyDual('mobile-navigate', { path: window.location.pathname + window.location.search });
   });
 })();
+
+document.querySelectorAll('.mc-confirm').forEach(form => {
+  form.addEventListener('submit', event => {
+    if (!confirm('确认' + form.querySelector('button').textContent + '？')) event.preventDefault();
+  });
+});
+document.querySelectorAll('.mc input[type=checkbox]').forEach(box => {
+  box.addEventListener('change', () => box.form.requestSubmit());
+});
+document.querySelectorAll('[data-refund]').forEach(button => {
+  button.onclick = async () => {
+    if (!confirm('确认' + button.textContent + '？')) return;
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/mobile/orders/' + encodeURIComponent(button.dataset.refund) + '/cancel', {method:'POST'});
+      if (response.ok) location.reload();
+      else alert((await response.json()).error);
+    } catch { alert('请检查网络后重试'); }
+    finally { button.disabled = false; }
+  };
+});
+const scanInput = document.querySelector('#mc-photo');
+if (scanInput) scanInput.onchange = async () => {
+  if (!scanInput.files.length) return;
+  try {
+    const detector = new BarcodeDetector({formats:['qr_code']});
+    const [code] = await detector.detect(await createImageBitmap(scanInput.files[0]));
+    const field = document.querySelector('.mc input[name=code]');
+    field.value = code.rawValue;
+    field.form.requestSubmit();
+  } catch {
+    document.querySelector('.mc [role=status]').textContent = '无法识别，请手动输入订单号或核验码';
+  }
+};

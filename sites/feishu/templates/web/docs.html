@@ -1,70 +1,8 @@
-{% extends "web/base.html" %}
-{% import "_icons.html" as ic %}
+{% extends "web/_drive_base.html" %}
+{% set drive_section = 'home' %}
 {% block title %}主页 - 飞书云文档{% endblock %}
-{% block content %}
-<aside class="docs-side" aria-label="云文档目录" style="display:flex;flex-direction:column">
-  <div style="display:flex;align-items:center;gap:8px;padding:4px 8px 10px;font-weight:700;font-size:15px">
-    {{ ic.feishu_logo(20) }}
-    <span>飞书云文档</span>
-  </div>
-  <button type="button" class="fs-input" data-open-modal="cmdk-modal" style="height:30px;margin:0 0 10px;display:flex;align-items:center;gap:6px;color:var(--fs-text-3);font-size:12.5px;cursor:pointer;text-align:left">
-    {{ ic.search(13) }} <span>搜索</span>
-  </button>
-  <a class="docs-nav-item {% if active_tab == 'recent' and not active_folder %}active{% endif %}" href="/docs">{{ ic.home_ico(15) }} 主页</a>
-  <a class="docs-nav-item {% if active_tab == 'mine' or active_folder == '我的文档库' %}active{% endif %}" href="/drive/me">{{ ic.folder(15) }} 云盘</a>
-  <a class="docs-nav-item" href="/wiki">{{ ic.wiki(15) }} 知识库</a>
-  <a class="docs-nav-item" href="/minutes/home">{{ ic.mic(15) }} 智能纪要</a>
-
-  <div class="docs-side-sec">置顶文档</div>
-  {% for d in pinned_docs %}
-  <a class="docs-nav-item" href="/docs/{{ d.id }}">
-    {{ ic.doc_badge(d.doc_type, 16) }}
-    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ d.title }}</span>
-  </a>
-  {% endfor %}
-
-  <div class="docs-side-sec">置顶知识库</div>
-  <a class="docs-nav-item" href="/wiki">
-    {{ ic.doc_badge('wiki', 15) }}
-    <span>星云引擎架构空间</span>
-  </a>
-  <a class="docs-nav-item" href="/wiki/spaces" style="color:var(--fs-text-3);font-size:12.5px">
-    <span>+ 新建或置顶知识库</span>
-  </a>
-
-  <div class="docs-side-sec" style="display:flex;align-items:center;justify-content:space-between">
-    <span>我的文档库</span>
-    <button type="button" data-new-doc-type="doc" title="新建文档" style="border:0;background:transparent;color:var(--fs-text-3);cursor:pointer;font-size:15px;line-height:1">+</button>
-  </div>
-  <div style="flex:1;overflow-y:auto">
-    {% for d in all_docs_tree %}
-    <a class="docs-nav-item" href="/docs/{{ d.id }}">
-      {{ ic.doc_badge(d.doc_type, 15) }}
-      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ d.title }}</span>
-    </a>
-    {% endfor %}
-  </div>
-
-  <!-- Bottom quick-access strip matching real Feishu Drive sidebar -->
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--fs-border);padding-top:8px;margin-top:8px;text-align:center;font-size:12px">
-    <a href="/drive/shared" style="color:var(--fs-text-2);padding:4px 0;text-decoration:none" title="与我共享">共享</a>
-    <a href="/drive/favorites" style="color:var(--fs-text-2);padding:4px 0;text-decoration:none" title="收藏文档">收藏</a>
-    <a href="/drive/trash" style="color:var(--fs-text-2);padding:4px 0;text-decoration:none" title="回收站">回收站</a>
-  </div>
-</aside>
-
-<section class="docs-main">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
-    <h1 style="margin:0;font-size:20px">
-      {% if active_tab == 'mine' %}云盘 · 归我所有{% elif active_tab == 'shared' %}与我共享{% elif active_tab == 'starred' %}收藏{% elif active_tab == 'trash' %}回收站{% else %}主页{% endif %}
-    </h1>
-    <div style="display:flex;align-items:center;gap:12px">
-      <button type="button" class="fs-btn sm" data-open-modal="cmdk-modal" title="全局搜索">{{ ic.search(14) }}</button>
-      <a class="fs-btn sm" href="/minutes/home" title="飞书妙记">妙记</a>
-      <a class="fs-btn sm" href="/workplace" title="工作台应用">工作台</a>
-    </div>
-  </div>
-
+{% block drive_heading %}主页{% endblock %}
+{% block drive_body %}
   <!-- 3 Quick Action Cards matching real feishu.cn/drive/home: 新建 / 上传 / 模板库 -->
   <div class="docs-action-cards">
     <div style="position:relative">
@@ -91,7 +29,7 @@
       <span style="color:var(--fs-text-3);font-size:13px">⌄</span>
     </button>
 
-    <a class="docs-acard" href="/wiki" style="justify-content:space-between">
+    <a class="docs-acard" href="/wiki?tab=templates" style="justify-content:space-between">
       <span style="display:flex;align-items:center;gap:12px">
         {{ ic.doc_badge('wiki', 34) }}
         <span style="text-align:left"><span style="display:block;font-weight:600;font-size:14px">模板库</span><span style="display:block;font-size:12px;color:var(--fs-text-3)">选择模板快速新建</span></span>
@@ -108,8 +46,8 @@
       <button type="button" data-new-doc-type="doc" style="border:0;background:transparent;color:var(--fs-text-3);font-size:16px;cursor:pointer;line-height:1" title="自定义视图">+</button>
     </div>
     <div style="display:flex;align-items:center;gap:10px">
-      <a href="/docs?tab=recent" style="font-size:12.5px;color:var(--fs-text-2)">筛选</a>
-      <a href="/wiki" style="font-size:12.5px;color:var(--fs-text-2)">显示设置</a>
+      <a href="/drive/me" style="font-size:12.5px;color:var(--fs-text-2)">筛选</a>
+      <a href="/wiki/spaces" style="font-size:12.5px;color:var(--fs-text-2)">显示设置</a>
       <div style="display:flex;gap:4px">
         <button type="button" class="fs-btn sm primary" id="docs-view-list-btn" title="列表视图">{{ ic.list_ico(14) }}</button>
         <button type="button" class="fs-btn sm" id="docs-view-grid-btn" title="宫格视图">{{ ic.grid_ico(14) }}</button>
@@ -170,28 +108,4 @@
     </a>
     {% endfor %}
   </div>
-</section>
-
-<div class="fs-modal-bg" id="new-doc-modal">
-  <div class="fs-modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <strong>新建云文档 / 多维表格</strong>
-      <button type="button" data-close-modal style="border:0;background:transparent;font-size:18px;color:var(--fs-text-3);cursor:pointer">×</button>
-    </div>
-    <form id="new-doc-form" style="display:flex;flex-direction:column;gap:10px">
-      <input type="text" name="title" class="fs-input" placeholder="输入标题..." required>
-      <select name="doc_type" id="new-doc-type-sel" class="fs-input">
-        <option value="doc">云文档（Docx）</option>
-        <option value="sheet">多维表格（Bitable）</option>
-        <option value="wiki">知识库页面（Wiki）</option>
-        <option value="minutes">飞书妙记（Minutes）</option>
-      </select>
-      <textarea name="content" rows="4" class="fs-input" style="height:auto;padding:8px" placeholder="正文内容（可选）..."></textarea>
-      <div style="display:flex;justify-content:flex-end;gap:8px">
-        <button type="button" class="fs-btn" data-close-modal>取消</button>
-        <button type="submit" class="fs-btn primary">立即创建</button>
-      </div>
-    </form>
-  </div>
-</div>
 {% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+{% for v in visits %}
+<a class="mc-box mc-row" href="/m/{{ 'hotels' if v.kind=='hotel' else 'tickets' }}/{{ v.item }}"><img src="{{ v.image }}" alt=""><div>{{ v.title }}<br><small>{{ v.city }}</small></div>›</a>
+{% else %}<div class="mc-hero">还没有浏览记录<strong>想去哪里？</strong><a href="/m/tickets">发现热门景点 ›</a></div>{% endfor %}
+{% if visits %}<form method="post" class="mc-confirm"><button class="mc-link">清空历史</button></form>{% endif %}
+</section>
+{% endblock %}

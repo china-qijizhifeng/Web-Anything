@@ -1,0 +1,8 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<div class="mc-tabs">{% for c in cities %}<a href="?city={{ c.city }}" class="{{ 'selected' if c.city==request.args.get('city','上海') }}">{{ c.city }}</a>{% endfor %}</div>
+{% for p in places %}<a class="mc-box mc-row" href="/m/tickets/{{ p.id }}"><span class="mc-icon">{{ loop.index }}</span><div><h3>{{ p.name }}</h3><small>{{ p.address }}</small><p>{{ p.open_hours }}</p></div><img src="{{ p.image }}" alt=""></a>{% endfor %}
+</section>
+{% endblock %}

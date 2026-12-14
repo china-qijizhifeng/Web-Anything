@@ -1,0 +1,8 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<div class="mc-hero mc-gold">新手专享 · 酒店满 399 元可用<strong>¥50 酒店立减券</strong>兑换码 CTRIP50</div>
+<a class="m-btn" href="/m/coupons{{ '' if claimed else '?code=CTRIP50' }}">{{ '已兑换，查看券包' if claimed else '去兑换' }}</a>
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<div class="mc-row"><h3>常用出行人 · {{ passengers|length }}</h3><a class="mc-link" href="#add">＋ 新增</a></div>
+<p class="mc-muted">预订时可直接选择出行人</p>
+{% for p in passengers %}
+<div class="mc-box mc-row">
+  <span class="mc-icon">{{ p.name[0] }}</span>
+  <div><h3>{{ p.name }} {% if p.is_default %}<span class="m-tag">默认</span>{% endif %}</h3>
+  <small>{{ p.id_type }}　{{ p.id_number[:3] }}****{{ p.id_number[-4:] }}<br>手机号　{{ p.phone[:3] }}****{{ p.phone[-4:] }}</small></div>
+  <form method="post" class="mc-confirm"><button class="mc-muted" name="delete" value="{{ p.id }}">删除</button></form>
+</div>
+{% endfor %}
+<h2 id="add">新增出行人</h2>
+<form class="mc-box" method="post">
+{% if error %}<p class="mc-error">{{ error }}</p>{% endif %}
+<label>姓名<input name="name" required minlength="2" maxlength="40" placeholder="与证件上的姓名一致"></label>
+<label>证件类型<select name="id_type"><option>身份证</option><option>护照</option></select></label>
+<label>证件号码<input name="id_number" required maxlength="20" placeholder="请输入证件号码"></label>
+<label>手机号<input name="phone" type="tel" required pattern="1[0-9]{10}" placeholder="请输入 11 位手机号"></label>
+<button class="m-btn" style="width:100%">保存出行人</button></form>
+</section>
+{% endblock %}

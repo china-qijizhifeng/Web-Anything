@@ -1,0 +1,8 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<h2>我的银行优惠券</h2>{% for c in offers %}<a class="mc-box" href="/m/coupons">{{ c.title }}</a>{% else %}<div class="mc-box">暂无银行专属券<p><a class="mc-link" href="/m/coupons">查看其他优惠 ›</a></p></div>{% endfor %}
+<h2>银行卡支付帮助</h2>{% for f in faqs %}<details class="mc-box"><summary>{{ f.title }}</summary><p style="white-space:pre-line">{{ f.answer }}</p></details>{% else %}未找到相关问题，请更换关键词{% endfor %}
+</section>
+{% endblock %}

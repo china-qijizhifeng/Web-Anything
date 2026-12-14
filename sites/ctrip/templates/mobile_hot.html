@@ -1,0 +1,7 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+{% for g in guides %}<a class="mc-box mc-row" href="/m/community/{{ g.slug }}"><img src="{{ g.hero_image }}" alt=""><div><h3>{{ g.city }} · {{ g.review_count }} 条点评</h3><small>{{ g.tagline }}</small></div></a>{% endfor %}
+</section>
+{% endblock %}

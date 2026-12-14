@@ -1,0 +1,27 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<div class="mc-hero mc-gold">
+<div class="mc-row"><b>{{ profile.nickname }}</b><a href="/m/profile">我的资料 ›</a></div>
+<strong>◆ {{ profile.member_level }}</strong>
+<div class="mc-row"><a href="/m/points">{{ '{:,}'.format(sync.points) }} 积分 ›</a><a href="/m/coupons">{{ sync.coupons_count }} 张优惠券 ›</a></div>
+</div>
+<h2>会员专享权益</h2>
+<div class="mc-box">
+{% for key,icon,title,desc,link,cta in [
+('boost','×','1.5 倍积分','查看符合条件的订单奖励和积分抵扣记录。','/m/points','积分明细'),
+('yoyo','◆','YOYO 会员系列','在券包输入会员兑换码，领取酒店优惠。','/m/coupons','前往兑换'),
+('upgrade','↑','房型升级','预订前请确认酒店是否提供会员升房礼遇，以入住当日房态为准。','/m/hotels','查询酒店')] %}
+<details class="mc-line" {{ 'open' if tab==key }}>
+<summary class="mc-row"><span class="mc-icon mc-gem">{{ icon }}</span><div>{{ title }}</div><small>权益详情 ⌄</small></summary>
+<p>{{ desc }}</p><a class="mc-link" href="{{ link }}">{{ cta }} ›</a>
+</details>
+{% endfor %}
+</div>
+<h2>高分酒店精选</h2>
+{% for h in upgrades %}
+<a class="mc-box mc-row" href="/m/hotels/{{ h.id }}"><img src="{{ h.image }}" alt=""><div><h3>{{ h.name }}</h3><p class="mc-row"><small>{{ h.city }} · {{ h.score }} 分</small><b class="mc-link">¥{{ h.price }} 起</b></p></div></a>
+{% endfor %}
+</section>
+{% endblock %}

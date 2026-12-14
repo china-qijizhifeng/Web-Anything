@@ -1,0 +1,9 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+{% for c in cards %}
+<details class="mc-box"><summary class="mc-row"><img src="{{ c.thumb_image }}" alt=""><div>{{ c.title }}<br><small>{{ c.scope }} · ¥{{ c.default_amount }}</small></div>⌄</summary><p>{{ c.usage_scope }}</p><small>{{ c.description }}</small></details>
+{% endfor %}
+</section>
+{% endblock %}

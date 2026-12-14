@@ -1,0 +1,26 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<div class="mc-tabs">
+{% for key,label in [('unused','可使用'),('used','已使用'),('expired','已过期')] %}
+<a class="{{ 'selected' if status==key }}" href="?status={{ key }}">{{ label }} {{ coupons|selectattr('status','eq',key)|list|length }}</a>
+{% endfor %}
+</div>
+{% if error %}<p class="mc-error">{{ error }}</p>{% endif %}
+{% for c in coupons if c.status==status %}
+<article class="mc-ticket">
+  <div>¥<b>{{ c.amount }}</b><br><small>满{{ c.min_spend }}可用</small></div>
+  <div><h3>{{ c.title }}</h3><small>有效期至 {{ c.expires_at }}</small></div>
+  {% if status=='unused' %}
+  <a class="m-btn" href="/m/{{ 'tickets' if '门票' in c.title else {'酒店':'hotels','机票':'flights','度假':'vacations'}.get(c.scope,'vacations') }}">去看看</a>
+  {% endif %}
+</article>
+{% else %}<div class="mc-box">暂无此类优惠券</div>{% endfor %}
+<h2>兑换优惠券</h2>
+<form class="mc-box mc-row" method="post">
+<input name="code" required maxlength="32" aria-label="兑换码" placeholder="请输入兑换码" value="{{ request.args.get('code','') }}">
+<button class="m-btn">兑换</button></form>
+<a class="mc-link" href="/m/community/new">查看新手领券福利 ›</a>
+</section>
+{% endblock %}

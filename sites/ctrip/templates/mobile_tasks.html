@@ -1,0 +1,8 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<div class="mc-hero">每日签到<strong>领取 20 积分</strong><button id="m-daily-signin-btn" class="m-btn" {{ 'disabled' if daily_signed_in }}><span id="m-daily-signin-label">{{ '已签到' if daily_signed_in else '签到' }}</span></button></div>
+<h2>近期奖励</h2>{% for a in activity %}<div class="mc-box mc-row">{{ a.summary }}<b>+{{ a.delta }}</b></div>{% endfor %}<a class="mc-link" href="/m/points">查看全部积分 ›</a>
+</section>
+{% endblock %}

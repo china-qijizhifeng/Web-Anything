@@ -1,0 +1,11 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<div class="mc-hero mc-gold">我的亲情联系人<strong>老友亲情卡</strong>从常用出行人中选择一位长辈，方便出行时联系。</div>
+{% for p in passengers %}<form class="mc-box mc-row" method="post">{{ p.name }}
+{% if p.id==selected %}<a class="mc-link" href="tel:{{ p.phone }}">拨打电话</a><button>解除绑定</button>
+{% else %}<button class="m-btn" name="id" value="{{ p.id }}">设为联系人</button>{% endif %}</form>{% endfor %}
+<a class="mc-link" href="/m/passengers">管理出行人 ›</a>
+</section>
+{% endblock %}

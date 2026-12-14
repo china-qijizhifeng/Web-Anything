@@ -1,0 +1,10 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<div class="mc-hero mc-gold">{{ profile.member_level }}<strong>{{ profile.nickname }}</strong>{{ profile.phone[:3] }}****{{ profile.phone[-4:] }}</div>
+<form class="mc-box" method="post"><label>修改昵称<input name="nickname" maxlength="12" required value="{{ profile.nickname }}"></label><button class="m-btn">保存</button></form>
+<a class="mc-box mc-row" href="/m/points">积分 <b>{{ sync.points }} ›</b></a>
+<a class="mc-box mc-row" href="/m/favorites">收藏 <b>{{ sync.favorites_count }} ›</b></a>
+</section>
+{% endblock %}

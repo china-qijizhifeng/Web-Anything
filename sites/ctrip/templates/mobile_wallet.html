@@ -1,0 +1,14 @@
+{% extends 'mobile_layout.html' %}
+{% block content %}
+{% include '_mobile_header.html' %}
+<section class="mc">
+<div class="mc-hero">现金余额（元）<strong id="m-wallet-balance">¥{{ '%.2f'|format(profile.wallet_balance) }}</strong>
+<p>返现余额　¥{{ '%.2f'|format(wallet.cashback_balance) }}</p>
+{% for amount in [500,1000] %}<button class="m-btn" data-m-topup="{{ amount }}">充值 ¥{{ amount }}</button> {% endfor %}</div>
+<h2>我的资产</h2><div class="mc-box">
+<a class="mc-line" href="/m/points">积分 <b>{{ sync.points }} ›</b></a>
+<a class="mc-line" href="/m/coupons">优惠券 <b>{{ sync.coupons_count }} 张 ›</b></a>
+<a class="mc-line" href="/m/gift-cards">携程礼品卡 <b>查看卡种 ›</b></a>
+<a class="mc-line" href="/m/settings">支付设置 ›</a></div>
+</section>
+{% endblock %}
