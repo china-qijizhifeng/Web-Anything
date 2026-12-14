@@ -145,7 +145,27 @@ def run_bilibili_sync_gate(base_url: str, report_path: str | None = None) -> dic
             "passed": mall_order_persisted,
         })
 
-        # 5. Shared /_reset restores clean deterministic state across ALL 3 surfaces
+        # 5. PC Live Room -> Mobile Live Room live danmaku sync (shared live_danmaku table)
+        page.set_viewport_size({"width": 1280, "height": 820})
+        page.goto(f"{base}/desktop/channel/live", wait_until="networkidle")
+        first_live_href = page.locator("a.d-thumb").first.get_attribute("href") or ""
+        room_id = first_live_href.rstrip("/").split("/")[-1]
+        live_msg = f"直播间跨端弹幕 {token}"
+        page.goto(f"{base}/desktop/live/{room_id}", wait_until="networkidle")
+        page.locator('#d-live-form input[name="content"]').fill(live_msg)
+        page.locator('#d-live-form button[type="submit"]').click()
+        page.wait_for_timeout(600)
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.goto(f"{base}/m/live/{room_id}", wait_until="networkidle")
+        mob_live_synced = live_msg in page.content()
+        checks.append({
+            "name": "pc_live_danmaku_to_mobile_live",
+            "room_id": room_id,
+            "mobile_synced": mob_live_synced,
+            "passed": mob_live_synced,
+        })
+
+        # 6. Shared /_reset restores clean deterministic state across ALL 3 surfaces
         _post_json(f"{base}/_reset")
         page.set_viewport_size({"width": 390, "height": 844})
         page.goto(f"{base}/m/dynamic", wait_until="networkidle")
@@ -163,24 +183,41 @@ def run_bilibili_sync_gate(base_url: str, report_path: str | None = None) -> dic
             "passed": mob_clean and pc_clean and web_clean,
         })
 
-        # 6. Zero meta-leaks across PC & Mobile core routes
+        # 7. Zero meta-leaks, 200 OK, AND zero surface shell-escapes across ALL PC & Mobile routes!
         meta_phrases = ("实时同步三端", "三端同屏", "切桌面端", "三端实时互通", "同步至桌面", "同步至 Web")
         route_leaks: dict[str, list[str]] = {}
-        for route, vp in [
-            ("/desktop", (1280, 820)),
-            ("/desktop/mine", (1280, 820)),
-            ("/desktop/settings", (1280, 820)),
-            ("/desktop/dynamic", (1280, 820)),
-            ("/desktop/space", (1280, 820)),
-            ("/desktop/message", (1280, 820)),
-            ("/m", (390, 844)),
-            ("/m/popular", (390, 844)),
-            ("/m/dynamic", (390, 844)),
-            ("/m/mall", (390, 844)),
-            ("/m/mine", (390, 844)),
-            ("/m/settings", (390, 844)),
-            ("/m/space", (390, 844)),
-        ]:
+        shell_escapes: dict[str, list[str]] = {}
+        all_surface_routes = [
+            ("/desktop", (1280, 820), "/desktop"),
+            ("/desktop/popular", (1280, 820), "/desktop"),
+            ("/desktop/channel/live", (1280, 820), "/desktop"),
+            ("/desktop/channel/bangumi", (1280, 820), "/desktop"),
+            ("/desktop/channel/cinema", (1280, 820), "/desktop"),
+            ("/desktop/selected", (1280, 820), "/desktop"),
+            ("/desktop/mine", (1280, 820), "/desktop"),
+            ("/desktop/mine?tab=favorites", (1280, 820), "/desktop"),
+            ("/desktop/mine?tab=caches", (1280, 820), "/desktop"),
+            ("/desktop/settings", (1280, 820), "/desktop"),
+            ("/desktop/dynamic", (1280, 820), "/desktop"),
+            ("/desktop/space", (1280, 820), "/desktop"),
+            ("/desktop/message", (1280, 820), "/desktop"),
+            ("/desktop/vip", (1280, 820), "/desktop"),
+            ("/desktop/search?q=%E6%9D%8E%E7%99%BD", (1280, 820), "/desktop"),
+            (f"/desktop/video/{bvid}", (1280, 820), "/desktop"),
+            ("/m", (390, 844), "/m"),
+            ("/m/popular", (390, 844), "/m"),
+            ("/m/channel/live", (390, 844), "/m"),
+            ("/m/channel/anime", (390, 844), "/m"),
+            ("/m/channel/cinema", (390, 844), "/m"),
+            ("/m/dynamic", (390, 844), "/m"),
+            ("/m/mall", (390, 844), "/m"),
+            ("/m/mine", (390, 844), "/m"),
+            ("/m/settings", (390, 844), "/m"),
+            ("/m/space", (390, 844), "/m"),
+            ("/m/search?q=%E6%9D%8E%E7%99%BD", (390, 844), "/m"),
+            (f"/m/video/{bvid}", (390, 844), "/m"),
+        ]
+        for route, vp, prefix in all_surface_routes:
             page.set_viewport_size({"width": vp[0], "height": vp[1]})
             resp = page.goto(f"{base}{route}", wait_until="networkidle")
             status = resp.status if resp else 0
@@ -188,11 +225,23 @@ def run_bilibili_sync_gate(base_url: str, report_path: str | None = None) -> dic
             hits = [ph for ph in meta_phrases if ph in text]
             if status != 200 or hits:
                 route_leaks[route] = hits or [f"http_{status}"]
+            escapes = page.evaluate("""(pfx) => {
+                return [...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href') || '')
+                  .filter(h => h && !h.startsWith(pfx) && !h.startsWith('#') && !h.startsWith('javascript'));
+            }""", prefix)
+            if escapes:
+                shell_escapes[route] = sorted(set(escapes))[:8]
         checks.append({
             "name": "zero_meta_leaks_and_200_ok",
-            "routes_checked": 13,
+            "routes_checked": len(all_surface_routes),
             "failures": route_leaks,
             "passed": len(route_leaks) == 0,
+        })
+        checks.append({
+            "name": "zero_surface_shell_escapes",
+            "routes_checked": len(all_surface_routes),
+            "escapes": shell_escapes,
+            "passed": len(shell_escapes) == 0,
         })
 
         browser.close()

@@ -52,7 +52,7 @@
       <a class="d-mine-space-link" href="/desktop/space?tab=videos">空间 &rsaquo;</a>
     </div>
 
-    <a class="d-mine-vip-card" href="/vip">
+    <a class="d-mine-vip-card" href="/desktop/vip">
       <div class="d-mine-vip-title">{% if desktop_user.is_vip %}{{ desktop_user.vip_label or '年度大会员' }}{% else %}成为大会员{% endif %}</div>
       <div class="d-mine-vip-sub">了解更多权益 &rsaquo;</div>
     </a>
@@ -90,12 +90,11 @@
   <div class="d-mine-subbar">
     <div class="d-mine-subtabs">
       {% for f in fav_folders %}
-      <a class="d-mine-subtab {% if loop.first %}active{% endif %}" href="/desktop/mine?tab=favorites&sub={{ f.id }}">{{ f.name }}</a>
+      <a class="d-mine-subtab {% if mine_sub != 'subs' and active_folder_id == f.id %}active{% endif %}" href="/desktop/mine?tab=favorites&sub={{ f.id }}">{{ f.name }} ({{ f.item_count }})</a>
       {% else %}
       <span class="d-mine-subtab active">默认收藏夹</span>
       {% endfor %}
-      <a class="d-mine-subtab" href="/desktop/mine?tab=favorites&sub=created">我创建的收藏夹</a>
-      <a class="d-mine-subtab" href="/desktop/mine?tab=favorites&sub=subs">我的收藏与订阅</a>
+      <a class="d-mine-subtab {% if mine_sub == 'subs' %}active{% endif %}" href="/desktop/mine?tab=favorites&sub=subs">我的收藏与订阅</a>
       <a class="d-mine-subtab" href="/desktop/channel/bangumi">我的追番</a>
       <a class="d-mine-subtab" href="/desktop/channel/cinema">我的追剧</a>
     </div>
@@ -109,8 +108,8 @@
   {% elif mine_tab == 'caches' %}
   <div class="d-mine-subbar">
     <div class="d-mine-subtabs">
-      <span class="d-mine-subtab active">已缓存视频 ({{ items | length }})</span>
-      <span class="d-mine-subtab">正在缓存</span>
+      <a class="d-mine-subtab {% if mine_sub != 'downloading' %}active{% endif %}" href="/desktop/mine?tab=caches&sub=done">已缓存视频 ({{ desktop_stats.caches }})</a>
+      <a class="d-mine-subtab {% if mine_sub == 'downloading' %}active{% endif %}" href="/desktop/mine?tab=caches&sub=downloading">正在缓存 (0)</a>
     </div>
     {% if items %}
     <a class="d-mine-playall-btn" href="/desktop/video/{{ items[0].bvid }}">

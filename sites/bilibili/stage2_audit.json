@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "route_count": 145,
+  "route_count": 146,
   "route_errors": [],
   "broken_local_images": [],
   "duplicate_card_hrefs": [],
@@ -14,19 +14,19 @@
       "no_mega_stub": {
         "status": "passed",
         "passed": true,
-        "checked": 308,
+        "checked": 314,
         "findings": []
       },
       "no_dead_or_collapsed_entry": {
         "status": "passed",
         "passed": true,
-        "checked": 145,
+        "checked": 146,
         "findings": []
       },
       "no_meta_leak": {
         "status": "passed",
         "passed": true,
-        "checked": 144,
+        "checked": 145,
         "findings": []
       },
       "mutation_reload_persistence": {
@@ -183,6 +183,7 @@
       "/desktop/settings",
       "/desktop/space",
       "/desktop/video/BV12CyUzVEBP",
+      "/desktop/vip",
       "/documentary",
       "/dynamic",
       "/favlist",

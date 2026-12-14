@@ -43,10 +43,10 @@
 <div data-m-vpanel="about" {% if active_tab != 'about' %}style="display:none"{% endif %}>
   <section class="m-vinfo-card">
     <div class="m-up-bar">
-      <img src="{{ owner.avatar }}" alt="{{ owner.uname }}">
+      <a href="/m/space/{{ owner.uid }}"><img src="{{ owner.avatar }}" alt="{{ owner.uname }}"></a>
       <div>
-        <div style="font-size:14px;font-weight:600">{{ owner.uname }}</div>
-        <div style="font-size:11px;color:#9499a0"><span id="m-up-fans">{{ owner.follower_count | fmt_count }}粉丝</span> · {{ owner_video_cnt }}视频</div>
+        <a href="/m/space/{{ owner.uid }}" style="font-size:14px;font-weight:600;color:var(--m-text-1)">{{ owner.uname }}</a>
+        <div style="font-size:11px;color:var(--m-text-3)"><span id="m-up-fans">{{ owner.follower_count | fmt_count }}粉丝</span> · {{ owner_video_cnt }}视频</div>
       </div>
       <button type="button" class="m-follow-pill {% if is_followed %}following{% endif %}" data-m-follow="{{ owner.uid }}">
         {% if is_followed %}已关注{% else %}+ 关注{% endif %}

@@ -109,9 +109,9 @@
           <!-- Intro Panel -->
           <div data-side-panel="intro" {% if active_tab != 'intro' %}style="display:none"{% endif %}>
             <div class="d-up-row">
-              <img src="{{ owner.avatar }}" alt="{{ owner.uname }}">
+              <a href="/desktop/space/{{ owner.uid }}"><img src="{{ owner.avatar }}" alt="{{ owner.uname }}"></a>
               <div class="d-up-info">
-                <div class="d-up-name">{{ owner.uname }}</div>
+                <a class="d-up-name" href="/desktop/space/{{ owner.uid }}">{{ owner.uname }}</a>
                 <div class="d-up-sub"><span id="d-up-fans">{{ owner.follower_count | fmt_count }}粉丝</span> · {{ video.channel }}区UP主</div>
               </div>
               <button type="button" class="d-follow-btn {% if is_followed %}following{% endif %}" data-d-follow="{{ owner.uid }}">

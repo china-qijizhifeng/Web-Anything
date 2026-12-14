@@ -1,0 +1,49 @@
+{% extends "mobile/base.html" %}
+{% set hide_bottom_nav = True %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="m-player-box">
+  <div class="m-player-stage" style="background:#000">
+    <a class="m-player-back" href="/m/channel/{{ 'anime' if item.vertical in ('anime','guochuang') else 'cinema' }}" aria-label="返回">&lsaquo;</a>
+    <img src="{{ item.cover }}" alt="{{ item.title }}" style="width:100%;height:100%;object-fit:contain">
+    <span style="position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.68);color:#fff;font-size:11px;padding:2px 8px;border-radius:4px">第 {{ ep }} 话 · 1080P</span>
+  </div>
+</div>
+
+<section class="m-vinfo-card">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px">
+    <div>
+      <h1 style="margin:0;font-size:16px;font-weight:700;color:var(--m-text-1)">{{ item.title }}</h1>
+      <div style="font-size:12px;color:#ff9b3d;margin-top:4px">{{ item.score }}分 · {{ item.ep_label }} · {{ item.badge }}</div>
+    </div>
+    <button type="button" class="m-follow-pill" onclick="this.classList.toggle('following');this.textContent=this.classList.contains('following')?'已追番':'+ 追番'">+ 追番</button>
+  </div>
+  <p style="font-size:12.5px;color:var(--m-text-2);margin:6px 0 12px;line-height:1.5">{{ item.subtitle }}</p>
+
+  <div style="font-size:13px;font-weight:600;color:var(--m-text-1);margin-bottom:8px">选集 ({{ ep }}/{{ ep_total }})</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+    {% for i in range(1, ep_total + 1) %}
+    <a href="/m/pgc/{{ item.vertical }}/{{ item.id }}?ep={{ i }}"
+       style="height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12.5px;background:{% if i == ep %}var(--m-pink-soft){% else %}var(--m-surface-2){% endif %};color:{% if i == ep %}#ff6699{% else %}var(--m-text-1){% endif %};border:1px solid {% if i == ep %}#ff6699{% else %}var(--m-border){% endif %}">
+      第{{ i }}话
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="m-ogv-strip">
+  <div class="m-ogv-strip-head"><span>相关推荐</span></div>
+  <div class="m-ogv-scroll">
+    {% for rv in related %}
+    <a class="m-ogv-card" href="/m/pgc/{{ rv.vertical }}/{{ rv.id }}">
+      <div class="m-ogv-poster">
+        <img src="{{ rv.cover }}" alt="{{ rv.title }}">
+        <span class="m-ogv-b">{{ rv.badge }}</span>
+      </div>
+      <div class="m-ogv-t">{{ rv.title }}</div>
+      <div class="m-ogv-s">{{ rv.score }}分</div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

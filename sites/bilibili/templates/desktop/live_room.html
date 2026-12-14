@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ room.title }} - 哔哩哔哩直播</title>
+  <link rel="stylesheet" href="/static/desktop.css">
+</head>
+<body>
+  <div class="d-player-shell">
+    <header class="d-player-topbar">
+      <a class="d-player-home-btn" href="/desktop/channel/live">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>返回直播</span>
+      </a>
+      <span class="d-live-pill" style="position:static"><i></i>LIVE</span>
+      <div class="d-player-topbar-title">{{ room.title }} · {{ room.host }}（{{ room.area }}）</div>
+      <div class="d-player-topbar-right">
+        <span style="font-size:12px;color:#9499a0;margin-right:8px">人气 {{ room.viewers | fmt_count }}</span>
+        <a class="d-player-nav-btn" href="/desktop" title="回到首页">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </a>
+      </div>
+    </header>
+
+    <div class="d-player-body">
+      <section class="d-stage-col">
+        <div class="d-stage-viewport" style="position:relative">
+          <img src="{{ room.cover }}" alt="{{ room.title }}" style="width:100%;height:100%;object-fit:contain">
+          <div style="position:absolute;left:18px;top:16px;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:99px;font-size:12px;color:#fff">
+            <span style="width:7px;height:7px;border-radius:50%;background:#ff6699"></span>
+            <span>{{ room.host }} 正在直播 · {{ room.area }}</span>
+          </div>
+        </div>
+        <div class="d-stage-controls" style="padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div style="display:flex;align-items:center;gap:10px;font-size:12.5px;color:#c9cdd4">
+            <span>原画 1080P60</span>
+            <span style="color:#757a81">|</span>
+            <span>硬币余额：<strong id="d-live-coins" style="color:#ff6699">{{ desktop_user.coins if desktop_user else 0 }}</strong></span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="d-mine-outline-btn" data-live-gift="辣条" data-cost="1" style="background:#242628;color:#e3e5e7;border-color:#35383f">投喂辣条 (1币)</button>
+            <button type="button" class="d-btn-pink" data-live-gift="小电视飞船" data-cost="5" style="height:32px;font-size:12.5px">小电视飞船 (5币)</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="d-player-side" style="display:flex;flex-direction:column">
+        <div class="d-side-tabs">
+          <span class="d-side-tab active">直播互动</span>
+          <a class="d-side-tab" href="/desktop/channel/live">更多直播</a>
+        </div>
+        <div id="d-live-chat" style="flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+          {% for dm in danmaku_rows %}
+          <div style="font-size:13px;line-height:1.45;background:#232529;padding:7px 10px;border-radius:6px">
+            <span style="color:#00aeec;font-weight:600">{{ dm.author }}：</span>
+            <span style="color:{% if dm.gift_name %}#ff85ad{% else %}#e3e5e7{% endif %}">{{ dm.content }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <form id="d-live-form" data-room-id="{{ room.id }}" style="display:flex;gap:8px;padding:12px;border-top:1px solid #2a2c2f;background:#1a1b1f">
+          <input type="text" name="content" placeholder="发个弹幕和主播互动吧~" autocomplete="off" required style="flex:1;height:34px;border-radius:8px;border:1px solid #35383f;background:#242628;color:#e3e5e7;padding:0 10px;font-size:13px;outline:none">
+          <button type="submit" class="d-btn-pink" style="height:34px;font-size:12.5px">发送</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const form = document.getElementById('d-live-form');
+      const chat = document.getElementById('d-live-chat');
+      const roomId = form.dataset.roomId;
+      const appendMsg = (author, content, isGift) => {
+        const div = document.createElement('div');
+        div.style.cssText = 'font-size:13px;line-height:1.45;background:#232529;padding:7px 10px;border-radius:6px';
+        div.innerHTML = `<span style="color:#00aeec;font-weight:600"></span><span style="color:${isGift ? '#ff85ad' : '#e3e5e7'}"></span>`;
+        div.children[0].textContent = author + '：';
+        div.children[1].textContent = content;
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+      };
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inp = form.querySelector('input[name="content"]');
+        const content = (inp.value || '').trim();
+        if (!content) return;
+        const r = await fetch(`/api/live/${encodeURIComponent(roomId)}/danmaku`, {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({content})
+        });
+        const d = await r.json();
+        if (d.ok) { inp.value = ''; appendMsg(d.author, d.content, false); }
+      });
+      document.querySelectorAll('[data-live-gift]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const r = await fetch(`/api/live/${encodeURIComponent(roomId)}/danmaku`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({gift_name: btn.dataset.liveGift, cost: Number(btn.dataset.cost || 1)})
+          });
+          const d = await r.json();
+          if (d.ok) {
+            appendMsg(d.author, d.content, true);
+            const c = document.getElementById('d-live-coins');
+            if (c && d.coins !== undefined) c.textContent = String(d.coins);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

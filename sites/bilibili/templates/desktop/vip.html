@@ -1,0 +1,54 @@
+{% extends "desktop/base.html" %}
+{% block top_tabs %}
+<div class="d-settings-top-title">大会员中心</div>
+{% endblock %}
+{% block content %}
+<main class="d-mine-wrap">
+  <section style="background:linear-gradient(120deg,#ff6699,#ff8eb3);color:#fff;border-radius:14px;padding:24px 28px;display:flex;align-items:center;justify-content:space-between;margin-bottom:22px">
+    <div style="display:flex;align-items:center;gap:16px">
+      {% if desktop_user %}
+      <img src="{{ desktop_user.avatar }}" alt="{{ desktop_user.uname }}" style="width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.7);object-fit:cover">
+      {% endif %}
+      <div>
+        <div style="font-size:20px;font-weight:700">{{ desktop_user.uname if desktop_user else '尊享大会员' }} · {{ desktop_user.vip_label if desktop_user and desktop_user.is_vip else '开通年度大会员' }}</div>
+        <div style="font-size:13px;opacity:.92;margin-top:5px">B币余额：<strong id="d-vip-bcoins">{{ desktop_user.b_coins if desktop_user else 0 }}</strong> · 硬币：<strong>{{ desktop_user.coins if desktop_user else 0 }}</strong> · 享 4K 杜比视界 / 抢先看正版番剧</div>
+      </div>
+    </div>
+    <button type="button" id="d-vip-recharge" style="height:38px;padding:0 20px;border:0;border-radius:99px;background:#fff;color:#ff6699;font-weight:700;font-size:13.5px;cursor:pointer">充值 6 B币</button>
+  </section>
+
+  <h2 style="margin:0 0 14px;font-size:16px">大会员热播番剧</h2>
+  <div class="d-pgc-grid6" style="margin-bottom:26px">
+    {% for item in pgc_picks %}
+    <a class="d-pgc-vcard" href="/desktop/pgc/{{ item.vertical }}/{{ item.id }}">
+      <div class="d-pgc-vthumb">
+        <img src="{{ item.cover }}" alt="{{ item.title }}">
+        <span class="d-pgc-badge pink">{{ item.badge }}</span>
+        <span class="d-pgc-ep">{{ item.ep_label }}</span>
+      </div>
+      <div class="d-pgc-title">{{ item.title }}</div>
+      <div class="d-pgc-sub">{{ item.score }}分</div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <h2 style="margin:0 0 12px;font-size:16px">最近账单与记录</h2>
+  <div style="background:var(--d-surface);border:1px solid var(--d-border);border-radius:10px;overflow:hidden">
+    {% for t in txns %}
+    <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--d-border);font-size:13.5px">
+      <span>{{ t.title }}</span>
+      <span style="color:var(--d-pink);font-weight:600">{{ t.amount }} B币/元</span>
+    </div>
+    {% else %}
+    <div style="padding:24px;text-align:center;color:var(--d-text-3)">暂无交易记录</div>
+    {% endfor %}
+  </div>
+</main>
+<script>
+  document.getElementById('d-vip-recharge')?.addEventListener('click', async () => {
+    const r = await fetch('/api/pay/recharge', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({amount: 6})});
+    const d = await r.json();
+    if (d.ok) location.reload();
+  });
+</script>
+{% endblock %}

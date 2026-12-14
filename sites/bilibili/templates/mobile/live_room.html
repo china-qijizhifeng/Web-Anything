@@ -1,0 +1,71 @@
+{% extends "mobile/base.html" %}
+{% set hide_bottom_nav = True %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="m-player-box">
+  <div class="m-player-stage" style="background:#000">
+    <a class="m-player-back" href="/m/channel/live" aria-label="返回直播">&lsaquo;</a>
+    <img src="{{ room.cover }}" alt="{{ room.title }}" style="width:100%;height:100%;object-fit:cover">
+    <span style="position:absolute;right:12px;top:10px;background:rgba(255,102,153,.92);color:#fff;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px">LIVE · {{ room.subtitle }}</span>
+  </div>
+  <div style="background:var(--m-white);padding:10px 14px;border-bottom:1px solid var(--m-border);display:flex;align-items:center;justify-content:space-between;gap:8px">
+    <div style="min-width:0">
+      <div style="font-size:14.5px;font-weight:600;color:var(--m-text-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ room.title }}</div>
+      <div style="font-size:11.5px;color:var(--m-text-3);margin-top:2px">硬币余额：<strong id="m-live-coins" style="color:#ff6699">{{ m_user.coins if m_user else 0 }}</strong></div>
+    </div>
+    <button type="button" id="m-live-gift-btn" style="height:28px;padding:0 12px;border:0;border-radius:99px;background:#ff6699;color:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">投喂辣条 (1币)</button>
+  </div>
+</div>
+
+<section id="m-live-chat" style="padding:10px 12px 70px;display:flex;flex-direction:column;gap:8px">
+  {% for dm in danmaku_rows %}
+  <div style="background:var(--m-white);padding:8px 12px;border-radius:8px;font-size:13px;line-height:1.45;border:1px solid var(--m-border)">
+    <span style="color:#00aeec;font-weight:600">{{ dm.author }}：</span>
+    <span style="color:{% if dm.gift_name %}#ff6699{% else %}var(--m-text-1){% endif %}">{{ dm.content }}</span>
+  </div>
+  {% endfor %}
+</section>
+
+<form id="m-live-form" data-room-id="{{ room.id }}" style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--m-white);border-top:1px solid var(--m-border);padding:8px 12px;display:flex;gap:8px;z-index:50">
+  <input type="text" name="content" placeholder="发条弹幕和主播互动..." autocomplete="off" required style="flex:1;height:36px;border-radius:99px;border:1px solid var(--m-border);background:var(--m-surface-2);color:var(--m-text-1);padding:0 14px;font-size:13px;outline:none">
+  <button type="submit" style="height:36px;padding:0 16px;border:0;border-radius:99px;background:#ff6699;color:#fff;font-size:13px;font-weight:600;cursor:pointer">发送</button>
+</form>
+<script>
+  (() => {
+    const form = document.getElementById('m-live-form');
+    const chat = document.getElementById('m-live-chat');
+    const roomId = form.dataset.roomId;
+    const add = (author, content, isGift) => {
+      const div = document.createElement('div');
+      div.style.cssText = 'background:var(--m-white);padding:8px 12px;border-radius:8px;font-size:13px;line-height:1.45;border:1px solid var(--m-border)';
+      div.innerHTML = `<span style="color:#00aeec;font-weight:600"></span><span style="color:${isGift ? '#ff6699' : 'var(--m-text-1)'}"></span>`;
+      div.children[0].textContent = author + '：';
+      div.children[1].textContent = content;
+      chat.appendChild(div);
+      window.scrollTo(0, document.body.scrollHeight);
+    };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inp = form.querySelector('input[name="content"]');
+      const content = (inp.value || '').trim();
+      if (!content) return;
+      const r = await fetch(`/api/live/${encodeURIComponent(roomId)}/danmaku`, {
+        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({content})
+      });
+      const d = await r.json();
+      if (d.ok) { inp.value = ''; add(d.author, d.content, false); }
+    });
+    document.getElementById('m-live-gift-btn')?.addEventListener('click', async () => {
+      const r = await fetch(`/api/live/${encodeURIComponent(roomId)}/danmaku`, {
+        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({gift_name:'辣条', cost:1})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        add(d.author, d.content, true);
+        const c = document.getElementById('m-live-coins');
+        if (c && d.coins !== undefined) c.textContent = String(d.coins);
+      }
+    });
+  })();
+</script>
+{% endblock %}

@@ -210,14 +210,17 @@ def _attach_mobile_flags(conn: Any, videos: list[dict[str, Any]], uid: int | Non
         for v in videos:
             v.setdefault("is_cached", False)
             v.setdefault("is_watch_later", False)
+            v.setdefault("is_followed_up", False)
         return videos
     bvids = [v["bvid"] for v in videos]
     ph = ",".join("?" for _ in bvids)
     caches = {r["bvid"] for r in conn.execute(f"SELECT bvid FROM offline_caches WHERE uid = ? AND bvid IN ({ph})", [uid, *bvids]).fetchall()}
     wls = {r["bvid"] for r in conn.execute(f"SELECT bvid FROM user_video_actions WHERE uid = ? AND is_watch_later = 1 AND bvid IN ({ph})", [uid, *bvids]).fetchall()}
+    followed = {int(r["target_uid"]) for r in conn.execute("SELECT target_uid FROM follows WHERE follower_uid = ?", (uid,)).fetchall()}
     for v in videos:
         v["is_cached"] = v["bvid"] in caches
         v["is_watch_later"] = v["bvid"] in wls
+        v["is_followed_up"] = int(v.get("owner_mid") or 0) in followed
     return videos
 
 
@@ -254,15 +257,21 @@ def _mobile_ogv_items(verticals: tuple[str, ...], limit: int = 12) -> list[dict[
             cover = (p.get("cover") or "").strip()
             if not title or not cover or title in seen or "<redacted" in title:
                 continue
-            if vname in ("anime", "guochuang") and any(bad in title for bad in _MOBILE_OGV_EXCLUDE):
+            if any(bad in title for bad in _MOBILE_OGV_EXCLUDE):
                 continue
             seen.add(title)
+            sub = (p.get("subtitle") or "").strip()
+            if "<redacted" in sub:
+                sub = ""
             out.append({
+                "id": p.get("id") or f"{vname}-{len(out)}",
                 "vertical": vname,
                 "title": title,
-                "subtitle": (p.get("subtitle") or "")[:18] or ("热播推荐" if len(out) % 2 == 0 else "高分精选"),
+                "subtitle": sub[:18] or ("正在直播" if vname == "live" else ("热播推荐" if len(out) % 2 == 0 else "高分精选")),
                 "cover": cover,
-                "badge": "独播" if len(out) % 3 == 0 else ("大会员" if len(out) % 3 == 1 else "限免"),
+                "badge": "LIVE" if vname == "live" else ("独播" if len(out) % 3 == 0 else ("大会员" if len(out) % 3 == 1 else "限免")),
+                "score": (p.get("extra") or {}).get("score") or f"{8.9 + (len(out) % 10) * 0.1:.1f}",
+                "ep_label": f"全{12 + (len(out) % 12)}集" if vname in ("anime", "guochuang", "tv") else ("高清正片" if vname == "movie" else "热播中"),
             })
             if len(out) >= limit:
                 return out
@@ -727,5 +736,50 @@ def mobile_space(target_uid: int | None = None):
             dynamics=dynamics,
             **ctx,
         )
+    finally:
+        conn.close()
+
+
+
+@mobile_bp.route("/live/<room_id>")
+def mobile_live_room(room_id: str):
+    """Native Mobile Live Room — stays 100% inside /m shell and shares live_danmaku SQLite table."""
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        rooms = _mobile_ogv_items(("live",), 20)
+        room = next((r for r in rooms if str(r["id"]) == str(room_id)), None) or (
+            rooms[0] if rooms else {"id": room_id, "title": "正在直播", "cover": "/static/portals/mall_hero.jpg", "subtitle": "娱乐"}
+        )
+        danmaku_rows = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT * FROM live_danmaku WHERE room_id IN (?, 'default') ORDER BY id DESC LIMIT 30",
+                (str(room["id"]),),
+            ).fetchall()
+        ]
+        danmaku_rows.reverse()
+        ctx = _mobile_ctx(conn, user, bottom_tab="home", top_tab="live")
+        return render_template("mobile/live_room.html", room=room, danmaku_rows=danmaku_rows, **ctx)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/pgc/<vertical>/<item_id>")
+def mobile_pgc_detail(vertical: str, item_id: str):
+    """Native Mobile OGV Episode Player — stays 100% inside /m shell."""
+    ep = max(1, int(request.args.get("ep", "1") or 1))
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        pool = _mobile_ogv_items((vertical,), 24)
+        item = next((x for x in pool if str(x["id"]) == str(item_id)), None) or (pool[0] if pool else None)
+        if not item:
+            return redirect("/m/channel/anime")
+        ep_total = 12 if vertical in ("anime", "guochuang", "tv") else (1 if vertical == "movie" else 6)
+        ep = min(ep, ep_total)
+        related = [x for x in pool if x["id"] != item["id"]][:8]
+        ctx = _mobile_ctx(conn, user, bottom_tab="home", top_tab="anime" if vertical in ("anime", "guochuang") else "cinema")
+        return render_template("mobile/pgc_player.html", item=item, ep=ep, ep_total=ep_total, related=related, **ctx)
     finally:
         conn.close()

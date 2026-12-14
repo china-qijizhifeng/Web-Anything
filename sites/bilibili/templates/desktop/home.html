@@ -27,12 +27,14 @@
       <div class="d-card-meta">
         {% if v.is_cached %}
         <span class="d-cache-pill">已缓存</span>
-        {% elif v.likes >= 55000 %}
+        {% elif v.is_followed_up %}
+        <span class="d-like-pill">已关注</span>
+        {% elif v.likes >= 55000 and loop.index0 % 4 == 0 %}
         <span class="d-like-pill">{{ (v.likes // 10000) }}万点赞</span>
         {% else %}
         <span class="d-up-tag">UP</span>
         {% endif %}
-        <a href="/space/{{ v.owner_mid }}">{{ v.owner_name }}</a>
+        <a href="/desktop/space/{{ v.owner_mid }}">{{ v.owner_name }}</a>
         <span>· {{ v.pubdate | fmt_date }}</span>
       </div>
     </article>

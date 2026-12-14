@@ -9,7 +9,7 @@
     </div>
     <div class="d-pgc-row4">
       {% for item in my_list %}
-      <a class="d-pgc-hcard" href="/{{ item.vertical }}?catalog_q={{ item.title | urlencode }}">
+      <a class="d-pgc-hcard" href="/desktop/pgc/{{ item.vertical }}/{{ item.id }}">
         <div class="d-pgc-hthumb">
           <img src="{{ item.cover }}" alt="{{ item.title }}">
           <span class="d-pgc-badge {% if item.badge == '大会员' %}pink{% elif item.badge == '限免' %}orange{% else %}blue{% endif %}">{{ item.badge }}</span>
@@ -30,7 +30,7 @@
     </div>
     <div class="d-pgc-grid6">
       {% for item in sec1_items %}
-      <a class="d-pgc-vcard" href="/{{ item.vertical }}?catalog_q={{ item.title | urlencode }}">
+      <a class="d-pgc-vcard" href="/desktop/pgc/{{ item.vertical }}/{{ item.id }}">
         <div class="d-pgc-vthumb">
           <img src="{{ item.cover }}" alt="{{ item.title }}">
           <span class="d-pgc-badge {% if item.badge == '大会员' %}pink{% elif item.badge == '限免' %}orange{% else %}blue{% endif %}">{{ item.badge }}</span>
@@ -51,7 +51,7 @@
     </div>
     <div class="d-pgc-grid6">
       {% for item in sec2_items %}
-      <a class="d-pgc-vcard" href="/{{ item.vertical }}?catalog_q={{ item.title | urlencode }}">
+      <a class="d-pgc-vcard" href="/desktop/pgc/{{ item.vertical }}/{{ item.id }}">
         <div class="d-pgc-vthumb">
           <img src="{{ item.cover }}" alt="{{ item.title }}">
           <span class="d-pgc-badge {% if item.badge == '大会员' %}pink{% elif item.badge == '限免' %}orange{% else %}blue{% endif %}">{{ item.badge }}</span>

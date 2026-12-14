@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ item.title }} 第{{ ep }}话 - 哔哩哔哩桌面客户端</title>
+  <link rel="stylesheet" href="/static/desktop.css">
+</head>
+<body>
+  <div class="d-player-shell">
+    <header class="d-player-topbar">
+      <a class="d-player-home-btn" href="/desktop/channel/{{ 'bangumi' if item.vertical in ('anime','guochuang') else 'cinema' }}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>返回{{ '追番' if item.vertical in ('anime','guochuang') else '影视' }}</span>
+      </a>
+      <div class="d-player-topbar-title">{{ item.title }} · 第{{ ep }}话</div>
+      <div class="d-player-topbar-right">
+        <a class="d-player-nav-btn" href="/desktop/settings" title="设置">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </a>
+      </div>
+    </header>
+
+    <div class="d-player-body">
+      <section class="d-stage-col">
+        <div class="d-stage-viewport" style="position:relative">
+          <img src="{{ item.cover }}" alt="{{ item.title }}" style="width:100%;height:100%;object-fit:contain">
+          <span class="d-pgc-badge pink" style="top:16px;right:18px">{{ item.badge }}</span>
+        </div>
+        <div class="d-stage-controls" style="padding:10px 16px;display:flex;align-items:center;justify-content:space-between">
+          <div style="font-size:13px;color:#e3e5e7">正在播放：{{ item.title }} 第 {{ ep }} 话 · 1080P 高码率</div>
+          {% if ep < ep_total %}
+          <a class="d-btn-pink" href="/desktop/pgc/{{ item.vertical }}/{{ item.id }}?ep={{ ep + 1 }}" style="height:30px;font-size:12px">下一话 &rsaquo;</a>
+          {% endif %}
+        </div>
+      </section>
+
+      <aside class="d-player-side" style="padding:16px;overflow-y:auto">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px">
+          <div>
+            <h1 style="margin:0;font-size:17px;color:#e3e5e7">{{ item.title }}</h1>
+            <div style="font-size:12px;color:#ff9b3d;margin-top:4px">{{ item.score }}分 · {{ item.ep_label }}</div>
+          </div>
+          <button type="button" class="d-follow-btn" onclick="this.classList.toggle('following');this.textContent=this.classList.contains('following')?'已追番':'+ 追番'">+ 追番</button>
+        </div>
+        <p style="font-size:12.5px;color:#9499a0;line-height:1.55;margin:0 0 16px">{{ item.subtitle or '正版高清独播剧集，支持多端续播与杜比视听体验。' }}</p>
+
+        <div style="font-size:13px;font-weight:600;color:#e3e5e7;margin-bottom:10px">选集 ({{ ep }}/{{ ep_total }})</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px">
+          {% for i in range(1, ep_total + 1) %}
+          <a href="/desktop/pgc/{{ item.vertical }}/{{ item.id }}?ep={{ i }}"
+             style="height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12.5px;background:{% if i == ep %}rgba(255,102,153,.2){% else %}#242628{% endif %};color:{% if i == ep %}#ff6699{% else %}#c9cdd4{% endif %};border:1px solid {% if i == ep %}#ff6699{% else %}#2e3138{% endif %}">
+            第{{ i }}话
+          </a>
+          {% endfor %}
+        </div>
+
+        <div style="font-size:13px;font-weight:600;color:#e3e5e7;margin-bottom:10px">相关推荐</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          {% for rv in related[:6] %}
+          <a class="d-rel-card" href="/desktop/pgc/{{ rv.vertical }}/{{ rv.id }}">
+            <div class="d-rel-thumb"><img src="{{ rv.cover }}" alt="{{ rv.title }}"><span class="d-rel-dur">{{ rv.ep_label }}</span></div>
+            <div class="d-rel-info">
+              <div class="d-rel-title">{{ rv.title }}</div>
+              <div class="d-rel-meta">{{ rv.score }}分 · {{ rv.badge }}</div>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </aside>
+    </div>
+  </div>
+</body>
+</html>

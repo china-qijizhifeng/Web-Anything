@@ -19,7 +19,7 @@
     </nav>
 
     <div class="d-msg-items">
-      <div class="d-msg-item">
+      <a class="d-msg-item {% if peer_kind == 'sys' %}active{% endif %}" href="/desktop/message?tab=chat&peer=sys">
         <span class="d-msg-sys-ico" style="background:#56c4f5">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
         </span>
@@ -27,8 +27,8 @@
           <div class="d-msg-item-top"><strong>系统通知</strong><span>今天</span></div>
           <div class="d-msg-item-sub">欢迎使用哔哩哔哩桌面客户端</div>
         </div>
-      </div>
-      <div class="d-msg-item">
+      </a>
+      <a class="d-msg-item {% if peer_kind == 'community' %}active{% endif %}" href="/desktop/message?tab=chat&peer=community">
         <span class="d-msg-sys-ico" style="background:#ff6699">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         </span>
@@ -36,13 +36,13 @@
           <div class="d-msg-item-top"><strong>社区中心</strong><span>1小时前</span></div>
           <div class="d-msg-item-sub">账号登录状态正常</div>
         </div>
-      </div>
+      </a>
       {% for c in contacts %}
-      <a class="d-msg-item {% if active_peer and active_peer.uid == c.uid %}active{% endif %}" href="/desktop/message?tab={{ msg_tab }}&to={{ c.uid }}">
+      <a class="d-msg-item {% if not peer_kind and ((selected_uid == c.uid) or (selected_uid == 0 and active_peer and active_peer.uid == c.uid)) %}active{% endif %}" href="/desktop/message?tab=chat&to={{ c.uid }}">
         <img src="{{ c.avatar }}" alt="{{ c.uname }}" class="d-msg-peer-av">
         <div class="d-msg-item-body">
           <div class="d-msg-item-top"><strong>{{ c.uname }}</strong><span>私信</span></div>
-          <div class="d-msg-item-sub">点击查看与 {{ c.uname }} 的对话</div>
+          <div class="d-msg-item-sub">{{ c.last_msg }}</div>
         </div>
       </a>
       {% endfor %}

@@ -63,6 +63,7 @@ def _attach_card_meta(conn: Any, videos: list[dict[str, Any]], uid: int | None) 
     wl_set: set[str] = set()
     cache_set: set[str] = set()
     liked_set: set[str] = set()
+    followed_mids: set[int] = set()
     if uid is not None:
         for r in conn.execute(
             f"SELECT bvid, is_watch_later, is_liked FROM user_video_actions WHERE uid = ? AND bvid IN ({placeholders})",
@@ -77,12 +78,17 @@ def _attach_card_meta(conn: Any, videos: list[dict[str, Any]], uid: int | None) 
             [uid, *bvids],
         ).fetchall():
             cache_set.add(r["bvid"])
+        followed_mids = {
+            int(r["target_uid"])
+            for r in conn.execute("SELECT target_uid FROM follows WHERE follower_uid = ?", (uid,)).fetchall()
+        }
 
     for v in videos:
         v["preview_frames"] = frames_map.get(v["bvid"], [v["cover"]])[:6]
         v["is_watch_later"] = v["bvid"] in wl_set
         v["is_cached"] = v["bvid"] in cache_set
         v["is_liked"] = v["bvid"] in liked_set
+        v["is_followed_up"] = int(v.get("owner_mid") or 0) in followed_mids
     return videos
 
 
@@ -314,7 +320,7 @@ def desktop_channel(tab_id: str):
                 sec1_title, sec1_items = "番剧推荐", anime_items[2:14] or anime_items[:12]
                 sec2_title, sec2_items = "国创推荐", gc_items[2:14] or gc_items[:12]
                 my_title = "我的追番"
-                more_href1, more_href2 = "/anime", "/guochuang"
+                more_href1, more_href2 = "/desktop/channel/bangumi?sec=anime", "/desktop/channel/bangumi?sec=guochuang"
             else:
                 movie_items = _clean_pgc_items("movie", 24)
                 tv_items = _clean_pgc_items("tv", 24)
@@ -323,7 +329,7 @@ def desktop_channel(tab_id: str):
                 sec1_title, sec1_items = "正在热播", (movie_items[2:8] + tv_items[2:8])[:12]
                 sec2_title, sec2_items = "纪录片精选", doc_items[:12]
                 my_title = "我的追剧"
-                more_href1, more_href2 = "/movie", "/documentary"
+                more_href1, more_href2 = "/desktop/channel/cinema?sec=hot", "/desktop/channel/cinema?sec=doc"
             for idx, item in enumerate(my_list + sec1_items + sec2_items):
                 item["play_bvid"] = sample_bvids[idx % len(sample_bvids)] if sample_bvids else ""
             ctx = _desktop_ctx(conn, user, rail="home", top_tab=tab_id)
@@ -599,7 +605,7 @@ def desktop_mine():
     tab = request.args.get("tab", "history").strip()
     if tab not in ("history", "favorites", "watch_later", "caches", "following"):
         tab = "history"
-    sub = request.args.get("sub", "default").strip()
+    sub = request.args.get("sub", "").strip()
     mq = (request.args.get("mq") or "").strip()
     conn = get_conn()
     try:
@@ -608,11 +614,14 @@ def desktop_mine():
         items: list[dict[str, Any]] = []
         following_ups: list[dict[str, Any]] = []
         fav_folders: list[dict[str, Any]] = []
+        active_folder_id: int | None = None
         if uid is not None:
             fav_folders = [
                 dict(r)
                 for r in conn.execute(
-                    "SELECT id, name FROM favorite_folders WHERE uid = ? ORDER BY id ASC",
+                    """SELECT f.id, f.name, f.is_default,
+                              (SELECT COUNT(*) FROM favorite_items fi WHERE fi.folder_id = f.id) AS item_count
+                       FROM favorite_folders f WHERE f.uid = ? ORDER BY f.is_default DESC, f.id ASC""",
                     (uid,),
                 ).fetchall()
             ]
@@ -627,15 +636,39 @@ def desktop_mine():
                     ).fetchall()
                 ]
             elif tab == "favorites":
-                items = [
-                    dict(r)
-                    for r in conn.execute(
-                        """SELECT DISTINCT v.*, fi.added_at
-                           FROM favorite_items fi JOIN videos v ON v.bvid = fi.bvid
-                           WHERE fi.uid = ? ORDER BY fi.added_at DESC""",
-                        (uid,),
-                    ).fetchall()
-                ]
+                if sub.isdigit():
+                    active_folder_id = int(sub)
+                    items = [
+                        dict(r)
+                        for r in conn.execute(
+                            """SELECT v.*, fi.added_at
+                               FROM favorite_items fi JOIN videos v ON v.bvid = fi.bvid
+                               WHERE fi.uid = ? AND fi.folder_id = ? ORDER BY fi.added_at DESC""",
+                            (uid, active_folder_id),
+                        ).fetchall()
+                    ]
+                elif sub == "subs":
+                    items = [
+                        dict(r)
+                        for r in conn.execute(
+                            """SELECT v.*, f.created_at AS added_at
+                               FROM follows f JOIN videos v ON v.owner_mid = f.target_uid
+                               WHERE f.follower_uid = ? ORDER BY v.views DESC LIMIT 12""",
+                            (uid,),
+                        ).fetchall()
+                    ]
+                else:
+                    if fav_folders:
+                        active_folder_id = int(fav_folders[0]["id"])
+                    items = [
+                        dict(r)
+                        for r in conn.execute(
+                            """SELECT DISTINCT v.*, fi.added_at
+                               FROM favorite_items fi JOIN videos v ON v.bvid = fi.bvid
+                               WHERE fi.uid = ? ORDER BY fi.added_at DESC""",
+                            (uid,),
+                        ).fetchall()
+                    ]
             elif tab == "watch_later":
                 items = [
                     dict(r)
@@ -647,15 +680,19 @@ def desktop_mine():
                     ).fetchall()
                 ]
             elif tab == "caches":
-                items = [
-                    dict(r)
-                    for r in conn.execute(
-                        """SELECT v.*, c.quality, c.size_mb, c.surface AS cache_surface, c.cached_at
-                           FROM offline_caches c JOIN videos v ON v.bvid = c.bvid
-                           WHERE c.uid = ? ORDER BY c.cached_at DESC""",
-                        (uid,),
-                    ).fetchall()
-                ]
+                if sub == "downloading":
+                    items = []
+                else:
+                    sub = "done"
+                    items = [
+                        dict(r)
+                        for r in conn.execute(
+                            """SELECT v.*, c.quality, c.size_mb, c.surface AS cache_surface, c.cached_at
+                               FROM offline_caches c JOIN videos v ON v.bvid = c.bvid
+                               WHERE c.uid = ? ORDER BY c.cached_at DESC""",
+                            (uid,),
+                        ).fetchall()
+                    ]
             elif tab == "following":
                 following_ups = [
                     dict(r)
@@ -676,6 +713,7 @@ def desktop_mine():
             "desktop/mine.html",
             mine_tab=tab,
             mine_sub=sub,
+            active_folder_id=active_folder_id,
             mine_query=mq,
             fav_folders=fav_folders,
             items=items,
@@ -829,6 +867,7 @@ def desktop_message():
     if msg_tab not in ("chat", "reply", "at", "like"):
         msg_tab = "chat"
     to_uid_arg = request.args.get("to", "").strip()
+    peer_kind = request.args.get("peer", "").strip()
     conn = get_conn()
     try:
         user = _get_current_user(conn)
@@ -837,7 +876,7 @@ def desktop_message():
         contacts: list[dict[str, Any]] = []
         active_peer: dict[str, Any] | None = None
         if uid is not None:
-            messages = [
+            all_msgs = [
                 dict(r)
                 for r in conn.execute(
                     """SELECT m.*, s.uname AS sender_name, s.avatar AS sender_avatar,
@@ -854,22 +893,129 @@ def desktop_message():
                 dict(r)
                 for r in conn.execute("SELECT uid, uname, avatar FROM users WHERE uid != ? ORDER BY is_creator ASC, follower_count DESC LIMIT 10", (uid,)).fetchall()
             ]
-            if to_uid_arg.isdigit():
-                tid = int(to_uid_arg)
-                active_peer = next((c for c in contacts if c["uid"] == tid), None)
-            if active_peer is None and contacts:
-                active_peer = contacts[0]
+            # Attach last message snippet per contact
+            for c in contacts:
+                last_m = next((m for m in all_msgs if m["sender_uid"] == c["uid"] or m["receiver_uid"] == c["uid"]), None)
+                c["last_msg"] = last_m["content"] if last_m else f"点击向 {c['uname']} 发送私信"
+            if msg_tab == "reply":
+                messages = [m for m in all_msgs if "回复" in (m.get("content") or "") or "评论" in (m.get("content") or "")]
+            elif msg_tab == "like":
+                messages = [m for m in all_msgs if "赞" in (m.get("content") or "")]
+            elif msg_tab == "at":
+                messages = [m for m in all_msgs if "@" in (m.get("content") or "") or "分享" in (m.get("content") or "")]
+            elif peer_kind == "sys":
+                active_peer = {"uid": 0, "uname": "系统通知"}
+                messages = [
+                    {"sender_uid": 0, "sender_name": "系统通知", "sender_avatar": "/static/avatars/user_main.jpg", "receiver_name": user["uname"], "created_at": int(time.time()) - 3600, "content": "欢迎使用哔哩哔哩桌面客户端，当前账号安全状态良好。"},
+                    {"sender_uid": 0, "sender_name": "系统通知", "sender_avatar": "/static/avatars/user_main.jpg", "receiver_name": user["uname"], "created_at": int(time.time()) - 86400, "content": "你的年度大会员专属 4K 杜比视界与离线缓存权益已生效。"},
+                ]
+            elif peer_kind == "community":
+                active_peer = {"uid": -1, "uname": "社区中心"}
+                messages = [
+                    {"sender_uid": 0, "sender_name": "社区中心", "sender_avatar": "/static/avatars/user_alt.jpg", "receiver_name": user["uname"], "created_at": int(time.time()) - 1800, "content": "登录操作通知：您的账号已在当前设备保持安全在线。"},
+                ]
+            else:
+                if to_uid_arg.isdigit():
+                    tid = int(to_uid_arg)
+                    active_peer = next((c for c in contacts if c["uid"] == tid), None)
+                    messages = [m for m in all_msgs if m["sender_uid"] == tid or m["receiver_uid"] == tid]
+                else:
+                    if contacts:
+                        active_peer = contacts[0]
+                    messages = all_msgs
             conn.execute("UPDATE messages SET is_read = 1 WHERE receiver_uid = ? AND is_read = 0", (uid,))
             conn.commit()
         ctx = _desktop_ctx(conn, user, rail="message", top_tab="")
         return render_template(
             "desktop/message.html",
             msg_tab=msg_tab,
+            peer_kind=peer_kind,
+            selected_uid=int(to_uid_arg) if to_uid_arg.isdigit() else 0,
             messages=messages,
             contacts=contacts,
             active_peer=active_peer,
             **ctx,
         )
+    finally:
+        conn.close()
+
+
+@desktop_bp.route("/live/<room_id>")
+def desktop_live_room(room_id: str):
+    """Native PC Live Room view — stays 100% inside /desktop shell and shares live_danmaku SQLite table."""
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        rooms = _clean_live_items(limit=24)
+        room = next((r for r in rooms if str(r["id"]) == str(room_id)), None) or (rooms[0] if rooms else {"id": room_id, "title": "正在直播", "cover": "/static/portals/mall_hero.jpg", "area": "娱乐", "viewers": 12400, "host": "星辰电台"})
+        danmaku_rows = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT * FROM live_danmaku WHERE room_id IN (?, 'default') ORDER BY id DESC LIMIT 40",
+                (str(room["id"]),),
+            ).fetchall()
+        ]
+        danmaku_rows.reverse()
+        related_rooms = [r for r in rooms if r["id"] != room["id"]][:8]
+        ctx = _desktop_ctx(conn, user, rail="home", top_tab="live")
+        return render_template(
+            "desktop/live_room.html",
+            room=room,
+            danmaku_rows=danmaku_rows,
+            related_rooms=related_rooms,
+            **ctx,
+        )
+    finally:
+        conn.close()
+
+
+@desktop_bp.route("/pgc/<vertical>/<item_id>")
+def desktop_pgc_detail(vertical: str, item_id: str):
+    """Native PC Dark OGV Episode Player — stays 100% inside /desktop shell."""
+    ep = max(1, int(request.args.get("ep", "1") or 1))
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        pool = _clean_pgc_items(vertical, 30)
+        item = next((x for x in pool if str(x["id"]) == str(item_id)), None) or (pool[0] if pool else None)
+        if not item:
+            return redirect("/desktop/channel/bangumi")
+        related = [x for x in pool if x["id"] != item["id"]][:12]
+        ep_total = 12 if vertical in ("anime", "guochuang", "tv") else (1 if vertical == "movie" else 6)
+        ep = min(ep, ep_total)
+        # Attach a real shared video for interactive danmaku/comments on this OGV window
+        v_row = conn.execute("SELECT * FROM videos ORDER BY views DESC LIMIT 1").fetchone()
+        sample_bvid = v_row["bvid"] if v_row else ""
+        ctx = _desktop_ctx(conn, user, rail="home", top_tab="bangumi" if vertical in ("anime", "guochuang") else "cinema")
+        return render_template(
+            "desktop/pgc_player.html",
+            item=item,
+            ep=ep,
+            ep_total=ep_total,
+            related=related,
+            sample_bvid=sample_bvid,
+            **ctx,
+        )
+    finally:
+        conn.close()
+
+
+@desktop_bp.route("/vip")
+def desktop_vip():
+    """Native PC 大会员中心 — stays 100% inside /desktop shell and shares wallet/users SQLite tables."""
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        uid = user["uid"] if user else None
+        txns: list[dict[str, Any]] = []
+        if uid is not None:
+            txns = [
+                dict(r)
+                for r in conn.execute("SELECT * FROM wallet_transactions WHERE uid = ? ORDER BY created_at DESC LIMIT 10", (uid,)).fetchall()
+            ]
+        pgc_picks = _clean_pgc_items("anime", 6)[:6]
+        ctx = _desktop_ctx(conn, user, rail="mine", top_tab="")
+        return render_template("desktop/vip.html", txns=txns, pgc_picks=pgc_picks, **ctx)
     finally:
         conn.close()
 
