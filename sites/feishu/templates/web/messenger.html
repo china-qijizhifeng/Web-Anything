@@ -5,8 +5,11 @@
 <!-- Middle Conversation List (310px, calibrated to live feishu.cn step_12) -->
 <section class="im-list-col" aria-label="会话列表">
   <div class="im-list-head">
-    <h2>消息</h2>
-    <button type="button" class="fs-btn sm" data-open-modal="new-chat-modal">{{ ic.plus(13) }} 群聊</button>
+    <div style="display:flex;align-items:center;gap:8px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#646a73" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h16"/></svg>
+      <h2 style="margin:0;font-size:16px;font-weight:600">消息</h2>
+    </div>
+    <button type="button" class="im-ico-btn" data-open-modal="new-chat-modal" title="新建群聊">{{ ic.plus(16) }}</button>
   </div>
 
   <!-- Horizontal Quick-Pin Avatar Strip (Signature Feishu Web & Desktop feature!) -->
@@ -15,7 +18,7 @@
     {% for pc in pinned_convs %}
     <a class="im-qpin" href="/?chat={{ pc.id }}&filter={{ active_filter }}" title="{{ pc.name }}">
       {{ ic.avatar(pc.avatar_url, pc.avatar_bg, pc.avatar_text, 34, 12) }}
-      <span class="lbl">{{ pc.name[:4] }}</span>
+      <span class="lbl">{{ pc.name.replace(' ', '')[:4] }}</span>
     </a>
     {% endfor %}
   </div>
@@ -105,15 +108,18 @@
         {% elif m.msg_type == 'doc_card' and m.card %}
         <div class="im-card">
           <div class="im-card-head">
-            <span style="display:inline-flex;align-items:center;gap:6px">{{ ic.doc(15) }} {{ m.card.title }}</span>
-            <span style="font-size:11px;opacity:.9">{{ m.card.tag or '云文档' }}</span>
+            <span style="display:inline-flex;align-items:center;gap:8px;min-width:0">
+              {{ ic.doc_badge('sheet' if m.card.tag == '多维表格' else 'doc', 20) }}
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ m.card.title }}</span>
+            </span>
+            <span class="fs-tag" style="font-size:10.5px">{{ m.card.tag or '云文档' }}</span>
           </div>
           <div class="im-card-body">
             <div>{{ m.card.summary }}</div>
             <div style="font-size:11.5px;color:var(--fs-text-3);margin-top:6px">所有者：{{ m.card.owner }}</div>
           </div>
           <div class="im-card-foot">
-            <a class="fs-btn sm primary" href="/docs/{{ m.card.doc_id }}?from=chat">打开协作 ›</a>
+            <a class="fs-btn sm" href="/docs/{{ m.card.doc_id }}?from=chat" style="border-color:transparent;color:var(--fs-blue);background:transparent;padding:0 4px">打开文档 ›</a>
           </div>
         </div>
         {% elif m.msg_type == 'approval_card' and m.card %}
@@ -214,10 +220,10 @@
     <form class="im-composer" id="im-send-form" data-conv-id="{{ active_conv.id }}">
       <input type="hidden" name="reply_to_id" id="im-reply-to-id" value="">
       <textarea name="content" rows="2" placeholder="发送给 {{ active_conv.name }}（Enter 发送，Shift+Enter 换行）"></textarea>
-      <div class="im-composer-bar">
-        <button type="button" class="fs-btn sm" onclick="const t=this.closest('form').querySelector('textarea');t.value+='@陈宇航 ';t.focus();">@提及</button>
+      <div class="im-composer-bar" style="padding-top:4px;border-top:1px solid var(--fs-border-soft)">
+        <button type="button" class="im-ico-btn" title="@提及成员" onclick="const t=this.closest('form').querySelector('textarea');t.value+='@陈宇航 ';t.focus();" style="font-weight:600;font-size:14px">@</button>
         <div style="position:relative">
-          <button type="button" class="fs-btn sm" id="im-doc-pick-btn">{{ ic.doc(13) }} 发送云文档</button>
+          <button type="button" class="im-ico-btn" id="im-doc-pick-btn" title="发送云文档">{{ ic.doc(16) }}</button>
           <div class="im-pop-menu" id="im-doc-pick-menu">
             <div style="font-size:11px;color:var(--fs-text-3);padding:4px 8px">选择云文档/多维表格发送到当前会话</div>
             {% for qd in quick_docs %}
@@ -228,8 +234,9 @@
             {% endfor %}
           </div>
         </div>
-        <a class="fs-btn sm" href="/approvals">{{ ic.approval(13) }} 审批</a>
-        <button type="submit" class="fs-btn primary sm" style="margin-left:auto">{{ ic.send_ico(13) }} 发送</button>
+        <a class="im-ico-btn" href="/approvals" title="发起审批">{{ ic.approval(16) }}</a>
+        <a class="im-ico-btn" href="/calendar" title="约日程">{{ ic.calendar(16) }}</a>
+        <button type="submit" class="im-ico-btn" title="发送 (Enter)" style="margin-left:auto;color:var(--fs-blue)">{{ ic.send_ico(17) }}</button>
       </div>
     </form>
   </div>

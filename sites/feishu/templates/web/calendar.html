@@ -4,9 +4,12 @@
 {% block title %}日历 - 飞书{% endblock %}
 {% block content %}
 <aside class="cal-side">
-  <div style="font-weight:600;font-size:14px;display:flex;justify-content:space-between">
-    <span>2026年12月</span>
-    <span style="color:var(--fs-text-3)">‹ ›</span>
+  <div style="font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:space-between">
+    <span id="cal-mini-month">2026年12月</span>
+    <span style="display:inline-flex;gap:4px">
+      <button type="button" onclick="(function(){var el=document.getElementById('cal-mini-month');el.textContent=el.textContent==='2026年12月'?'2026年11月':'2026年12月';})()" title="上个月" style="border:0;background:transparent;color:var(--fs-text-3);cursor:pointer;width:22px;height:22px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:15px">‹</button>
+      <button type="button" onclick="(function(){var el=document.getElementById('cal-mini-month');el.textContent=el.textContent==='2026年12月'?'2027年1月':'2026年12月';})()" title="下个月" style="border:0;background:transparent;color:var(--fs-text-3);cursor:pointer;width:22px;height:22px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:15px">›</button>
+    </span>
   </div>
   <div class="mini-cal-grid">
     {% for wd in ['日','一','二','三','四','五','六'] %}
@@ -42,14 +45,14 @@
 
 <section class="cal-main">
   <header class="cal-bar">
-    <span class="fs-btn sm">今天</span>
+    <a class="fs-btn sm" href="/calendar?view={{ cal_view }}&today=1">今天</a>
     <strong style="font-size:17px">2026年12月</strong>
     <span style="font-size:12px;color:var(--fs-text-3)">第 50 周 · 启明星园区</span>
     <div style="margin-left:auto;display:flex;align-items:center;gap:12px">
-      <div style="display:flex;gap:4px">
-        <a class="fs-btn sm {% if cal_view == 'day' %}primary{% endif %}" href="/calendar?view=day">日</a>
-        <a class="fs-btn sm {% if cal_view == 'week' %}primary{% endif %}" href="/calendar?view=week">周</a>
-        <a class="fs-btn sm {% if cal_view == 'month' %}primary{% endif %}" href="/calendar?view=month">月</a>
+      <div style="display:inline-flex;border:1px solid var(--fs-border);border-radius:6px;padding:2px;background:#fff">
+        <a href="/calendar?view=day" style="padding:3px 11px;border-radius:4px;font-size:12.5px;{% if cal_view == 'day' %}background:#ebf1ff;color:var(--fs-blue);font-weight:600{% else %}color:var(--fs-text-2){% endif %}">日</a>
+        <a href="/calendar?view=week" style="padding:3px 11px;border-radius:4px;font-size:12.5px;{% if cal_view == 'week' %}background:#ebf1ff;color:var(--fs-blue);font-weight:600{% else %}color:var(--fs-text-2){% endif %}">周</a>
+        <a href="/calendar?view=month" style="padding:3px 11px;border-radius:4px;font-size:12.5px;{% if cal_view == 'month' %}background:#ebf1ff;color:var(--fs-blue);font-weight:600{% else %}color:var(--fs-text-2){% endif %}">月</a>
       </div>
       <details style="position:relative">
         <summary title="应用导航" style="list-style:none;cursor:pointer;color:var(--fs-text-2);padding:5px;border-radius:6px;display:inline-flex;align-items:center">

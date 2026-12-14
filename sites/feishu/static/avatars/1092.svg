@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72"><defs><linearGradient id="b92" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF7D45"/><stop offset="100%" stop-color="#F54A45"/></linearGradient></defs><circle cx="36" cy="36" r="36" fill="url(#b92)"/><rect x="18" y="21" width="36" height="32" rx="6" fill="#fff"/><path d="M26 16v9M46 16v9M18 31h36" stroke="#F54A45" stroke-width="3" stroke-linecap="round"/><text x="36" y="47" text-anchor="middle" font-size="16" font-weight="700" fill="#F54A45" font-family="-apple-system,sans-serif">8</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+  <defs><linearGradient id="g1092" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF6B4A"/><stop offset="100%" stop-color="#F04438"/></linearGradient></defs>
+  <circle cx="40" cy="40" r="40" fill="url(#g1092)"/>
+  <rect x="21" y="25" width="38" height="33" rx="6" fill="#fff"/>
+  <rect x="21" y="25" width="38" height="10" rx="5" fill="#FFD9CF"/>
+  <rect x="29" y="19" width="4.5" height="10" rx="2.2" fill="#fff"/>
+  <rect x="46.5" y="19" width="4.5" height="10" rx="2.2" fill="#fff"/>
+  <text x="40" y="49" text-anchor="middle" dominant-baseline="central" fill="#F04438" font-family="-apple-system,sans-serif" font-size="16" font-weight="700">14</text>
+</svg>

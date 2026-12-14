@@ -281,38 +281,38 @@ def build_seed_db(force: bool = False) -> Path:
         conn.execute("INSERT INTO conversation_members(conversation_id, uid) VALUES (?, ?)", (cid, 1001))
         conn.execute("INSERT INTO conversation_members(conversation_id, uid) VALUES (?, ?)", (cid, other))
 
-    # 3. Rich Seed Messages (Threaded Replies, Doc Cards, Approval Cards, Calendar Invite Cards)
+    # 3. Realistic Chinese Tech-Team Feishu Messages (crisp colloquial tone, zero PR-brochure feel)
     msgs = [
         # Conv 1: 星云引擎核心研发群 (with thread replies on msg 1!)
-        (1, 1003, "text", "大家好，星云智能引擎 v3.2 预发集群已经完成全量压测，P99 推理首字延迟从 420ms 降到 185ms，可以准备下午的灰度评审了。", "", '{"👍": 3, "🚀": 2}', 0, None, "desktop", now - 3600),
-        (1, 1002, "text", "太稳了！我刚把多轮工具调用的回归集跑了一遍，长上下文 128K 场景下吞吐提升了 38%。", "", '{"🔥": 2}', 0, 1, "web", now - 3100),
-        (1, 1006, "text", "我把这组最新压测数据同步到 Q4 技术白皮书的对比表里了，下午评审可以直接过一遍。", "", '{"👍": 1}', 0, 1, "web", now - 2800),
+        (1, 1003, "text", "@所有人 预发集群压测刚跑完，128K P99 首字稳在 185ms 左右（之前 420ms），下午可以过灰度清单了", "", '{"👍": 3}', 0, None, "desktop", now - 3600),
+        (1, 1002, "text", "稳，多轮回归我也刚跑完，吞吐涨了快 38%", "", '{"👍": 2}', 0, 1, "web", now - 3100),
+        (1, 1006, "text", "好嘞，我顺手把这组数据贴到白皮书表里了", "", '{}', 0, 1, "web", now - 2800),
         (1, 1004, "doc_card", "分享了云文档《星云智能引擎 v3.2 架构设计规范》", json.dumps({
             "doc_id": "doc_arch_v2",
             "title": "星云智能引擎 v3.2 架构设计规范",
-            "summary": "定义推理网关路由策略、KV Cache 分级复用方案与多区域灾备切换指标。",
+            "summary": "推理网关路由、KV Cache 分级复用与多区域容灾切换指标",
             "owner": "苏婉清",
             "tag": "云文档"
-        }, ensure_ascii=False), '{"👍": 4, "👀": 2}', 1, None, "desktop", now - 1600),
-        (1, 1005, "text", "@林知夏 下午 15:00 的 v3.2 灰度发布评审会我已经在日历订好了「启明星会议室 3F」，大家记得确认 RSVP。", "", '{"👌": 3}', 0, None, "mobile", now - 600),
-        (1, 1001, "text", "收到！我刚把灰度放量清单和回滚预案补到共享文档里了，大家可以直接在文档右侧留批注。", "", '{"🎉": 1}', 0, None, "web", now - 180),
+        }, ensure_ascii=False), '{"👍": 3}', 1, None, "desktop", now - 1600),
+        (1, 1005, "text", "@林知夏 下午 15:00 订的启明星 3F，大家记得点下日程接受哈", "", '{"👌": 2}', 0, None, "mobile", now - 600),
+        (1, 1001, "text", "收到，灰度清单和回滚预案刚补进文档了，有遗漏直接右侧划词批注", "", '{}', 0, None, "web", now - 180),
 
         # Conv 2: Q4 技术白皮书与发布会评审
-        (2, 1006, "text", "各位老师，技术白皮书第 2 章架构图和实测对比表已经更新完毕，今天 18:00 前收口最后一轮批注。", "", '{"👍": 2}', 0, None, "web", now - 2800),
+        (2, 1006, "text", "第 2 章架构图和实测表更新完了，今天 18:00 前收口最后一轮批注", "", '{"👍": 2}', 0, None, "web", now - 2800),
         (2, 1004, "doc_card", "分享了云文档《2026 Q4 技术白皮书发布稿（终审版）》", json.dumps({
             "doc_id": "doc_launch_blog",
             "title": "2026 Q4 技术白皮书发布稿（终审版）",
-            "summary": "包含星云引擎架构演进图、吞吐延迟对比实测表及典型企业落地案例拆解。",
+            "summary": "星云引擎架构演进图、吞吐延迟对比表及试点客户案例",
             "owner": "沈墨涵",
-            "tag": "文档"
-        }, ensure_ascii=False), '{"❤️": 2}', 0, None, "desktop", now - 900),
+            "tag": "云文档"
+        }, ensure_ascii=False), '{}', 0, None, "desktop", now - 900),
 
         # Conv 3: 陈宇航
-        (3, 1002, "text", "知夏，下午演示里要不要加一段真实企业知识库 RAG 检索 + 多维表格自动回写的端到端案例？", "", '{"👍": 1}', 0, None, "mobile", now - 2000),
-        (3, 1001, "text", "完全可以！这样客户一眼就能看到从需求沟通、文档协作到审批落地的完整闭环。", "", '{}', 0, None, "desktop", now - 1500),
+        (3, 1002, "text", "知夏，下午演示要不要顺手加个知识库检索 + 多维表格回写的 case？", "", '{}', 0, None, "mobile", now - 2000),
+        (3, 1001, "text", "可以啊，端到端跑一遍直观很多", "", '{}', 0, None, "desktop", now - 1500),
 
         # Conv 4: 苏婉清
-        (4, 1004, "text", "新版设计系统的浅色与深色配色规范已经全部定稿，组件库的图标和间距标准同步更新到知识库了。", "", '{"👍": 2}', 0, None, "desktop", now - 3600),
+        (4, 1004, "text", "浅色和深色规范定稿了，图标间距已经同步到知识库", "", '{"👍": 1}', 0, None, "desktop", now - 3600),
 
         # Conv 5: 审批助手
         (5, 1091, "approval_card", "待审批：训练集群算力节点扩容申请（AP-2026-081）", json.dumps({
@@ -326,11 +326,11 @@ def build_seed_db(force: bool = False) -> Path:
         }, ensure_ascii=False), '{}', 0, None, "system", now - 4200),
 
         # Conv 6: 星辰 AI 助手
-        (6, 1090, "text", "早安！今天共有 3 场日程、3 条待你处理的审批和 4 项进行中的高优任务，点击左侧「日历」或「任务」即可快速处理。", "", '{"👍": 1}', 0, None, "system", now - 5100),
+        (6, 1090, "text", "今日待办提醒：3 场会议、3 条待审批流程、4 项进行中任务。", "", '{}', 0, None, "system", now - 5100),
 
         # Conv 7: 联合实验室学术协作群 (外部)
-        (7, 1007, "text", "我们这边复现了你们共享的推理加速内核，在长文本吞吐测试里成绩和报告数据完全一致！", "", '{"🚀": 2}', 0, None, "web", now - 7200),
-        (7, 1008, "text", "下周我们可以把多模态检索评估模块也合并进来，先约一个飞书视频会议过接口定义。", "", '{"👍": 3}', 0, None, "mobile", now - 6400),
+        (7, 1007, "text", "刚跑完你们共享的推理内核，长文本吞吐跟报告里的数基本对得上", "", '{"👍": 2}', 0, None, "web", now - 7200),
+        (7, 1008, "text", "下周把多模态评测这块也合进来吧，回头拉个会对齐下接口", "", '{"👍": 1}', 0, None, "mobile", now - 6400),
 
         # Conv 8: 日历助手
         (8, 1092, "event_card", "日程邀请：设计系统 Dark Mode 走查（今天 17:30 - 18:30）", json.dumps({
@@ -343,19 +343,19 @@ def build_seed_db(force: bool = False) -> Path:
         }, ensure_ascii=False), '{}', 0, None, "system", now - 8200),
 
         # Conv 9: 多维表格助手
-        (9, 1093, "doc_card", "多维表格更新：《星辰研究院 2026 Q4 OKR 总表》有 2 条记录进度更新", json.dumps({
+        (9, 1093, "doc_card", "多维表格更新：《星辰研究院 2026 Q4 OKR 总表》有 2 条记录变更", json.dumps({
             "doc_id": "doc_okrs_q4",
             "title": "星辰研究院 2026 Q4 OKR 总表",
-            "summary": "多维表格 · 周明远 更新了「星云引擎 v3.2 灰度发布」进度至 95%，点击在线编辑单元格。",
+            "summary": "周明远更新了「星云引擎 v3.2 灰度发布」进度至 95%",
             "owner": "周明远",
             "tag": "多维表格"
         }, ensure_ascii=False), '{}', 0, None, "system", now - 9800),
 
         # Conv 10: 前端与设计系统组
-        (10, 1004, "text", "最新一版组件图标和深色模式配色 Token 已经合入主干，欢迎大家切换浅色/深色主题体验。", "", '{"👍": 2}', 0, None, "desktop", now - 18000),
+        (10, 1004, "text", "新版组件图标和深色 Token 合主干了，大家拉下最新分支看下效果", "", '{"👍": 2}', 0, None, "desktop", now - 18000),
 
         # Conv 11: 周明远
-        (11, 1003, "text", "明天上午十点的评审会我会准时到，8 卡节点审批通过后我让景行立即扩容上线。", "", '{"👌": 1}', 0, None, "desktop", now - 26000),
+        (11, 1003, "text", "明早十点评审准时在，8 卡审批过了我让景行直接拉起来", "", '{"👌": 1}', 0, None, "desktop", now - 26000),
 
         # Conv 12: 林溪 (外部)
         (12, 1007, "text", "知夏你好，会议纪要我已经收到了，非常清晰！", "", '{}', 0, None, "web", now - 54000),

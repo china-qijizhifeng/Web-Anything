@@ -32,7 +32,7 @@
         </a>
         <a class="fs-rail-item {% if nav_active == 'meetings' %}active{% endif %}" href="/meetings">
           {{ ic.video_ico(17) }}
-          <span>视频会议</span>
+          <span>会议</span>
         </a>
         <a class="fs-rail-item {% if nav_active == 'calendar' %}active{% endif %}" href="/calendar">
           {{ ic.calendar(17) }}
@@ -49,28 +49,21 @@
         <a class="fs-rail-item {% if nav_active == 'mail' %}active{% endif %}" href="/mail">
           {{ ic.mail_ico(17) }}
           <span>邮箱</span>
-          {% if badges.unread_mails > 0 %}<span class="fs-rail-badge blue">{{ badges.unread_mails }}</span>{% endif %}
         </a>
         <a class="fs-rail-item {% if nav_active == 'tasks' %}active{% endif %}" href="/tasks">
           {{ ic.task(17) }}
           <span>任务</span>
-          {% if badges.pending_tasks > 0 %}<span class="fs-rail-badge blue">{{ badges.pending_tasks }}</span>{% endif %}
         </a>
         <a class="fs-rail-item {% if nav_active in ('workplace', 'approvals') %}active{% endif %}" href="/workplace">
           {{ ic.workplace(17) }}
           <span>工作台</span>
-          {% if badges.pending_approvals > 0 %}<span class="fs-rail-badge">{{ badges.pending_approvals }}</span>{% endif %}
         </a>
       </nav>
 
       <div class="fs-rail-foot">
-        <div class="fs-org-chip">
-          {{ ic.feishu_logo(18) }}
-          <span>星辰研究院</span>
+        <div class="fs-org-chip" title="星辰研究院">
+          <span class="fs-org-ico">星</span>
         </div>
-        <button type="button" class="fs-rail-foot-link" data-theme-toggle>
-          {{ ic.moon(14) }} <span>浅色 / 深色</span>
-        </button>
         <a class="fs-rail-foot-link" href="/desktop">
           {{ ic.download(14) }} <span>下载飞书客户端</span>
         </a>
@@ -82,10 +75,11 @@
     <div class="fs-user-pop" id="fs-user-pop">
       <div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--fs-border);margin-bottom:10px">
         {{ ic.avatar(current_user.avatar_url, current_user.avatar_bg, current_user.avatar_text, 40, 14) }}
-        <div>
+        <div style="flex:1;min-width:0">
           <div style="font-weight:600;font-size:14px">{{ current_user.name }}</div>
           <div style="font-size:11.5px;color:var(--fs-text-3)">{{ current_user.title }} · {{ current_user.status_text }}</div>
         </div>
+        <button type="button" class="fs-btn sm" data-theme-toggle title="切换浅色/深色">{{ ic.moon(13) }}</button>
       </div>
       <div style="font-size:11px;color:var(--fs-text-3);margin-bottom:6px">个人状态</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px">
@@ -135,12 +129,12 @@
         <button type="button" data-close-modal style="border:0;background:transparent;font-size:18px;color:var(--fs-text-3);cursor:pointer">×</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <a class="fs-btn" href="/docs" style="height:40px;justify-content:flex-start">{{ ic.doc(15) }} 新建云文档 / 多维表格</a>
-        <a class="fs-btn" href="/meetings" style="height:40px;justify-content:flex-start">{{ ic.video_ico(15) }} 发起视频会议</a>
-        <a class="fs-btn" href="/calendar" style="height:40px;justify-content:flex-start">{{ ic.calendar(15) }} 预约日程会议</a>
-        <a class="fs-btn" href="/approvals" style="height:40px;justify-content:flex-start">{{ ic.approval(15) }} 发起流程审批</a>
-        <a class="fs-btn" href="/tasks" style="height:40px;justify-content:flex-start">{{ ic.task(15) }} 创建团队任务</a>
-        <a class="fs-btn" href="/mail" style="height:40px;justify-content:flex-start">{{ ic.mail_ico(15) }} 撰写飞书邮件</a>
+        <a class="fs-btn" href="/docs?from=quick" style="height:40px;justify-content:flex-start">{{ ic.doc(15) }} 新建云文档 / 多维表格</a>
+        <a class="fs-btn" href="/meetings?from=quick" style="height:40px;justify-content:flex-start">{{ ic.video_ico(15) }} 发起视频会议</a>
+        <a class="fs-btn" href="/calendar?from=quick" style="height:40px;justify-content:flex-start">{{ ic.calendar(15) }} 预约日程会议</a>
+        <a class="fs-btn" href="/approvals?from=quick" style="height:40px;justify-content:flex-start">{{ ic.approval(15) }} 发起流程审批</a>
+        <a class="fs-btn" href="/tasks?from=quick" style="height:40px;justify-content:flex-start">{{ ic.task(15) }} 创建团队任务</a>
+        <a class="fs-btn" href="/mail?from=quick" style="height:40px;justify-content:flex-start">{{ ic.mail_ico(15) }} 撰写飞书邮件</a>
       </div>
     </div>
   </div>

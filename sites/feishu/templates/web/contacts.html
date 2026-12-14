@@ -2,43 +2,81 @@
 {% import "_icons.html" as ic %}
 {% block title %}通讯录 - 飞书{% endblock %}
 {% block content %}
-<aside class="task-side">
-  <div style="font-weight:600;font-size:15px;padding:4px 10px 12px;display:flex;align-items:center;gap:8px">{{ ic.feishu_logo(18) }} 星辰研究院</div>
-  <a class="docs-nav-item {% if not active_dept %}active{% endif %}" href="/contacts">{{ ic.contacts(15) }} 全部成员 ({{ all_users | length }})</a>
-  {% for dept in departments %}
-  <a class="docs-nav-item {% if active_dept == dept %}active{% endif %}" href="/contacts?dept={{ dept | urlencode }}">{{ ic.members(15) }} {{ dept }}</a>
-  {% endfor %}
-  <div class="docs-sec-label">团队群组</div>
-  {% for g in groups %}
-  <a class="docs-nav-item" href="/?chat={{ g.id }}" style="font-size:12.5px">{{ ic.chat(14) }} {{ g.name }}</a>
-  {% endfor %}
+<!-- Left Contacts Navigation matching real feishu.cn/next/contacts -->
+<aside class="task-side" style="width:248px;background:#fafbfc;border-right:1px solid var(--fs-border-soft);padding:16px 10px">
+  <div style="font-weight:600;font-size:17px;padding:2px 10px 16px;color:var(--fs-text-1)">通讯录</div>
+
+  <div style="display:flex;align-items:center;gap:9px;padding:6px 10px 12px">
+    <span style="width:24px;height:24px;border-radius:50%;background:#3370ff;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">星</span>
+    <span style="font-size:14px;font-weight:600;color:var(--fs-text-1);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">星辰研究院</span>
+    <a href="/workplace?tab=admin" style="font-size:12.5px;color:var(--fs-blue)">管理</a>
+  </div>
+
+  <a class="docs-nav-item {% if not active_dept %}active{% endif %}" href="/contacts?tab=org" style="gap:10px">
+    <span style="color:#3370ff;display:inline-flex">{{ ic.contacts(16) }}</span>
+    <span>组织内联系人</span>
+  </a>
+  <a class="docs-nav-item {% if active_dept == '外部合作伙伴' %}active{% endif %}" href="/contacts?dept=%E5%A4%96%E9%83%A8%E5%90%88%E4%BD%9C%E4%BC%99%E4%BC%B4" style="gap:10px">
+    <span style="color:#7a5af8;display:inline-flex">{{ ic.members(16) }}</span>
+    <span>外部联系人</span>
+  </a>
+  <a class="docs-nav-item {% if active_dept == '基础模型与评测组' %}active{% endif %}" href="/contacts?dept=%E5%9F%BA%E7%A1%80%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%AF%84%E6%B5%8B%E7%BB%84" style="gap:10px">
+    <span style="color:#3370ff;display:inline-flex">{{ ic.plus(16) }}</span>
+    <span>新的联系人</span>
+  </a>
+  <a class="docs-nav-item {% if active_dept == '基础设施平台部' %}active{% endif %}" href="/contacts?dept=%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD%E5%B9%B3%E5%8F%B0%E9%83%A8" style="gap:10px">
+    <span style="color:#ff8800;display:inline-flex">★</span>
+    <span>星标联系人</span>
+  </a>
+  <a class="docs-nav-item" href="/?filter=group" style="gap:10px">
+    <span style="color:#00a870;display:inline-flex">{{ ic.chat(16) }}</span>
+    <span>我的群组</span>
+  </a>
+  <a class="docs-nav-item" href="/approvals" style="gap:10px">
+    <span style="color:#f54a45;display:inline-flex">{{ ic.approval(16) }}</span>
+    <span>服务台</span>
+  </a>
 </aside>
 
-<section class="task-main">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--fs-border-soft)">
-    <h1 style="margin:0;font-size:19px">{{ active_dept or '组织内联系人' }}</h1>
-    <button type="button" class="fs-btn sm" data-open-modal="quick-create-modal" style="border-color:var(--fs-blue);color:var(--fs-blue)">{{ ic.plus(13) }} 添加企业成员</button>
+<!-- Right Flat Contacts List matching real feishu.cn/next/contacts -->
+<section class="task-main" style="background:#fff;padding:0">
+  <div style="height:56px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--fs-border-soft)">
+    <h1 style="margin:0;font-size:16px;font-weight:600;color:var(--fs-text-1)">{{ active_dept or '组织内联系人' }}</h1>
+    <button type="button" class="fs-btn sm" data-open-modal="quick-create-modal" style="border-color:var(--fs-blue);color:var(--fs-blue);background:#fff;height:30px;padding:0 12px">{{ ic.plus(13) }} 添加企业成员</button>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
-    {% for u in members %}
-    <div style="background:var(--fs-card-bg);border:1px solid var(--fs-border);border-radius:10px;padding:16px;display:flex;align-items:center;gap:14px">
-      <span class="fs-avatar" style="width:46px;height:46px;background:{{ u.avatar_bg }};font-size:16px">
-        {{ u.avatar_text }}
-        <span class="fs-avatar-status {{ u.status }}" style="border-color:var(--fs-card-bg)"></span>
-      </span>
-      <div style="flex:1;min-width:0">
-        <div style="display:flex;align-items:center;gap:6px">
-          <strong style="font-size:15px">{{ u.name }}</strong>
-          <span class="fs-tag {% if u.status == 'online' %}green{% elif u.status == 'busy' %}red{% else %}purple{% endif %}">{{ u.status_text }}</span>
-        </div>
-        <div style="font-size:12.5px;color:var(--fs-text-2);margin-top:3px">{{ u.title }} · {{ u.department }}</div>
-        <div style="font-size:11.5px;color:var(--fs-text-3);margin-top:2px">{{ u.email }}</div>
+
+  <div style="padding:18px 24px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div style="font-size:13.5px;color:var(--fs-text-2)">星辰研究院（{{ members | length }}）</div>
+      <div style="display:flex;gap:12px;font-size:12.5px">
+        <a href="/contacts?tab=all" style="color:{% if not active_dept %}var(--fs-blue);font-weight:500{% else %}var(--fs-text-3){% endif %}">全部</a>
+        {% for dept in departments %}
+        <a href="/contacts?dept={{ dept | urlencode }}" style="color:{% if active_dept == dept %}var(--fs-blue);font-weight:500{% else %}var(--fs-text-3){% endif %}">{{ dept }}</a>
+        {% endfor %}
       </div>
-      {% if u.uid != current_user.uid %}
-      <button type="button" class="fs-btn sm primary" data-start-dm="{{ u.uid }}">发消息</button>
-      {% endif %}
     </div>
-    {% endfor %}
+
+    <div style="display:flex;flex-direction:column">
+      {% for u in members %}
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:8px;border-bottom:1px solid var(--fs-border-soft);transition:background .12s" onmouseover="this.style.background='#f5f6f7'" onmouseout="this.style.background='transparent'">
+        {{ ic.avatar(u.avatar_url, u.avatar_bg, u.avatar_text, 34, 12) }}
+        <div style="display:flex;align-items:center;gap:8px;min-width:160px">
+          <span style="font-size:14px;font-weight:500;color:var(--fs-text-1)">{{ u.name }}</span>
+          {% if u.uid == 1001 %}
+          <span class="fs-tag purple" style="font-size:11px">超级管理员</span>
+          {% elif u.status_text == '外部' %}
+          <span class="fs-tag" style="font-size:11px">外部</span>
+          {% else %}
+          <span style="font-size:12px;color:var(--fs-text-3)">{{ u.title }}</span>
+          {% endif %}
+        </div>
+        <div style="font-size:12.5px;color:var(--fs-text-3);flex:1">{{ u.department }} · {{ u.email }}</div>
+        {% if u.uid != current_user.uid %}
+        <button type="button" class="fs-btn sm" data-start-dm="{{ u.uid }}" style="border-color:transparent;color:var(--fs-blue);background:transparent">发消息</button>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
   </div>
 </section>
 {% endblock %}

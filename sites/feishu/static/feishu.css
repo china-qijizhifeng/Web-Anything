@@ -1,10 +1,10 @@
 /* Feishu (飞书) Universe Design CSS — Calibrated to real feishu.cn Web captures (Light & Dark Mode) */
 
 :root {
-  --fs-rail-bg: #3e475e;
-  --fs-rail-bg-hover: rgba(255, 255, 255, 0.1);
-  --fs-rail-bg-active: rgba(255, 255, 255, 0.2);
-  --fs-rail-text: #d6dce8;
+  --fs-rail-bg: #384254;
+  --fs-rail-bg-hover: rgba(255, 255, 255, 0.09);
+  --fs-rail-bg-active: rgba(255, 255, 255, 0.14);
+  --fs-rail-text: #d1d8e6;
   --fs-rail-text-active: #ffffff;
   --fs-bg: #ffffff;
   --fs-sub-bg: #f5f6f7;
@@ -150,10 +150,12 @@ button, input, textarea, select { font-family: inherit; }
 .fs-btn.sm { height: 28px; padding: 0 10px; font-size: 12px; }
 
 .fs-tag {
-  display: inline-flex; align-items: center; font-size: 11px; padding: 1px 6px;
-  border-radius: 4px; background: var(--fs-blue-soft); color: var(--fs-blue); font-weight: 500;
+  display: inline-flex; align-items: center; font-size: 11px; padding: 1px 5px;
+  border-radius: 4px; background: #e8f1ff; color: #3370ff; font-weight: 500;
+  white-space: nowrap; flex-shrink: 0; line-height: 16px;
 }
-.fs-tag.orange { background: rgba(255, 136, 0, 0.14); color: #d96b00; }
+.fs-tag.orange { background: #fff3dc; color: #d97706; }
+.fs-tag.ext { background: #e8f1ff; color: #3370ff; }
 .fs-tag.green { background: rgba(52, 199, 36, 0.14); color: #208816; }
 .fs-tag.red { background: rgba(245, 74, 69, 0.14); color: #d93025; }
 .fs-tag.purple { background: rgba(122, 90, 248, 0.14); color: #6747e0; }
@@ -220,37 +222,37 @@ button, input, textarea, select { font-family: inherit; }
 .im-msg-meta strong { color: var(--fs-text-2); font-weight: 500; }
 .im-surface-chip { font-size: 10px; padding: 0 5px; border-radius: 4px; background: var(--fs-sub-bg); color: var(--fs-text-3); border: 1px solid var(--fs-border-soft); }
 .im-bubble {
-  display: inline-block; padding: 9px 13px; border-radius: 8px;
-  background: var(--fs-sub-bg); color: var(--fs-text-1); font-size: 14px; line-height: 1.55;
-  max-width: 620px; word-break: break-word;
+  display: inline-block; padding: 8px 12px; border-radius: 8px;
+  background: #eff0f1; color: var(--fs-text-1); font-size: 13.5px; line-height: 1.5;
+  max-width: 560px; word-break: break-word;
 }
-.im-msg-row.mine .im-bubble { background: var(--fs-blue-soft); }
+.im-msg-row.mine .im-bubble { background: #e1eaff; }
 
-/* Rich Interactive Feishu Cards inside Chat (Doc Card / Approval Card) */
+/* Authentic Feishu Universe Design Chat Cards (Subtle light surface + hairline border) */
 .im-card {
-  width: 380px; max-width: 100%; border-radius: 10px; overflow: hidden;
-  border: 1px solid var(--fs-border); background: var(--fs-card-bg); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  width: 360px; max-width: 100%; border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--fs-border); background: var(--fs-card-bg); box-shadow: 0 1px 4px rgba(31, 35, 41, 0.04);
 }
 .im-card-head {
-  padding: 10px 14px; font-size: 13px; font-weight: 600; color: #fff;
-  background: linear-gradient(90deg, #3370ff, #5083fb);
-  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; font-size: 13.5px; font-weight: 600; color: var(--fs-text-1);
+  background: #f5f7fb; border-bottom: 1px solid var(--fs-border-soft);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
-.im-card-head.approval { background: linear-gradient(90deg, #f27b1d, #ff9933); }
-.im-card-body { padding: 12px 14px; font-size: 13px; color: var(--fs-text-2); }
+.im-card-head.approval { background: #fff8ee; color: #b85d00; }
+.im-card-body { padding: 11px 14px; font-size: 12.5px; line-height: 1.5; color: var(--fs-text-2); }
 .im-card-foot {
   padding: 8px 14px; border-top: 1px solid var(--fs-border-soft);
   display: flex; align-items: center; gap: 8px; justify-content: flex-end;
 }
 
-.im-react-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+.im-react-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; align-items: center; }
 .im-react-pill {
-  border: 1px solid var(--fs-border); background: var(--fs-card-bg); color: var(--fs-text-2);
-  border-radius: 99px; padding: 2px 8px; font-size: 12px; cursor: pointer;
+  border: 1px solid var(--fs-border-soft); background: #f5f6f7; color: var(--fs-text-2);
+  border-radius: 99px; padding: 1px 8px; font-size: 11.5px; cursor: pointer;
 }
 .im-react-pill:hover { border-color: var(--fs-blue); color: var(--fs-blue); background: var(--fs-selected); }
-.im-react-add { opacity: 0.55; }
-.im-msg-row:hover .im-react-add { opacity: 1; }
+.im-react-add { opacity: 0; transition: opacity 0.12s; }
+.im-msg-row:hover .im-react-add { opacity: 0.85; }
 
 .im-composer-wrap {
   padding: 10px 20px 14px; border-top: 1px solid var(--fs-border); background: var(--fs-bg); flex-shrink: 0;

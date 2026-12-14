@@ -2,55 +2,55 @@
 {% import "_icons.html" as ic %}
 {% block title %}工作台 - 飞书{% endblock %}
 {% block content %}
-<div style="flex:1;min-width:0;overflow-y:auto;background:var(--fs-sub-bg)">
-  <div style="background:var(--fs-card-bg);border-bottom:1px solid var(--fs-border-soft);padding:12px 32px">
-    <div class="wp-topbar" style="max-width:1200px;margin:0 auto">
-      <button type="button" class="fs-btn" data-open-modal="cmdk-modal" style="width:340px;justify-content:flex-start;color:var(--fs-text-3);border-radius:18px;padding:0 14px">
-        {{ ic.search(14) }} <span>搜索</span> <span style="margin-left:auto;font-size:11px;opacity:.7">(⌘+K)</span>
+<div style="flex:1;min-width:0;overflow-y:auto;background:#f5f6f7">
+  <div style="background:#fff;border-bottom:1px solid var(--fs-border-soft);padding:12px 28px">
+    <div class="wp-topbar" style="max-width:1280px;margin:0 auto">
+      <button type="button" class="fs-btn" data-open-modal="cmdk-modal" style="width:360px;height:34px;justify-content:flex-start;color:var(--fs-text-3);border-radius:18px;padding:0 14px;border-color:#dee0e3">
+        {{ ic.search(14) }} <span>搜索</span> <span style="margin-left:auto;font-size:11.5px;opacity:.7">(⌘+K)</span>
       </button>
-      <div class="wp-top-actions">
-        <a class="wp-top-link" href="/workplace?cat=全部">{{ ic.grid_ico(14) }} <span>获取应用</span></a>
-        <button type="button" class="wp-top-link" data-open-modal="quick-create-modal">{{ ic.plus(14) }} <span>创建应用</span></button>
-        <a class="wp-top-link" href="/contacts">{{ ic.contacts(14) }} <span>设置</span></a>
+      <div class="wp-top-actions" style="gap:20px">
+        <a class="wp-top-link" href="/workplace?cat=%E5%85%A8%E9%83%A8&from=store">{{ ic.grid_ico(15) }} <span>获取应用</span></a>
+        <button type="button" class="wp-top-link" data-open-modal="quick-create-modal">{{ ic.plus(15) }} <span>创建应用</span></button>
+        <a class="wp-top-link" href="/contacts?tab=settings">{{ ic.contacts(15) }} <span>设置</span></a>
       </div>
     </div>
   </div>
-  <section class="task-main" style="max-width:1200px;margin:0 auto">
 
-  <!-- Favorite Apps 5-Column Grid + "+ 添加常用" card matching real Feishu Workplace -->
-  <div class="wp-grid" style="margin-bottom:30px">
-    {% for a in favorite_apps %}
-    <a class="wp-card" href="{{ a.href }}">
-      <span class="wp-ico" style="background:{{ a.color }}">{{ a.icon }}</span>
-      <div style="min-width:0">
-        <div style="font-weight:600;font-size:14px">{{ a.name }}</div>
-        <div style="font-size:11.5px;color:var(--fs-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.desc }}</div>
-      </div>
-    </a>
-    {% endfor %}
-    <button type="button" class="wp-add-card" data-open-modal="quick-create-modal">
-      <span class="wp-add-ico">+</span>
-      <span>添加常用</span>
-    </button>
-  </div>
+  <section style="max-width:1280px;margin:0 auto;padding:24px 28px 48px">
+    <!-- Top 5-Column Pinned Apps matching real feishu.cn/next/workplace (Vector Icon + Name only, clean white cards) -->
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:34px">
+      {% for a in favorite_apps[:12] %}
+      <a href="{{ a.href }}{{ '&' if '?' in a.href else '?' }}from=pin&idx={{ loop.index }}" style="display:flex;align-items:center;gap:12px;height:68px;padding:0 18px;background:#fff;border-radius:10px;border:1px solid rgba(31,35,41,.06);box-shadow:0 1px 4px rgba(31,35,41,.03);transition:box-shadow .15s,transform .15s" onmouseover="this.style.boxShadow='0 4px 14px rgba(31,35,41,.08)'" onmouseout="this.style.boxShadow='0 1px 4px rgba(31,35,41,.03)'">
+        {{ ic.wp_app_icon(a.name, a.color, 34) }}
+        <span style="font-size:14px;font-weight:500;color:var(--fs-text-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ a.name }}</span>
+      </a>
+      {% endfor %}
+      <button type="button" data-open-modal="quick-create-modal" style="display:flex;align-items:center;gap:12px;height:68px;padding:0 18px;background:#fff;border-radius:10px;border:1px solid rgba(31,35,41,.06);box-shadow:0 1px 4px rgba(31,35,41,.03);cursor:pointer;color:var(--fs-text-2);font-size:14px">
+        <span style="width:34px;height:34px;border-radius:50%;background:#f2f3f5;color:#8f959e;font-size:18px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">+</span>
+        <span>添加常用</span>
+      </button>
+    </div>
 
-  <h2 style="font-size:16px;margin:0 0 12px">全部应用</h2>
-  <div style="display:flex;gap:16px;margin-bottom:16px;font-size:13px;flex-wrap:wrap">
-    {% for c in categories %}
-    <a href="/workplace?cat={{ c | urlencode }}" style="color:{% if active_cat == c %}var(--fs-blue);font-weight:600;border-bottom:2px solid var(--fs-blue);padding-bottom:4px{% else %}var(--fs-text-2){% endif %}">{{ c }}</a>
-    {% endfor %}
-  </div>
-  <div class="wp-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
-    {% for a in apps %}
-    <a class="wp-card" href="{{ a.href }}">
-      <span class="wp-ico" style="background:{{ a.color }}">{{ a.icon }}</span>
-      <div style="min-width:0">
-        <div style="font-weight:600;font-size:14px">{{ a.name }}</div>
-        <div style="font-size:12px;color:var(--fs-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.desc }}</div>
-      </div>
-    </a>
-    {% endfor %}
-  </div>
+    <h2 style="font-size:16px;font-weight:600;color:var(--fs-text-1);margin:0 0 14px">全部应用</h2>
+    <!-- Slash-separated inline category bar matching real feishu.cn/next/workplace -->
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px 0;margin-bottom:20px;font-size:13.5px">
+      {% for c in categories %}
+      <a href="/workplace?cat={{ c | urlencode }}" style="padding:2px 0;color:{% if active_cat == c %}var(--fs-blue);font-weight:600;border-bottom:2px solid var(--fs-blue){% else %}var(--fs-text-2){% endif %}">{{ c }}</a>
+      {% if not loop.last %}<span style="color:#dee0e3;margin:0 14px">/</span>{% endif %}
+      {% endfor %}
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px">
+      {% for a in apps %}
+      <a href="{{ a.href }}{{ '&' if '?' in a.href else '?' }}from=all&idx={{ loop.index }}" style="display:flex;align-items:center;gap:12px;padding:16px 16px;background:#fff;border-radius:10px;border:1px solid rgba(31,35,41,.06);box-shadow:0 1px 4px rgba(31,35,41,.03);transition:box-shadow .15s" onmouseover="this.style.boxShadow='0 4px 14px rgba(31,35,41,.08)'" onmouseout="this.style.boxShadow='0 1px 4px rgba(31,35,41,.03)'">
+        {{ ic.wp_app_icon(a.name, a.color, 36) }}
+        <div style="min-width:0">
+          <div style="font-weight:500;font-size:14px;color:var(--fs-text-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ a.name }}</div>
+          <div style="font-size:12px;color:var(--fs-text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.desc }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
   </section>
 </div>
 {% endblock %}

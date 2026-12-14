@@ -154,3 +154,42 @@
   {% if avatar_url %}<img src="{{ avatar_url }}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">{% else %}{{ avatar_text }}{% endif %}
 </span>
 {% endmacro %}
+
+{% macro wp_app_icon(name='', color='#3370FF', size=32) %}
+{% set ico = (size * 0.56) | int %}
+<span style="width:{{ size }}px;height:{{ size }}px;border-radius:50%;background:{{ color }};color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0" aria-hidden="true">
+  {% if '多维表格' in name %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M9.5 9.5V20"/></svg>
+  {% elif '审批' in name %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.2 4.2 5.3-7.4 5.5 5.2"/></svg>
+  {% elif '云文档' in name %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 4h9l4 4v12H6V4z"/><path d="M9.5 12h6M9.5 16h4"/></svg>
+  {% elif '知识库' in name %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4.5 5.5A2.5 2.5 0 0 1 7 3h12.5v17H7a2.5 2.5 0 0 1-2.5-2.5v-12z"/><path d="M4.5 17.5A2.5 2.5 0 0 1 7 15h12.5"/></svg>
+  {% elif 'OKR' in name %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+  {% elif '任务' in name %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.3 2.3 4.8-4.8"/></svg>
+  {% elif '日历' in name %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3.5 9.5h17"/></svg>
+  {% elif '周报' in name %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 18V11M10.5 18V7M16 18V13M20 18H4"/></svg>
+  {% elif '妙记' in name %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+  {% elif '通讯录' in name %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="8.5" r="3"/><path d="M4.5 19c0-2.8 2.4-4.5 5.5-4.5s5.5 1.7 5.5 4.5M16.5 9.5a2.3 2.3 0 0 1 0 4.5"/></svg>
+  {% elif '会议' in name %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10l5-2.8v9.6L16 14v-4z"/></svg>
+  {% elif '邮箱' in name %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.2"/><path d="M4 7.5l8 5.5 8-5.5"/></svg>
+  {% elif '算力' in name %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5L4.5 14h6.8L10.5 21.5 19.5 10h-6.8L13 2.5z"/></svg>
+  {% elif '服务台' in name %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></svg>
+  {% elif '入职' in name %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M6 10.5v5.5c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-5.5"/></svg>
+  {% else %}
+  <svg width="{{ ico }}" height="{{ ico }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 8L4 12l4.5 4M15.5 8L20 12l-4.5 4M13.5 6l-3 12"/></svg>
+  {% endif %}
+</span>
+{% endmacro %}

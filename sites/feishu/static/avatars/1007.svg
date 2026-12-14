@@ -1,21 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
   <defs>
     <linearGradient id="g1007" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#EFEAFF"/>
-      <stop offset="100%" stop-color="#7A5AF8" stop-opacity="0.24"/>
+      <stop offset="0%" stop-color="#9775FA"/>
+      <stop offset="100%" stop-color="#7048E8"/>
     </linearGradient>
-    <clipPath id="c1007"><circle cx="36" cy="36" r="36"/></clipPath>
   </defs>
-  <g clip-path="url(#c1007)">
-    <rect width="72" height="72" fill="url(#g1007)"/>
-    <path d="M19 31c0-10 7-18 17-18s17 8 17 18v12c0 4-3 6-6 6H25c-3 0-6-2-6-6V31z" fill="#2D2A4A"/>
-    <path d="M12 72c2-15 12-22 24-22s22 7 24 22H12z" fill="#6D28D9"/>
-    <path d="M31 46h10v8c0 2.5-2.2 4.5-5 4.5S31 56.5 31 54v-8z" fill="#F9D6C1"/>
-    <circle cx="36" cy="34" r="13.5" fill="#F9D6C1"/>
-    <path d="M20 31c1-11 8-17 16-17s15 6 16 17c-4-5-9-7-16-7-7 0-12 2-16 7z" fill="#2D2A4A"/>
-    <circle cx="30.5" cy="34.5" r="1.6" fill="#232733"/>
-    <circle cx="41.5" cy="34.5" r="1.6" fill="#232733"/>
-    <path d="M32.5 40.5c1.8 1.6 5.2 1.6 7 0" fill="none" stroke="#B66B5A" stroke-width="1.6" stroke-linecap="round"/>
-    
-  </g>
+  <circle cx="40" cy="40" r="40" fill="url(#g1007)"/>
+  <text x="40" y="42" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="25" font-weight="600" letter-spacing="1">林溪</text>
 </svg>
