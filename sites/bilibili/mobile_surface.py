@@ -517,10 +517,131 @@ def mobile_mall():
         conn.close()
 
 
+def _build_mall_item_detail(item: dict[str, Any], pool: list[dict[str, Any]]) -> dict[str, Any]:
+    """Generate authentic 会员购 detail metadata (SKUs, store, shipping, reviews) matching real APK captures."""
+    cat = item.get("cat") or "goods"
+    base_price = float(item.get("price") or 49)
+    fmt_p = lambda v: int(v) if float(v).is_integer() else round(float(v), 2)
+    orig_price = fmt_p(max(base_price + 7, round(base_price * 1.18, 1)))
+    coupon_save = 5 if base_price >= 30 else (2 if base_price >= 10 else 0)
+    pay_price = fmt_p(max(1, round(base_price - coupon_save, 2)))
+
+    if cat == "figure":
+        skus = [
+            {"id": "std", "label": f"{item['title'][:14]} 标准正版", "price": fmt_p(base_price), "img": item["img"]},
+            {"id": "bonus", "label": "官方特典版（含限定亚克力挂件）", "price": fmt_p(base_price + 30), "img": item["img"]},
+            {"id": "box", "label": "豪华防尘展示盒套装", "price": fmt_p(base_price + 88), "img": item["img"]},
+        ]
+        ship_line = "包邮 · 预售批次按付款顺序发出" if "预售" in item["title"] else "包邮 · 48小时内发货"
+        guarantee_line = "支持7天无理由(拆封后不支持) · 正版防伪溯源"
+        spec_summary = "正版PVC/ABS · 约20CM"
+        store = {"name": "哔哩哔哩会员购自营店", "sales": "50万+", "rate": "99.84%", "views": "37万人浏览", "repeat": "3000+回头客", "favs": "6.9万人收藏"}
+        reviews = [
+            {"user": "橘猫三色", "avatar": "/static/avatars/125526.jpg", "text": "涂装和脸模都很还原，包装八角尖尖，自营发货很稳！", "time": "2天前"},
+            {"user": "秋叶原观测员", "avatar": "/static/avatars/16015678.jpg", "text": "实物比官图还精致，摆在桌搭里太好看了。", "time": "5天前"},
+        ]
+    elif cat == "blindbox":
+        skus = [
+            {"id": "single", "label": "单抽体验（随机款式）", "price": fmt_p(base_price), "img": item["img"]},
+            {"id": "six", "label": "欧气6连抽（隐藏概率UP）", "price": fmt_p(base_price * 6), "img": item["img"]},
+            {"id": "ten", "label": "十连赏必出高阶款", "price": fmt_p(base_price * 10), "img": item["img"]},
+        ]
+        ship_line = "满3件包邮 · 魔力赏实时开箱"
+        guarantee_line = "官方概率公示 · 支持盒柜一键发货"
+        spec_summary = "魔力赏盲盒 · 官方正品"
+        store = {"name": "bilibili魔力赏潮玩社", "sales": "20万+", "rate": "99.62%", "views": "28万人浏览", "repeat": "1800+回头客", "favs": "4.2万人收藏"}
+        reviews = [
+            {"user": "欧皇附体中", "avatar": "/static/avatars/1683678.jpg", "text": "随手两抽直接出了心愿款，顺丰隔天就到！", "time": "1天前"},
+            {"user": "次元开箱君", "avatar": "/static/avatars/210752.jpg", "text": "包装严实没有压盒，价格比线下划算。", "time": "4天前"},
+        ]
+    elif cat == "ticket":
+        skus = [
+            {"id": "normal", "label": "单日普通电子票（实名制）", "price": fmt_p(base_price), "img": item["img"]},
+            {"id": "vip", "label": "单日 VIP 优享票（含限定特典）", "price": fmt_p(base_price + 60), "img": item["img"]},
+            {"id": "twoday", "label": "双日通票 + 官方场贩徽章", "price": fmt_p(base_price * 2 - 10), "img": item["img"]},
+        ]
+        ship_line = "电子票 · 凭二维码扫码核验入场"
+        guarantee_line = "官方独家票务 · 演出开始前48小时可退"
+        spec_summary = "实名电子票 · 一人一证"
+        store = {"name": "哔哩哔哩会员购票务", "sales": "100万+", "rate": "99.91%", "views": "64万人浏览", "repeat": "9200+回头客", "favs": "11万人收藏"}
+        reviews = [
+            {"user": "漫展打卡人", "avatar": "/static/avatars/30502823.jpg", "text": "扫码入场超丝滑，场贩周边也很丰富，体验拉满！", "time": "3天前"},
+        ]
+    else:
+        skus = [
+            {"id": "std", "label": f"{item['title'][:14]} 标准款", "price": fmt_p(base_price), "img": item["img"]},
+            {"id": "gift", "label": "官方礼盒装（含限定明信片）", "price": fmt_p(base_price + 25), "img": item["img"]},
+            {"id": "set", "label": "全套收藏组合装", "price": fmt_p(base_price * 2), "img": item["img"]},
+        ]
+        ship_line = "包邮 · 5天内发货"
+        guarantee_line = "支持7天无理由(拆封后不支持)"
+        spec_summary = "官方正版授权 · 精工工艺"
+        store = {"name": "bilibiliGoods官方旗舰店", "sales": "12万+", "rate": "99.84%", "views": "37万人浏览", "repeat": "300+回头客", "favs": "6900+人收藏"}
+        reviews = [
+            {"user": "橘猫三色", "avatar": "/static/avatars/125526.jpg", "text": "还行，还不错，手感很舒服做工挺扎实！", "time": "2天前"},
+            {"user": "谷子收藏夹", "avatar": "/static/avatars/16015678.jpg", "text": "正版印刷很清晰，发货比预期还快。", "time": "6天前"},
+        ]
+
+    # Build a 5-photo carousel using this item + related items in same category/IP
+    related = [g for g in pool if g["id"] != item["id"] and (g.get("cat") == cat or (item.get("ip") and g.get("ip") == item.get("ip")))]
+    if len(related) < 6:
+        related += [g for g in pool if g["id"] != item["id"] and g not in related]
+    related = related[:8]
+    gallery = [item["img"]] + [g["img"] for g in related[:4]]
+
+    return {
+        "orig_price": orig_price,
+        "coupon_save": coupon_save,
+        "pay_price": pay_price,
+        "sold_count": 4 + (abs(hash(item["id"])) % 380),
+        "wish_count": 180 + (abs(hash(item["id"])) % 920),
+        "view_label": f"{12 + (abs(hash(item['id'])) % 120)}.{abs(hash(item['id'])) % 9}万+人看过",
+        "skus": skus,
+        "ship_line": ship_line,
+        "guarantee_line": guarantee_line,
+        "spec_summary": spec_summary,
+        "store": store,
+        "reviews": reviews,
+        "gallery": gallery,
+        "related": related[:6],
+    }
+
+
+@mobile_bp.route("/mall/item/<item_id>")
+def mobile_mall_item(item_id: str):
+    """Native Android 会员购 商品详情页 + 确认订单/规格弹窗 (calibrated to 12/13/14_item_detail.png)."""
+    pool = load_mall_goods()
+    item = next((g for g in pool if g["id"] == item_id), None)
+    if not item:
+        abort(404)
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        uid = user["uid"] if user else None
+        order_cnt = 0
+        if uid is not None:
+            order_cnt = int(
+                conn.execute("SELECT COUNT(*) FROM wallet_transactions WHERE uid = ? AND kind = 'mall'", (uid,)).fetchone()[0]
+            )
+        detail = _build_mall_item_detail(item, pool)
+        ctx = _mobile_ctx(conn, user, bottom_tab="mall", top_tab="")
+        return render_template(
+            "mobile/mall_detail.html",
+            item=item,
+            detail=detail,
+            order_cnt=order_cnt,
+            **ctx,
+        )
+    finally:
+        conn.close()
+
+
 @mobile_bp.route("/api/mall/order", methods=["POST"])
 def mobile_mall_order():
     body = request.get_json(silent=True) or {}
     item_id = str(body.get("item_id") or "").strip()
+    sku_label = str(body.get("sku") or "").strip()[:24]
+    qty = max(1, min(99, int(body.get("qty") or 1)))
     goods_pool = load_mall_goods()
     item = next((g for g in goods_pool if g["id"] == item_id), None)
     if not item:
@@ -531,15 +652,22 @@ def mobile_mall_order():
         if not user:
             return jsonify({"ok": False, "error": "请先登录"}), 401
         now = int(time.time())
-        amt = max(1, int(round(float(item["price"]))))
+        raw_total = body.get("pay_amount")
+        try:
+            paid = float(raw_total) if raw_total is not None else float(item["price"]) * qty
+        except Exception:
+            paid = float(item["price"]) * qty
+        amt = max(1, int(round(paid)))
+        suffix = f" ({sku_label}×{qty})" if sku_label else (f" ×{qty}" if qty > 1 else "")
+        order_title = f"会员购 · {item['title'][:22]}{suffix}"
         conn.execute(
             "INSERT INTO wallet_transactions(uid, kind, amount, title, created_at) VALUES (?, 'mall', ?, ?, ?)",
-            (user["uid"], amt, f"会员购 · {item['title'][:26]}", now),
+            (user["uid"], amt, order_title, now),
         )
         record_sync_event(conn, "mobile", "mall_order", f"会员购下单 {item['title'][:16]}", user["uid"])
         conn.commit()
         cnt = int(conn.execute("SELECT COUNT(*) FROM wallet_transactions WHERE uid = ? AND kind = 'mall'", (user["uid"],)).fetchone()[0])
-        return jsonify({"ok": True, "order_cnt": cnt, "title": item["title"], "price": item["price"]})
+        return jsonify({"ok": True, "order_cnt": cnt, "title": item["title"], "price": round(paid, 2) if not float(paid).is_integer() else int(paid), "qty": qty, "sku": sku_label})
     finally:
         conn.close()
 

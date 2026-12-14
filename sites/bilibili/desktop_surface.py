@@ -924,8 +924,8 @@ def desktop_message():
             elif peer_kind == "sys":
                 active_peer = {"uid": 0, "uname": "系统通知"}
                 messages = [
-                    {"sender_uid": 0, "sender_name": "系统通知", "sender_avatar": "/static/avatars/user_main.jpg", "receiver_name": user["uname"], "created_at": int(time.time()) - 86400, "content": "你的年度大会员专属 4K 杜比视界与离线缓存权益已生效。"},
-                    {"sender_uid": 0, "sender_name": "系统通知", "sender_avatar": "/static/avatars/user_main.jpg", "receiver_name": user["uname"], "created_at": int(time.time()) - 3600, "content": "欢迎使用哔哩哔哩桌面客户端，当前账号安全状态良好。"},
+                    {"sender_uid": 0, "sender_name": "系统通知", "sender_avatar": "/static/avatars/user_alt.jpg", "receiver_name": user["uname"], "created_at": int(time.time()) - 86400, "content": "你的年度大会员专属 4K 杜比视界与离线缓存权益已生效。"},
+                    {"sender_uid": 0, "sender_name": "系统通知", "sender_avatar": "/static/avatars/user_alt.jpg", "receiver_name": user["uname"], "created_at": int(time.time()) - 3600, "content": "欢迎使用哔哩哔哩桌面客户端，当前账号安全状态良好。"},
                 ]
             elif peer_kind == "community":
                 active_peer = {"uid": -1, "uname": "社区中心"}

@@ -80,12 +80,7 @@
   <!-- 2-Column Real Bilibili 会员购 Merchandise Feed (clean studio photos + inline badges) -->
   <section class="m-mall-grid" aria-label="会员购商品列表">
     {% for g in goods %}
-    <button type="button" class="m-mall-card"
-            data-mall-item="{{ g.id }}"
-            data-mall-title="{{ g.title }}"
-            data-mall-price="{{ g.price }}"
-            data-mall-img="{{ g.img }}"
-            data-mall-tag="{{ g.tag }}">
+    <a class="m-mall-card" href="/m/mall/item/{{ g.id }}" data-mall-item="{{ g.id }}">
       <div class="m-mall-thumb">
         <img src="{{ g.img }}" alt="{{ g.title }}" {% if loop.index > 6 %}loading="lazy"{% endif %}>
       </div>
@@ -104,7 +99,7 @@
           <span class="m-mall-interest">{{ g.interest }}</span>
         </div>
       </div>
-    </button>
+    </a>
     {% else %}
     <div class="m-mall-empty">
       没有找到相关周边商品，试试切换分类吧～
@@ -112,20 +107,4 @@
     {% endfor %}
   </section>
 </main>
-
-<!-- Product Detail & Order Bottom Sheet (persists to shared wallet_transactions) -->
-<div class="m-sheet-bg" id="m-mall-sheet">
-  <div class="m-sheet">
-    <div style="display:flex;gap:12px;margin-bottom:14px">
-      <img id="m-ms-img" src="/static/captured/mall/30be84b62bbee4.jpg" alt="商品预览" style="width:84px;height:84px;border-radius:8px;object-fit:cover;background:#fff;flex-shrink:0">
-      <div style="flex:1;min-width:0">
-        <div id="m-ms-title" style="font-size:14px;font-weight:600;line-height:1.4;margin-bottom:6px;color:var(--m-text-1)"></div>
-        <div id="m-ms-tag" style="font-size:11.5px;color:var(--m-text-3);margin-bottom:6px"></div>
-        <div style="font-size:18px;font-weight:700;color:#ff4d7e">&yen;<span id="m-ms-price"></span></div>
-      </div>
-    </div>
-    <button type="button" id="m-ms-buy" style="width:100%;height:40px;border:0;border-radius:99px;background:#ff5487;color:#fff;font-size:14px;font-weight:600;cursor:pointer">立即下单预约</button>
-    <button type="button" class="m-act-sheet-cancel" data-close-sheet>取消</button>
-  </div>
-</div>
 {% endblock %}

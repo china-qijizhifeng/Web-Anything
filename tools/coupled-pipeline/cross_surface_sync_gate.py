@@ -130,10 +130,12 @@ def run_bilibili_sync_gate(base_url: str, report_path: str | None = None) -> dic
             "passed": mob_has_pc_dyn and web_has_pc_dyn,
         })
 
-        # 4. Mobile Mall order persists to shared wallet_transactions and appears in /m/mine?tab=orders
+        # 4. Mobile Mall detail -> SKU confirm order -> persists to shared wallet_transactions and appears in /m/mine?tab=orders
         page.set_viewport_size({"width": 390, "height": 844})
         page.goto(f"{base}/m/mall", wait_until="networkidle")
         page.locator("[data-mall-item]").first.click()
+        page.wait_for_load_state("networkidle")
+        page.locator("#m-detail-buy-btn").click()
         page.wait_for_timeout(200)
         page.locator("#m-ms-buy").click()
         page.wait_for_timeout(600)

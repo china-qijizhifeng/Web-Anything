@@ -95,7 +95,12 @@
 
   <section class="wm-grid">
     {% for g in goods %}
-    <button type="button" class="wm-card" data-web-mall-id="{{ g.id }}" data-web-mall-title="{{ g.title }}" data-web-mall-price="{{ g.price }}">
+    <button type="button" class="wm-card"
+            data-web-mall-id="{{ g.id }}"
+            data-web-mall-title="{{ g.title }}"
+            data-web-mall-price="{{ g.price }}"
+            data-web-mall-img="{{ g.img }}"
+            data-web-mall-tag="{{ g.tag }}">
       <div class="wm-thumb"><img src="{{ g.img }}" alt="{{ g.title }}" {% if loop.index > 10 %}loading="lazy"{% endif %}></div>
       <div class="wm-info">
         <div class="wm-title">
@@ -116,24 +121,73 @@
   </section>
 </main>
 
+<!-- Web 会员购 规格确认弹窗 -->
+<div id="wm-modal-bg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;border-radius:14px;width:460px;max-width:100%;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.22)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <strong style="font-size:16px;color:#18191c">确认订单 · 选择规格</strong>
+      <button type="button" id="wm-close" style="border:0;background:transparent;font-size:22px;color:#9499a0;cursor:pointer">&times;</button>
+    </div>
+    <div style="display:flex;gap:14px;margin-bottom:14px">
+      <img id="wm-m-img" src="/static/captured/mall/30be84b62bbee4.jpg" alt="商品预览" style="width:92px;height:92px;border-radius:10px;object-fit:cover;border:1px solid #f0f1f3">
+      <div style="flex:1;min-width:0">
+        <div id="wm-m-title" style="font-size:14px;font-weight:600;line-height:1.45;color:#18191c;margin-bottom:6px"></div>
+        <div id="wm-m-tag" style="font-size:12px;color:#9499a0;margin-bottom:8px"></div>
+        <div style="font-size:20px;font-weight:700;color:#ff4d7e">&yen;<span id="wm-m-price"></span></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <button type="button" class="wm-sku-btn active" data-delta="0" style="flex:1;padding:8px;border-radius:8px;border:1.5px solid #ff4d7e;background:#fff0f5;color:#ff4d7e;font-size:12.5px;font-weight:600;cursor:pointer">标准正版</button>
+      <button type="button" class="wm-sku-btn" data-delta="30" style="flex:1;padding:8px;border-radius:8px;border:1px solid #e3e5e7;background:#f6f7f8;color:#18191c;font-size:12.5px;cursor:pointer">官方特典版 +¥30</button>
+    </div>
+    <div id="wm-m-msg" style="font-size:12.5px;color:#00aeec;min-height:18px;margin-bottom:10px"></div>
+    <button type="button" id="wm-m-pay" style="width:100%;height:40px;border:0;border-radius:99px;background:linear-gradient(90deg,#ff477e,#ff6495);color:#fff;font-size:14.5px;font-weight:700;cursor:pointer">立即支付</button>
+  </div>
+</div>
+
 <script>
-document.querySelectorAll('[data-web-mall-id]').forEach((btn) => {
-  btn.addEventListener('click', async () => {
-    const id = btn.dataset.webMallId;
-    const title = btn.dataset.webMallTitle;
-    const price = btn.dataset.webMallPrice;
+(() => {
+  const bg = document.getElementById('wm-modal-bg');
+  const mImg = document.getElementById('wm-m-img');
+  const mTitle = document.getElementById('wm-m-title');
+  const mTag = document.getElementById('wm-m-tag');
+  const mPrice = document.getElementById('wm-m-price');
+  const mMsg = document.getElementById('wm-m-msg');
+  const skuBtns = Array.from(document.querySelectorAll('.wm-sku-btn'));
+  let cur = null, delta = 0, sku = '标准正版';
+
+  document.querySelectorAll('[data-web-mall-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      cur = { id: btn.dataset.webMallId, title: btn.dataset.webMallTitle, price: Number(btn.dataset.webMallPrice || 0) };
+      delta = 0; sku = '标准正版';
+      mImg.src = btn.dataset.webMallImg || '';
+      mTitle.textContent = cur.title;
+      mTag.textContent = btn.dataset.webMallTag || '';
+      mPrice.textContent = String(cur.price);
+      mMsg.textContent = '';
+      bg.style.display = 'flex';
+    });
+  });
+  skuBtns.forEach((b) => b.addEventListener('click', () => {
+    skuBtns.forEach((x) => { x.style.border = '1px solid #e3e5e7'; x.style.background = '#f6f7f8'; x.style.color = '#18191c'; });
+    b.style.border = '1.5px solid #ff4d7e'; b.style.background = '#fff0f5'; b.style.color = '#ff4d7e';
+    delta = Number(b.dataset.delta || 0);
+    sku = b.textContent.trim();
+    if (cur) mPrice.textContent = String(cur.price + delta);
+  }));
+  document.getElementById('wm-close')?.addEventListener('click', () => { bg.style.display = 'none'; });
+  bg?.addEventListener('click', (e) => { if (e.target === bg) bg.style.display = 'none'; });
+  document.getElementById('wm-m-pay')?.addEventListener('click', async () => {
+    if (!cur) return;
+    const total = cur.price + delta;
     const r = await fetch('/m/api/mall/order', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({item_id: id}),
+      body: JSON.stringify({item_id: cur.id, sku, qty: 1, pay_amount: total}),
     });
     const d = await r.json();
-    if (d.ok) {
-      alert(`已下单「${title}」(¥${price})，已同步至个人钱包与手机会员购订单！`);
-    } else {
-      alert(d.error || '请先登录后下单');
-    }
+    mMsg.textContent = d.ok ? `支付成功 ¥${d.price}！已同步至手机「我的-会员购订单」与钱包记录。` : (d.error || '请先登录后下单');
   });
-});
+})();
 </script>
 {% endblock %}

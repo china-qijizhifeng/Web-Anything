@@ -1,0 +1,411 @@
+{% extends "mobile/base.html" %}
+{% block header %}{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block content %}
+<div class="m-md-page" id="m-md-page"
+     data-item-id="{{ item.id }}"
+     data-item-title="{{ item.title }}"
+     data-coupon-save="{{ detail.coupon_save }}">
+
+  <!-- Floating Top Overlay Bar (calibrated to 12_item_detail_top.png) -->
+  <header class="m-md-topbar" id="m-md-topbar">
+    <a class="m-md-tbtn" href="/m/mall" aria-label="返回会员购">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </a>
+    <nav class="m-md-scroll-tabs" aria-label="商品导航">
+      <a href="#sec-goods" class="active">商品</a>
+      <a href="#sec-reviews">评论</a>
+      <a href="#sec-store">详情</a>
+      <a href="#sec-rec">推荐</a>
+    </nav>
+    <div class="m-md-tright">
+      <a class="m-md-tbtn" href="/m/mall?q={{ item.title[:4] }}" aria-label="搜索相似">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+      </a>
+      <a class="m-md-tbtn" href="/m/mine?tab=orders" aria-label="购物车与订单">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h11.2l2-8H6.2"/></svg>
+        <span class="m-dot-badge" id="m-md-cart-badge" {% if order_cnt <= 0 %}style="display:none"{% endif %}>{{ order_cnt }}</span>
+      </a>
+      <button type="button" class="m-md-tbtn" id="m-md-share-btn" aria-label="分享">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Square Image Carousel (1:1 to 12_item_detail_top.png) -->
+  <section class="m-md-hero" id="sec-goods">
+    <img id="m-md-hero-img" src="{{ item.img }}" alt="{{ item.title }}">
+    <div class="m-md-hero-pill">
+      <span id="m-md-hero-idx">1/{{ detail.gallery | length }}</span>
+      <button type="button" data-open-checkout>规格</button>
+      <a href="#sec-rec">推荐</a>
+    </div>
+  </section>
+
+  <!-- Soft-Pink Price Banner + Title Card (calibrated to 12_item_detail_top.png) -->
+  <section class="m-md-price-card">
+    <div class="m-md-price-head">
+      <div class="m-md-price-main">
+        <span class="m-md-price-lbl">{{ item.price_prefix or '新人价' }}</span>
+        <span class="m-md-price-val"><small>&yen;</small>{{ detail.pay_price }}</span>
+        <span class="m-md-price-unit">{{ item.price_unit or '起' }}</span>
+        {% if detail.coupon_save > 0 %}
+        <button type="button" class="m-md-coupon-pill" data-open-checkout>券省{{ detail.coupon_save }}元 &rsaquo;</button>
+        {% endif %}
+      </div>
+      <span class="m-md-sold">已售{{ detail.sold_count }}</span>
+    </div>
+    <div class="m-md-price-sub">
+      <span>原价&yen;{{ detail.orig_price }}起</span>
+      <span>|</span>
+      <span>粉丝限时满减</span>
+    </div>
+    <div class="m-md-promo-strip" data-open-checkout>
+      <span class="m-md-promo-chip">粉丝满6减5元</span>
+      <span class="m-md-promo-chip">满10减2</span>
+      {% if item.promo %}<span class="m-md-promo-chip">{{ item.promo }}</span>{% endif %}
+      <span class="m-md-chev">&rsaquo;</span>
+    </div>
+    <h1 class="m-md-title">
+      <span class="m-mall-pill pill-{{ item.badge_style or 'self' }}">{{ item.badge }}</span>{{ item.title }}
+    </h1>
+    <div class="m-md-social-row">
+      <span>{{ item.interest }}</span>
+      <span>{{ detail.view_label }}</span>
+      <span>{{ item.tag }}</span>
+    </div>
+  </section>
+
+  <!-- Logistics, Guarantee & SKU Selector Strip (calibrated to 12/13_item_detail.png) -->
+  <section class="m-md-card">
+    <div class="m-md-row">
+      <span class="m-md-rico">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="5" width="15" height="11" rx="1.5"/><path d="M16 9h4l3 3v4h-7V9z"/><circle cx="6" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg>
+      </span>
+      <span class="m-md-rtxt">{{ detail.ship_line }}</span>
+      <span class="m-md-chev">&rsaquo;</span>
+    </div>
+    <div class="m-md-row">
+      <span class="m-md-rico">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><polyline points="9 12 11 14 15 10"/></svg>
+      </span>
+      <span class="m-md-rtxt">{{ detail.guarantee_line }}</span>
+      <span class="m-md-chev">&rsaquo;</span>
+    </div>
+    <button type="button" class="m-md-row m-md-sku-row" data-open-checkout>
+      <span class="m-md-rico">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </span>
+      <span class="m-md-sku-thumbs">
+        {% for gimg in detail.gallery[:4] %}
+        <img src="{{ gimg }}" alt="">
+        {% endfor %}
+      </span>
+      <span class="m-md-sku-more">共{{ detail.skus | length }}款可选 &rsaquo;</span>
+    </button>
+    <div class="m-md-row">
+      <span class="m-md-rico">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+      </span>
+      <span class="m-md-rtxt">官方价 &yen;{{ detail.orig_price }} · {{ detail.spec_summary }}</span>
+      <span class="m-md-chev">&rsaquo;</span>
+    </div>
+  </section>
+
+  <!-- 晒图评论 Card (calibrated to 13_item_detail_mid.png) -->
+  <section class="m-md-card" id="sec-reviews">
+    <div class="m-md-sec-head">
+      <h2>晒图评论 ({{ detail.reviews | length }})</h2>
+      <span>全部 &rsaquo;</span>
+    </div>
+    {% for rv in detail.reviews %}
+    <div class="m-md-review">
+      <img class="m-md-rv-av" src="{{ rv.avatar }}" alt="{{ rv.user }}">
+      <div class="m-md-rv-body">
+        <div class="m-md-rv-top">
+          <span class="m-md-rv-name">{{ rv.user }}</span>
+          <span class="m-md-rv-stars">★★★★★</span>
+        </div>
+        <div class="m-md-rv-txt">{{ rv.text }}</div>
+      </div>
+      <img class="m-md-rv-pic" src="{{ item.img }}" alt="">
+    </div>
+    {% endfor %}
+  </section>
+
+  <!-- Store Card (calibrated to 13_item_detail_mid.png) -->
+  <section class="m-md-card" id="sec-store">
+    <div class="m-md-store-top">
+      <span class="m-md-store-logo">购</span>
+      <div class="m-md-store-meta">
+        <strong>{{ detail.store.name }}</strong>
+        <span>销量{{ detail.store.sales }} · 好评{{ detail.store.rate }}</span>
+      </div>
+      <a class="m-md-store-btn" href="/m/mall?cat={{ item.cat }}">进店逛逛</a>
+    </div>
+    <div class="m-md-store-pills">
+      <span>近期<strong>{{ detail.store.views }}</strong></span>
+      <span>近期<strong>{{ detail.store.repeat }}</strong></span>
+      <span>近期<strong>{{ detail.store.favs }}</strong></span>
+    </div>
+  </section>
+
+  <!-- Related Recommendations -->
+  <section class="m-md-rec-wrap" id="sec-rec">
+    <h2 class="m-md-rec-title">为你推荐</h2>
+    <div class="m-mall-grid">
+      {% for g in detail.related %}
+      <a class="m-mall-card" href="/m/mall/item/{{ g.id }}">
+        <div class="m-mall-thumb"><img src="{{ g.img }}" alt="{{ g.title }}" loading="lazy"></div>
+        <div class="m-mall-info">
+          <div class="m-mall-title">
+            <span class="m-mall-pill pill-{{ g.badge_style or 'self' }}">{{ g.badge }}</span>
+            <span>{{ g.title }}</span>
+          </div>
+          <div class="m-mall-price-row">
+            <span class="m-mall-price"><small>&yen;</small>{{ g.price }}{% if g.price_unit %}<small>{{ g.price_unit }}</small>{% endif %}</span>
+            <span class="m-mall-interest">{{ g.interest }}</span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Fixed Bottom Coupon Strip + Action Footer (1:1 to 12_item_detail_top.png) -->
+  <div class="m-md-footer-wrap">
+    <div class="m-md-ft-coupon" id="m-md-ft-coupon">
+      <span class="m-md-ft-cval">&yen;{{ detail.coupon_save or 2 }}</span>
+      <span class="m-md-ft-ctxt">新人优惠 <em>即将失效，现在下单立享优惠</em></span>
+      <button type="button" onclick="this.parentElement.remove()" aria-label="关闭">&times;</button>
+    </div>
+    <footer class="m-md-footer">
+      <a class="m-md-fico" href="/m/mall?cat={{ item.cat }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l2-5h14l2 5"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M9 20v-6h6v6"/></svg>
+        <span>店铺</span>
+      </a>
+      <button type="button" class="m-md-fico" id="m-md-cs-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 0 1 16 0"/><rect x="2" y="12" width="4" height="6" rx="1.5"/><rect x="18" y="12" width="4" height="6" rx="1.5"/><path d="M18 18a4 4 0 0 1-4 4h-2"/></svg>
+        <span>客服</span>
+      </button>
+      <button type="button" class="m-md-fico" id="m-md-wish-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>
+        <span id="m-md-wish-cnt">{{ detail.wish_count }}</span>
+      </button>
+      <div class="m-md-cta-split">
+        <button type="button" class="m-md-cta-cart" id="m-detail-cart-btn">加购物车</button>
+        <button type="button" class="m-md-cta-buy" id="m-detail-buy-btn" data-open-checkout>领券购买</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- 1:1 确认订单 + SKU 规格选择半屏弹窗 (calibrated to 14_item_sku_or_checkout.png) -->
+<div class="m-sheet-bg" id="m-checkout-sheet">
+  <div class="m-co-sheet">
+    <div class="m-co-head">
+      <strong>确认订单</strong>
+      <button type="button" class="m-co-close" data-close-checkout aria-label="关闭">&times;</button>
+    </div>
+
+    <!-- Shipping Address Bar -->
+    <button type="button" class="m-co-addr" id="m-co-addr-btn">
+      <span class="m-co-addr-plus">+</span>
+      <span id="m-co-addr-txt">添加收货地址</span>
+      <span class="m-md-chev">&rsaquo;</span>
+    </button>
+
+    <!-- Selected SKU Summary + Quantity Stepper -->
+    <div class="m-co-prod">
+      <img id="m-co-img" src="{{ item.img }}" alt="{{ item.title }}">
+      <div class="m-co-prod-info">
+        <div class="m-co-price-line">
+          <span class="m-co-orig">&yen;<span id="m-co-sku-price">{{ detail.skus[0].price }}</span></span>
+          <span class="m-co-pay-pill">实付 &yen;<strong id="m-co-pay-total">{{ detail.pay_price }}</strong></span>
+        </div>
+        <div class="m-co-stepper">
+          <button type="button" id="m-co-minus" aria-label="减少数量">&minus;</button>
+          <span id="m-co-qty">1</span>
+          <button type="button" id="m-co-plus" aria-label="增加数量">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="m-co-breakdown">
+      <span>明细</span>
+      <span id="m-co-breakdown-txt">{% if detail.coupon_save > 0 %}新人券立减 &yen;{{ detail.coupon_save }} · {% endif %}包邮</span>
+    </div>
+
+    <!-- SKU Variant Picker (1:1 to 14_item_sku_or_checkout.png) -->
+    <div class="m-co-sku-section">
+      <div class="m-co-sec-lbl">规格</div>
+      <div class="m-co-sku-list" id="m-co-sku-list">
+        {% for sku in detail.skus %}
+        <button type="button" class="m-co-sku-opt {% if loop.first %}active{% endif %}"
+                data-sku-label="{{ sku.label }}"
+                data-sku-price="{{ sku.price }}"
+                data-sku-img="{{ sku.img }}">
+          <img src="{{ sku.img }}" alt="">
+          <span class="m-co-sku-name">{{ sku.label }}</span>
+          <span class="m-co-sku-p">&yen;{{ sku.price }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Payment Method Row -->
+    <div class="m-co-pay-row">
+      <span class="m-co-pay-lbl">支付方式</span>
+      <span class="m-co-pay-badge" id="m-co-pay-icon">支</span>
+      <strong id="m-co-pay-name">支付宝</strong>
+      <button type="button" class="m-co-pay-switch" id="m-co-pay-switch">更换 &rsaquo;</button>
+    </div>
+
+    <button type="button" class="m-co-submit" id="m-ms-buy">立即支付</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const page = document.getElementById('m-md-page');
+  if (!page) return;
+  const itemId = page.dataset.itemId;
+  const couponSave = Number(page.dataset.couponSave || 0);
+  const sheet = document.getElementById('m-checkout-sheet');
+  const skuBtns = Array.from(document.querySelectorAll('.m-co-sku-opt'));
+  const skuPriceEl = document.getElementById('m-co-sku-price');
+  const payTotalEl = document.getElementById('m-co-pay-total');
+  const qtyEl = document.getElementById('m-co-qty');
+  const coImg = document.getElementById('m-co-img');
+  const cartBadge = document.getElementById('m-md-cart-badge');
+
+  let activeSku = skuBtns[0]?.dataset.skuLabel || '';
+  let unitPrice = Number(skuBtns[0]?.dataset.skuPrice || 0);
+  let qty = 1;
+  let payIdx = 0;
+  const payMethods = [
+    { icon: '支', color: '#1677ff', name: '支付宝' },
+    { icon: '微', color: '#07c160', name: '微信支付' },
+    { icon: 'B', color: '#ff5487', name: 'B币余额' },
+  ];
+
+  function fmt(v) {
+    const r = Math.round(v * 100) / 100;
+    return Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/0$/, '');
+  }
+  function recalc() {
+    const raw = unitPrice * qty;
+    const paid = Math.max(1, raw - couponSave);
+    skuPriceEl.textContent = fmt(raw);
+    payTotalEl.textContent = fmt(paid);
+    qtyEl.textContent = String(qty);
+  }
+  recalc();
+
+  function toast(msg) {
+    const t = document.getElementById('m-toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  document.querySelectorAll('[data-open-checkout]').forEach((el) => {
+    el.addEventListener('click', () => sheet.classList.add('open'));
+  });
+  sheet.addEventListener('click', (e) => {
+    if (e.target === sheet || e.target.closest('[data-close-checkout]')) sheet.classList.remove('open');
+  });
+
+  skuBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      skuBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeSku = btn.dataset.skuLabel || '';
+      unitPrice = Number(btn.dataset.skuPrice || 0);
+      if (btn.dataset.skuImg) coImg.src = btn.dataset.skuImg;
+      recalc();
+    });
+  });
+
+  document.getElementById('m-co-minus')?.addEventListener('click', () => {
+    if (qty > 1) { qty -= 1; recalc(); }
+  });
+  document.getElementById('m-co-plus')?.addEventListener('click', () => {
+    if (qty < 99) { qty += 1; recalc(); }
+  });
+
+  // Address toggle
+  const addrBtn = document.getElementById('m-co-addr-btn');
+  const addrTxt = document.getElementById('m-co-addr-txt');
+  const savedAddr = localStorage.getItem('bili_mall_addr');
+  if (savedAddr && addrTxt) addrTxt.textContent = savedAddr;
+  addrBtn?.addEventListener('click', () => {
+    const next = '上海市杨浦区政立路485号 · 青空旅人 138****0022';
+    localStorage.setItem('bili_mall_addr', next);
+    addrTxt.textContent = next;
+    toast('已设为默认收货地址');
+  });
+
+  // Payment method switcher
+  document.getElementById('m-co-pay-switch')?.addEventListener('click', () => {
+    payIdx = (payIdx + 1) % payMethods.length;
+    const pm = payMethods[payIdx];
+    const ico = document.getElementById('m-co-pay-icon');
+    ico.textContent = pm.icon;
+    ico.style.background = pm.color;
+    document.getElementById('m-co-pay-name').textContent = pm.name;
+  });
+
+  // Wishlist heart toggle
+  const wishBtn = document.getElementById('m-md-wish-btn');
+  const wishCnt = document.getElementById('m-md-wish-cnt');
+  wishBtn?.addEventListener('click', () => {
+    const active = wishBtn.classList.toggle('wished');
+    const cur = Number(wishCnt.textContent || 0);
+    wishCnt.textContent = String(active ? cur + 1 : Math.max(0, cur - 1));
+    toast(active ? '已加入想要清单' : '已取消想要');
+  });
+
+  document.getElementById('m-md-cs-btn')?.addEventListener('click', () => toast('会员购官方客服在线，工作日 9:00-22:00'));
+  document.getElementById('m-md-share-btn')?.addEventListener('click', () => toast('商品链接已复制'));
+
+  // Add to cart
+  document.getElementById('m-detail-cart-btn')?.addEventListener('click', () => {
+    const n = Number(cartBadge?.textContent || 0) + 1;
+    if (cartBadge) { cartBadge.textContent = String(n); cartBadge.style.display = 'flex'; }
+    toast('已加入购物车');
+  });
+
+  // Sticky topbar transitions on scroll
+  const topbar = document.getElementById('m-md-topbar');
+  window.addEventListener('scroll', () => {
+    topbar?.classList.toggle('scrolled', window.scrollY > 180);
+  }, { passive: true });
+
+  // Submit real order to shared SQLite wallet_transactions
+  document.getElementById('m-ms-buy')?.addEventListener('click', async () => {
+    const paid = Math.max(1, unitPrice * qty - couponSave);
+    const res = await fetch('/m/api/mall/order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        item_id: itemId,
+        sku: activeSku,
+        qty,
+        pay_amount: paid,
+        pay_method: payMethods[payIdx].name,
+      }),
+    });
+    const data = await res.json();
+    sheet.classList.remove('open');
+    if (data.ok) {
+      if (cartBadge) { cartBadge.textContent = String(data.order_cnt || 1); cartBadge.style.display = 'flex'; }
+      toast(`支付成功 ¥${data.price} · 可在「我的-会员购订单」查看`);
+    } else {
+      toast(data.error || '下单失败，请先登录');
+    }
+  });
+})();
+</script>
+{% endblock %}
