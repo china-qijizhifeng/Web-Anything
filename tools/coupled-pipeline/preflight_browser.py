@@ -278,6 +278,99 @@ def _select_diverse_subroutes(links: list[str], visited: set[str], limit: int) -
     return selected
 
 
+MOBILE_SURFACE_SEGMENTS = frozenset({"m", "mobile", "h5", "wap"})
+
+
+def _is_mobile_surface_route(path: str) -> bool:
+    seg = urlsplit(path or "").path.strip("/").split("/", 1)[0].lower()
+    return seg in MOBILE_SURFACE_SEGMENTS
+
+
+def _discover_surface_roots(app: Any) -> list[str]:
+    """Dynamically discover all UI surface roots (e.g. '/', '/m', '/desktop', '/app') from Flask url_map."""
+    static_rules: set[str] = set()
+    child_counts: dict[str, int] = {}
+    for r in app.url_map.iter_rules():
+        if "GET" not in (r.methods or set()):
+            continue
+        rule = r.rule
+        if rule.startswith(("/static/", "/assets/", "/api/", "/_")):
+            continue
+        if "<" not in rule:
+            static_rules.add(rule)
+        parts = [p for p in rule.strip("/").split("/") if p]
+        if len(parts) >= 2 and not parts[0].startswith("<"):
+            child_counts[parts[0]] = child_counts.get(parts[0], 0) + 1
+
+    roots: list[str] = []
+    if "/" in static_rules:
+        roots.append("/")
+    for seg in sorted(child_counts):
+        prefix = f"/{seg}"
+        if prefix in static_rules and child_counts[seg] >= 2 and prefix not in roots:
+            roots.append(prefix)
+    return roots
+
+
+def _match_flask_rule(app: Any, path: str) -> str | None:
+    """Resolve a concrete URL path to its registered Flask route rule template (or None)."""
+    clean_path = urlsplit(path or "").path or "/"
+    try:
+        adapter = app.url_map.bind("localhost")
+        endpoint, _vals = adapter.match(clean_path, method="GET")
+    except Exception:
+        return None
+    best: str | None = None
+    for r in app.url_map.iter_rules():
+        if r.endpoint == endpoint and "GET" in (r.methods or set()):
+            if best is None or ("<" in r.rule and "<" not in best):
+                best = r.rule
+    return best
+
+
+def _instantiate_parameterized_routes(
+    app: Any,
+    link_sources: list[tuple[str, str]],
+    visited: set[str],
+    *,
+    max_per_rule: int = 1,
+    max_total: int = 24,
+) -> tuple[list[str], dict[str, str]]:
+    """Domain-agnostic parameterized route instantiation via Werkzeug url_map matching.
+
+    Samples concrete URLs for every reachable `<param>` route template across all surfaces
+    (e.g. detail/entity/sub-pages) and records which parent route linked to each instance.
+    """
+    rule_hits: dict[str, int] = {}
+    instantiated: list[str] = []
+    route_parents: dict[str, str] = {}
+    seen_clean: set[str] = set(visited)
+
+    for src_route, raw_href in link_sources:
+        if len(instantiated) >= max_total:
+            break
+        clean_href = str(raw_href or "").split("#", 1)[0].strip()
+        if not clean_href.startswith("/") or clean_href in seen_clean:
+            continue
+        if clean_href.startswith(("/static/", "/assets/", "/api/", "/_", "/signout", "/logout")):
+            continue
+        if clean_href.endswith(("/delete", "/cancel", "/export")):
+            continue
+        rule = _match_flask_rule(app, clean_href)
+        if not rule or "<" not in rule:
+            continue
+        if rule.startswith(("/static/", "/assets/", "/api/", "/_")):
+            continue
+        if rule_hits.get(rule, 0) >= max_per_rule:
+            continue
+        rule_hits[rule] = rule_hits.get(rule, 0) + 1
+        seen_clean.add(clean_href)
+        instantiated.append(clean_href)
+        route_parents[clean_href] = src_route
+
+    return instantiated, route_parents
+
+
 def _parse_extra_viewports(raw: str) -> list[tuple[int, int]]:
     out: list[tuple[int, int]] = []
     for token in (raw or "").split(","):
@@ -1374,6 +1467,503 @@ def _probe_fake_panels_and_semantics(
     }
 
 
+def _probe_structural_destination_collapse(
+    page: Any,
+    base_url: str,
+    candidate_routes: list[str],
+    app: Any,
+    route_parents: dict[str, str],
+) -> dict[str, Any]:
+    """100% domain-agnostic structural destination-collapse audit (ZERO vertical/feature keywords).
+
+    Catches two universal stub-navigation anti-patterns across every site, surface, and language:
+    1) distinct_action_destination_collision: two sibling controls inside the same chrome bar
+       (header/topbar/toolbar/sticky-footer) carrying distinct non-empty accessible labels
+       (innerText / aria-label / title) that collapse onto the exact same non-root href.
+    2) detail_action_parent_fallback: on a parameterized detail page (`<param>` Flask rule)
+       whose parent listing rule is non-root P, a non-back link inside a sticky/fixed bottom
+       action bar pointing back to the parent listing rule P.
+    """
+    surface_roots = set(_discover_surface_roots(app)) | {"/"}
+    collisions: list[dict[str, Any]] = []
+    parent_fallbacks: list[dict[str, Any]] = []
+    routes_scanned = 0
+    orig_vp = page.viewport_size or {"width": 1440, "height": 1000}
+
+    def _norm_label(raw: str) -> str:
+        s = re.sub(r"[\d\s.,:+·|›>»→<‹←/()-]+", "", (raw or "").strip().lower())
+        return s
+
+    try:
+        for route in candidate_routes[:30]:
+            is_mob = _is_mobile_surface_route(route)
+            target_vp = {"width": 390, "height": 844} if is_mob else orig_vp
+            page.set_viewport_size(target_vp)
+            try:
+                page.goto(base_url + route, wait_until="domcontentloaded", timeout=10_000)
+                page.wait_for_timeout(120)
+            except Exception:
+                continue
+            routes_scanned += 1
+            route_rule = _match_flask_rule(app, route) or ""
+            is_detail_page = "<" in route_rule
+
+            links_info = page.evaluate(
+                r"""() => {
+                  const vw = window.innerWidth || 1440;
+                  const vh = window.innerHeight || 1000;
+                  const out = [];
+                  const chromeSel = 'header, footer, [class*="topbar"], [class*="toolbar"], [class*="action-bar"], [class*="bottom-bar"], [class*="footer"], [class*="header"]';
+                  const findFixedAncestor = (el) => {
+                    let cur = el;
+                    for (let i = 0; i < 6 && cur && cur !== document.body; i++) {
+                      const pos = getComputedStyle(cur).position;
+                      if (pos === 'fixed' || pos === 'sticky') return cur;
+                      cur = cur.parentElement;
+                    }
+                    return null;
+                  };
+                  document.querySelectorAll('a[href]').forEach((a) => {
+                    const href = (a.getAttribute('href') || '').trim();
+                    if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+                    const st = getComputedStyle(a);
+                    if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return;
+                    const r = a.getBoundingClientRect();
+                    if (r.width < 12 || r.height < 12) return;
+                    const rawTxt = (a.innerText || '').replace(/\s+/g, ' ').trim();
+                    const ariaLbl = (a.getAttribute('aria-label') || a.getAttribute('title') || '').replace(/\s+/g, ' ').trim();
+                    const meaningfulTxt = rawTxt.replace(/[\d\s.+]+/g, '');
+                    const label = (ariaLbl && meaningfulTxt.length <= 1) ? ariaLbl : (rawTxt || ariaLbl);
+                    const chromeAnc = a.closest(chromeSel);
+                    const fixedAnc = findFixedAncestor(a);
+                    const isFixed = Boolean(fixedAnc);
+                    const inChrome = Boolean(chromeAnc) || isFixed;
+                    const inStickyBottom = isFixed && r.top >= vh * 0.78 && r.height <= 90;
+                    const isTopLeftBack = /^(?:<|‹|←|返回|back)/i.test(label)
+                      || (r.top <= 80 && r.left <= 48 && r.width <= 72 && !ariaLbl && meaningfulTxt.length <= 1);
+                    const hasImg = Boolean(a.querySelector('img'));
+                    let groupKey = '';
+                    const container = chromeAnc || (fixedAnc && fixedAnc !== a ? fixedAnc : null);
+                    if (container) {
+                      groupKey = `${container.tagName.toLowerCase()}#${container.id || ''}.${String(container.className || '').split(/\s+/).slice(0, 2).join('.')}`;
+                    }
+                    out.push({
+                      href,
+                      label: label.slice(0, 40),
+                      in_chrome: inChrome,
+                      in_sticky_bottom: inStickyBottom,
+                      is_top_left_back: isTopLeftBack,
+                      has_img: hasImg,
+                      group_key: groupKey,
+                      w: Math.round(r.width),
+                      h: Math.round(r.height),
+                    });
+                  });
+                  return out;
+                }"""
+            )
+
+            # Check A: Distinct accessible labels inside the same chrome bar colliding onto identical non-root href
+            by_group_href: dict[tuple[str, str], list[dict[str, Any]]] = {}
+            for lk in links_info or []:
+                if not lk.get("in_chrome") or not lk.get("group_key"):
+                    continue
+                if lk.get("has_img") or lk.get("is_top_left_back") or lk.get("w", 0) > 180:
+                    continue
+                norm_lbl = _norm_label(lk.get("label", ""))
+                if len(norm_lbl) < 2 or len(norm_lbl) > 16:
+                    continue
+                clean_href = str(lk.get("href") or "").split("#", 1)[0].rstrip("/") or "/"
+                if clean_href in surface_roots or clean_href.startswith(("http://", "https://")):
+                    continue
+                by_group_href.setdefault((lk["group_key"], clean_href), []).append(
+                    {"label": lk["label"], "norm": norm_lbl}
+                )
+
+            for (gkey, dest_href), items in by_group_href.items():
+                unique_norms: list[dict[str, str]] = []
+                for it in items:
+                    if not any(
+                        it["norm"] == u["norm"] or it["norm"] in u["norm"] or u["norm"] in it["norm"]
+                        for u in unique_norms
+                    ):
+                        unique_norms.append(it)
+                if len(unique_norms) >= 2:
+                    collisions.append(
+                        {
+                            "route": route,
+                            "chrome_group": gkey,
+                            "shared_href": dest_href,
+                            "distinct_labels": [u["label"] for u in unique_norms[:5]],
+                        }
+                    )
+
+            # Check B: Parameterized detail page whose sticky bottom action link collapses back to parent listing rule
+            if is_detail_page:
+                parent_rules: set[str] = set()
+                par = route_parents.get(route)
+                if par:
+                    p_rule = _match_flask_rule(app, par)
+                    if p_rule and "<" not in p_rule and p_rule not in surface_roots:
+                        parent_rules.add(p_rule)
+                for lk in links_info or []:
+                    if lk.get("is_top_left_back"):
+                        b_rule = _match_flask_rule(app, lk.get("href", ""))
+                        if b_rule and "<" not in b_rule and b_rule not in surface_roots:
+                            parent_rules.add(b_rule)
+
+                if parent_rules:
+                    for lk in links_info or []:
+                        if not lk.get("in_sticky_bottom") or lk.get("is_top_left_back"):
+                            continue
+                        dest_href = str(lk.get("href") or "")
+                        dest_rule = _match_flask_rule(app, dest_href)
+                        if dest_rule and dest_rule in parent_rules:
+                            parent_fallbacks.append(
+                                {
+                                    "route": route,
+                                    "route_rule": route_rule,
+                                    "label": lk.get("label") or "<unlabeled>",
+                                    "href": dest_href,
+                                    "collapsed_parent_rule": dest_rule,
+                                }
+                            )
+    finally:
+        page.set_viewport_size(orig_vp)
+
+    has_fail = bool(collisions or parent_fallbacks)
+    return {
+        "status": "failed" if has_fail else ("passed" if routes_scanned > 0 else "not_applicable"),
+        "routes_scanned": routes_scanned,
+        "distinct_action_destination_collisions": collisions[:12],
+        "detail_action_parent_fallbacks": parent_fallbacks[:12],
+    }
+
+
+def _probe_universal_interaction_integrity(
+    page: Any,
+    base_url: str,
+    candidate_root: Path,
+    candidate_routes: list[str],
+    app: Any,
+    reset_route: str | None,
+    reset_method: str,
+    *,
+    max_routes: int = 8,
+    max_buttons_per_route: int = 4,
+) -> dict[str, Any]:
+    """100% domain-agnostic interaction integrity audit (ZERO vertical/feature keywords).
+
+    Probes interactive non-navigating buttons across parameterized detail routes and
+    multi-surface pages, enforcing three universal structural invariants:
+    1) api_write_http_errors: no mutating HTTP request (POST/PUT/PATCH/DELETE) may return >=500
+       (or 404 on an API path).
+    2) phantom_write_apis: any mutating HTTP request returning 2xx (excluding auth/reset) must
+       actually mutate the runtime SQLite DB (non-empty DB diff).
+    3) ephemeral_frontend_only_mutations: any non-modal, non-navigating button that mutates a
+       visible numeric badge/counter without persisting to SQLite OR localStorage — and then
+       reverts to its pre-click value on page.reload() — is flagged as a fake client-only mock.
+    """
+    baseline_snap = _snapshot_dbs(candidate_root)
+    if not baseline_snap:
+        return {
+            "status": "skipped",
+            "reason": "no runtime sqlite db discovered",
+            "probed_count": 0,
+            "api_write_http_errors": [],
+            "phantom_write_apis": [],
+            "ephemeral_frontend_only_mutations": [],
+            "probed": [],
+        }
+
+    # Prioritize parameterized detail routes across all surfaces first, then diverse static routes
+    detail_routes: list[str] = []
+    other_routes: list[str] = []
+    for r in candidate_routes:
+        rule = _match_flask_rule(app, r) or ""
+        if "<" in rule:
+            detail_routes.append(r)
+        else:
+            other_routes.append(r)
+    selected_routes = (detail_routes + other_routes)[:max_routes]
+
+    orig_vp = page.viewport_size or {"width": 1440, "height": 1000}
+    probed: list[dict[str, Any]] = []
+    api_write_http_errors: list[dict[str, Any]] = []
+    phantom_write_apis: list[dict[str, Any]] = []
+    ephemeral_mutations: list[dict[str, Any]] = []
+    mutated_any = False
+
+    def _capture_ui_counters() -> dict[str, Any]:
+        return page.evaluate(
+            r"""() => {
+              const badges = {};
+              const sel = '[class*="badge"], [id*="badge"], [data-cnt], [id*="cnt"], [class*="count"]';
+              document.querySelectorAll(sel).forEach((el, idx) => {
+                const st = getComputedStyle(el);
+                if (st.display === 'none' || st.visibility === 'hidden') return;
+                const txt = (el.innerText || el.textContent || '').trim();
+                const key = el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}.${String(el.className || '').split(/\s+/)[0] || ''}[${idx}]`;
+                badges[key] = txt.slice(0, 32);
+              });
+              const dialogSel = 'dialog[open], [role="dialog"], [class*="modal"].open, [class*="sheet"].open, [class*="drawer"].open, [class*="popup"].open, [class*="modal-bg"].open, [class*="sheet-bg"].open';
+              let openDialogs = 0;
+              document.querySelectorAll(dialogSel).forEach((d) => {
+                const st = getComputedStyle(d);
+                const r = d.getBoundingClientRect();
+                if (st.display !== 'none' && st.visibility !== 'hidden' && Number(st.opacity) > 0.05 && r.width >= 60 && r.height >= 40) {
+                  openDialogs += 1;
+                }
+              });
+              let lsSig = '';
+              try {
+                const pairs = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                  const k = localStorage.key(i);
+                  pairs.push([k, localStorage.getItem(k)]);
+                }
+                pairs.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+                lsSig = JSON.stringify(pairs);
+              } catch (e) {}
+              return { badges, open_dialogs: openDialogs, ls_sig: lsSig };
+            }"""
+        )
+
+    try:
+        for route in selected_routes:
+            is_mob = _is_mobile_surface_route(route)
+            target_vp = {"width": 390, "height": 844} if is_mob else orig_vp
+            page.set_viewport_size(target_vp)
+            try:
+                page.goto(base_url + route, wait_until="domcontentloaded", timeout=10_000)
+                try:
+                    page.wait_for_load_state("networkidle", timeout=1_200)
+                except Exception:
+                    pass
+                page.wait_for_timeout(120)
+            except Exception:
+                continue
+
+            btn_cands = page.evaluate(
+                r"""() => {
+                  const out = [];
+                  const nodes = document.querySelectorAll('button, [role="button"]');
+                  nodes.forEach((el, idx) => {
+                    const st = getComputedStyle(el);
+                    if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return;
+                    if (el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+                    if (el.closest('dialog, [role="dialog"], [class*="modal"], [class*="sheet"], [class*="drawer"], [class*="player-ctrl"], [class*="stage-controls"], nav[role="tablist"], [role="tablist"], form[role="search"]')) return;
+                    if (el.getAttribute('role') === 'tab' || el.hasAttribute('aria-selected') || el.hasAttribute('data-tab')) return;
+                    if (el.hasAttribute('data-close-sheet') || el.hasAttribute('data-close-modal') || el.hasAttribute('data-close-checkout')) return;
+                    if (el.type === 'submit' && el.closest('form')) return;
+                    const r = el.getBoundingClientRect();
+                    if (r.width < 18 || r.height < 16 || r.top < 0 || r.left < 0) return;
+                    const label = (el.innerText || el.getAttribute('aria-label') || el.getAttribute('title') || '').replace(/\s+/g, ' ').trim();
+                    if (!label || label.length > 32) return;
+                    if (/^[×xX+\-−]$/.test(label)) return;
+                    const inFixedBottom = (() => {
+                      let cur = el;
+                      for (let i = 0; i < 6 && cur && cur !== document.body; i++) {
+                        const pos = getComputedStyle(cur).position;
+                        if (pos === 'fixed' || pos === 'sticky') return r.top >= (window.innerHeight || 844) * 0.72;
+                        cur = cur.parentElement;
+                      }
+                      return false;
+                    })();
+                    out.push({
+                      index: idx,
+                      id: el.id || '',
+                      label,
+                      in_fixed_bottom: inFixedBottom,
+                      has_num: /\d/.test(label),
+                    });
+                  });
+                  // Prioritize sticky bottom action buttons and buttons with numeric counters first (purely structural)
+                  out.sort((a, b) => Number(b.in_fixed_bottom) - Number(a.in_fixed_bottom) || Number(b.has_num) - Number(a.has_num));
+                  return out.slice(0, 12);
+                }"""
+            )
+
+            probed_here = 0
+            for cand in btn_cands or []:
+                if probed_here >= max_buttons_per_route:
+                    break
+                label = str(cand.get("label") or "")
+                if SKIP_PROBE_ACTION_RE.search(label):
+                    continue
+                # Reload clean page before each button probe so previous clicks don't interfere
+                if probed_here > 0:
+                    try:
+                        page.goto(base_url + route, wait_until="domcontentloaded", timeout=10_000)
+                        page.wait_for_timeout(120)
+                    except Exception:
+                        break
+
+                write_responses: list[dict[str, Any]] = []
+
+                def _on_resp(resp: Any) -> None:
+                    req = resp.request
+                    method = (req.method or "GET").upper()
+                    parsed = urlsplit(resp.url)
+                    if not _is_loopback(parsed.hostname):
+                        return
+                    if method in ("POST", "PUT", "PATCH", "DELETE"):
+                        write_responses.append({"method": method, "path": parsed.path, "status": resp.status})
+
+                before_db = _snapshot_dbs(candidate_root)
+                before_ui = _capture_ui_counters()
+                url_before = page.url
+                loc = (
+                    page.locator(f"#{cand['id']}")
+                    if cand.get("id")
+                    else page.locator('button, [role="button"]').nth(int(cand["index"]))
+                )
+                try:
+                    btn_txt_before = (loc.inner_text(timeout=1_500) or loc.get_attribute("aria-label") or "").replace("\n", " ").strip()
+                except Exception:
+                    continue
+                # Guard against stale DOM indices if an earlier button on this route removed/reordered items
+                if (not cand.get("id")) and btn_txt_before != label:
+                    continue
+
+                page.on("response", _on_resp)
+                try:
+                    loc.scroll_into_view_if_needed(timeout=1_500)
+                    loc.click(timeout=2_500)
+                    page.wait_for_timeout(380)
+                    try:
+                        page.wait_for_load_state("networkidle", timeout=900)
+                    except Exception:
+                        pass
+                except Exception:
+                    continue
+                finally:
+                    try:
+                        page.remove_listener("response", _on_resp)
+                    except Exception:
+                        pass
+
+                probed_here += 1
+                after_db = _snapshot_dbs(candidate_root)
+                diff = _diff_db_snapshots(before_db, after_db)
+                after_ui = _capture_ui_counters()
+                url_after = page.url
+                try:
+                    btn_txt_after = (loc.inner_text(timeout=1_000) or "").strip() if url_after == url_before else ""
+                except Exception:
+                    btn_txt_after = ""
+
+                if diff["db_mutated"] or write_responses:
+                    mutated_any = True
+
+                # Filter out auth/reset/polling endpoints from write-API assertions
+                biz_writes = [
+                    w for w in write_responses
+                    if not re.search(r"/(?:_reset|reset|login|logout|signout|auth|sync/state)(?:/|$)", w["path"], re.I)
+                ]
+                err_writes = [
+                    w for w in biz_writes
+                    if w["status"] >= 500 or (w["status"] == 404 and "/api/" in w["path"])
+                ]
+                ok_writes = [w for w in biz_writes if 200 <= w["status"] < 300]
+
+                if err_writes:
+                    api_write_http_errors.append(
+                        {"route": route, "label": label, "responses": err_writes}
+                    )
+
+                if ok_writes and not diff["db_mutated"]:
+                    phantom_write_apis.append(
+                        {"route": route, "label": label, "responses": ok_writes}
+                    )
+
+                # Invariant 3: Ephemeral frontend-only numeric badge/counter mutation check
+                navigated = url_after != url_before
+                opened_dialog = after_ui["open_dialogs"] > before_ui["open_dialogs"]
+                ls_changed = after_ui["ls_sig"] != before_ui["ls_sig"]
+                badge_diffs = {
+                    k: (before_ui["badges"].get(k), v)
+                    for k, v in after_ui["badges"].items()
+                    if before_ui["badges"].get(k) != v and re.search(r"\d", str(v or ""))
+                }
+                before_nums = re.findall(r"\d+", btn_txt_before)
+                after_nums = re.findall(r"\d+", btn_txt_after)
+                btn_num_changed = bool(before_nums and after_nums and before_nums != after_nums)
+
+                ephemeral_hit = False
+                if (
+                    (not navigated)
+                    and (not opened_dialog)
+                    and (not diff["db_mutated"])
+                    and (not ls_changed)
+                    and (not err_writes)
+                    and (badge_diffs or btn_num_changed)
+                ):
+                    # Reload page and verify whether the numeric mutation vanished!
+                    try:
+                        page.reload(wait_until="domcontentloaded", timeout=10_000)
+                        page.wait_for_timeout(180)
+                        rel_ui = _capture_ui_counters()
+                        reverted_badges = [
+                            k for k, (b_val, a_val) in badge_diffs.items()
+                            if rel_ui["badges"].get(k) == b_val and rel_ui["badges"].get(k) != a_val
+                        ]
+                        reverted_btn_num = False
+                        if btn_num_changed:
+                            rel_loc = (
+                                page.locator(f"#{cand['id']}")
+                                if cand.get("id")
+                                else page.locator('button, [role="button"]').nth(int(cand["index"]))
+                            )
+                            rel_txt = (rel_loc.inner_text(timeout=1_500) or "").strip()
+                            reverted_btn_num = re.findall(r"\d+", rel_txt) == before_nums
+                        if reverted_badges or reverted_btn_num:
+                            ephemeral_hit = True
+                            ephemeral_mutations.append(
+                                {
+                                    "route": route,
+                                    "label": label,
+                                    "reverted_badges": reverted_badges,
+                                    "reverted_btn_counter": reverted_btn_num,
+                                    "before_btn_text": btn_txt_before[:40],
+                                    "after_btn_text": btn_txt_after[:40],
+                                }
+                            )
+                    except Exception:
+                        pass
+
+                probed.append(
+                    {
+                        "route": route,
+                        "label": label,
+                        "write_responses": biz_writes,
+                        "db_mutated": diff["db_mutated"],
+                        "opened_dialog": opened_dialog,
+                        "ephemeral_frontend_only": ephemeral_hit,
+                    }
+                )
+            # Restore deterministic clean seed between routes so a checkout/delete on one route doesn't empty another
+            if mutated_any and reset_route:
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    app.test_client().open(reset_route, method=reset_method, follow_redirects=True)
+    finally:
+        page.set_viewport_size(orig_vp)
+
+    if mutated_any and reset_route:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            app.test_client().open(reset_route, method=reset_method, follow_redirects=True)
+
+    has_fail = bool(api_write_http_errors or phantom_write_apis or ephemeral_mutations)
+    return {
+        "status": "failed" if has_fail else ("passed" if probed else "not_applicable"),
+        "probed_count": len(probed),
+        "api_write_http_errors": api_write_http_errors[:10],
+        "phantom_write_apis": phantom_write_apis[:10],
+        "ephemeral_frontend_only_mutations": ephemeral_mutations[:10],
+        "probed": probed[:24],
+    }
+
+
 def _load_source_corpus(evidence_dir: Path | None) -> str:
     """Collect captured source text so legitimate domain terms on the source are never false-flagged."""
     if not evidence_dir or not evidence_dir.is_dir():
@@ -1667,6 +2257,53 @@ def _build_repair_candidates(report: dict[str, Any]) -> list[dict[str, Any]]:
             "Secondary feature entry must navigate to a destination view matching its domain semantics (with working back navigation)",
             f"Trigger {bad.get('label')!r} (bucket={bad.get('bucket')}) on {bad.get('route')} mismatched: {bad.get('observed')}",
         )
+    sca = il.get("structural_collapse_audit") or {}
+    if sca.get("distinct_action_destination_collisions"):
+        bad = sca["distinct_action_destination_collisions"][0]
+        add(
+            "distinct_action_destination_collision",
+            "critical",
+            bad.get("route", "/"),
+            "Distinctly labeled action links in the same chrome bar must target their own dedicated destinations instead of collapsing onto one shared fallback URL",
+            f"Chrome group {bad.get('chrome_group')!r} on {bad.get('route')}: controls {bad.get('distinct_labels')} all link to {bad.get('shared_href')!r}",
+        )
+    if sca.get("detail_action_parent_fallbacks"):
+        bad = sca["detail_action_parent_fallbacks"][0]
+        add(
+            "detail_action_parent_fallback",
+            "critical",
+            bad.get("route", "/"),
+            "Non-back action links in a parameterized detail page's sticky bottom bar must navigate to dedicated sub-entity pages rather than falling back to the parent listing route",
+            f"Sticky bottom link {bad.get('label')!r} ({bad.get('href')!r}) on detail route {bad.get('route')} collapsed back to parent rule {bad.get('collapsed_parent_rule')!r}",
+        )
+    ii = il.get("interaction_integrity") or {}
+    if ii.get("api_write_http_errors"):
+        bad = ii["api_write_http_errors"][0]
+        add(
+            "api_write_http_error",
+            "critical",
+            bad.get("route", "/"),
+            "Every mutating HTTP request triggered by UI actions must succeed without HTTP 5xx or missing /api 404",
+            f"Action {bad.get('label')!r} on {bad.get('route')} triggered failing write response(s): {bad.get('responses')}",
+        )
+    if ii.get("phantom_write_apis"):
+        bad = ii["phantom_write_apis"][0]
+        add(
+            "phantom_write_api",
+            "critical",
+            bad.get("route", "/"),
+            "Every 2xx POST/PUT/PATCH/DELETE write API triggered by a UI button must persist a real mutation in SQLite",
+            f"Action {bad.get('label')!r} on {bad.get('route')} returned 2xx ({bad.get('responses')}) with 0 SQLite changes",
+        )
+    if ii.get("ephemeral_frontend_only_mutations"):
+        bad = ii["ephemeral_frontend_only_mutations"][0]
+        add(
+            "ephemeral_frontend_only_mutation",
+            "critical",
+            bad.get("route", "/"),
+            "Interactive counters and badges mutated by UI buttons must persist across page reload via SQLite (or localStorage for client preferences)",
+            f"Action {bad.get('label')!r} on {bad.get('route')} mutated UI counter/badge ({bad.get('before_btn_text')!r} -> {bad.get('after_btn_text')!r}, badges={bad.get('reverted_badges')}) but reverted on reload",
+        )
     if il.get("stale_cache_headers"):
         bad = il["stale_cache_headers"][0]
         add(
@@ -1794,6 +2431,11 @@ def run_browser_preflight(
 
             def audit_one(path: str) -> dict[str, Any]:
                 current_route[0] = path
+                is_mob = _is_mobile_surface_route(path)
+                if is_mob:
+                    page.set_viewport_size({"width": 390, "height": 844})
+                else:
+                    page.set_viewport_size({"width": width, "height": height})
                 resp = page.goto(base_url + path, wait_until="domcontentloaded", timeout=15_000)
                 try:
                     page.wait_for_load_state("networkidle", timeout=1_500)
@@ -2022,7 +2664,7 @@ def run_browser_preflight(
                     empty_src_img_routes.append({"route": path, "count": int(metrics["empty_src_imgs"])})
                 if int(metrics.get("clipped_right_px") or 0) > 24:
                     hidden_overflow_clips.append({"route": path, "clipped_right_px": int(metrics["clipped_right_px"])})
-                for lk_u in (metrics.get("internal_links") or [])[:25]:
+                for lk_u in (metrics.get("internal_links") or [])[:60]:
                     all_discovered_links.append((path, lk_u))
                 for u_img in metrics.get("upscaled_imgs") or []:
                     entry = {"route": path, **u_img}
@@ -2076,6 +2718,7 @@ def run_browser_preflight(
             route_reports.append({k: v for k, v in home.items() if k != "internal_links"})
 
             visited = {"/", "/_reset", "/api/reset", "/reset", "/reset/", "/_health", "/favicon.ico", "/signout", "/logout"}
+            surface_roots = [r for r in _discover_surface_roots(app) if r not in visited]
             static_flask_gets = [
                 r.rule
                 for r in sorted(app.url_map.iter_rules(), key=lambda x: x.rule)
@@ -2092,13 +2735,49 @@ def run_browser_preflight(
                     if r not in visited
                 ]
             elif all_routes or max_subroutes <= 0:
-                merged_routes = list(dict.fromkeys(static_flask_gets + list(home["internal_links"])))
+                merged_routes = list(dict.fromkeys(surface_roots + static_flask_gets + list(home["internal_links"])))
                 to_visit = [r for r in merged_routes if r not in visited][:120]
             else:
-                to_visit = _select_diverse_subroutes(home["internal_links"] + static_flask_gets, visited, max_subroutes)
+                # Always seed discovered multi-surface roots (e.g. /m, /desktop) ahead of round-robin subroutes
+                seeded = [r for r in surface_roots if r not in visited]
+                visited.update(seeded)
+                extra_pool = _select_diverse_subroutes(
+                    home["internal_links"] + static_flask_gets,
+                    visited,
+                    max(0, max_subroutes - len(seeded)),
+                )
+                to_visit = seeded + extra_pool
+
             for sub in to_visit:
+                visited.add(sub)
                 sub_res = audit_one(sub)
                 route_reports.append({k: v for k, v in sub_res.items() if k != "internal_links"})
+
+            # Universal 2-hop parameterized detail-route instantiation across all discovered surfaces
+            # (only when not pinned to an explicit --routes shard)
+            route_parents: dict[str, str] = {}
+            if not target_routes:
+                param_budget = 24 if (all_routes or max_subroutes <= 0) else min(12, max(4, max_subroutes * 2))
+                for _hop in range(2):
+                    rem = max(0, param_budget - len(route_parents))
+                    if rem <= 0:
+                        break
+                    hop_routes, hop_parents = _instantiate_parameterized_routes(
+                        app,
+                        all_discovered_links,
+                        visited,
+                        max_per_rule=1,
+                        max_total=rem,
+                    )
+                    if not hop_routes:
+                        break
+                    for pr in hop_routes:
+                        visited.add(pr)
+                        route_parents[pr] = hop_parents[pr]
+                        p_res = audit_one(pr)
+                        route_reports.append({k: v for k, v in p_res.items() if k != "internal_links"})
+
+            page.set_viewport_size({"width": width, "height": height})
 
             # Multi-viewport compact responsive check (P1-5)
             if extra_viewports:
@@ -2154,6 +2833,36 @@ def run_browser_preflight(
                 mutation_probe = _probe_stateful_mutation(
                     page, base_url, candidate_root, ok_routes, app, reset_route, reset_method
                 )
+
+            # Universal Domain-Agnostic Structural Destination-Collapse Gate (ZERO vertical keywords)
+            structural_collapse_audit = (
+                _probe_structural_destination_collapse(
+                    page, base_url, ok_routes, app, route_parents
+                )
+                if probe_ctas
+                else {
+                    "status": "disabled",
+                    "routes_scanned": 0,
+                    "distinct_action_destination_collisions": [],
+                    "detail_action_parent_fallbacks": [],
+                }
+            )
+
+            # Universal Domain-Agnostic Interaction Integrity Gate (HTTP 5xx, phantom writes, reload-survival)
+            interaction_integrity = (
+                _probe_universal_interaction_integrity(
+                    page, base_url, candidate_root, ok_routes, app, reset_route, reset_method
+                )
+                if probe_mutations
+                else {
+                    "status": "disabled",
+                    "probed_count": 0,
+                    "api_write_http_errors": [],
+                    "phantom_write_apis": [],
+                    "ephemeral_frontend_only_mutations": [],
+                    "probed": [],
+                }
+            )
 
             context.close()
             browser.close()
@@ -2253,6 +2962,35 @@ def run_browser_preflight(
             failures.append(
                 f"semantic_destination_mismatches: {len(fake_panel_audit['semantic_destination_mismatches'])} semantic mismatch(es)"
             )
+        if structural_collapse_audit.get("distinct_action_destination_collisions"):
+            msg = (
+                f"distinct_action_destination_collisions: "
+                f"{len(structural_collapse_audit['distinct_action_destination_collisions'])} chrome destination collision(s)"
+            )
+            failures.append(msg)
+            critical_failures.append(msg)
+        if structural_collapse_audit.get("detail_action_parent_fallbacks"):
+            msg = (
+                f"detail_action_parent_fallbacks: "
+                f"{len(structural_collapse_audit['detail_action_parent_fallbacks'])} detail sticky-bar parent fallback(s)"
+            )
+            failures.append(msg)
+            critical_failures.append(msg)
+        if interaction_integrity.get("api_write_http_errors"):
+            msg = f"api_write_http_errors: {len(interaction_integrity['api_write_http_errors'])} write API HTTP error(s)"
+            failures.append(msg)
+            critical_failures.append(msg)
+        if interaction_integrity.get("phantom_write_apis"):
+            msg = f"phantom_write_apis: {len(interaction_integrity['phantom_write_apis'])} 2xx write API(s) with 0 DB mutations"
+            failures.append(msg)
+            critical_failures.append(msg)
+        if interaction_integrity.get("ephemeral_frontend_only_mutations"):
+            msg = (
+                f"ephemeral_frontend_only_mutations: "
+                f"{len(interaction_integrity['ephemeral_frontend_only_mutations'])} counter/badge mutation(s) lost on reload"
+            )
+            failures.append(msg)
+            critical_failures.append(msg)
         if capture_error_leaks:
             failures.append(f"capture_error_leaks: {len(capture_error_leaks)} route(s) with leftover timeout/network-error copy")
         if empty_src_img_routes:
@@ -2288,6 +3026,8 @@ def run_browser_preflight(
                     or broken_internal_links
                     or engine_closure.get("status") == "failed"
                     or fake_panel_audit.get("status") == "failed"
+                    or structural_collapse_audit.get("status") == "failed"
+                    or interaction_integrity.get("status") == "failed"
                 )
                 else ("warning" if stale_cache_headers else "passed")
             ),
@@ -2295,6 +3035,9 @@ def run_browser_preflight(
             "dead_ctas": cta_probe.get("dead_ctas") or [],
             "engine_closure": engine_closure,
             "fake_panel_audit": fake_panel_audit,
+            "structural_collapse_audit": structural_collapse_audit,
+            "interaction_integrity": interaction_integrity,
+            "parameterized_routes_sampled": sorted(route_parents.keys()),
             "capture_error_leaks": capture_error_leaks[:10],
             "empty_src_img_routes": empty_src_img_routes[:10],
             "hidden_overflow_clips": hidden_overflow_clips[:10],

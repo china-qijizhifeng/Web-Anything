@@ -188,7 +188,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 0 1 16 0"/><rect x="2" y="12" width="4" height="6" rx="1.5"/><rect x="18" y="12" width="4" height="6" rx="1.5"/><path d="M18 18a4 4 0 0 1-4 4h-2"/></svg>
         <span>客服</span>
       </button>
-      <button type="button" class="m-md-fico" id="m-md-wish-btn">
+      <button type="button" class="m-md-fico {% if is_wished %}wished{% endif %}" id="m-md-wish-btn">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>
         <span id="m-md-wish-cnt">{{ detail.wish_count }}</span>
       </button>
@@ -363,14 +363,23 @@
     document.getElementById('m-co-pay-name').textContent = pm.name;
   });
 
-  // Wishlist heart toggle
+  // Real Wishlist heart toggle backed by SQLite mall_wishlist
   const wishBtn = document.getElementById('m-md-wish-btn');
   const wishCnt = document.getElementById('m-md-wish-cnt');
-  wishBtn?.addEventListener('click', () => {
-    const active = wishBtn.classList.toggle('wished');
-    const cur = Number(wishCnt.textContent || 0);
-    wishCnt.textContent = String(active ? cur + 1 : Math.max(0, cur - 1));
-    toast(active ? '已加入想要清单' : '已取消想要');
+  wishBtn?.addEventListener('click', async () => {
+    const res = await fetch('/m/api/mall/wish', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ item_id: itemId }),
+    });
+    const d = await res.json();
+    if (d.ok) {
+      wishBtn.classList.toggle('wished', Boolean(d.wished));
+      if (wishCnt && d.wish_count !== undefined) wishCnt.textContent = String(d.wish_count);
+      toast(d.wished ? '已加入想要清单' : '已取消想要');
+    } else {
+      toast(d.error || '请先登录');
+    }
   });
 
   document.getElementById('m-md-cs-btn')?.addEventListener('click', () => toast('会员购官方客服在线，工作日 9:00-22:00'));

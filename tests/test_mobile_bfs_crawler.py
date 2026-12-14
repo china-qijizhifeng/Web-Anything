@@ -275,3 +275,51 @@ def test_phase0_unwinds_from_deep_subpage_to_root_tabs(tmp_path: Path, monkeypat
     assert graph["converged"] is True
     assert set(graph["tab_coverage"].keys()) == {"首页", "会员购"}
 
+
+def test_select_subpage_targets_unlocks_bottom_and_top_chrome_without_keywords():
+    """Domain-agnostic geometric chrome coverage: unlocks subpage bottom action bar & top-right
+    icons (even unlabeled XML nodes) on depth>=1 while suppressing root bottom tabs when present."""
+    hub = _load_hub()
+
+    # 1) Non-root detail subpage in a generic neutral app (ZERO Bilibili/e-commerce keywords!)
+    detail_controls = [
+        {"label": "", "rid": "nav_back", "bucket": "top_tab", "cx": 70, "cy": 140, "w": 80, "h": 80, "source": "uiautomator"},
+        {"label": "", "rid": "btn_tray", "bucket": "top_tab", "cx": 860, "cy": 140, "w": 80, "h": 80, "source": "uiautomator"},
+        {"label": "Info", "rid": "row_info", "bucket": "action", "cx": 420, "cy": 960, "w": 360, "h": 90, "source": "uiautomator"},
+        # Raw XML parser tags y >= 0.905*h as bottom_tab; on non-root subpages these are page-local actions!
+        {"label": "Studio", "rid": "b_left", "bucket": "bottom_tab", "cx": 90, "cy": 2290, "w": 120, "h": 110, "source": "uiautomator"},
+        {"label": "Shelf", "rid": "b_mid", "bucket": "bottom_tab", "cx": 540, "cy": 2290, "w": 220, "h": 110, "source": "uiautomator"},
+        {"label": "Open", "rid": "b_right", "bucket": "bottom_tab", "cx": 900, "cy": 2290, "w": 220, "h": 110, "source": "uiautomator"},
+    ]
+    picks = hub.select_subpage_targets(
+        detail_controls,
+        screen_w=1080,
+        screen_h=2400,
+        depth=1,
+        root_tab_labels={"Home", "Explore", "Account"},
+        max_targets=6,
+    )
+    picked_ids = [c["rid"] for c in picks]
+    # Top-left back arrow must NOT be clicked; top-right unlabeled icon AND all 3 bottom-bar slots MUST be picked!
+    assert "nav_back" not in picked_ids
+    assert "btn_tray" in picked_ids
+    assert {"b_left", "b_mid", "b_right"}.issubset(set(picked_ids))
+    assert "row_info" in picked_ids
+
+    # 2) Screen that STILL renders the root bottom-tab shell must suppress root bottom tabs
+    root_like_controls = [
+        {"label": "Home", "rid": "t_home", "bucket": "bottom_tab", "cx": 120, "cy": 2300, "w": 180, "h": 110, "source": "uiautomator"},
+        {"label": "Explore", "rid": "t_exp", "bucket": "bottom_tab", "cx": 540, "cy": 2300, "w": 180, "h": 110, "source": "uiautomator"},
+        {"label": "Account", "rid": "t_acc", "bucket": "bottom_tab", "cx": 960, "cy": 2300, "w": 180, "h": 110, "source": "uiautomator"},
+        {"label": "Filter", "rid": "act_f", "bucket": "action", "cx": 220, "cy": 420, "w": 140, "h": 70, "source": "uiautomator"},
+    ]
+    root_picks = hub.select_subpage_targets(
+        root_like_controls,
+        screen_w=1080,
+        screen_h=2400,
+        depth=1,
+        root_tab_labels={"Home", "Explore", "Account"},
+        max_targets=6,
+    )
+    assert [c["rid"] for c in root_picks] == ["act_f"]
+

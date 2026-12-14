@@ -138,6 +138,10 @@
     });
   });
   document.getElementById('m-cart-all-btn')?.addEventListener('click', async (e) => {
+    if (!document.querySelector('[data-cart-row]')) {
+      toast('购物车暂无商品');
+      return;
+    }
     const btn = e.currentTarget;
     await post('/m/api/mall/cart/toggle', { all: btn.dataset.nextAll === '1' });
     location.reload();
@@ -166,6 +170,10 @@
   });
 
   document.getElementById('m-cart-checkout-btn')?.addEventListener('click', async () => {
+    if (!document.querySelector('[data-cart-row] .m-cart-chk.checked')) {
+      toast('请先勾选要结算的商品');
+      return;
+    }
     const d = await post('/m/api/mall/cart/checkout');
     if (d.ok) {
       toast(`结算成功 ${d.count} 件（实付 ¥${d.total}）`);

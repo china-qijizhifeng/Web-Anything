@@ -576,6 +576,12 @@ def _ensure_mall_tables(conn: Any) -> None:
             created_at INTEGER NOT NULL,
             PRIMARY KEY (uid, shop_id)
         );
+        CREATE TABLE IF NOT EXISTS mall_wishlist (
+            uid INTEGER NOT NULL,
+            item_id TEXT NOT NULL,
+            created_at INTEGER NOT NULL,
+            PRIMARY KEY (uid, item_id)
+        );
         """
     )
 
@@ -734,6 +740,14 @@ def mobile_mall_item(item_id: str):
             )
         cart_cnt = _cart_count(conn, uid)
         detail = _build_mall_item_detail(item, pool)
+        is_wished = False
+        if uid is not None:
+            _ensure_mall_tables(conn)
+            is_wished = bool(
+                conn.execute("SELECT 1 FROM mall_wishlist WHERE uid = ? AND item_id = ?", (uid, item_id)).fetchone()
+            )
+            if is_wished:
+                detail["wish_count"] = int(detail["wish_count"]) + 1
         ctx = _mobile_ctx(conn, user, bottom_tab="mall", top_tab="")
         return render_template(
             "mobile/mall_detail.html",
@@ -741,8 +755,42 @@ def mobile_mall_item(item_id: str):
             detail=detail,
             order_cnt=order_cnt,
             cart_cnt=cart_cnt,
+            is_wished=is_wished,
             **ctx,
         )
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/mall/wish", methods=["POST"])
+def mobile_mall_wish():
+    body = request.get_json(silent=True) or {}
+    item_id = str(body.get("item_id") or "").strip()
+    pool = load_mall_goods()
+    item = next((g for g in pool if g["id"] == item_id), None)
+    if not item:
+        return jsonify({"ok": False, "error": "商品不存在"}), 404
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        _ensure_mall_tables(conn)
+        exists = conn.execute(
+            "SELECT 1 FROM mall_wishlist WHERE uid = ? AND item_id = ?", (user["uid"], item_id)
+        ).fetchone()
+        if exists:
+            conn.execute("DELETE FROM mall_wishlist WHERE uid = ? AND item_id = ?", (user["uid"], item_id))
+            wished = False
+        else:
+            conn.execute(
+                "INSERT INTO mall_wishlist(uid, item_id, created_at) VALUES (?, ?, ?)",
+                (user["uid"], item_id, int(time.time())),
+            )
+            wished = True
+        conn.commit()
+        base_wish = 180 + (abs(hash(item["id"])) % 920)
+        return jsonify({"ok": True, "wished": wished, "wish_count": base_wish + (1 if wished else 0)})
     finally:
         conn.close()
 

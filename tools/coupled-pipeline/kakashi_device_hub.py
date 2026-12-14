@@ -706,6 +706,128 @@ def parse_ocr_controls(
     return sh, list(dict.fromkeys(texts))[:16], controls
 
 
+def _has_root_tab_bar(
+    controls: list[dict[str, Any]],
+    root_tab_labels: set[str] | None,
+    screen_h: int,
+) -> bool:
+    """Detect whether a screen still renders the app's root bottom-tab navigation bar."""
+    h = max(1, int(screen_h))
+    bottom_native = [
+        c for c in controls
+        if c.get("source") == "uiautomator" and int(c.get("cy") or 0) >= int(h * 0.90)
+    ]
+    if len(bottom_native) < 2:
+        return False
+    if not root_tab_labels:
+        return len(bottom_native) >= 3
+    matched = sum(1 for c in bottom_native if (c.get("label") or "").strip() in root_tab_labels)
+    return matched >= 2
+
+
+def select_subpage_targets(
+    controls: list[dict[str, Any]],
+    *,
+    screen_w: int = 1080,
+    screen_h: int = 2400,
+    depth: int = 1,
+    root_tab_labels: set[str] | None = None,
+    max_targets: int = 6,
+) -> list[dict[str, Any]]:
+    """Domain-agnostic geometric target selector for non-root subpages.
+
+    Purely structural (zero app/feature keyword requirements):
+    - On screens WITHOUT the root bottom-tab shell, reclassifies bottom-bar controls
+      (cy >= 86% height) as `subpage_bottom_action` instead of discarding them as root tabs.
+    - Classifies top-right header controls (cy <= 14% height, cx >= 48% width, excluding
+      top-left back buttons) as `subpage_top_action` (including icon-only clickable nodes).
+    - Round-robins across structural zones (bottom action bar -> top-right actions ->
+      explicit CTAs/actions -> top tabs -> cards) with horizontal slot deduplication so
+      every distinct action slot on a detail page is systematically explored.
+    """
+    w = max(1, int(screen_w))
+    h = max(1, int(screen_h))
+    has_root_tabs = _has_root_tab_bar(controls, root_tab_labels, h)
+    root_lbls = root_tab_labels or set()
+
+    zone_order = (
+        "subpage_bottom_action",
+        "subpage_top_action",
+        "cta",
+        "top_tab",
+        "action",
+        "card",
+    )
+    buckets: dict[str, list[dict[str, Any]]] = {z: [] for z in zone_order}
+    seen_slots: set[tuple[str, int, int]] = set()
+
+    for raw in controls:
+        lbl = str(raw.get("label") or "").strip()
+        if not is_safe_control(lbl) or DISMISS_POPUP_RE.search(lbl):
+            continue
+        cx = int(raw.get("cx") or 0)
+        cy = int(raw.get("cy") or 0)
+        bw = int(raw.get("w") or 0)
+        bh = int(raw.get("h") or 0)
+        orig_bucket = str(raw.get("bucket") or "action")
+
+        # Skip top-left back arrow / close X on subpages (cx < 20% width, cy < 13% height)
+        if depth >= 1 and cy <= int(h * 0.13) and cx <= int(w * 0.20):
+            continue
+
+        # Never tap root navigation tabs while drilling a subpage
+        if has_root_tabs and orig_bucket == "bottom_tab":
+            continue
+        if has_root_tabs and cy >= int(h * 0.90) and lbl in root_lbls:
+            continue
+
+        # Structural zone assignment by screen chrome geometry
+        if depth >= 1 and (not has_root_tabs) and cy >= int(h * 0.86) and bh < int(h * 0.16):
+            zone = "subpage_bottom_action"
+        elif depth >= 1 and cy <= int(h * 0.14) and cx >= int(w * 0.48) and bw < int(w * 0.45):
+            zone = "subpage_top_action"
+        elif orig_bucket == "bottom_tab":
+            # Fallback if depth == 0
+            continue
+        elif orig_bucket in buckets:
+            zone = orig_bucket
+        else:
+            zone = "action"
+
+        # Deduplicate by structural zone + coarse spatial slot
+        x_slot = cx // max(1, int(w * 0.14))
+        y_slot = 0 if zone in ("subpage_bottom_action", "subpage_top_action") else (cy // max(1, int(h * 0.10)))
+        slot_key = (zone, x_slot, y_slot)
+        if slot_key in seen_slots:
+            continue
+        seen_slots.add(slot_key)
+        item = dict(raw)
+        item["zone"] = zone
+        buckets[zone].append(item)
+
+    # Sort horizontally inside chrome bars (left -> right) and top-down inside content
+    buckets["subpage_bottom_action"].sort(key=lambda c: c["cx"])
+    buckets["subpage_top_action"].sort(key=lambda c: c["cx"])
+    for z in ("cta", "top_tab", "action", "card"):
+        buckets[z].sort(key=lambda c: (c["cy"], c["cx"]))
+
+    # Allocate all distinct bottom-bar & top-right chrome slots first (round-robin), then mid-page zones
+    selected: list[dict[str, Any]] = []
+    # Phase 1: Interleave bottom action bar and top-right header icons so chrome is never starved
+    chrome_zones = ["subpage_bottom_action", "subpage_top_action"]
+    while len(selected) < max_targets and any(buckets[z] for z in chrome_zones):
+        for z in chrome_zones:
+            if buckets[z] and len(selected) < max_targets:
+                selected.append(buckets[z].pop(0))
+    # Phase 2: Round-robin remaining zones for mid-page controls / tabs / cards
+    rest_zones = ["cta", "top_tab", "action", "card"]
+    while len(selected) < max_targets and any(buckets[z] for z in rest_zones):
+        for z in rest_zones:
+            if buckets[z] and len(selected) < max_targets:
+                selected.append(buckets[z].pop(0))
+    return selected
+
+
 class KakashiCrawlManager:
     def __init__(self, adb: HeadlessAdbBridge, cdp: RawCDPClient, out_root: Path) -> None:
         self.adb = adb
@@ -1266,6 +1388,7 @@ class KakashiCrawlManager:
                 root_tabs.append(b)
             if not root_tabs:
                 root_tabs = [{"label": "首页", "cx": int(self.adb.width * 0.12), "cy": int(self.adb.height * 0.94), "bucket": "bottom_tab"}]
+            root_tab_labels = {str(t.get("label") or "").strip() for t in root_tabs if str(t.get("label") or "").strip()}
 
             tab_names_preview = [t["label"] or f"tab@{t['cx']}" for t in root_tabs]
             self._log(st, f"发现 {len(root_tabs)} 个底栏主 Tab: {tab_names_preview}")
@@ -1300,14 +1423,13 @@ class KakashiCrawlManager:
                         return
                     act = parent_obs["activity"]
                     # Prevent cross-tab drift: if a subpage click bounced back to the root bottom-tab shell, stop drilling here!
-                    if depth >= 2 and act == main_activity and sum(
-                        1 for c in parent_obs["controls"] if c["bucket"] == "bottom_tab" and c.get("source") == "uiautomator"
-                    ) >= 2:
+                    if depth >= 2 and act == main_activity and _has_root_tab_bar(parent_obs["controls"], root_tab_labels, self.adb.height):
                         return
                     if act != main_activity and activity_tpl_counts.get(act, 0) > max_templates_per_aux_act:
                         return
 
-                    # On depth-1 detail pages (native OR WebView/OCR), scroll once to capture mid-page sections (specs/reviews/store)
+                    # On depth-1 detail pages (native OR WebView/OCR), scroll once to capture mid-page sections,
+                    # keeping fixed top/bottom chrome from parent_obs + fresh mid-page controls from mid_obs.
                     if depth == 1 and budget_ok(tab_steps):
                         self.adb.swipe_norm(0.5, 0.72, 0.5, 0.28, duration_ms=420)
                         time.sleep(1.3)
@@ -1316,25 +1438,33 @@ class KakashiCrawlManager:
                         mid_obs = observe(f"scroll:{tab_name}:d1", parent_obs["tid"], tab_name, depth)
                         if mid_obs["source"] == "vision_ocr" and mid_obs["is_new"]:
                             tab_ocr_tpls += 1
-                        # Merge any newly visible CTA controls after scroll
-                        sub_candidates = list(parent_obs["controls"]) + list(mid_obs["controls"])
+                        fixed_chrome = [
+                            c for c in parent_obs["controls"]
+                            if int(c.get("cy") or 0) >= int(self.adb.height * 0.86)
+                            or int(c.get("cy") or 0) <= int(self.adb.height * 0.14)
+                        ]
+                        raw_pool = list(mid_obs["controls"]) + fixed_chrome
                     else:
-                        sub_candidates = list(parent_obs["controls"])
+                        raw_pool = list(parent_obs["controls"])
 
-                    # Pick up to 3 highest-value safe interactive controls on this subpage (CTA > top_tab > action)
-                    sub_prio = {"cta": 0, "top_tab": 1, "action": 2, "card": 3}
-                    sub_candidates = [
-                        c for c in sub_candidates
-                        if c["bucket"] != "bottom_tab" and is_safe_control(c["label"]) and not DISMISS_POPUP_RE.search(c["label"])
-                    ]
-                    sub_candidates.sort(key=lambda c: (sub_prio.get(c["bucket"], 9), -int(bool(DETAIL_CTA_RE.search(c["label"]))), c["cy"], c["cx"]))
+                    # Domain-agnostic structural zone selection (covers bottom action bar + top-right icons + mid-page controls)
+                    max_here = 6 if depth == 1 else 3
+                    sub_candidates = select_subpage_targets(
+                        raw_pool,
+                        screen_w=self.adb.width,
+                        screen_h=self.adb.height,
+                        depth=depth,
+                        root_tab_labels=root_tab_labels,
+                        max_targets=max_here,
+                    )
 
                     tried_here = 0
                     seen_sub_sig: set[str] = set()
                     for sc in sub_candidates:
-                        if tried_here >= 3 or not budget_ok(tab_steps):
+                        if tried_here >= max_here or not budget_ok(tab_steps):
                             break
-                        sig = f"{parent_obs['tid']}:{sc['bucket']}:{sc['label'] or sc['rid']}:{sc['cx']//70}"
+                        zone = sc.get("zone") or sc.get("bucket") or "action"
+                        sig = f"{parent_obs['tid']}:{zone}:{sc['label'] or sc['rid']}:{sc['cx']//70}"
                         if sig in tab_clicked or sig in seen_sub_sig:
                             continue
                         seen_sub_sig.add(sig)
@@ -1346,7 +1476,7 @@ class KakashiCrawlManager:
                         st["steps"] += 1
                         tab_steps += 1
                         ensure_in_app()
-                        child_obs = observe(f"tap:{sc['label'] or sc['rid']}", parent_obs["tid"], tab_name, depth + 1)
+                        child_obs = observe(f"tap:{sc['label'] or sc['rid'] or zone}", parent_obs["tid"], tab_name, depth + 1)
                         if child_obs["source"] == "vision_ocr" and child_obs["is_new"]:
                             tab_ocr_tpls += 1
 
