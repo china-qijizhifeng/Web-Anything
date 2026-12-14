@@ -225,6 +225,7 @@ def main() -> int:
     ap.add_argument("--only-video-manifest", action="store_true", help="Only fetch videos in --video-manifest")
     ap.add_argument("--require-both", action="store_true", help="Re-fetch videos missing either comments or early danmaku")
     ap.add_argument("--danmaku-only", action="store_true", help="Only fetch view + early-window XML danmaku (skip reply API)")
+    ap.add_argument("--polite-hot-comments", action="store_true", help="Single-threaded views-DESC hot comment fetch (1 call/video, 1.25s pacing, instant stop on HTTP 412)")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
@@ -290,6 +291,84 @@ def main() -> int:
         tmp = out_path.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         tmp.replace(out_path)
+
+    if args.polite_hot_comments:
+        # Polite single-threaded hot-comment pass sorted by views DESC with immediate HTTP 412 stop
+        hot_todo = [b for b in bvids if len((existing.get(b) or {}).get("comments") or []) < 4]
+        if args.limit > 0:
+            hot_todo = hot_todo[: args.limit]
+        print(f"Polite hot-comments mode: {len(hot_todo)} candidates (views DESC, 1.25s pacing, instant 412 stop)", flush=True)
+        for idx, b in enumerate(hot_todo, 1):
+            hdrs = {"User-Agent": UA, "Referer": f"https://www.bilibili.com/video/{b}"}
+            if cookie_str:
+                hdrs["Cookie"] = cookie_str
+            rec = existing.get(b) if isinstance(existing.get(b), dict) else {"bvid": b, "ok": True, "comments": [], "danmaku": []}
+            aid = int(rec.get("aid") or 0)
+            try:
+                if not aid:
+                    v_resp = http_get_json(f"https://api.bilibili.com/x/web-interface/view?bvid={b}", hdrs, timeout=8)
+                    if v_resp.get("code") in (-412, -799):
+                        print(f"STOP cleanly on view rate-limit ({v_resp.get('code')}) at #{idx} {b}", flush=True)
+                        break
+                    if v_resp.get("code") != 0 or not isinstance(v_resp.get("data"), dict):
+                        continue
+                    aid = int(v_resp["data"].get("aid") or 0)
+                    rec["aid"] = aid
+                    rec["cid"] = int(v_resp["data"].get("cid") or rec.get("cid") or 0)
+                    time.sleep(0.35)
+                if not aid:
+                    continue
+                r_resp = http_get_json(f"https://api.bilibili.com/x/v2/reply/main?type=1&oid={aid}&mode=3&ps=20", hdrs, timeout=10)
+                if r_resp.get("code") in (-412, -799):
+                    print(f"STOP cleanly on reply rate-limit ({r_resp.get('code')}) at #{idx} {b}", flush=True)
+                    break
+                if r_resp.get("code") == 0:
+                    data_obj = r_resp.get("data") or {}
+                    top_reps = (data_obj.get("top_replies") or []) + (data_obj.get("replies") or [])
+                    cmts, seen_m = [], set()
+                    for rep in top_reps:
+                        msg = clean_text((rep.get("content") or {}).get("message") or "")
+                        if not msg or msg in seen_m:
+                            continue
+                        seen_m.add(msg)
+                        mem = rep.get("member") or {}
+                        subs = [
+                            {
+                                "author": clean_text((s.get("member") or {}).get("uname") or "路过网友", 32) or "路过网友",
+                                "content": clean_text((s.get("content") or {}).get("message") or ""),
+                                "likes": int(s.get("like") or 0),
+                                "ctime": int(s.get("ctime") or 0),
+                            }
+                            for s in (rep.get("replies") or [])[:3]
+                            if (s.get("content") or {}).get("message")
+                        ]
+                        cmts.append({
+                            "author": clean_text(mem.get("uname") or "哔哩用户", 32) or "哔哩用户",
+                            "content": msg,
+                            "likes": int(rep.get("like") or 0),
+                            "ctime": int(rep.get("ctime") or 0),
+                            "replies": subs,
+                        })
+                    if cmts:
+                        rec["comments"] = cmts
+                        rec["ok"] = True
+                        existing[b] = rec
+                        fetched += 1
+                        with_comments += 1
+                if fetched % 10 == 0 and fetched > 0:
+                    _save()
+                time.sleep(1.25)
+            except urllib.error.HTTPError as he:
+                if he.code in (412, 429):
+                    print(f"STOP cleanly on HTTP {he.code} at #{idx} {b}", flush=True)
+                    break
+                errors += 1
+            except Exception:
+                errors += 1
+        _save()
+        final = json.loads(out_path.read_text(encoding="utf-8"))
+        print(f"DONE polite hot-comments: fetched={fetched}, total_with_comments={final['with_comments']}", flush=True)
+        return 0
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
         futs = {ex.submit(fetch_one_video, b, cookie_str, danmaku_only=args.danmaku_only): b for b in todo}
