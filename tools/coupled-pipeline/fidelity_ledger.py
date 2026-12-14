@@ -315,7 +315,8 @@ def build_fidelity_ledger(
             else None
         )
         is_qr_boundary = bool(cq["is_qr_boundary"] or (vis_entry and vis_entry.get("qr_boundary_upgraded")))
-        is_headless_degraded = bool((cq["is_headless_degraded"] or (vis_entry and vis_entry.get("headless_degraded"))) and not is_qr_boundary and not auth_wall)
+        is_risk_blocked = bool(cq.get("is_risk_blocked") or (vis_entry and vis_entry.get("risk_blocked")))
+        is_headless_degraded = bool((cq["is_headless_degraded"] or (vis_entry and vis_entry.get("headless_degraded"))) and not is_qr_boundary and not auth_wall and not is_risk_blocked)
         int_issues = list(interaction_issues_by_route.get(local_route) or [])
         ev_gaps = list(evidence_gap_routes.get(src_route) or []) + list(evidence_gap_routes.get(local_route) or [])
         loc_repairs = list(local_repair_routes.get(src_route) or []) + list(local_repair_routes.get(local_route) or [])
@@ -323,9 +324,23 @@ def build_fidelity_ledger(
         reasons: list[str] = []
         status = "verified_1to1"
 
-        if is_headless_degraded:
+        if is_risk_blocked:
+            status = "risk_blocked"
+            reasons.append("risk_control_or_captcha_capture")
+            if local_exists:
+                reasons.append("fabricated_over_blocked_evidence")
+            _enqueue_url(
+                src_url,
+                kind="risk_blocked_human_recapture",
+                route_family=normalize_route_family(src_route),
+                reason=cq["reason"] or "Source hit anti-bot/CAPTCHA/412 risk control; require human-visible verification & recapture, DO NOT fabricate.",
+                requires_headed=True,
+            )
+        elif is_headless_degraded:
             status = "headless_degraded"
             reasons.append("headless_degraded_capture")
+            if local_exists:
+                reasons.append("fabricated_over_blocked_evidence")
             _enqueue_url(
                 src_url,
                 kind="headless_degraded_visible_recapture",
@@ -490,15 +505,22 @@ def build_fidelity_ledger(
     counts: dict[str, int] = {
         "verified_1to1": 0,
         "upgraded_from_qr": 0,
+        "risk_blocked": 0,
         "headless_degraded": 0,
         "missing_evidence": 0,
         "missing_impl": 0,
         "visual_mismatch": 0,
         "interaction_broken": 0,
     }
+    do_not_fabricate_routes: list[str] = []
+    fabricated_over_blocked: list[str] = []
     for entry in route_entries:
         st = entry["status"]
         counts[st] = counts.get(st, 0) + 1
+        if st in ("risk_blocked", "headless_degraded"):
+            do_not_fabricate_routes.append(entry["source_route"])
+            if "fabricated_over_blocked_evidence" in (entry.get("reasons") or []):
+                fabricated_over_blocked.append(entry["local_route"] or entry["source_route"])
 
     total_entries = len(route_entries)
     good_entries = counts["verified_1to1"] + counts["upgraded_from_qr"]
@@ -521,7 +543,7 @@ def build_fidelity_ledger(
                 "routes": [],
             },
         )
-        if entry["status"] in ("missing_evidence", "headless_degraded"):
+        if entry["status"] in ("missing_evidence", "headless_degraded", "risk_blocked"):
             shard["needs_recapture"] = True
         else:
             shard["needs_local_repair"] = True
@@ -550,6 +572,7 @@ def build_fidelity_ledger(
     is_fully_1to1 = (
         total_entries > 0
         and counts["missing_evidence"] == 0
+        and counts["risk_blocked"] == 0
         and counts["headless_degraded"] == 0
         and counts["missing_impl"] == 0
         and counts["visual_mismatch"] == 0
@@ -570,6 +593,8 @@ def build_fidelity_ledger(
         "counts": counts,
         "ungrounded_candidate_routes_count": len(ungrounded_candidate_routes),
         "ungrounded_candidate_routes": ungrounded_candidate_routes[:40],
+        "do_not_fabricate_routes": sorted(set(do_not_fabricate_routes)),
+        "fabricated_over_blocked_routes": sorted(set(fabricated_over_blocked)),
         "recapture_url_count": len(recapture_requests),
         "visible_recapture_url_count": len(visible_recapture_requests),
         "recapture_action_path_count": len(action_path_requests),

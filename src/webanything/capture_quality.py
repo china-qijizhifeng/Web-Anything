@@ -32,6 +32,22 @@ GENERIC_QR_BOUNDARY_RE = re.compile(
     re.I,
 )
 
+# Site-agnostic multilingual regex matching anti-bot / CAPTCHA / WAF / rate-limit risk-control challenges
+GENERIC_RISK_CONTROL_RE = re.compile(
+    r"(人机验证|安全验证|滑块验证|滑动验证|拖动滑块|完成拼图|点选验证|行为验证|极验|geetest|"
+    r"访问过于频繁|请求被拦截|异常访问|风控拦截|请完成安全验证|验证您是真人|环境存在风险|"
+    r"verify\s+you\s+are\s+(?:a\s+)?human|are\s+you\s+(?:a\s+)?robot|human\s+verification|"
+    r"captcha|cloudflare\s+turnstile|attention\s+required!\s*\|\s*cloudflare|"
+    r"just\s+a\s+moment\.{3}|checking\s+your\s+browser|unusual\s+traffic\s+from|"
+    r"access\s+denied.*(?:security|blocked|firewall)|precondition\s+failed|too\s+many\s+requests)",
+    re.I,
+)
+
+GENERIC_RISK_URL_RE = re.compile(
+    r"(?:/captcha|/sec[_-]?verify|/risk[_-]?verify|/challenge|/waf|/antispider|geetest|turnstile|baxia|punish)",
+    re.I,
+)
+
 # Optional site-specific known PC QR-only boundary hints (extensible registry)
 SITE_QR_BOUNDARY_HINTS: dict[str, dict[str, tuple[Any, ...]]] = {
     "ctrip": {
@@ -45,7 +61,7 @@ SITE_QR_BOUNDARY_HINTS: dict[str, dict[str, tuple[Any, ...]]] = {
 }
 
 EXCLUDED_FROM_VISUAL_MEAN_STATUSES = frozenset(
-    {"upgraded_from_qr", "headless_degraded", "b2b_out_of_scope", "auth_required", "missing_route", "pending"}
+    {"upgraded_from_qr", "headless_degraded", "risk_blocked", "b2b_out_of_scope", "auth_required", "missing_route", "pending"}
 )
 
 _FOOTER_BOILERPLATE_ACTION_RE = re.compile(
@@ -97,9 +113,10 @@ def classify_source_snapshot_quality(
     """Classify a single source-site capture snapshot or DOM telemetry dict.
 
     Returns a dict with:
-      - `quality`: `"ok" | "auth_wall" | "qr_only_boundary" | "headless_degraded"`
+      - `quality`: `"ok" | "auth_wall" | "risk_blocked" | "qr_only_boundary" | "headless_degraded"`
       - `is_qr_boundary`: bool
       - `is_headless_degraded`: bool
+      - `is_risk_blocked`: bool
       - `is_auth_wall`: bool
       - `reason`: human-readable explanation
     """
@@ -111,15 +128,41 @@ def classify_source_snapshot_quality(
             "quality": "auth_wall",
             "is_qr_boundary": False,
             "is_headless_degraded": False,
+            "is_risk_blocked": False,
             "is_auth_wall": True,
             "reason": "Source page redirected to an authentication wall.",
         }
 
     text = _extract_snapshot_text(snap)
     title = str(snap.get("title") or "").strip()
+    http_status = int(snap.get("http_status") or snap.get("status") or 0)
     counts = snap.get("counts") if isinstance(snap.get("counts"), dict) else None
     has_qr_copy = bool(GENERIC_QR_BOUNDARY_RE.search(text)) or bool(GENERIC_QR_BOUNDARY_RE.search(title))
     known_qr = is_known_qr_boundary_url(src_url, site_id=site_id)
+
+    # 0) Explicit anti-bot / CAPTCHA / WAF / rate-limit risk-control page detection.
+    # NEVER classify a challenge/412/CAPTCHA page as "ok" and NEVER let the builder fabricate over it.
+    risk_match = GENERIC_RISK_CONTROL_RE.search(title) or (
+        GENERIC_RISK_CONTROL_RE.search(text) if len(text) < 2400 else None
+    )
+    risk_url = bool(GENERIC_RISK_URL_RE.search(src_url))
+    if (
+        snap.get("capture_quality") == "risk_blocked"
+        or snap.get("risk_blocked")
+        or http_status in (412, 429)
+        or (http_status == 403 and len(text) < 800)
+        or risk_url
+        or (risk_match is not None and not known_qr)
+    ):
+        matched_hint = risk_match.group(0) if risk_match else (f"HTTP {http_status}" if http_status in (403, 412, 429) else "challenge_url")
+        return {
+            "quality": "risk_blocked",
+            "is_qr_boundary": False,
+            "is_headless_degraded": False,
+            "is_risk_blocked": True,
+            "is_auth_wall": False,
+            "reason": f"Source page hit anti-bot/risk-control challenge ({matched_hint}); stop and recapture via user-visible browser without bypassing controls, and DO NOT fabricate a fake page.",
+        }
 
     # 1) Explicit or content/structural PC QR-only App boundary detection
     if snap.get("capture_quality") == "qr_only_boundary" or snap.get("page_archetype") == "qr_only_boundary":
@@ -127,6 +170,7 @@ def classify_source_snapshot_quality(
             "quality": "qr_only_boundary",
             "is_qr_boundary": True,
             "is_headless_degraded": False,
+            "is_risk_blocked": False,
             "is_auth_wall": False,
             "reason": "Source PC page is a QR-code App redirect boundary.",
         }
@@ -145,6 +189,7 @@ def classify_source_snapshot_quality(
                 "quality": "qr_only_boundary",
                 "is_qr_boundary": True,
                 "is_headless_degraded": False,
+                "is_risk_blocked": False,
                 "is_auth_wall": False,
                 "reason": "Source PC page is a QR-code redirect boundary to mobile App.",
             }
@@ -154,6 +199,7 @@ def classify_source_snapshot_quality(
                 "quality": "headless_degraded",
                 "is_qr_boundary": False,
                 "is_headless_degraded": True,
+                "is_risk_blocked": False,
                 "is_auth_wall": False,
                 "reason": "Headless browser received an empty or degraded shell; recapture with a visible headed browser.",
             }
@@ -173,6 +219,7 @@ def classify_source_snapshot_quality(
                 "quality": "qr_only_boundary",
                 "is_qr_boundary": True,
                 "is_headless_degraded": False,
+                "is_risk_blocked": False,
                 "is_auth_wall": False,
                 "reason": "Source PC page is a QR-code redirect boundary to mobile App.",
             }
@@ -183,6 +230,7 @@ def classify_source_snapshot_quality(
                     "quality": "headless_degraded",
                     "is_qr_boundary": False,
                     "is_headless_degraded": True,
+                    "is_risk_blocked": False,
                     "is_auth_wall": False,
                     "reason": "Source capture was flagged as headless-degraded; recapture with a visible headed browser.",
                 }
@@ -206,6 +254,7 @@ def classify_source_snapshot_quality(
                     "quality": "headless_degraded",
                     "is_qr_boundary": False,
                     "is_headless_degraded": True,
+                    "is_risk_blocked": False,
                     "is_auth_wall": False,
                     "reason": f"Headless source snapshot has near-zero substantive content (text_len={len(text)}, actions={action_count}, substantive={substantive_count}).",
                 }
@@ -214,6 +263,7 @@ def classify_source_snapshot_quality(
         "quality": "ok",
         "is_qr_boundary": False,
         "is_headless_degraded": False,
+        "is_risk_blocked": False,
         "is_auth_wall": False,
         "reason": "",
     }

@@ -483,6 +483,84 @@ def check_no_placeholder_metadata(db_path):
     return {**_report(findings, total), 'total_videos': total, 'metadata': counts}
 
 
+def check_no_synthetic_template_echo(
+    db_path,
+    *,
+    max_comment_repeat_entities: int = 8,
+    max_danmaku_repeat_entities: int = 15,
+    min_text_len: int = 8,
+    top_entity_limit: int = 24,
+):
+    """Detect silent synthetic fallback poisoning where identical canned comments/danmaku/reviews repeat across many distinct entities."""
+    findings = []
+    stats: dict[str, Any] = {}
+    checked = 0
+    candidate_tables = (
+        ("comments", ("content", "text", "body"), ("bvid", "video_id", "item_id", "post_id", "entity_id"), max_comment_repeat_entities),
+        ("reviews", ("content", "text", "body", "comment"), ("hotel_id", "item_id", "product_id", "entity_id"), max_comment_repeat_entities),
+        ("danmaku", ("text", "content"), ("bvid", "video_id", "room_id"), max_danmaku_repeat_entities),
+    )
+    try:
+        with sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True) as conn:
+            tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            for tbl, text_cols, fk_cols, threshold in candidate_tables:
+                if tbl not in tables:
+                    continue
+                cols = {r[1] for r in conn.execute(f"PRAGMA table_info({tbl})")}
+                tcol = next((c for c in text_cols if c in cols), None)
+                fcol = next((c for c in fk_cols if c in cols), None)
+                if not tcol or not fcol:
+                    continue
+                total_entities = conn.execute(f"SELECT COUNT(DISTINCT {fcol}) FROM {tbl}").fetchone()[0]
+                if total_entities < threshold:
+                    continue
+                checked += total_entities
+                echo_rows = conn.execute(
+                    f"""SELECT TRIM({tcol}) AS txt, COUNT(DISTINCT {fcol}) AS n
+                        FROM {tbl}
+                        WHERE LENGTH(TRIM(COALESCE({tcol}, ''))) >= ?
+                        GROUP BY TRIM({tcol})
+                        HAVING COUNT(DISTINCT {fcol}) >= ?
+                        ORDER BY n DESC
+                        LIMIT 20""",
+                    (min_text_len, threshold),
+                ).fetchall()
+                echo_texts = {r[0] for r in echo_rows}
+                top_echo_entities = 0
+                if "videos" in tables and fcol == "bvid" and echo_texts:
+                    top_bvs = [
+                        r[0]
+                        for r in conn.execute(
+                            "SELECT bvid FROM videos ORDER BY views DESC LIMIT ?",
+                            (top_entity_limit,),
+                        ).fetchall()
+                    ]
+                    for bv in top_bvs:
+                        rows = [r[0] for r in conn.execute(f"SELECT TRIM({tcol}) FROM {tbl} WHERE {fcol}=?", (bv,)).fetchall()]
+                        if rows and sum(1 for x in rows if x in echo_texts) >= max(1, len(rows) // 2):
+                            top_echo_entities += 1
+                stats[tbl] = {
+                    "entities": total_entities,
+                    "echo_phrase_count": len(echo_rows),
+                    "top_echo_entities": top_echo_entities,
+                    "top_echo_checked": top_entity_limit if ("videos" in tables and fcol == "bvid") else 0,
+                    "worst_repeats": [{"text": r[0][:60], "entity_count": r[1]} for r in echo_rows[:5]],
+                }
+                if echo_rows:
+                    findings.append({
+                        "code": "synthetic_template_echo",
+                        "table": tbl,
+                        "echo_phrase_count": len(echo_rows),
+                        "top_echo_entities": top_echo_entities,
+                        "sample": {"text": echo_rows[0][0][:60], "entity_count": echo_rows[0][1]},
+                    })
+    except (sqlite3.Error, OSError, TypeError) as exc:
+        findings.append({"code": "synthetic_echo_check_error", "detail": str(exc)})
+    if not stats and not findings:
+        return _report([], 0, skipped="no multi-entity engagement tables")
+    return {**_report(findings, checked), "tables": stats}
+
+
 META_LEAK_PATTERNS = (
     re.compile(r"本地演示账号|本地公益体验|本地体验的|不向公益机构转账"),
     re.compile(r"本次采集|按采集的|浏览采集作品|SQLite\s*实时保存"),
@@ -508,7 +586,7 @@ def check_no_meta_leak(html_by_route):
     return _report(findings, checked)
 
 
-def scan_site(site_dir, base_url=None, routes=("/",), *, client=None, probes=None, db_path=None, search_path="/search", query_param="keyword", table=None, title_column=None):
+def scan_site(site_dir, base_url=None, routes=("/",), *, client=None, probes=None, db_path=None, search_path="/search", query_param="keyword", table=None, title_column=None, strict_echo=False):
     html_by_route, errors, redirects = {}, [], []
     template_mapping = discover_route_templates(Path(site_dir))
     if base_url or client is not None:
@@ -558,7 +636,11 @@ def scan_site(site_dir, base_url=None, routes=("/",), *, client=None, probes=Non
         "no_hardcoded_catalog": check_no_hardcoded_catalog(base_url, db_path, search_path, query_param, client=client, table=table, title_column=title_column)
         if db_path and (base_url or client is not None) else _report([], 0, skipped="requires --db-path and HTTP transport"),
     }
+    synthetic_echo_audit = None
     if db_path:
+        synthetic_echo_audit = check_no_synthetic_template_echo(db_path)
+        if strict_echo:
+            gates["no_synthetic_template_echo"] = synthetic_echo_audit
         try:
             with sqlite3.connect(Path(db_path).resolve().as_uri() + '?mode=ro', uri=True) as conn:
                 tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
@@ -572,7 +654,9 @@ def scan_site(site_dir, base_url=None, routes=("/",), *, client=None, probes=Non
     return {"schema_version": 1, "site_dir": str(site_dir), "base_url": base_url,
             "transport": "flask_test_client" if client is not None else "urllib_static_html",
             "passed": not errors and all(g["passed"] is True for g in gates.values()),
-            "gates": gates, "fetch_errors": errors, "redirects": redirects, "rendered_routes": list(html_by_route)}
+            "gates": gates,
+            **({"synthetic_echo_audit": synthetic_echo_audit} if synthetic_echo_audit is not None else {}),
+            "fetch_errors": errors, "redirects": redirects, "rendered_routes": list(html_by_route)}
 
 
 # Public name for pipeline callers; scan_site remains backward compatible.
@@ -591,11 +675,12 @@ def main(argv=None):
     parser.add_argument("--table")
     parser.add_argument("--title-column")
     parser.add_argument("--probes", type=Path, help="JSON list of browser mutation probes")
+    parser.add_argument("--strict-echo", action="store_true", help="Fail gate if synthetic comment/danmaku/review template echo is detected")
     args = parser.parse_args(argv)
     report = scan_site(args.site_dir, args.base_url, [r.strip() for r in args.routes.split(",") if r.strip()],
                        probes=json.loads(args.probes.read_text()) if args.probes else None,
                        db_path=args.db_path, search_path=args.search_path, query_param=args.query_param,
-                       table=args.table, title_column=args.title_column)
+                       table=args.table, title_column=args.title_column, strict_echo=args.strict_echo)
     if args.json_out:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)
         args.json_out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

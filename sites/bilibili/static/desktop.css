@@ -754,6 +754,7 @@ button, input, textarea, select { font-family: inherit; }
 }
 .d-dm-bar input {
   flex: 1;
+  height: 100%;
   border: 0;
   background: transparent;
   color: #fff;

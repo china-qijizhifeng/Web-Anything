@@ -244,6 +244,57 @@ def run_bilibili_sync_gate(base_url: str, report_path: str | None = None) -> dic
             "passed": len(shell_escapes) == 0,
         })
 
+        # 8. Multi-Viewport Responsive Layout, Zero Collapsed Controls & Media Overlay Containment
+        layout_failures: dict[str, list[str]] = {}
+        vp_cases = [
+            (f"/desktop/video/{bvid}", (1180, 730), ".d-video-frame", "#d-dm-layer", ".d-stage-controls"),
+            (f"/desktop/video/{bvid}", (900, 820), ".d-video-frame", "#d-dm-layer", ".d-stage-controls"),
+            (f"/m/video/{bvid}", (390, 844), ".m-player-stage", "#m-dm-layer", ".m-player-ctrl"),
+            (f"/m/video/{bvid}", (360, 780), ".m-player-stage", "#m-dm-layer", ".m-player-ctrl"),
+        ]
+        for route, vp, frame_sel, dm_sel, ctrl_sel in vp_cases:
+            page.set_viewport_size({"width": vp[0], "height": vp[1]})
+            page.goto(f"{base}{route}", wait_until="networkidle")
+            diag = page.evaluate("""([fSel, dSel, cSel]) => {
+                const issues = [];
+                if (document.documentElement.scrollWidth > document.documentElement.clientWidth + 2) {
+                    issues.push(`horizontal_overflow:${document.documentElement.scrollWidth}>${document.documentElement.clientWidth}`);
+                }
+                const f = document.querySelector(fSel);
+                const d = document.querySelector(dSel);
+                const c = document.querySelector(cSel);
+                if (f && d) {
+                    const fr = f.getBoundingClientRect();
+                    const dr = d.getBoundingClientRect();
+                    if (dr.top < fr.top - 2 || dr.bottom > fr.bottom + 2 || dr.left < fr.left - 2 || dr.right > fr.right + 2) {
+                        issues.push(`overlay_outside_media_frame:${Math.round(dr.top)}..${Math.round(dr.bottom)} vs ${Math.round(fr.top)}..${Math.round(fr.bottom)}`);
+                    }
+                }
+                if (c) {
+                    const cr = c.getBoundingClientRect();
+                    if (cr.bottom > window.innerHeight + 2) {
+                        issues.push(`controls_clipped_bottom:${Math.round(cr.bottom)}>${window.innerHeight}`);
+                    }
+                    c.querySelectorAll('input[type="text"], button[type="submit"]').forEach((el) => {
+                        const cs = getComputedStyle(el);
+                        if (cs.display === 'none' || cs.visibility === 'hidden') return;
+                        const er = el.getBoundingClientRect();
+                        if (er.width < 32 || er.height < 18) {
+                            issues.push(`collapsed_control:${el.tagName}:${Math.round(er.width)}x${Math.round(er.height)}`);
+                        }
+                    });
+                }
+                return issues;
+            }""", [frame_sel, dm_sel, ctrl_sel])
+            if diag:
+                layout_failures[f"{route}@{vp[0]}x{vp[1]}"] = diag
+        checks.append({
+            "name": "multi_viewport_layout_and_overlay_containment",
+            "cases_checked": len(vp_cases),
+            "failures": layout_failures,
+            "passed": len(layout_failures) == 0,
+        })
+
         browser.close()
 
     all_passed = all(c["passed"] for c in checks)

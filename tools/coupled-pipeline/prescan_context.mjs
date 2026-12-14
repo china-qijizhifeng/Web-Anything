@@ -101,8 +101,14 @@ export function loadPrescanContext(evidenceRoot) {
         const ledger = JSON.parse(readFileSync(ledgerPath, "utf8"));
         const c = ledger.counts || {};
         lines.push(
-          `- 1:1 Fidelity Ledger (${ledgerPath}): overall=${ledger.overall_1to1_pct ?? 0}% (verified_1to1=${c.verified_1to1 ?? 0}, upgraded_from_qr=${c.upgraded_from_qr ?? 0}, headless_degraded=${c.headless_degraded ?? 0}, missing_evidence=${c.missing_evidence ?? 0}, missing_impl=${c.missing_impl ?? 0}, visual_mismatch=${c.visual_mismatch ?? 0}, interaction_broken=${c.interaction_broken ?? 0}; visible_recapture=${ledger.visible_recapture_url_count ?? 0}). Always keep \`route_map.json\` updated for any renamed local route so visual diff maps 100% of source captures.`,
+          `- 1:1 Fidelity Ledger (${ledgerPath}): overall=${ledger.overall_1to1_pct ?? 0}% (verified_1to1=${c.verified_1to1 ?? 0}, upgraded_from_qr=${c.upgraded_from_qr ?? 0}, risk_blocked=${c.risk_blocked ?? 0}, headless_degraded=${c.headless_degraded ?? 0}, missing_evidence=${c.missing_evidence ?? 0}, missing_impl=${c.missing_impl ?? 0}, visual_mismatch=${c.visual_mismatch ?? 0}, interaction_broken=${c.interaction_broken ?? 0}; visible_recapture=${ledger.visible_recapture_url_count ?? 0}). Always keep \`route_map.json\` updated for any renamed local route so visual diff maps 100% of source captures.`,
         );
+        const dnf = Array.isArray(ledger.do_not_fabricate_routes) ? ledger.do_not_fabricate_routes : [];
+        if (dnf.length > 0) {
+          lines.push(
+            `- HARD DO-NOT-FABRICATE ROUTES (${dnf.length}): ${dnf.slice(0, 10).join(", ")}. Their source captures hit risk-control/CAPTCHA/412 or headless degradation. NEVER invent fake business pages over them; pause for user-visible recapture instead.`,
+          );
+        }
       } catch {
         // Ignore malformed optional ledger
       }
