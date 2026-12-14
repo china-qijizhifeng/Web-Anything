@@ -301,13 +301,53 @@ def _ensure_user_avatars() -> None:
         im.save(p, "JPEG", quality=90)
 
 
-# Synthetic fixture engagement: captured text is retained; missing rows use
-# SHA-256 of BVID + field label. No process RNG, hash(), or wall-clock seed.
-# Each channel contains 33 hand-authored parent/reply pairs and 35 danmaku.
-# These are local synthetic conversations, never represented as captured activity.
-CHANNEL_DISCUSSIONS = json.loads((ROOT / "engagement_pools.json").read_text(encoding="utf-8"))["channels"]
+# Engagement pools + real captured B站 comments/danmaku (deterministic SHA-256).
+_POOLS_DOC = json.loads((ROOT / "engagement_pools.json").read_text(encoding="utf-8"))
+CHANNEL_DISCUSSIONS = _POOLS_DOC["channels"]
+MOOD_DISCUSSIONS = _POOLS_DOC.get("mood_overrides", {})
+_REAL_ENGAGEMENT_PATH = ROOT / "real_engagement.json"
+REAL_ENGAGEMENT = (
+    json.loads(_REAL_ENGAGEMENT_PATH.read_text(encoding="utf-8")).get("videos", {})
+    if _REAL_ENGAGEMENT_PATH.is_file()
+    else {}
+)
+VIEWER_NAMES = tuple(_POOLS_DOC.get("real_usernames") or (
+    '路过的团子', '橘子汽水', '今天也想摸鱼', '小熊不熬夜', '云边的猫', '认真看完再说',
+    '一只咸鱼', '半糖乌龙', '星河慢慢走', '周末观察员', '青柠气泡', '山间有风',
+    '晚饭吃什么', '纸飞机同学', '豆沙包', '空想收藏家',
+))
 
-VIEWER_NAMES = ('路过的团子', '橘子汽水', '今天也想摸鱼', '小熊不熬夜', '云边的猫', '认真看完再说', '一只咸鱼', '半糖乌龙', '星河慢慢走', '周末观察员', '青柠气泡', '山间有风', '晚饭吃什么', '纸飞机同学', '豆沙包', '空想收藏家')
+
+def _pick_discussion(video: dict) -> dict:
+    title = str(video.get("title") or "")
+    owner = str(video.get("owner_name") or "")
+    hay = f"{title} {owner}"
+    if MOOD_DISCUSSIONS:
+        if any(k in hay for k in ("差点原地去世", "逆天吐槽", "恐怖烂片", "刘老师")):
+            return MOOD_DISCUSSIONS.get("horror_movie_roast", CHANNEL_DISCUSSIONS["影视"])
+        if any(k in title for k in ("离世", "逝世", "悼念", "缅怀", "追思", "一路走好", "永别", "告别了这个世界", "去世")):
+            return MOOD_DISCUSSIONS.get("memorial_tribute", CHANNEL_DISCUSSIONS["生活" if "生活" in CHANNEL_DISCUSSIONS else "知识"])
+        if any(k in hay for k in ("遇害", "猥亵", "诈骗", "案情", "失踪案", "殴打", "受害", "罗翔", "刑法", "霸凌", "重度抑郁", "拘留", "判决", "犯罪")):
+            return MOOD_DISCUSSIONS.get("serious_law_crime", CHANNEL_DISCUSSIONS["资讯"])
+        if any(k in title for k in ("战争", "珍珠港", "乌克兰", "俄乌", "美军", "海自", "袭击", "冲突", "导弹", "地缘", "抗战", "二战")) and not any(
+            ex in title for ex in ("小曲", "时间战争", "全面战争")
+        ):
+            return MOOD_DISCUSSIONS.get("war_geopolitics_news", CHANNEL_DISCUSSIONS["资讯"])
+        if any(k in title for k in ("恐怖", "惊悚", "悬疑", "细思极恐", "影评", "深度解说")):
+            return MOOD_DISCUSSIONS.get("horror_movie_roast", CHANNEL_DISCUSSIONS["影视"])
+        if any(k in title for k in ("我的世界", "Minecraft", "minecraft", "红石", "苦力怕")):
+            return MOOD_DISCUSSIONS.get("minecraft_sandbox", CHANNEL_DISCUSSIONS["游戏"])
+        if any(k in title for k in ("哈基米", "哈气", "猫咪", "小猫", "小狗", "柴犬", "柯基", "萌宠", "野生动物")):
+            return MOOD_DISCUSSIONS.get("cat_dog_pets", CHANNEL_DISCUSSIONS["娱乐"])
+        if any(k in title for k in ("手搓", "开源", "硬件", "拆解", "锂电池", "焊接", "3D打印", "折叠屏", "AI创造", "大模型", "代码")):
+            return MOOD_DISCUSSIONS.get("diy_hardware_coding", CHANNEL_DISCUSSIONS["科技数码"])
+        if any(k in title for k in ("做空", "创业", "财富自由", "职场", "金融风暴", "A8", "月薪", "负债")):
+            return MOOD_DISCUSSIONS.get("finance_career_growth", CHANNEL_DISCUSSIONS["知识"])
+        if any(k in title for k in ("烤冷面", "火锅", "烧烤", "摆摊", "探店", "做饭", "炒菜", "小吃", "大虾", "干饭", "美食")):
+            return MOOD_DISCUSSIONS.get("food_cooking_street", CHANNEL_DISCUSSIONS["美食"])
+        if any(k in title for k in ("WOTA", "女团舞", "宅舞", "翻跳", "编舞", "coser", "Lolita", "新宝岛", "猛男舞团", "Kpop", "舞蹈")):
+            return MOOD_DISCUSSIONS.get("wota_dance_cosplay", CHANNEL_DISCUSSIONS["舞蹈"])
+    return CHANNEL_DISCUSSIONS.get(video['channel'], CHANNEL_DISCUSSIONS['娱乐'])
 
 
 def _seed_number(bvid: str, label: str) -> int:
@@ -317,23 +357,25 @@ def _seed_number(bvid: str, label: str) -> int:
 def _seed_engagement(conn, video, avatars, now):
     bvid = video['bvid']
     number = lambda label: _seed_number(bvid, label)
-    discussion = CHANNEL_DISCUSSIONS.get(video['channel'], CHANNEL_DISCUSSIONS['娱乐'])
+    real_rec = REAL_ENGAGEMENT.get(bvid) if isinstance(REAL_ENGAGEMENT, dict) else None
+    real_rec = real_rec if isinstance(real_rec, dict) and real_rec.get("ok") else {}
+    discussion = _pick_discussion(video)
     # Hash-sort sampling without replacement avoids repeated phrases in a video.
     threads = sorted(discussion['threads'], key=lambda pair: number('thread:' + pair[0]))
     dm_pool = sorted(discussion['danmaku'], key=lambda text: number('danmaku:' + text))
     dm_count = 16 + number('danmaku-count') % 9
-    top_count = 6 + number('comment-count') % 5
+    real_comments = [c for c in (real_rec.get('comments') or []) if (c.get('content') or '').strip()]
+    top_count = max(6, min(10, len(real_comments))) if len(real_comments) >= 6 else (6 + number('comment-count') % 5)
     reply_count = 2 + number('reply-count') % 3
     end = max(2, int(video.get('duration', 180)) - 3)
     views = max(1, int(video.get('views') or 0))
+    rstat = real_rec.get('stat') or {}
     conn.execute('''UPDATE videos SET likes=?, coins=?, favorites=? WHERE bvid=?''', (
-        max(int(video.get('likes') or 0), 12 + views // (18 + number('like-ratio') % 22)),
-        max(int(video.get('coins') or 0), 3 + views // (90 + number('coin-ratio') % 120)),
-        max(int(video.get('favorites') or 0), 5 + views // (45 + number('fav-ratio') % 100)), bvid))
+        max(int(rstat.get('likes') or 0), int(video.get('likes') or 0), 12 + views // (18 + number('like-ratio') % 22)),
+        max(int(rstat.get('coins') or 0), int(video.get('coins') or 0), 3 + views // (90 + number('coin-ratio') % 120)),
+        max(int(rstat.get('favorites') or 0), int(video.get('favorites') or 0), 5 + views // (45 + number('fav-ratio') % 100)), bvid))
 
     frames = sorted(video.get('frames', []), key=lambda fr: fr['seq'])
-    # Captured frames are retained. Missing footage falls back to the actual
-    # cover, sampled at four timestamps; no unrelated or invented video images.
     while len(frames) < 4:
         i = len(frames)
         frames.append(dict(seq=max((f['seq'] for f in frames), default=-1) + 1,
@@ -341,52 +383,113 @@ def _seed_engagement(conn, video, avatars, now):
                            src=video['cover']))
     conn.executemany('INSERT INTO video_frames(bvid, seq, time_sec, src) VALUES (?, ?, ?, ?)',
                      [(bvid, fr['seq'], fr['time_sec'], fr['src']) for fr in frames])
-    captured_dm = video.get('danmaku_rows', [])
+
+    real_dm = [d for d in (real_rec.get('danmaku') or []) if (d.get('text') or '').strip()]
+    captured_dm = real_dm or video.get('danmaku_rows', [])
     colors = ('#ffffff', '#00aeec', '#fb7299', '#ffe135', '#66ff99')
+    used_dm_texts: set[str] = set()
+    dm_fallback_idx = 0
     for i in range(dm_count):
-        # Stratified timestamps retain a natural spread even on short clips.
         span = max(1, (end - 2) // dm_count)
-        at = min(end, 2 + (end - 2) * i // dm_count + number(f'dm-time-{i}') % span)
-        text = captured_dm[i]['text'] if i < len(captured_dm) else dm_pool[i]
+        if i < len(captured_dm):
+            raw_t = captured_dm[i].get('time_sec')
+            at = int(max(2, min(end, round(float(raw_t))))) if raw_t is not None else min(end, 2 + (end - 2) * i // dm_count + number(f'dm-time-{i}') % span)
+            text = captured_dm[i]['text']
+            used_dm_texts.add(text)
+        else:
+            at = min(end, 2 + (end - 2) * i // dm_count + number(f'dm-time-{i}') % span)
+            while dm_fallback_idx < len(dm_pool) and dm_pool[dm_fallback_idx] in used_dm_texts:
+                dm_fallback_idx += 1
+            text = dm_pool[dm_fallback_idx % len(dm_pool)]
+            dm_fallback_idx += 1
+            used_dm_texts.add(text)
+        dm_author = VIEWER_NAMES[number(f'dm-author-{i}') % len(VIEWER_NAMES)]
         conn.execute('''INSERT INTO danmaku(bvid,time_sec,text,color,mode,author_uid,author,created_at)
                         VALUES (?,?,?,?,?,0,?,?)''',
                      (bvid, at, text, colors[(i + number('color')) % len(colors)],
                       ('top' if i % 9 == 0 else 'bottom' if i % 9 == 5 else 'scroll'),
-                      VIEWER_NAMES[(i + number('dm-author')) % len(VIEWER_NAMES)], now - 180 - number(f'dm-created-{i}') % 86400))
+                      dm_author, now - 180 - number(f'dm-created-{i}') % 86400))
 
-    captured_comments = video.get('comment_rows', [])
+    captured_comments = real_comments or video.get('comment_rows', [])
     parent_ids = []
+    parent_real_subs: list[tuple[int, dict]] = []
     comment_times = {}
     first_comment_at = min(now - 120, int(video.get('pubdate') or now - 172800))
     available = max(1, now - first_comment_at - 120)
     author_offset = number('comment-author')
+    used_authors: set[str] = set()
+
+    def _pick_unique_author(slot: int, preferred: str | None = None) -> str:
+        if preferred and preferred.strip():
+            used_authors.add(preferred.strip())
+            return preferred.strip()
+        for step in range(32):
+            cand = VIEWER_NAMES[(number(f'viewer-{slot}-{step}')) % len(VIEWER_NAMES)]
+            if cand not in used_authors:
+                used_authors.add(cand)
+                return cand
+        return VIEWER_NAMES[(author_offset + slot) % len(VIEWER_NAMES)]
+
     def insert_comment(i, content, likes, parent=None, captured=None):
         cm = captured or {}
-        created = (first_comment_at + number(f'comment-time-{i}') % available if parent is None
-                   else min(now - 30, comment_times[parent] + 61 + number(f'reply-delay-{i}') % 7000))
-        created = int(cm.get('created_at', created))
+        if parent is None:
+            raw_ct = cm.get('ctime') or cm.get('created_at')
+            created = int(raw_ct) if raw_ct and int(raw_ct) < now - 60 else (first_comment_at + number(f'comment-time-{i}') % available)
+        else:
+            raw_ct = cm.get('ctime') or cm.get('created_at')
+            p_time = comment_times[parent]
+            if raw_ct and int(raw_ct) > p_time and int(raw_ct) < now - 10:
+                created = int(raw_ct)
+            else:
+                created = min(now - 30, p_time + 61 + number(f'reply-delay-{i}') % 7000)
+        author_name = _pick_unique_author(i, cm.get('author'))
         row_id = conn.execute('''INSERT INTO comments(bvid,parent_id,author_uid,author,author_avatar,content,likes,created_at)
                                VALUES (?,?,?,?,?,?,?,?)''',
                             (bvid, parent, int(cm.get('author_uid', 0)),
-                             cm.get('author') or VIEWER_NAMES[(author_offset + i) % len(VIEWER_NAMES)],
+                             author_name,
                              avatars[(author_offset + i) % len(avatars)], content, likes,
                              created)).lastrowid
         comment_times[row_id] = created
         return row_id
+
     for i in range(top_count):
         cm = captured_comments[i] if i < len(captured_comments) else {}
-        content = cm.get('content') or threads[i][0]
-        likes = max(int(cm.get('likes', 0)), (top_count - i) ** 2 * (2 + number('hot-scale') % 9) + number(f'likes-{i}') % 8)
-        parent_ids.append(insert_comment(i, content, likes, captured=cm))
-    # Replies are paired with their actual parent, including wording and tone.
-    # Captured parent text is kept; neutral replies do not assert invented context.
-    neutral_replies = ('搬个小板凳一起等', '哈哈哈原来不止我一个', '我也来留个脚印', '看到你这条我又点回去了')
-    for i in range(reply_count):
-        parent = parent_ids[i]
-        content = neutral_replies[number(f'captured-reply-{i}') % len(neutral_replies)] if i < len(captured_comments) else threads[i][1]
+        content = (cm.get('content') or '').strip() or threads[i][0]
+        if cm.get('content'):
+            likes = max(1, int(cm.get('likes') or 0))
+        else:
+            likes = (top_count - i) ** 2 * (2 + number('hot-scale') % 9) + number(f'likes-{i}') % 8
+        pid = insert_comment(i, content, likes, captured=cm)
+        parent_ids.append(pid)
+        for sub in (cm.get('replies') or [])[:2]:
+            if (sub.get('content') or '').strip():
+                parent_real_subs.append((pid, sub))
+
+    # Insert real captured nested sub-replies first (up to 4), then top up to >= 2 if needed.
+    inserted_replies = 0
+    for r_idx, (pid, sub) in enumerate(parent_real_subs[:4]):
+        insert_comment(
+            top_count + inserted_replies,
+            sub['content'].strip(),
+            max(1, int(sub.get('likes') or 0)),
+            parent=pid,
+            captured=sub,
+        )
+        inserted_replies += 1
+
+    target_replies = max(inserted_replies, reply_count) if inserted_replies < 2 else inserted_replies
+    target_replies = min(4, max(2, target_replies))
+    neutral_replies = ('确实是这样', '说到心坎里了', '同意，很有共鸣', '同感，看完特意来翻评论区')
+    for i in range(inserted_replies, target_replies):
+        p_idx = i % len(parent_ids)
+        parent = parent_ids[p_idx]
+        if p_idx < len(captured_comments):
+            content = neutral_replies[number(f'captured-reply-{i}') % len(neutral_replies)]
+        else:
+            content = threads[p_idx][1]
         if number(f'reply-mention-{i}') % 3 == 0:
-            author = conn.execute('SELECT author FROM comments WHERE id=?', (parent,)).fetchone()[0]
-            content = f'回复 @{author}：{content}'
+            p_author = conn.execute('SELECT author FROM comments WHERE id=?', (parent,)).fetchone()[0]
+            content = f'回复 @{p_author}：{content}'
         insert_comment(top_count + i, content, 1 + number(f'reply-likes-{i}') % 65, parent)
 
 
