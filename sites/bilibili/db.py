@@ -471,9 +471,12 @@ def build_seed_db(force: bool = False) -> Path:
 
     conn.execute("INSERT INTO live_host_rooms VALUES (?, ?, ?, ?)", (DEFAULT_ACTIVE_UID, "local354672109", "青空旅人的直播间", "娱乐"))
     for idx, v in enumerate(videos[:5]):
+        raw_desc = (v.get("desc") or v["title"]).strip()
+        if raw_desc and raw_desc[-1] not in "。！？…!?.)）】\"'”":
+            raw_desc = raw_desc + "……"
         conn.execute("INSERT INTO opus_posts VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             (str(1131342502318571528 + idx), v["title"], v["owner_name"], v["owner_avatar"], "2026-12-09",
-             v["cover"], v["bvid"], json.dumps([v.get("desc") or v["title"], "欢迎在评论区交流观看感受。"], ensure_ascii=False)))
+             v["cover"], v["bvid"], json.dumps([raw_desc], ensure_ascii=False)))
 
     # 2. Seed all video UP主 accounts into users table so /space/<uid> works for every creator
     seen_creators: set[int] = {DEFAULT_ACTIVE_UID, ALT_USER_UID}

@@ -26,7 +26,7 @@
       <div class="live-stage-foot">
         <div class="live-stage-info">
           <strong id="live-stage-title">{{ active_room.title }}</strong>
-          <span id="live-stage-host">UP {{ active_room.host }} · {{ active_room.online }} 人看过 · <a id="live-stage-enter" href="/live/{{ active_room.room_id }}" style="color:#00aeec;font-weight:600">进入直播间 ›</a></span>
+          <span id="live-stage-host">UP {{ active_room.host }} · {% if '人看过' in (active_room.online|string) %}{{ active_room.online }}{% else %}{{ active_room.online }} 人看过{% endif %} · <a id="live-stage-enter" href="/live/{{ active_room.room_id }}" style="color:#00aeec;font-weight:600">进入直播间 ›</a></span>
         </div>
         <form class="live-dm-form" id="live-dm-form">
           <input type="text" id="live-dm-input" placeholder="发送实时直播弹幕..." autocomplete="off">
@@ -113,7 +113,17 @@
         const rm = JSON.parse(btn.dataset.switchRoom);
         if (img) img.src = rm.cover;
         if (title) title.textContent = rm.title;
-        if (host) host.textContent = `UP ${rm.host} · ${rm.online} 人看过`;
+        if (host) {
+          const onlineTxt = String(rm.online || '').includes('人看过') ? rm.online : `${rm.online} 人看过`;
+          host.innerHTML = '';
+          host.append(document.createTextNode(`UP ${rm.host} · ${onlineTxt} · `));
+          const a = document.createElement('a');
+          a.id = 'live-stage-enter';
+          a.href = `/live/${rm.room_id}`;
+          a.style.cssText = 'color:#00aeec;font-weight:600';
+          a.textContent = '进入直播间 ›';
+          host.append(a);
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch(e) {}
     });

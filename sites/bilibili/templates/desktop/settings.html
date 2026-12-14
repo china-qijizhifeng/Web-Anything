@@ -18,22 +18,22 @@
 
     <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--d-border)">
       <div>
-        <div style="font-weight:600">多端入口快速切换（共享同一 SQLite 实例）</div>
-        <div style="font-size:12px;color:var(--d-text-3)">Web 网页端、macOS 桌面端、Mobile 手机端共享同一份后端数据</div>
+        <div style="font-weight:600">多端入口快速切换</div>
+        <div style="font-size:12px;color:var(--d-text-3)">Web 网页端、macOS 桌面端、手机端账号与历史记录实时同步</div>
       </div>
       <div style="display:flex;gap:8px">
         <a class="d-btn-ghost" href="/" style="display:inline-flex;align-items:center">Web 网页端</a>
         <a class="d-btn-ghost" href="/m" style="display:inline-flex;align-items:center">手机 App 端</a>
-        <a class="d-btn-pink" href="/triple" style="display:inline-flex;align-items:center">三端同屏工作台</a>
+        <a class="d-btn-pink" href="/triple" style="display:inline-flex;align-items:center">多端同步视图</a>
       </div>
     </div>
 
     <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0">
       <div>
-        <div style="font-weight:600">重置本地测试数据（/_reset）</div>
-        <div style="font-size:12px;color:var(--d-text-3)">将 SQLite 数据库字节级还原至初始快照，三端立即同步还原</div>
+        <div style="font-weight:600">恢复默认初始状态</div>
+        <div style="font-size:12px;color:var(--d-text-3)">清空本地缓存与历史记录，多端恢复至初始状态</div>
       </div>
-      <button type="button" class="d-btn-ghost" onclick="fetch('/_reset',{method:'POST'}).then(()=>location.href='/desktop')">重置数据库</button>
+      <button type="button" class="d-btn-ghost" onclick="fetch('/_reset',{method:'POST'}).then(()=>location.href='/desktop')">恢复默认</button>
     </div>
   </div>
 </main>

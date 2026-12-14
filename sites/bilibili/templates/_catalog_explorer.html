@@ -1,7 +1,8 @@
 <section class="s2-shell" aria-label="完整内容目录">
   <h2>全部精选内容 <small class="s2-muted">{{ catalog_total }} 部</small></h2>
   <div class="s2-grid">{% for item in catalog_slice %}
-    <a class="s2-tile" href="/catalog/{{ catalog_vertical }}/{{ item.id }}"><img loading="lazy" src="{{ item.cover }}" alt="{{ item.title }}"><h3>{{ item.title }}</h3><p class="s2-muted">{{ item.subtitle or '查看作品介绍' }}</p></a>
+    {% set sub = item.subtitle or (item.extra.author if item.extra and item.extra.author and item.extra.author != '<redacted>' else '') %}
+    <a class="s2-tile" href="/catalog/{{ catalog_vertical }}/{{ item.id }}"><img loading="lazy" src="{{ item.cover }}" alt="{{ item.title }}"><h3>{{ item.title }}</h3>{% if sub %}<p class="s2-muted">{{ sub }}</p>{% endif %}</a>
   {% endfor %}</div>
   {% with page=catalog_page,pages=catalog_pages,total=catalog_total %}{% include '_pagination.html' %}{% endwith %}
 </section>
