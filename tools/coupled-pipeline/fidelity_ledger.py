@@ -188,6 +188,10 @@ def build_fidelity_ledger(
         _add_int_issue(str(dup.get("route") or "/"), "duplicate_card_hrefs")
     for esc in ec.get("mobile_route_escapes") or []:
         _add_int_issue(str(esc.get("route") or "/"), f"mobile_route_escapes:{esc.get('count', 1)}")
+    for esc in ec.get("desktop_route_escapes") or []:
+        _add_int_issue(str(esc.get("route") or "/"), f"desktop_route_escapes:{esc.get('count', 1)}")
+    for mvd in ec.get("multi_viewport_defects") or []:
+        _add_int_issue(str(mvd.get("route") or "/"), f"multi_viewport:{mvd.get('viewport', '')}:{(mvd.get('issues') or [''])[0][:36]}")
     fpa = il.get("fake_panel_audit") or {}
     for fp in fpa.get("shared_fake_panels") or []:
         _add_int_issue(str(fp.get("route") or "/"), f"shared_fake_panel:{fp.get('shared_destination', '')}")

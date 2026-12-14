@@ -695,6 +695,8 @@ def _probe_engine_closure(
     dead_engine_controls: list[dict[str, Any]] = []
     duplicate_card_hrefs: list[dict[str, Any]] = []
     mobile_route_escapes: list[dict[str, Any]] = []
+    desktop_route_escapes: list[dict[str, Any]] = []
+    multi_viewport_defects: list[dict[str, Any]] = []
     probed_controls: list[dict[str, Any]] = []
 
     # 1 & 2: Duplicate sibling card href scan + interactive filter/tab liveness on primary + core catalog/detail routes
@@ -875,56 +877,199 @@ def _probe_engine_closure(
         except Exception:
             continue
 
-    # 3: Mobile (/m*) namespace escape audit (ensure mobile pages don't leak links to PC routes lacking back nav)
-    all_mobile_routes = [
-        r.rule
-        for r in sorted(app.url_map.iter_rules(), key=lambda x: x.rule)
-        if "GET" in (r.methods or set())
-        and "<" not in r.rule
-        and (r.rule == "/m" or r.rule.startswith("/m/"))
-    ]
-    priority_mobile = [r for r in all_mobile_routes if PROFILE_HUB_ROUTE_RE.search(r) or r in {"/m", "/m/", "/m/trips", "/m/messages"}]
-    mobile_routes = list(dict.fromkeys(priority_mobile + all_mobile_routes))[:16]
-    if mobile_routes:
+    # 3: Multi-Surface Namespace Shell-Escape Audit (/m/* AND /desktop/* — static + sampled dynamic detail routes!)
+    def _audit_surface_prefix(prefix: str, vp: dict[str, int], target_list: list[dict[str, Any]]) -> list[str]:
+        all_static = [
+            r.rule
+            for r in sorted(app.url_map.iter_rules(), key=lambda x: x.rule)
+            if "GET" in (r.methods or set())
+            and "<" not in r.rule
+            and (r.rule == prefix or r.rule.startswith(prefix + "/"))
+        ]
+        sampled_dynamic = [
+            r for r in candidate_routes
+            if (r == prefix or r.startswith(prefix + "/")) and r not in all_static
+        ]
+        priority = [
+            r for r in all_static
+            if PROFILE_HUB_ROUTE_RE.search(r) or r in {prefix, prefix + "/", prefix + "/trips", prefix + "/messages", prefix + "/mine"}
+        ]
+        routes_to_check = list(dict.fromkeys(priority + sampled_dynamic[:4] + all_static))[:16]
+        if not routes_to_check:
+            return []
         orig_vp = page.viewport_size or {"width": 1440, "height": 1000}
-        page.set_viewport_size({"width": 390, "height": 844})
-        for mroute in mobile_routes:
+        page.set_viewport_size(vp)
+        discovered_detail: list[str] = []
+        for sroute in routes_to_check:
             try:
-                page.goto(base_url + mroute, wait_until="domcontentloaded", timeout=10_000)
+                page.goto(base_url + sroute, wait_until="domcontentloaded", timeout=10_000)
+                page.wait_for_timeout(120)
+                res = page.evaluate(
+                    """(pfx) => {
+                      const bad = [];
+                      const details = [];
+                      for (const a of document.querySelectorAll('a[href]')) {
+                        const href = (a.getAttribute('href') || '').trim();
+                        if (!href.startsWith('/')) continue;
+                        if (href === pfx || href.startsWith(pfx + '/') || href.startsWith(pfx + '?')) {
+                          if ((href.includes('/video/') || href.includes('/live/') || href.includes('/pgc/') || href.includes('/detail/')) && details.length < 2) {
+                            details.push(href.split('#')[0]);
+                          }
+                          continue;
+                        }
+                        if (href.startsWith('/static/') || href.startsWith('/assets/') || href.startsWith('/_')) continue;
+                        const txt = (a.textContent || '').trim().replace(/\\s+/g, ' ');
+                        if (
+                          a.getAttribute('data-desktop-switch') === '1' ||
+                          a.getAttribute('data-surface-switch') === '1' ||
+                          /电脑版|桌面版|PC版|客户端|Web端|三端|双端|切换/.test(txt)
+                        ) continue;
+                        if (href === '/triple' || href === '/dual') continue;
+                        if (pfx === '/m' && (href === '/desktop' || href.startsWith('/desktop/'))) continue;
+                        bad.push({ href, label: txt.slice(0, 30) });
+                      }
+                      return { bad: bad.slice(0, 10), details };
+                    }""",
+                    prefix,
+                )
+                escapes = res.get("bad") or []
+                for d_href in res.get("details") or []:
+                    if d_href not in discovered_detail:
+                        discovered_detail.append(d_href)
+                if escapes:
+                    target_list.append({"surface": prefix, "route": sroute, "escapes": escapes, "count": len(escapes)})
+            except Exception:
+                continue
+        # Also audit up to 2 discovered dynamic detail routes inside the same surface (e.g. /desktop/video/<id>, /m/video/<id>)
+        for droute in [d for d in discovered_detail if d not in routes_to_check][:2]:
+            try:
+                page.goto(base_url + droute, wait_until="domcontentloaded", timeout=10_000)
                 page.wait_for_timeout(120)
                 escapes = page.evaluate(
-                    """() => {
+                    """(pfx) => {
                       const bad = [];
                       for (const a of document.querySelectorAll('a[href]')) {
                         const href = (a.getAttribute('href') || '').trim();
                         if (!href.startsWith('/')) continue;
-                        if (href === '/m' || href.startsWith('/m/') || href.startsWith('/m?')) continue;
+                        if (href === pfx || href.startsWith(pfx + '/') || href.startsWith(pfx + '?')) continue;
                         if (href.startsWith('/static/') || href.startsWith('/assets/') || href.startsWith('/_')) continue;
                         const txt = (a.textContent || '').trim().replace(/\\s+/g, ' ');
-                        if (a.getAttribute('data-desktop-switch') === '1' || /电脑版|桌面版|PC版|客户端|Web端|三端|双端/.test(txt)) continue;
-                        if (href === '/triple' || href === '/dual' || href === '/desktop' || href.startsWith('/desktop/')) continue;
+                        if (a.getAttribute('data-desktop-switch') === '1' || a.getAttribute('data-surface-switch') === '1' || /电脑版|桌面版|PC版|客户端|Web端|三端|双端|切换/.test(txt)) continue;
+                        if (href === '/triple' || href === '/dual') continue;
                         bad.push({ href, label: txt.slice(0, 30) });
                       }
                       return bad.slice(0, 10);
-                    }"""
+                    }""",
+                    prefix,
                 )
                 if escapes:
-                    mobile_route_escapes.append({"route": mroute, "escapes": escapes, "count": len(escapes)})
+                    target_list.append({"surface": prefix, "route": droute, "escapes": escapes, "count": len(escapes)})
             except Exception:
                 continue
+        page.set_viewport_size(orig_vp)
+        return discovered_detail
+
+    mob_details = _audit_surface_prefix("/m", {"width": 390, "height": 844}, mobile_route_escapes)
+    desk_details = _audit_surface_prefix("/desktop", {"width": 1180, "height": 730}, desktop_route_escapes)
+
+    # 4: Generic Multi-Viewport Layout, Collapsed-Control & Media-Overlay Containment Audit
+    # Checks BOTH standard and narrow/split-pane viewports so overlays never float in black letterbox bars
+    # and toolbar inputs never get crushed to 0px on narrow screens.
+    mv_targets: list[tuple[str, list[dict[str, int]]]] = []
+    if desk_details:
+        mv_targets.append((desk_details[0], [{"width": 1180, "height": 730}, {"width": 900, "height": 820}]))
+    if mob_details:
+        mv_targets.append((mob_details[0], [{"width": 390, "height": 844}, {"width": 360, "height": 780}]))
+    # Also include any web media/detail route (e.g. /video/...) found in candidate_routes
+    web_media = [r for r in candidate_routes if not r.startswith(("/m/", "/desktop/")) and r not in ("/m", "/desktop") and any(k in r for k in ("/video/", "/watch", "/player", "/live/"))]
+    if web_media:
+        mv_targets.append((web_media[0], [{"width": 1280, "height": 800}, {"width": 980, "height": 760}]))
+
+    if mv_targets:
+        orig_vp = page.viewport_size or {"width": 1440, "height": 1000}
+        for route_u, vps in mv_targets:
+            for vp in vps:
+                try:
+                    page.set_viewport_size(vp)
+                    page.goto(base_url + route_u, wait_until="domcontentloaded", timeout=10_000)
+                    page.wait_for_timeout(200)
+                    issues = page.evaluate(
+                        """() => {
+                          const out = [];
+                          const sw = document.documentElement.scrollWidth;
+                          const cw = document.documentElement.clientWidth;
+                          if (sw > cw + 4) {
+                            out.push(`horizontal_overflow:${sw}>${cw}`);
+                          }
+                          // 1) Media overlay containment: danmaku/subtitle overlay must stay inside rendered media box
+                          const vids = [...document.querySelectorAll('video')].filter((v) => {
+                            const cs = getComputedStyle(v);
+                            const r = v.getBoundingClientRect();
+                            return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width >= 180 && r.height >= 100;
+                          });
+                          for (const v of vids) {
+                            const vr = v.getBoundingClientRect();
+                            const parent = v.parentElement;
+                            if (!parent) continue;
+                            const overlays = parent.querySelectorAll('[class*="dm-layer"], [class*="danmaku-layer"], [class*="subtitle-layer"]');
+                            for (const ov of overlays) {
+                              const cs = getComputedStyle(ov);
+                              if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+                              const or = ov.getBoundingClientRect();
+                              if (or.width === 0 || or.height === 0) continue;
+                              if (or.top < vr.top - 4 || or.bottom > vr.bottom + 4 || or.left < vr.left - 4 || or.right > vr.right + 4) {
+                                out.push(`overlay_outside_media:${Math.round(or.top)}..${Math.round(or.bottom)}_vs_${Math.round(vr.top)}..${Math.round(vr.bottom)}`);
+                              }
+                            }
+                          }
+                          // 2) Controls clipping & collapsed inputs inside visible media/player toolbars
+                          const isLockedShell = document.documentElement.scrollHeight <= window.innerHeight + 6;
+                          const bars = document.querySelectorAll('[class*="stage-controls"], [class*="player-ctrl"], [class*="player-overlay-controls"]');
+                          for (const bar of bars) {
+                            const cs = getComputedStyle(bar);
+                            if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+                            const br = bar.getBoundingClientRect();
+                            if (br.width === 0 || br.height === 0) continue;
+                            if (isLockedShell && br.bottom > window.innerHeight + 3) {
+                              out.push(`controls_clipped_bottom:${Math.round(br.bottom)}>${window.innerHeight}`);
+                            }
+                            for (const ctrl of bar.querySelectorAll('input[type="text"], input[type="search"], button[type="submit"]')) {
+                              const ccs = getComputedStyle(ctrl);
+                              if (ccs.display === 'none' || ccs.visibility === 'hidden') continue;
+                              const cr = ctrl.getBoundingClientRect();
+                              if (cr.width < 28 || cr.height < 18) {
+                                out.push(`collapsed_control:${ctrl.tagName}:${Math.round(cr.width)}x${Math.round(cr.height)}`);
+                              }
+                            }
+                          }
+                          return out;
+                        }"""
+                    )
+                    if issues:
+                        multi_viewport_defects.append({
+                            "route": route_u,
+                            "viewport": f"{vp['width']}x{vp['height']}",
+                            "issues": issues[:8],
+                        })
+                except Exception:
+                    continue
         page.set_viewport_size(orig_vp)
 
     if reset_route:
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             app.test_client().open(reset_route, method=reset_method, follow_redirects=True)
 
-    has_fail = bool(dead_engine_controls or duplicate_card_hrefs or mobile_route_escapes)
+    surface_shell_escapes = mobile_route_escapes + desktop_route_escapes
+    has_fail = bool(dead_engine_controls or duplicate_card_hrefs or surface_shell_escapes or multi_viewport_defects)
     return {
         "status": "failed" if has_fail else "passed",
         "probed_controls_count": len(probed_controls),
         "dead_engine_controls": dead_engine_controls[:12],
         "duplicate_card_hrefs": duplicate_card_hrefs[:10],
         "mobile_route_escapes": mobile_route_escapes[:10],
+        "desktop_route_escapes": desktop_route_escapes[:10],
+        "surface_shell_escapes": surface_shell_escapes[:15],
+        "multi_viewport_defects": multi_viewport_defects[:10],
     }
 
 
@@ -1483,6 +1628,24 @@ def _build_repair_candidates(report: dict[str, Any]) -> list[dict[str, Any]]:
             bad.get("route", "/m"),
             "Mobile (/m*) pages must keep users inside the /m/* navigation stack with working back buttons instead of leaking to PC pages",
             f"Mobile page {bad.get('route')} leaks {bad.get('count')} link(s) to PC routes: {bad.get('escapes', [])[:3]}",
+        )
+    if ec.get("desktop_route_escapes"):
+        bad = ec["desktop_route_escapes"][0]
+        add(
+            "desktop_route_escape",
+            "major",
+            bad.get("route", "/desktop"),
+            "Desktop client (/desktop*) pages must stay inside the /desktop/* native shell instead of leaking to Web routes",
+            f"Desktop page {bad.get('route')} leaks {bad.get('count')} link(s) outside /desktop: {bad.get('escapes', [])[:3]}",
+        )
+    if ec.get("multi_viewport_defects"):
+        bad = ec["multi_viewport_defects"][0]
+        add(
+            "multi_viewport_layout_defect",
+            "major",
+            bad.get("route", "/"),
+            "Media overlays must stay strictly inside the rendered video frame and toolbar inputs/controls must remain unclipped across both standard and narrow split-pane viewports",
+            f"Layout/overlay defect on {bad.get('route')} @ {bad.get('viewport')}: {bad.get('issues')}",
         )
     fpa = il.get("fake_panel_audit") or {}
     if fpa.get("shared_fake_panels"):
@@ -2078,6 +2241,10 @@ def run_browser_preflight(
             failures.append(f"duplicate_card_hrefs: {len(engine_closure['duplicate_card_hrefs'])} collapsed card group(s)")
         if engine_closure.get("mobile_route_escapes"):
             failures.append(f"mobile_route_escapes: {len(engine_closure['mobile_route_escapes'])} mobile route(s) leaking to PC")
+        if engine_closure.get("desktop_route_escapes"):
+            failures.append(f"desktop_route_escapes: {len(engine_closure['desktop_route_escapes'])} desktop route(s) escaping /desktop shell")
+        if engine_closure.get("multi_viewport_defects"):
+            failures.append(f"multi_viewport_defects: {len(engine_closure['multi_viewport_defects'])} narrow-viewport/overlay layout failure(s)")
         if fake_panel_audit.get("shared_fake_panels"):
             failures.append(
                 f"shared_fake_panels: {len(fake_panel_audit['shared_fake_panels'])} collapsed fake sheet/fallback group(s)"

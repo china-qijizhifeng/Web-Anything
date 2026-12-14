@@ -149,3 +149,106 @@ def test_synthetic_template_echo_gate_detects_cloned_comments_and_passes_real(tm
     rep_good = alg.check_no_synthetic_template_echo(good_db, max_comment_repeat_entities=8)
     assert rep_good["passed"] is True
     assert rep_good["findings"] == []
+
+
+def test_preflight_browser_generic_desktop_escape_and_narrow_overlay_gates():
+    """Verify preflight_browser catches /desktop shell escapes, floating overlays outside <video>,
+    and collapsed narrow-viewport toolbar inputs on ANY Flask site, and passes once fixed.
+    """
+    from flask import Flask
+    import threading
+    from werkzeug.serving import make_server
+    from playwright.sync_api import sync_playwright
+
+    pb = _load_mod("pb_hardening_test", "tools/coupled-pipeline/preflight_browser.py")
+
+    def _run_probe(app_obj):
+        srv = make_server("127.0.0.1", 0, app_obj)
+        port = srv.server_port
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            with sync_playwright() as p:
+                b = p.chromium.launch()
+                page = b.new_page(viewport={"width": 1280, "height": 800})
+                ec = pb._probe_engine_closure(page, f"http://127.0.0.1:{port}", ["/", "/desktop"], app_obj, None, "POST")
+                b.close()
+                return ec
+        finally:
+            srv.shutdown()
+
+    # 1) Bad app: /desktop leaks to /space/1, danmaku overlay floats outside video, input crushed to 10px at 900px
+    bad_app = Flask("bad_surface")
+
+    @bad_app.route("/")
+    def _bad_home():
+        return "<html><body><a href='/desktop'>PC</a></body></html>"
+
+    @bad_app.route("/desktop")
+    def _bad_desk():
+        return (
+            "<html><body>"
+            "<a href='/space/1'>UP Space Leak</a>"
+            "<a href='/desktop/video/1'>Open Video</a>"
+            "</body></html>"
+        )
+
+    @bad_app.route("/desktop/video/1")
+    def _bad_vid():
+        return (
+            "<html><body style='margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden'>"
+            "<div style='position:relative;flex:1;display:flex;align-items:center;justify-content:center;background:#000'>"
+            "  <video style='width:500px;height:280px;display:block;background:#111'></video>"
+            "  <div class='d-dm-layer' style='position:absolute;inset:0'>floating in black void</div>"
+            "</div>"
+            "<div class='d-stage-controls' style='height:48px;display:flex;align-items:center'>"
+            "  <input type='text' style='width:12px;height:14px'>"
+            "</div>"
+            "</body></html>"
+        )
+
+    ec_bad = _run_probe(bad_app)
+    assert ec_bad["status"] == "failed"
+    assert len(ec_bad["desktop_route_escapes"]) == 1
+    assert ec_bad["desktop_route_escapes"][0]["escapes"][0]["href"] == "/space/1"
+    all_issues = [iss for d in ec_bad["multi_viewport_defects"] for iss in d["issues"]]
+    assert any(iss.startswith("overlay_outside_media") for iss in all_issues), all_issues
+    assert any(iss.startswith("collapsed_control") for iss in all_issues), all_issues
+
+    # 2) Clean app: /desktop stays inside /desktop, overlay bounded inside video frame, controls full height
+    good_app = Flask("good_surface")
+
+    @good_app.route("/")
+    def _good_home():
+        return "<html><body><a href='/desktop'>PC</a></body></html>"
+
+    @good_app.route("/desktop")
+    def _good_desk():
+        return (
+            "<html><body>"
+            "<a href='/desktop/space/1'>UP Space Native</a>"
+            "<a href='/desktop/video/1'>Open Video</a>"
+            "</body></html>"
+        )
+
+    @good_app.route("/desktop/video/1")
+    def _good_vid():
+        return (
+            "<html><body style='margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden'>"
+            "<div style='flex:1;display:flex;align-items:center;justify-content:center;background:#000'>"
+            "  <div style='position:relative;width:500px;height:280px;overflow:hidden'>"
+            "    <video style='width:100%;height:100%;display:block;background:#111'></video>"
+            "    <div class='d-dm-layer' style='position:absolute;inset:8px 0 20px'>bounded inside video</div>"
+            "  </div>"
+            "</div>"
+            "<div class='d-stage-controls' style='height:48px;display:flex;align-items:center;padding:0 12px'>"
+            "  <input type='text' style='width:200px;height:32px'>"
+            "</div>"
+            "</body></html>"
+        )
+
+    ec_good = _run_probe(good_app)
+    assert ec_good["desktop_route_escapes"] == []
+    assert ec_good["multi_viewport_defects"] == []
+    assert ec_good["status"] == "passed"
+
