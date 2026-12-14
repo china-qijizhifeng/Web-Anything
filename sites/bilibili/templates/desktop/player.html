@@ -20,7 +20,6 @@
       <a class="d-player-nav-btn" href="/desktop/video/{{ next_bvid }}" title="下一个视频">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
       </a>
-      <div class="d-player-topbar-title">{{ video.title }}</div>
 
       <div class="d-player-topbar-right">
         <button type="button" class="d-player-nav-btn" id="d-pin-btn" title="窗口置顶">
@@ -45,16 +44,18 @@
                data-frames='{{ frames | tojson }}'
                data-danmaku='{{ danmaku_rows | tojson }}'>
         <div class="d-stage-viewport">
-          {% if video_media %}
-          <video id="d-stage-video" class="d-real-video" data-src="{{ video_media.src }}" poster="{{ video.cover }}" playsinline preload="none" loop></video>
-          <button type="button" id="d-unmute-pill" class="bili-unmute-pill" style="display:none">🔇 点击开启声音</button>
-          <img id="d-stage-img" src="{{ frames[0].src if frames else video.cover }}" alt="{{ video.title }}" style="display:none">
-          <canvas id="d-motion-canvas" class="d-motion-canvas" style="display:none"></canvas>
-          {% else %}
-          <img id="d-stage-img" src="{{ frames[0].src if frames else video.cover }}" alt="{{ video.title }}">
-          <canvas id="d-motion-canvas" class="d-motion-canvas"></canvas>
-          {% endif %}
-          <div class="d-dm-layer" id="d-dm-layer"></div>
+          <div class="d-video-frame">
+            {% if video_media %}
+            <video id="d-stage-video" class="d-real-video" data-src="{{ video_media.src }}" poster="{{ video.cover }}" playsinline preload="none" loop></video>
+            <button type="button" id="d-unmute-pill" class="bili-unmute-pill" style="display:none">🔇 点击开启声音</button>
+            <img id="d-stage-img" src="{{ frames[0].src if frames else video.cover }}" alt="{{ video.title }}" style="display:none">
+            <canvas id="d-motion-canvas" class="d-motion-canvas" style="display:none"></canvas>
+            {% else %}
+            <img id="d-stage-img" src="{{ frames[0].src if frames else video.cover }}" alt="{{ video.title }}">
+            <canvas id="d-motion-canvas" class="d-motion-canvas"></canvas>
+            {% endif %}
+            <div class="d-dm-layer" id="d-dm-layer"></div>
+          </div>
         </div>
 
         <div class="d-stage-controls">
@@ -142,9 +143,9 @@
             <p id="d-desc-body" style="display:none;font-size:12px;color:#9499a0;line-height:1.6;margin:0 0 12px">{{ video.description }}</p>
             {% endif %}
 
-            <!-- 5-button Desktop Action Row: 赞 / 币 / 藏 / 缓存 / 分享 -->
+            <!-- 5-button Desktop Action Row: 赞 / 币 / 藏 / 缓存 / 分享 (long-press 👍 triggers 一键三连, matching pc_player_window.jpg!) -->
             <div class="d-action-grid">
-              <button type="button" class="d-act-btn {% if act.is_liked %}active{% endif %}" data-d-action="like" data-bvid="{{ video.bvid }}" title="单击点赞 / 长按一键三连">
+              <button type="button" class="d-act-btn {% if act.is_liked %}active{% endif %}" id="d-like-triple-btn" data-d-action="like" data-bvid="{{ video.bvid }}" title="单击点赞 / 长按一键三连">
                 {{ ic.thumb_up(24) }}
                 <span data-cnt>{{ video.likes | fmt_count }}</span>
               </button>
@@ -166,15 +167,12 @@
               </button>
             </div>
 
-            <div class="d-triple-bar">
-              <button type="button" class="d-triple-btn" data-d-action="triple" data-bvid="{{ video.bvid }}">一键三连（赞 · 币 · 藏）</button>
-            </div>
-
+            <!-- Authentic Dark Collection Card (calibrated 1:1 to pc_player_window.jpg) -->
             <div class="d-playlist-box">
               <div class="d-playlist-head">
-                <div>
-                  <div class="d-playlist-title">{{ video.channel }}区推荐合集 <span>(1/{{ related | length + 1 }})</span></div>
-                  <div class="d-playlist-sub">接下来自动播放</div>
+                <div style="min-width:0">
+                  <div class="d-playlist-title">{{ video.channel }}精选合集 <span>(1/{{ related | length + 1 }})</span></div>
+                  <div class="d-playlist-sub">{{ video.views | fmt_count }}播放 · 简介</div>
                 </div>
                 <button type="button" class="d-sub-coll-btn" onclick="this.textContent=this.textContent==='已订阅'?'订阅合集':'已订阅'">订阅合集</button>
               </div>
@@ -183,8 +181,14 @@
                 <span class="d-playlist-now-title">{{ video.title }}</span>
                 <span class="d-playlist-dur">{{ video.duration | fmt_duration }}</span>
               </div>
+              {% for rv in related[:5] %}
+              <a class="d-playlist-row" href="/desktop/video/{{ rv.bvid }}">
+                <span class="d-playlist-row-title">{{ rv.title }}</span>
+                <span class="d-playlist-dur">{{ rv.duration | fmt_duration }}</span>
+              </a>
+              {% endfor %}
             </div>
-            {% for rv in related %}
+            {% for rv in related[5:] %}
             <a class="d-rel-card" href="/desktop/video/{{ rv.bvid }}">
               <div class="d-rel-thumb">
                 <img src="{{ rv.cover }}" alt="{{ rv.title }}">

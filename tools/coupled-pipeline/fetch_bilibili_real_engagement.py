@@ -68,7 +68,7 @@ def fetch_danmaku_xml(cid: int, duration: int, timeout: float = 10.0) -> list[di
     except Exception:
         xml_bytes = raw
     root = ET.fromstring(xml_bytes)
-    out: list[dict[str, Any]] = []
+    all_rows: list[dict[str, Any]] = []
     seen: set[str] = set()
     dur = max(30, int(duration or 180))
     for el in root.findall("d"):
@@ -91,14 +91,30 @@ def fetch_danmaku_xml(cid: int, duration: int, timeout: float = 10.0) -> list[di
         except Exception:
             color = "#ffffff"
         seen.add(txt)
-        out.append({"time_sec": t_sec, "text": txt, "color": color, "mode": mode})
-        if len(out) >= 36:
-            break
-    out.sort(key=lambda x: (x["time_sec"], x["text"]))
-    return out
+        all_rows.append({"time_sec": t_sec, "text": txt, "color": color, "mode": mode})
+
+    # Prioritize real danmaku inside the first 0..48s window so 45s MP4 clips have frame-accurate danmaku!
+    early = [r for r in all_rows if r["time_sec"] <= 48.0]
+    later = [r for r in all_rows if r["time_sec"] > 48.0]
+    early.sort(key=lambda x: (x["time_sec"], x["text"]))
+    later.sort(key=lambda x: (x["time_sec"], x["text"]))
+
+    def _evenly_sample(rows: list[dict[str, Any]], k: int) -> list[dict[str, Any]]:
+        if len(rows) <= k:
+            return rows
+        step = len(rows) / k
+        return [rows[int(i * step)] for i in range(k)]
+
+    picked = _evenly_sample(early, 26) + _evenly_sample(later, 12)
+    if len(picked) < 36 and len(all_rows) > len(picked):
+        picked_texts = {r["text"] for r in picked}
+        extra = [r for r in all_rows if r["text"] not in picked_texts]
+        picked.extend(_evenly_sample(extra, 36 - len(picked)))
+    picked.sort(key=lambda x: (x["time_sec"], x["text"]))
+    return picked[:38]
 
 
-def fetch_one_video(bvid: str, cookie_str: str) -> dict[str, Any]:
+def fetch_one_video(bvid: str, cookie_str: str, *, danmaku_only: bool = False) -> dict[str, Any]:
     headers = {
         "User-Agent": UA,
         "Referer": f"https://www.bilibili.com/video/{bvid}",
@@ -106,7 +122,16 @@ def fetch_one_video(bvid: str, cookie_str: str) -> dict[str, Any]:
     if cookie_str:
         headers["Cookie"] = cookie_str
 
-    view_resp = http_get_json(f"https://api.bilibili.com/x/web-interface/view?bvid={bvid}", headers)
+    view_resp: dict[str, Any] = {}
+    for attempt in range(2):
+        try:
+            view_resp = http_get_json(f"https://api.bilibili.com/x/web-interface/view?bvid={bvid}", headers)
+            if view_resp.get("code") in (-412, -799):
+                time.sleep(1.0)
+                continue
+            break
+        except Exception:
+            time.sleep(0.6)
     code = view_resp.get("code")
     if code != 0 or not isinstance(view_resp.get("data"), dict):
         return {"bvid": bvid, "ok": False, "code": code, "error": view_resp.get("message", "view_failed")}
@@ -120,16 +145,19 @@ def fetch_one_video(bvid: str, cookie_str: str) -> dict[str, Any]:
     comments: list[dict[str, Any]] = []
     seen_rpids: set[int] = set()
     seen_msgs: set[str] = set()
-    for mode in (3, 2):  # 3=hot, 2=latest
-        if not aid:
+    reply_urls = [] if danmaku_only else [
+        f"https://api.bilibili.com/x/v2/reply/main?type=1&oid={aid}&mode=3&ps=20",
+        f"https://api.bilibili.com/x/v2/reply?type=1&oid={aid}&sort=2&ps=20",
+    ]
+    for r_url in reply_urls:
+        if not aid or len(comments) >= 12:
             break
         try:
-            r_resp = http_get_json(
-                f"https://api.bilibili.com/x/v2/reply/main?type=1&oid={aid}&mode={mode}",
-                headers,
-            )
+            r_resp = http_get_json(r_url, headers)
             if r_resp.get("code") == 0:
-                for rep in (r_resp.get("data") or {}).get("replies") or []:
+                data_obj = r_resp.get("data") or {}
+                top_reps = (data_obj.get("top_replies") or []) + (data_obj.get("replies") or [])
+                for rep in top_reps:
                     rpid = int(rep.get("rpid") or 0)
                     msg = clean_text((rep.get("content") or {}).get("message") or "")
                     if not msg or (rpid and rpid in seen_rpids) or msg in seen_msgs:
@@ -158,8 +186,8 @@ def fetch_one_video(bvid: str, cookie_str: str) -> dict[str, Any]:
                         "replies": sub_list,
                     })
         except Exception:
-            pass
-        time.sleep(0.05)
+            break
+        time.sleep(0.18)
 
     danmaku: list[dict[str, Any]] = []
     if cid:
@@ -193,13 +221,27 @@ def main() -> int:
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--storage-state", default="")
-    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--video-manifest", default="", help="Optional videos/manifest.json to prioritize & refresh early danmaku")
+    ap.add_argument("--only-video-manifest", action="store_true", help="Only fetch videos in --video-manifest")
+    ap.add_argument("--require-both", action="store_true", help="Re-fetch videos missing either comments or early danmaku")
+    ap.add_argument("--danmaku-only", action="store_true", help="Only fetch view + early-window XML danmaku (skip reply API)")
+    ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
 
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
-    videos = manifest.get("videos", [])
-    bvids = [v["bvid"] for v in videos if v.get("bvid")]
+    videos = sorted(manifest.get("videos", []), key=lambda v: int(v.get("views") or 0), reverse=True)
+    views_rank = {v["bvid"]: idx for idx, v in enumerate(videos) if v.get("bvid")}
+    all_bvids = [v["bvid"] for v in videos if v.get("bvid")]
+    priority_bvids: list[str] = []
+    if args.video_manifest and Path(args.video_manifest).is_file():
+        vm = json.loads(Path(args.video_manifest).read_text(encoding="utf-8"))
+        priority_bvids = sorted(vm.keys(), key=lambda b: (0 if b == "BV1c7GA6kEqN" else 1, views_rank.get(b, 999999)))
+    if args.only_video_manifest and priority_bvids:
+        bvids = priority_bvids
+    else:
+        seen_b = set(priority_bvids)
+        bvids = priority_bvids + [b for b in all_bvids if b not in seen_b]
     if args.limit > 0:
         bvids = bvids[: args.limit]
 
@@ -213,7 +255,21 @@ def main() -> int:
             existing = {}
 
     cookie_str = load_cookie_header(Path(args.storage_state) if args.storage_state else None)
-    todo = [b for b in bvids if not (existing.get(b, {}).get("ok") and (existing[b].get("comments") or existing[b].get("danmaku")))]
+
+    def _is_complete(b: str) -> bool:
+        rec = existing.get(b)
+        if not isinstance(rec, dict) or not rec.get("ok"):
+            return False
+        dms = rec.get("danmaku") or []
+        has_early = sum(1 for d in dms if float(d.get("time_sec") or 999) <= 48.0) >= 8
+        if args.danmaku_only:
+            return bool(dms) and has_early
+        if args.require_both:
+            cmts = rec.get("comments") or []
+            return bool(cmts) and bool(dms) and has_early
+        return bool(rec.get("comments") or rec.get("danmaku"))
+
+    todo = [b for b in bvids if not _is_complete(b)]
     print(f"Total videos={len(bvids)}, already cached={len(bvids)-len(todo)}, to fetch={len(todo)}", flush=True)
 
     t0 = time.time()
@@ -236,13 +292,18 @@ def main() -> int:
         tmp.replace(out_path)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
-        futs = {ex.submit(fetch_one_video, b, cookie_str): b for b in todo}
+        futs = {ex.submit(fetch_one_video, b, cookie_str, danmaku_only=args.danmaku_only): b for b in todo}
         for idx, fut in enumerate(concurrent.futures.as_completed(futs), 1):
             b = futs[fut]
             try:
                 res = fut.result()
-                existing[b] = res
                 if res.get("ok"):
+                    prev_rec = existing.get(b) if isinstance(existing.get(b), dict) else {}
+                    if not res.get("comments") and prev_rec.get("comments"):
+                        res["comments"] = prev_rec["comments"]
+                    if not res.get("danmaku") and prev_rec.get("danmaku"):
+                        res["danmaku"] = prev_rec["danmaku"]
+                    existing[b] = res
                     fetched += 1
                     if res.get("comments"):
                         with_comments += 1
@@ -252,8 +313,7 @@ def main() -> int:
                     errors += 1
             except Exception as e:
                 errors += 1
-                existing[b] = {"bvid": b, "ok": False, "error": str(e)[:120]}
-            if idx % 100 == 0 or idx == len(todo):
+            if idx % 30 == 0 or idx == len(todo):
                 _save()
                 print(
                     f"[{idx}/{len(todo)}] elapsed={time.time()-t0:.1f}s ok={fetched} "

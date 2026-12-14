@@ -309,6 +309,8 @@
     function mappedDmSec(rawSec) {
       const s = Number(rawSec || 0);
       if (!videoEl || duration <= 0 || origDuration <= duration + 2) return s;
+      const hasEarly = danmakuList.some((d) => Number(d.time_sec || 0) <= duration);
+      if (hasEarly) return s;
       return Math.min(duration - 1, Math.floor((s / Math.max(1, origDuration)) * duration));
     }
 

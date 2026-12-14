@@ -376,6 +376,8 @@
       function mappedDmSec(rawSec) {
         const s = Number(rawSec || 0);
         if (!videoEl || duration <= 0 || origDuration <= duration + 2) return s;
+        const hasEarly = dmList.some((d) => Number(d.time_sec || 0) <= duration);
+        if (hasEarly) return s;
         return Math.min(duration - 0.5, (s / Math.max(1, origDuration)) * duration);
       }
 
@@ -689,6 +691,30 @@
           document.querySelectorAll('[data-d-color]').forEach((b) => b.classList.toggle('active', b === sw));
         });
       });
+
+      // Authentic Desktop Long-Press 👍 (650ms) -> 一键三连!
+      const dLikeBtn = document.getElementById('d-like-triple-btn');
+      if (dLikeBtn) {
+        let lpTimer = null;
+        let lpFired = false;
+        dLikeBtn.addEventListener('pointerdown', () => {
+          lpFired = false;
+          lpTimer = setTimeout(async () => {
+            lpFired = true;
+            const { data } = await postJSON(`/api/video/${bvid}/action`, { action: 'triple' });
+            if (data.ok) {
+              updateActionButtonsInPlace(bvid, data.video || {});
+              showToast('长按蓄力完成 · 一键三连成功！');
+              broadcastSync('triple', '长按一键三连成功', bvid, { video: data.video, coins_left: data.coins_left });
+            }
+          }, 650);
+        });
+        dLikeBtn.addEventListener('pointerup', () => clearTimeout(lpTimer));
+        dLikeBtn.addEventListener('pointerleave', () => clearTimeout(lpTimer));
+        dLikeBtn.addEventListener('click', (e) => {
+          if (lpFired) { e.stopImmediatePropagation(); e.preventDefault(); lpFired = false; }
+        }, true);
+      }
 
       // Send danmaku -> SQLite + immediate overlay + drawer prepend + live broadcast!
       const dmForm = document.getElementById('d-dm-form');

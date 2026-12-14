@@ -471,7 +471,7 @@ def desktop_video(bvid: str):
         # Start with crisp cover frame at t=0 so videos with dark fade-in intros always open richly
         frames = [{"seq": -1, "time_sec": 0, "src": video["cover"]}] + [f for f in raw_frames if f["src"] != video["cover"]]
         danmaku_rows = [dict(r) for r in conn.execute("SELECT * FROM danmaku WHERE bvid = ? ORDER BY time_sec ASC, id ASC", (bvid,)).fetchall()]
-        comments = [dict(r) for r in conn.execute("SELECT * FROM comments WHERE bvid = ? ORDER BY created_at DESC, id DESC", (bvid,)).fetchall()]
+        comments = [dict(r) for r in conn.execute("SELECT * FROM comments WHERE bvid = ? ORDER BY likes DESC, created_at DESC, id DESC", (bvid,)).fetchall()]
         liked_comment_ids: set[int] = set()
         if uid is not None and comments:
             cids = [c["id"] for c in comments]

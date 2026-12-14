@@ -637,7 +637,19 @@ button, input, textarea, select { font-family: inherit; }
   display: flex;
   align-items: center;
   justify-content: center;
+  background: #000;
   cursor: pointer;
+}
+.d-video-frame {
+  position: relative;
+  width: min(100%, calc((100vh - 116px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  max-height: 100%;
+  background: #000;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .d-stage-viewport img,
 .d-stage-viewport video.d-real-video {
@@ -654,7 +666,7 @@ button, input, textarea, select { font-family: inherit; }
 }
 .d-dm-layer {
   position: absolute;
-  inset: 12px 0 60px;
+  inset: 8px 0 28px;
   pointer-events: none;
   overflow: hidden;
   z-index: 4;
@@ -763,15 +775,38 @@ button, input, textarea, select { font-family: inherit; }
 }
 .d-dm-bar button[type="submit"]:hover { background: var(--d-pink-hover); }
 
-/* Right 380px Sidebar in Dark Player */
+/* Right 352px Sidebar in Dark Player (calibrated 1:1 to pc_player_window.jpg) */
 .d-player-side {
-  width: 380px;
+  width: 352px;
   flex-shrink: 0;
   background: #1e2022;
   border-left: 1px solid #2a2c2f;
   display: flex;
   flex-direction: column;
   min-height: 0;
+}
+@media (max-width: 1080px) {
+  .d-player-side { width: 320px; }
+  .d-dm-colors { display: none; }
+}
+.d-playlist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #c7ccd2;
+  transition: background 0.14s, color 0.14s;
+}
+.d-playlist-row:hover { background: #2c2e31; color: #fff; }
+.d-playlist-row-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .d-side-tabs {
   height: 48px;
@@ -1972,6 +2007,12 @@ html[data-theme="dark"] .d-mine-vip-card {
   background: var(--d-rail-bg);
   border: 1px solid var(--d-border);
   border-radius: 10px;
+}
+
+@media (max-width: 1120px) {
+  .d-dm-colors { display: none !important; }
+  .d-vol-slider { width: 44px !important; }
+  .d-ctrl-row { gap: 8px; }
 }
 .d-srch-up-card img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; display: block; flex-shrink: 0; }
 .d-srch-up-info { flex: 1; min-width: 0; }

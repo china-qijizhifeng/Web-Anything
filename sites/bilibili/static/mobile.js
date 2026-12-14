@@ -416,6 +416,8 @@
       function mappedDmSec(rawSec) {
         const s = Number(rawSec || 0);
         if (!videoEl || duration <= 0 || origDuration <= duration + 2) return s;
+        const hasEarly = dmList.some((d) => Number(d.time_sec || 0) <= duration);
+        if (hasEarly) return s;
         return Math.min(duration - 0.5, (s / Math.max(1, origDuration)) * duration);
       }
 

@@ -341,6 +341,30 @@ def _pick_discussion(video: dict) -> dict:
             return MOOD_DISCUSSIONS.get("cat_dog_pets", CHANNEL_DISCUSSIONS["娱乐"])
         if any(k in title for k in ("手搓", "开源", "硬件", "拆解", "锂电池", "焊接", "3D打印", "折叠屏", "AI创造", "大模型", "代码")):
             return MOOD_DISCUSSIONS.get("diy_hardware_coding", CHANNEL_DISCUSSIONS["科技数码"])
+        if any(k in hay for k in ("影视飓风", "拍到了", "卫星", "风暴", "纪录片", "航拍", "摄影", "相机", "镜头", "8K", "4K", "水下", "世界尽头")):
+            return {
+                "threads": [
+                    ["这画面质感真的像电影大片，开着高码率看太享受了", "制作团队太狠了，每帧都能当壁纸"],
+                    ["从前期策划到现场实拍，背后的工作量不敢想", "每次点进来都能刷新对画质上限的认知"],
+                    ["这种实拍震撼感是特效完全替代不了的", "大自然和镜头语言结合得太绝了"],
+                    ["大屏看直接起鸡皮疙瘩，细节拉满", "果断切最高画质二刷一遍"],
+                    ["能把这么硬核的拍摄过程讲得这么生动，佩服", "幕后花絮永远比正片还让人上头"],
+                    ["太顶了，这期含金量直接拉满，三连奉上", "年度最佳预定了！"],
+                    ["这构图和剪辑节奏太舒服了，完全舍不得快进", "一口气看完意犹未尽"],
+                    ["原本只是随便点进来看看，结果彻底看入迷了", "这就是 B 站高质量长视频的魅力"],
+                    ["现场环境看着好极端，摄制组真的拼", "平安拍完太不容易了，点赞致敬"],
+                    ["配乐和画面节奏卡得太好了，沉浸感拉满", "戴上耳机看体验直接翻倍"],
+                    ["每次看这种实拍特辑都觉得科技和镜头太浪漫了", "希望多出这种高规格纪实系列"],
+                    ["前排围观！这种大制作值得上全站热门", "已经顺手转发给朋友一起看了"],
+                ],
+                "danmaku": [
+                    "这画质太顶了", "帧帧壁纸", "实拍太震撼了", "年度大片", "直接三连",
+                    "高码率拉满", "鸡皮疙瘩起来了", "太牛了", "这镜头绝了", "质感拉满",
+                    "看入迷了", "辛苦制作团队", "大屏观影体验极佳", "太美了", "经费在燃烧", "神仙画面",
+                    "构图绝了", "戴耳机听好爽", "幕后太硬核了", "震撼我一整年", "太浪漫了", "致敬摄制组",
+                    "前排打卡", "不愧是高规格制作",
+                ],
+            }
         if any(k in title for k in ("做空", "创业", "财富自由", "职场", "金融风暴", "A8", "月薪", "负债")):
             return MOOD_DISCUSSIONS.get("finance_career_growth", CHANNEL_DISCUSSIONS["知识"])
         if any(k in title for k in ("烤冷面", "火锅", "烧烤", "摆摊", "探店", "做饭", "炒菜", "小吃", "大虾", "干饭", "美食")):
@@ -390,7 +414,7 @@ def _seed_engagement(conn, video, avatars, now):
     used_dm_texts: set[str] = set()
     dm_fallback_idx = 0
     for i in range(dm_count):
-        span = max(1, (end - 2) // dm_count)
+        span = max(1, (end - 2) // max(1, dm_count))
         if i < len(captured_dm):
             raw_t = captured_dm[i].get('time_sec')
             at = int(max(2, min(end, round(float(raw_t))))) if raw_t is not None else min(end, 2 + (end - 2) * i // dm_count + number(f'dm-time-{i}') % span)
@@ -452,9 +476,22 @@ def _seed_engagement(conn, video, avatars, now):
         comment_times[row_id] = created
         return row_id
 
+    neutral_pad = (
+        '画质和质感太顶了，大屏看真的爽',
+        '这期内容质量好高，直接投币收藏',
+        '开头就被吸引住了，一口气拉满进度条',
+        '制作太用心了，幕后肯定花了不少功夫',
+        '看完意犹未尽，催更下一期！',
+        '果然点进来就没让我失望，三连支持',
+    )
     for i in range(top_count):
         cm = captured_comments[i] if i < len(captured_comments) else {}
-        content = (cm.get('content') or '').strip() or threads[i][0]
+        if (cm.get('content') or '').strip():
+            content = cm['content'].strip()
+        elif captured_comments:
+            content = neutral_pad[(number('pad-offset') + i) % len(neutral_pad)]
+        else:
+            content = threads[i % len(threads)][0]
         if cm.get('content'):
             likes = max(1, int(cm.get('likes') or 0))
         else:
@@ -465,7 +502,7 @@ def _seed_engagement(conn, video, avatars, now):
             if (sub.get('content') or '').strip():
                 parent_real_subs.append((pid, sub))
 
-    # Insert real captured nested sub-replies first (up to 4), then top up to >= 2 if needed.
+    # Insert real captured nested sub-replies first (up to 4), then top up to 2..4 to satisfy engagement invariant
     inserted_replies = 0
     for r_idx, (pid, sub) in enumerate(parent_real_subs[:4]):
         insert_comment(
@@ -477,8 +514,7 @@ def _seed_engagement(conn, video, avatars, now):
         )
         inserted_replies += 1
 
-    target_replies = max(inserted_replies, reply_count) if inserted_replies < 2 else inserted_replies
-    target_replies = min(4, max(2, target_replies))
+    target_replies = min(4, max(2, inserted_replies if inserted_replies >= 2 else reply_count))
     neutral_replies = ('确实是这样', '说到心坎里了', '同意，很有共鸣', '同感，看完特意来翻评论区')
     for i in range(inserted_replies, target_replies):
         p_idx = i % len(parent_ids)
@@ -486,7 +522,7 @@ def _seed_engagement(conn, video, avatars, now):
         if p_idx < len(captured_comments):
             content = neutral_replies[number(f'captured-reply-{i}') % len(neutral_replies)]
         else:
-            content = threads[p_idx][1]
+            content = threads[p_idx % len(threads)][1]
         if number(f'reply-mention-{i}') % 3 == 0:
             p_author = conn.execute('SELECT author FROM comments WHERE id=?', (parent,)).fetchone()[0]
             content = f'回复 @{p_author}：{content}'
