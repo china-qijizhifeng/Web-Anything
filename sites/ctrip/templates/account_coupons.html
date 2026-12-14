@@ -1,0 +1,48 @@
+{% extends "account_section.html" %}
+{% block section %}
+<section style="background:#fff;padding:4px 0 24px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+    <h1 style="margin:0;font-size:20px;font-weight:600;color:#222;">我的优惠券</h1>
+    <form method="post" action="/my/coupons/redeem" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <input type="text" name="code" placeholder="输入券码兑换（如 CTRIP50）" style="padding:6px 12px;border:1px solid #dce3ec;border-radius:3px;font-size:12px;min-width:200px;">
+      <button type="submit" class="ct-btn ct-btn-primary ct-btn-sm">券码兑换</button>
+    </form>
+  </div>
+  <div style="display:flex;gap:24px;align-items:center;padding:10px 16px;background:#f7f9fc;border-radius:3px;margin-bottom:18px;font-size:13px;flex-wrap:wrap;">
+    {% for tab_k, tab_lbl in [('unused', '未使用 (' ~ coupons|length ~ ')'), ('used', '已使用'), ('expired', '已过期'), ('all', '全部优惠券')] %}
+    <a href="/my/coupons?status={{ tab_k }}&scope={{ scope }}" style="color:{% if status == tab_k %}#0086f6;font-weight:600{% else %}#555{% endif %};">{{ tab_lbl }}</a>
+    {% endfor %}
+    <span style="margin-left:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+      {% for sc_k, sc_lbl in [('all', '适用范围'), ('酒店', '酒店'), ('机票', '机票'), ('度假', '门票/度假')] %}
+      <a href="/my/coupons?status={{ status }}&scope={{ sc_k }}" style="color:{% if scope == sc_k %}#0086f6;font-weight:600{% else %}#666{% endif %};">{{ sc_lbl }}</a>
+      {% endfor %}
+    </span>
+  </div>
+  {% if coupons %}
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+    {% for c in coupons %}
+    <article style="border:1px solid #f0e6e6;border-radius:8px;overflow:hidden;background:#fff;display:flex;flex-direction:column;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.03);">
+      <div style="background:{% if c.status == 'unused' %}linear-gradient(180deg,#f99393 0%,#f58383 100%){% else %}#b0bac9{% endif %};color:#fff;padding:24px 12px 20px;position:relative;border-bottom:3px dotted #fff;">
+        <div style="font-size:36px;font-weight:700;line-height:1.1;"><small style="font-size:18px;font-weight:500;">¥</small>{{ c.amount }}</div>
+        <div style="font-size:12px;opacity:.95;margin-top:6px;">满¥{{ c.min_spend }}立减券</div>
+      </div>
+      <div style="padding:16px 14px 18px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="font-size:13px;color:#333;font-weight:600;margin-bottom:4px;">— {{ c.scope }} —</div>
+          <div style="font-size:12px;color:#666;line-height:1.45;">{{ c.title }}</div>
+          <div style="font-size:11px;color:#99a3b1;margin-top:8px;">有效期：2026-11-01 - {{ c.expires_at }}</div>
+        </div>
+        {% if c.status == 'unused' %}
+        <a href="{{ '/hotels' if c.scope == '酒店' else ('/flights' if c.scope == '机票' else '/vacations') }}" style="display:inline-block;margin-top:6px;padding:4px 16px;border:1px solid #f58383;color:#e85d5d;border-radius:14px;font-size:12px;">去使用</a>
+        {% else %}
+        <span style="font-size:11px;color:#99a3b1;">{{ '已使用' if c.status == 'used' else '已过期' }}</span>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:36px 16px;color:#64748b;">当前筛选条件下暂无优惠券，可输入 <strong>CTRIP50</strong> 立即兑换一张 ¥50 立减券。</div>
+  {% endif %}
+</section>
+{% endblock %}

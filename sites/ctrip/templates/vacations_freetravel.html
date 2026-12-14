@@ -1,0 +1,23 @@
+{% extends "vacation_channel.html" %}
+{% set active_subnav = "freetravel" %}
+{% block hero %}<strong style="font-size:44px;color:white">机酒自由搭配</strong>{% endblock %}
+{% block planning %}
+        <div class="gt-dir-sec">
+          <div class="gt-dir-title">单独预订</div>
+          {% for c in cities %}
+          <div class="gt-dir-links" style="padding:6px 0">
+            <a href="/flights?from=上海&amp;to={{ c }}">上海飞{{ c }}</a>
+            <a href="/hotels/results?destination={{ c }}">{{ c }}酒店</a>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="gt-dir-sec">
+          <div class="gt-dir-title">行前安排</div>
+          <div class="gt-dir-links"><a href="/flights/actualtime/search">航班动态</a><a href="/cars/transfers">接送机</a><a href="/cars/rental">租车自驾</a></div>
+        </div>
+{% endblock %}
+{% block offers %}
+          <a href="?city=三亚" class="gt-sub-card" style="height:112px;background:linear-gradient(105deg,rgba(208,132,38,.92) 0%,rgba(220,160,72,.55) 60%,rgba(220,160,72,.2) 100%),url('/assets/vacations/128185c3e550ae98bf22ec7e.jpg') center/cover;"><strong style="font-size:20px;">海岛游</strong><span style="font-size:12px;opacity:.95;">私享假期 · 机酒自由搭</span></a>
+          <a href="?city=杭州" class="gt-sub-card" style="height:112px;background:linear-gradient(105deg,rgba(19,154,196,.92) 0%,rgba(54,178,214,.55) 60%,rgba(54,178,214,.2) 100%),url('/assets/vacations/46aa8c2790aa5801781d7fd5.jpg') center/cover;"><strong style="font-size:20px;">西湖度假</strong><span style="font-size:12px;opacity:.95;">漫游杭州 · 千岛湖</span></a>
+          <a href="/cars/charter" class="gt-sub-card" style="height:112px;background:linear-gradient(105deg,rgba(36,116,196,.92) 0%,rgba(68,148,224,.55) 60%,rgba(68,148,224,.2) 100%),url('/assets/vacations/a93890ddd46416f85271621c.jpg') center/cover;"><strong style="font-size:20px;">包车游</strong><span style="font-size:12px;opacity:.95;">自由随心 · 专车司导</span></a>
+{% endblock %}

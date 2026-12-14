@@ -1,0 +1,7 @@
+{% extends "account_layout.html" %}
+{% block content %}
+{% if flash_msg %}
+<div class="ct-alert ct-alert-success" style="margin-bottom:14px;padding:10px 14px;background:#eef9f0;border:1px solid #b7eb8f;border-radius:6px;color:#237804;font-size:13px;">{{ flash_msg }}</div>
+{% endif %}
+{% block section %}{% endblock %}
+{% endblock %}

@@ -25,6 +25,7 @@ from db import (
 from captured_data import get_captured_vertical, get_in_page_triggers, load_captured_catalog
 from urllib.parse import urlencode
 from desktop_surface import desktop_bp
+from ogv import LABELS, portal
 from mobile_surface import mobile_bp
 from triple_workbench import triple_bp
 
@@ -235,12 +236,19 @@ def stage2_context():
     if vertical.startswith("blackboard/x/act_list"): vertical = "activity"
     catalog = load_captured_catalog().get("verticals", {})
     items = list(catalog.get(vertical, []))
-    query = request.args.get("catalog_q", "").strip().casefold()
-    if query: items = [x for x in items if query in (x['title']+' '+x.get('subtitle','')).casefold()]
+    view = {}
+    if vertical in LABELS:
+        view = portal(vertical, items, request.args)
+        items = view.pop("results")
+        view["hide_banner_logo"] = True
+    else:
+        query = request.args.get("catalog_q", "").strip().casefold()
+        if query:
+            items = [x for x in items if query in (x['title']+' '+x.get('subtitle','')).casefold()]
     if request.path in {"/game/ranks", "/music/rank"}:
         items.sort(key=lambda x: float(re.match(r'[0-9.]+', str(x.get('extra',{}).get('score',0)))[0]) if re.match(r'[0-9.]+', str(x.get('extra',{}).get('score',0))) else 0, reverse=True)
     page = min(page_number(), max(1, (len(items)+23)//24))
-    return dict(page_link=page_link, catalog_vertical=vertical, catalog_page=page,
+    return dict(view, page_link=page_link, catalog_vertical=vertical, catalog_page=page,
                 catalog_pages=max(1,(len(items)+23)//24), catalog_total=len(items),
                 catalog_slice=items[(page-1)*24:page*24])
 
@@ -996,6 +1004,23 @@ def dynamic_page():
         conn.close()
 
 
+class LoginRequired(Exception):
+    """A private HTML view needs the in-place login dialog."""
+
+
+@app.errorhandler(LoginRequired)
+def login_gate(error):
+    title, prompt = error.args
+    return render_template("auth_required.html", page_title=title, prompt=prompt, query="")
+
+
+def require_user(conn, title, prompt):
+    user = get_current_user(conn)
+    if not user:
+        raise LoginRequired(title, prompt)
+    return user
+
+
 @app.route("/favorites")
 @app.route("/favlist")
 def favorites_page():
@@ -1003,9 +1028,7 @@ def favorites_page():
     folder_id_raw = request.args.get("folder_id", "").strip()
     conn = get_conn()
     try:
-        user = get_current_user(conn)
-        if not user:
-            return render_template("auth_required.html", page_title="我的收藏", prompt="登录后即可查看和管理你的收藏夹与稍后再看", query="")
+        user = require_user(conn, "我的收藏", "登录后即可查看和管理你的收藏夹与稍后再看")
         uid = user["uid"]
         folders = [
             dict(r)
@@ -1060,9 +1083,7 @@ def history_page():
     kw = request.args.get("kw", "").strip()
     conn = get_conn()
     try:
-        user = get_current_user(conn)
-        if not user:
-            return render_template("auth_required.html", page_title="历史记录", prompt="登录后即可多端同步查看历史播放记录", query="")
+        user = require_user(conn, "历史记录", "登录后即可多端同步查看历史播放记录")
         uid = user["uid"]
         sql = """SELECT v.*, h.last_sec, h.watched_at
                  FROM watch_history h JOIN videos v ON v.bvid = h.bvid
@@ -1085,9 +1106,7 @@ def message_page():
     to_uid_raw = request.args.get("to", "").strip()
     conn = get_conn()
     try:
-        user = get_current_user(conn)
-        if not user:
-            return render_template("auth_required.html", page_title="消息中心", prompt="登录后即可查看回复、点赞通知和私信消息", query="")
+        user = require_user(conn, "消息中心", "登录后即可查看回复、点赞通知和私信消息")
         uid = user["uid"]
         if to_uid_raw.isdigit():
             tab = "chat"
@@ -1163,9 +1182,7 @@ def creator_page(subpage: str = "", subpath: str = ""):
     active_creator_tab = (subpage or subpath or "home").strip("/").split("/")[0] or "home"
     conn = get_conn()
     try:
-        user = get_current_user(conn)
-        if not user:
-            return render_template("auth_required.html", page_title="创作中心", prompt="登录后即可投稿视频并管理稿件数据", query="")
+        user = require_user(conn, "创作中心", "登录后即可投稿视频并管理稿件数据")
         my_videos = [
             dict(r)
             for r in conn.execute(

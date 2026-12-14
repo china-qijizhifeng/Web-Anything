@@ -1,0 +1,76 @@
+{% extends "pc_channel_layout.html" %}
+{% set active_nav = 'hotels' %}
+{% set active_subnav = 'jiudian' %}
+{% set compact_sidebar = true %}
+{% block content %}
+  <div class="v-wrap">
+    <div class="hd-crumb"><a href="/hotels">酒店预订</a> &gt; <span>酒店导航</span></div>
+    <p class="hd-intro">携程酒店为您提供国内酒店预订、实时酒店价格、特惠酒店预订以及住宿推荐，精选了国内数万家酒店、宾馆、青年旅舍、青年旅社、经济连锁酒店、星级酒店供您选择，覆盖酒店图片、房间照片、酒店电话、酒店地址以及真实用户的酒店点评等网上订酒店可享携程更多优惠。酒店导航，酒店团购，特价酒店，选携程更放心！</p>
+
+    <div class="hd-bar"><span>热门地标</span><a href="/hotels">更多地标 &gt;</a></div>
+    <div class="hd-links-grid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));">
+      {% for lm in ['旅游景点附近酒店','医疗卫生附近酒店','文化教育附近酒店','政府机关附近酒店','餐馆服务附近酒店','休闲娱乐附近酒店','综合商场附近酒店','宾馆饭店附近酒店','运动场馆附近酒店','商务大厦附近酒店','交通设施附近酒店','城市地标酒店','地铁线附近酒店预订'] %}
+      <a href="/hotels/results?keyword={{ lm }}">{{ lm }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="hd-bar"><span>热门品牌</span><a href="/hotels">更多品牌 &gt;</a></div>
+    <div class="hd-links-grid" style="grid-template-columns:repeat(8,1fr);">
+      {% for b in ['7天连锁酒店','如家快捷酒店','汉庭酒店','锦江之星','香格里拉酒店','格林豪泰','莫泰168','布丁酒店','桔子酒店','希尔顿','凯宾斯基','皇冠假日酒店','威斯汀酒店','假日酒店','喜来登酒店','维也纳酒店','星程酒店','宜必思酒店','洲际酒店','万豪酒店','速8酒店','凯悦酒店','百时快捷酒店','半岛酒店','诺富特酒店','A-D城市品牌','E-H城市品牌','J-N城市品牌','P-S城市品牌','T-X城市品牌','Y-Z城市品牌','连锁酒店预订'] %}
+      <a href="/hotels/results?keyword={{ b }}">{{ b }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="hd-bar"><span>全部省市</span><a href="/hotels">全部酒店 &gt;</a></div>
+    {% for prov, city_list in [
+      ('热门地区', ['北京','上海','天津','重庆','香港','澳门']),
+      ('安徽酒店', ['黄山','安庆','蚌埠','亳州','巢湖','池州','滁州','阜阳','合肥','淮北','淮南','铜陵','芜湖','宿州','宣城','马鞍山','六安']),
+      ('福建酒店', ['厦门','福州','龙岩','宁德','泉州','三明','漳州','南平','莆田']),
+      ('甘肃酒店', ['兰州','嘉峪关','酒泉','庆阳','天水','武威','张掖','白银','定西','金昌','陇南']),
+      ('广东酒店', ['广州','深圳','珠海','东莞','佛山','惠州','江门','汕头','湛江','中山','清远','韶关','肇庆']),
+      ('广西酒店', ['桂林','南宁','北海','柳州','阳朔','玉林','崇左','防城港','梧州']),
+      ('贵州酒店', ['贵阳','安顺','遵义','凯里','六盘水','铜仁','兴义','荔波']),
+      ('海南酒店', ['三亚','海口','万宁','陵水','琼海','文昌','保亭','儋州']),
+      ('河北酒店', ['石家庄','秦皇岛','唐山','保定','承德','邯郸','廊坊','张家口','沧州']),
+      ('河南酒店', ['郑州','洛阳','开封','安阳','焦作','南阳','商丘','新乡','许昌','登封']),
+      ('黑龙江酒店', ['哈尔滨','大庆','牡丹江','齐齐哈尔','佳木斯','黑河','漠河','伊春']),
+      ('湖北酒店', ['武汉','宜昌','襄阳','荆州','十堰','恩施','黄石','咸宁']),
+      ('湖南酒店', ['长沙','张家界','湘西','岳阳','衡阳','常德','株洲','湘潭','郴州']),
+      ('江苏酒店', ['南京','苏州','无锡','常州','扬州','南通','徐州','连云港','盐城','镇江','昆山']),
+      ('浙江酒店', ['杭州','宁波','温州','嘉兴','湖州','绍兴','金华','舟山','台州','丽水','义乌','乌镇']),
+      ('四川酒店', ['成都','九寨沟','乐山','峨眉山','绵阳','宜宾','泸州','西昌','康定','稻城']),
+      ('云南酒店', ['昆明','丽江','大理','西双版纳','香格里拉','腾冲','玉溪','红河','普洱'])
+    ] %}
+    <div class="hd-prov-row">
+      <div class="hd-prov-name">{{ prov }}</div>
+      <div class="hd-prov-cities">
+        {% for c in city_list %}
+        <a href="/hotels/results?destination={{ c }}">{{ c }}酒店导航</a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="hd-bar"><span>酒店类型</span><a href="/hotels">全部类型 &gt;</a></div>
+    <div class="hd-links-grid">
+      {% for ht in ['五星级/豪华酒店','四星级/高档酒店','三星级/舒适酒店','经济型连锁酒店','亲子度假酒店','海景度假酒店','温泉私汤酒店','精品民宿客栈','机场中转酒店','高铁站附近酒店'] %}
+      <a href="/hotels/results?keyword={{ ht }}">{{ ht }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="hd-links-grid"><a href="/hotels/jiudian">全部城市</a>{% for c in cities %}<a href="?city={{ c }}">{{ c }}</a>{% endfor %}</div>
+    <div class="hd-bar"><span>{{ city }}精选可订酒店（共 {{ hotels|length }} 家）</span><a href="/hotels">去搜索酒店 &gt;</a></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;">
+      {% for h in hotels[:12] %}
+      <a href="/hotels/{{ h.id }}" style="border:1px solid #e6ebf2;border-radius:4px;overflow:hidden;background:#fff;display:block;">
+        <img src="{{ h.image }}" alt="{{ h.name }}" style="width:100%;height:132px;object-fit:cover;display:block;">
+        <div style="padding:10px 12px;">
+          <div style="font-size:13px;font-weight:600;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ h.name }}</div>
+          <div style="font-size:12px;color:#8c96a4;margin:4px 0;">{{ h.city }} · {{ h.score }}分</div>
+          <div style="color:#ff6600;font-weight:700;">¥{{ h.price }}<small style="font-weight:400;color:#8c96a4;">起</small></div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

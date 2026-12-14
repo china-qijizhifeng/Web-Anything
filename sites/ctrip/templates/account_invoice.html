@@ -1,0 +1,29 @@
+{% extends "account_section.html" %}
+{% block section %}
+<section class="ct-card">
+  <div class="ct-card-header"><h1>发票抬头与报销凭证（{{ invoices|length }}）</h1></div>
+  <form method="post" action="/my/invoice" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:14px;background:#f8fafc;border-radius:8px;margin-bottom:16px;">
+    <select name="kind" style="padding:8px 10px;border:1px solid #d0d7e2;border-radius:4px;">
+      <option value="企业">企业抬头</option>
+      <option value="个人">个人抬头</option>
+    </select>
+    <input type="text" name="title" required placeholder="发票抬头名称" style="padding:8px 10px;border:1px solid #d0d7e2;border-radius:4px;">
+    <input type="text" name="tax_no" placeholder="纳税人识别号（企业必填）" style="padding:8px 10px;border:1px solid #d0d7e2;border-radius:4px;">
+    <button type="submit" class="ct-btn ct-btn-primary ct-btn-sm">保存发票抬头</button>
+  </form>
+  <div style="display:grid;gap:10px;">
+    {% for inv in invoices %}
+    <div style="padding:14px;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <div>
+        <span style="font-size:11px;background:#eff6ff;color:#0086f6;padding:2px 8px;border-radius:4px;margin-right:6px;">{{ inv.kind }}</span>
+        <strong style="color:#0f294d;">{{ inv.title }}</strong>
+        {% if inv.tax_no %}<div style="font-size:12px;color:#64748b;margin-top:4px;">税号：{{ inv.tax_no }}</div>{% endif %}
+      </div>
+      <form method="post" action="/my/invoice/{{ inv.id }}/delete">
+        <button type="submit" class="ct-btn ct-btn-sm">删除</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

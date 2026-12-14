@@ -1,0 +1,25 @@
+{% extends "pc_channel_layout.html" %}
+{% set active_nav = '' %}
+{% set active_subnav = '' %}
+{% block content %}
+  <div class="v-wrap" style="max-width:760px;">
+    <h1 style="font-size:22px;margin:0 0 12px;">手机号查单 / 快捷查单</h1>
+    <p style="font-size:13px;color:#666;margin:0 0 18px;">输入订单号、酒店名或出行人姓名快速检索订单记录。</p>
+    <form method="get" action="/passport/fast-order" style="display:flex;gap:10px;margin-bottom:20px;">
+      <input type="text" name="q" value="{{ q }}" placeholder="输入订单号或关键词（如：上海 / 北京 / CT）" style="flex:1;height:40px;border:1px solid #d5dce6;border-radius:4px;padding:0 12px;">
+      <button type="submit" style="height:40px;padding:0 24px;background:#0086f6;color:#fff;border:none;border-radius:4px;cursor:pointer;">立即查询</button>
+    </form>
+    {% for o in orders %}
+    <div style="border:1px solid #e6ebf2;border-radius:6px;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:600;color:#222;">{{ o.title }}</div>
+        <div style="font-size:12px;color:#8c96a4;margin-top:4px;">订单号：{{ o.id }} · {{ o.status }} · {{ o.created_at }}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="color:#ff6600;font-weight:700;">¥{{ o.total }}</div>
+        <a href="/orders/{{ o.id }}" style="font-size:12px;color:#0086f6;">查看详情 ›</a>
+      </div>
+    </div>
+    {% else %}<p>未找到匹配订单，请检查订单号或出行人姓名。</p>{% endfor %}
+  </div>
+{% endblock %}

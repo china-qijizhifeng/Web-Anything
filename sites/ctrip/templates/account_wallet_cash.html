@@ -1,0 +1,13 @@
+{% extends "account_wallet_layout.html" %}
+{% block wallet_content %}
+  <div style="padding:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div>
+      <div style="font-size:12px;color:#64748b;">返现账户可用余额</div>
+      <div style="font-size:26px;font-weight:800;color:#0f294d;">¥{{ '%.2f'|format(cashback_balance) }}</div>
+      <div style="font-size:12px;color:#64748b;">预订返现酒店及度假产品离店后自动入账，可一键转入钱包余额。</div>
+    </div>
+    <form method="post" action="/my/wallet/cash/transfer">
+      <button type="submit" class="ct-btn ct-btn-primary ct-btn-sm">转入钱包余额</button>
+    </form>
+  </div>
+{% endblock %}

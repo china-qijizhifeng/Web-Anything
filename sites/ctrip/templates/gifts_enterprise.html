@@ -1,0 +1,38 @@
+{% extends "pc_channel_layout.html" %}
+{% set active_nav = 'gifts' %}
+{% set active_subnav = 'enterprise' %}
+{% block content %}
+  <section class="ge-hero">
+    <a href="/customer-service" class="ge-cs-pill">🎧 在线客服</a>
+    <div class="ge-hero-inner">
+      <div>
+        <div class="ge-kicker">携程企业福利-解决方案</div>
+        <h1>携程礼品卡<br>企业员工福利产品</h1>
+        <a href="#enterprise-form" class="ge-cta-btn">提交需求</a>
+        <div class="ge-steps">① 联系我们 → ② 沟通方案 → ③ 设计方案 → ④ 确认完成</div>
+        <div class="ge-hotline">95010转7转1</div>
+        <div class="ge-hours">工作时间 09:00-18:00</div>
+      </div>
+      <div class="ge-card-art">
+        <div class="ge-diamond"></div>
+        <div style="font-size:15px;color:#e5c27b;font-weight:600;letter-spacing:2px;">携程企业尊享卡</div>
+        <div style="font-size:12px;color:#99a3b1;margin-top:6px;">支持定制卡面 · 增值税专票</div>
+      </div>
+    </div>
+  </section>
+  <div class="v-wrap">
+    {% if flash_msg %}<div class="v-flash">{{ flash_msg }}</div>{% endif %}
+    <div class="ge-form-box" id="enterprise-form">
+      <h2 style="margin:0 0 14px;font-size:18px;color:#222;">提交企业采购意向</h2>
+      <form method="post" action="/gifts/enterprise" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+        <input type="text" name="company" required placeholder="企业名称" style="height:40px;border:1px solid #d5dce6;border-radius:4px;padding:0 12px;">
+        <input type="text" name="contact" required placeholder="联系人姓名" style="height:40px;border:1px solid #d5dce6;border-radius:4px;padding:0 12px;">
+        <input type="text" name="phone" required placeholder="联系电话" style="height:40px;border:1px solid #d5dce6;border-radius:4px;padding:0 12px;">
+        <input type="text" name="budget" placeholder="预计采购预算（如：5万元）" style="height:40px;border:1px solid #d5dce6;border-radius:4px;padding:0 12px;">
+        <div style="grid-column:1/-1;">
+          <button type="submit" style="background:#d4a74a;color:#fff;border:none;border-radius:4px;padding:10px 28px;font-size:14px;font-weight:600;cursor:pointer;">提交采购需求</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

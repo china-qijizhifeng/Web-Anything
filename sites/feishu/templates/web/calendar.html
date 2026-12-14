@@ -1,5 +1,6 @@
 {% extends "web/base.html" %}
 {% import "_icons.html" as ic %}
+{% set hide_rail = True %}
 {% block title %}日历 - 飞书{% endblock %}
 {% block content %}
 <aside class="cal-side">
@@ -44,10 +45,30 @@
     <span class="fs-btn sm">今天</span>
     <strong style="font-size:17px">2026年12月</strong>
     <span style="font-size:12px;color:var(--fs-text-3)">第 50 周 · 启明星园区</span>
-    <div style="margin-left:auto;display:flex;gap:4px">
-      <a class="fs-btn sm {% if cal_view == 'day' %}primary{% endif %}" href="/calendar?view=day">日</a>
-      <a class="fs-btn sm {% if cal_view == 'week' %}primary{% endif %}" href="/calendar?view=week">周</a>
-      <a class="fs-btn sm {% if cal_view == 'month' %}primary{% endif %}" href="/calendar?view=month">月</a>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+      <div style="display:flex;gap:4px">
+        <a class="fs-btn sm {% if cal_view == 'day' %}primary{% endif %}" href="/calendar?view=day">日</a>
+        <a class="fs-btn sm {% if cal_view == 'week' %}primary{% endif %}" href="/calendar?view=week">周</a>
+        <a class="fs-btn sm {% if cal_view == 'month' %}primary{% endif %}" href="/calendar?view=month">月</a>
+      </div>
+      <details style="position:relative">
+        <summary title="应用导航" style="list-style:none;cursor:pointer;color:var(--fs-text-2);padding:5px;border-radius:6px;display:inline-flex;align-items:center">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>
+        </summary>
+        <div style="position:absolute;right:0;top:34px;width:210px;background:#fff;border:1px solid var(--fs-border);border-radius:10px;box-shadow:0 8px 24px rgba(31,35,41,.12);padding:8px;z-index:40;display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:12.5px">
+          <a href="/" class="docs-nav-item">消息</a>
+          <a href="/meetings" class="docs-nav-item">视频会议</a>
+          <a href="/docs" class="docs-nav-item">云文档</a>
+          <a href="/contacts" class="docs-nav-item">通讯录</a>
+          <a href="/mail" class="docs-nav-item">邮箱</a>
+          <a href="/tasks" class="docs-nav-item">任务</a>
+          <a href="/workplace" class="docs-nav-item">工作台</a>
+          <a href="/minutes/home" class="docs-nav-item">妙记</a>
+        </div>
+      </details>
+      <button type="button" id="fs-avatar-btn" class="fs-avatar" style="width:30px;height:30px;background:{{ current_user.avatar_bg }};border:0;cursor:pointer;font-size:12px" title="{{ current_user.name }}">
+        {% if current_user.avatar_url %}<img src="{{ current_user.avatar_url }}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">{% else %}{{ current_user.avatar_text }}{% endif %}
+      </button>
     </div>
   </header>
 

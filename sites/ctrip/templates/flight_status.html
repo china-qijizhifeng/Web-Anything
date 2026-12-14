@@ -1,0 +1,54 @@
+{% extends "pc_channel_layout.html" %}
+{% set active_nav = 'flights' %}
+{% set active_subnav = 'actualtime' %}
+{% block content %}
+  <section class="flt-hero">
+    <div class="flt-hero-inner">
+      <h1>关注航班动态，轻松安排出行</h1>
+      <div class="flt-hero-pill">按航班号或起降地查询航班计划</div>
+    </div>
+  </section>
+  <div class="v-wrap" style="padding-top:0;">
+    <div class="flt-search-card">
+      <div class="flt-tabs">
+        <a href="/flights" class="flt-tab">国内、国际/中国港澳台</a>
+        <a href="/flights?tab=deals" class="flt-tab">特价机票</a>
+        <span class="flt-tab active">航班动态</span>
+        <a href="/orders?type=flight" class="flt-tab">退票改签</a>
+        <a href="/orders?type=flight" class="flt-tab">在线选座</a>
+      </div>
+      <form class="flt-form-body" method="get" action="/flights/actualtime/search" id="flt-actual-form">
+        <div class="flt-radios">
+          <label><input type="radio" name="mode" value="no" {% if not by_city %}checked{% endif %}> 搜航班号</label>
+          <label><input type="radio" name="mode" value="city" {% if by_city %}checked{% endif %}> 搜起降地</label>
+        </div>
+        <div class="flt-inputs">
+          <input type="text" name="q" value="{{ q }}" placeholder="请填写航班号或城市，如 MU5101 / 上海">
+          <input type="date" name="date" value="{{ travel_date }}">
+        </div>
+      </form>
+    </div>
+    <div class="flt-sub-wrap">
+      <button type="submit" form="flt-actual-form" class="flt-sub-btn">🔍 搜索</button>
+    </div>
+
+    <table class="flt-table">
+      <thead>
+        <tr><th>航班号</th><th>航空公司 / 机型</th><th>起飞机场 / 时间</th><th>到达机场 / 时间</th><th>准点率 / 状态</th><th>参考价</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {% for f in flights %}
+        <tr>
+          <td><strong>{{ f.service }}</strong></td>
+          <td>{{ f.carrier }}<div style="font-size:11px;color:#8c96a4;">{{ f.aircraft or '' }}</div></td>
+          <td>{{ f.origin }} {{ f.origin_airport }} · <strong>{{ f.departure }}</strong></td>
+          <td>{{ f.destination }} {{ f.destination_airport }} · <strong>{{ f.arrival }}</strong></td>
+          <td><span class="flt-status-ok">计划准点</span> <span style="font-size:11px;color:#8c96a4;">({{ f.ontime_rate or '96%' }})</span></td>
+          <td style="color:#ff6600;font-weight:700;">¥{{ f.price }}</td>
+          <td><a href="/flights/results?origin={{ f.origin }}&destination={{ f.destination }}&amp;date={{ travel_date }}" style="color:#0086f6;">预订同航线 ›</a></td>
+        </tr>
+        {% else %}<tr><td colspan="7">未找到匹配的航班，请更换查询条件。</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

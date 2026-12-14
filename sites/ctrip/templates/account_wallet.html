@@ -1,0 +1,23 @@
+{% extends "account_wallet_layout.html" %}
+{% block wallet_content %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px;">
+    <div style="padding:18px;border-radius:8px;background:linear-gradient(135deg,#0f294d,#1d4ed8);color:#fff;">
+      <div style="font-size:12px;opacity:0.85;">钱包现金余额</div>
+      <div style="font-size:28px;font-weight:800;margin:6px 0;">¥{{ '%.2f'|format(wallet_balance) }}</div>
+      <form method="post" action="/my/wallet/topup" style="display:flex;gap:8px;margin-top:10px;">
+        <input type="hidden" name="amount" value="500">
+        <button type="submit" class="ct-btn ct-btn-sm" style="background:#ff6b00;color:#fff;border:none;">充值 ¥500</button>
+      </form>
+    </div>
+    <div style="padding:18px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">
+      <div style="font-size:12px;color:#64748b;">可提现返现</div>
+      <div style="font-size:24px;font-weight:800;color:#0f294d;margin:6px 0;">¥{{ '%.2f'|format(cashback_balance) }}</div>
+      <a href="/my/wallet/cash" class="ct-btn ct-btn-sm">查看返现明细</a>
+    </div>
+    <div style="padding:18px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">
+      <div style="font-size:12px;color:#64748b;">礼品卡与拿去花</div>
+      <div style="font-size:16px;font-weight:700;color:#0f294d;margin:8px 0;">任我行卡通用 · 拿去花额度 ¥100,000</div>
+      <a href="/gifts" class="ct-btn ct-btn-sm">管理礼品卡</a>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "account_section.html" %}
+{% block section %}
+<section class="ct-card">
+  <div class="ct-card-header"><h1>常用收货地址（{{ addresses|length }}）</h1></div>
+  <form method="post" action="/my/address" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;padding:14px;background:#f8fafc;border-radius:8px;margin-bottom:16px;">
+    <input type="text" name="recipient" required placeholder="收件人姓名" style="padding:8px 10px;border:1px solid #d0d7e2;border-radius:4px;">
+    <input type="text" name="phone" required placeholder="11位手机号" style="padding:8px 10px;border:1px solid #d0d7e2;border-radius:4px;">
+    <input type="text" name="city" required placeholder="省/市/区" style="padding:8px 10px;border:1px solid #d0d7e2;border-radius:4px;">
+    <input type="text" name="detail" required placeholder="详细街道门牌号" style="padding:8px 10px;border:1px solid #d0d7e2;border-radius:4px;">
+    <button type="submit" class="ct-btn ct-btn-primary ct-btn-sm">新增常用地址</button>
+  </form>
+  <div style="display:grid;gap:10px;">
+    {% for a in addresses %}
+    <div style="padding:14px;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <div>
+        <strong style="color:#0f294d;">{{ a.recipient }}</strong> <span style="color:#64748b;margin-left:8px;">{{ a.phone }}</span>
+        <div style="font-size:13px;color:#334155;margin-top:4px;">{{ a.city }} {{ a.detail }}</div>
+      </div>
+      <form method="post" action="/my/address/{{ a.id }}/delete">
+        <button type="submit" class="ct-btn ct-btn-sm">删除</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -13,6 +13,7 @@ except ImportError:
     sys.path.insert(0, str(BASE / 'vendor'))
     from flask import Flask, jsonify, redirect, render_template, request, send_from_directory, session
 import search_history
+from rail_catalog import entries as rail_entries
 
 SEED = BASE / 'seed.db'
 DB = BASE / 'instance.db'
@@ -148,7 +149,14 @@ def favicon():
 
 @app.get('/trains')
 def trains():
-    return render_template('capture-train-home.html')
+    scope = request.args.get('scope') or request.args.get('region')
+    tab = request.args.get('tab')
+    if tab == 'timetable':
+        service = request.args.get('service', '').strip().upper()
+        rows = [r for r in rail_entries() if service in r['service'].upper()]
+        return render_template('capture-train-home.html', rail_tab=tab, timetable=rows, service=service)
+    rail_tab = scope if scope in ('intl', 'domestic') else 'booking'
+    return render_template('capture-train-home.html', rail_tab=rail_tab)
 
 
 @app.get('/trainbooking/shanghai-beijing')

@@ -5,6 +5,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from flask import abort, jsonify, render_template, request
 from db import get_conn
+from ogv import LABELS, present
+from urllib.parse import urlencode
 from captured_data import load_captured_catalog
 
 ROOT = Path(__file__).resolve().parent
@@ -113,7 +115,17 @@ def register_stage2(app, current_user, manga_catalog):
         with database() as conn:
             # Related results are visibly separate, never pretend the capture plays an unrelated video.
             videos=[dict(r) for r in conn.execute('SELECT * FROM videos WHERE title LIKE ? LIMIT 6',('%'+item['title'][:6]+'%',))]
-        return render_template('captured_detail.html',item=item,vertical=vertical,related_videos=videos)
+        back = "/" + vertical
+        if vertical in LABELS:
+            item = present(item)
+            origin = request.args.get("from")
+            if origin in {"focus", "featured", "ranking"}:
+                back += "#" + origin
+            else:
+                params = {k: request.args[k] for k in ("filter", "catalog_q", "page") if k in request.args}
+                back += ("?" + urlencode(params) if params else "") + "#catalog"
+        return render_template('captured_detail.html', item=item, vertical=vertical,
+                               related_videos=videos, back=back)
 
     @app.post('/api/opus/<opus_id>/like')
     def opus_like(opus_id):

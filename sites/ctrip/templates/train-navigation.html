@@ -1,0 +1,52 @@
+<style>
+  .train-home .train-wrapper { display:flow-root }
+  #rail-nav { position:relative; margin-top:-136px }
+  #rail-nav ~ .index-search { margin-top:-46px }
+  #ct-intl-trains-panel { position:relative; margin:0 auto 16px; padding:20px 24px; background:white; border-radius:12px }
+  #ct-intl-trains-panel summary { cursor:pointer; color:#0066bc; line-height:32px }
+  #ct-intl-trains-panel details { background:#f4f9ff; padding:8px 16px; border-radius:8px }
+</style>
+<nav id="rail-nav" aria-label="火车票服务" style="display:flex;gap:28px;padding:16px 24px;background:white;border-radius:12px;margin-bottom:12px">
+  {% for key, param, label in [('booking','tab=booking','火车票预订'), ('domestic','scope=domestic','国内火车票'), ('intl','scope=intl','国际/中国港澳台'), ('timetable','tab=timetable','时刻表')] %}
+    <a href="/trains?{{ param }}" data-rail-tab="{{ key }}" {% if rail_tab == key %}aria-current="page" style="color:#0086f6;font-weight:bold;border-bottom:2px solid"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+{% if rail_tab == 'intl' %}
+<section id="ct-intl-trains-panel">
+  <h2 style="font-size:18px;margin-bottom:12px">国际 / 中国港澳台火车票 · 热门线路指南</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+    {% for route, guide in [
+      ('广州南 ↔ 香港西九龙','广深港高铁 · 请为西九龙站出入境手续预留时间。'),
+      ('上海虹桥 ↔ 香港西九龙','跨境高铁 · 请确认到达日期，区分日间车次与动卧。'),
+      ('东京 ↔ 京都 / 新大阪','东海道新干线 · 前往大阪市区可在新大阪换乘。'),
+      ('伦敦 ↔ 巴黎','欧洲之星 · 伦敦圣潘克拉斯站往返巴黎北站，两地时刻均使用当地时间。'),
+      ('苏黎世 ↔ 采尔马特','瑞士铁路 · 在菲斯普换乘山区列车前往采尔马特。'),
+      ('台北 ↔ 高雄左营','台湾高铁 · 抵达左营站后可换乘捷运前往高雄市区。')
+    ] %}
+    <details><summary>{{ route }}</summary>{{ guide }}</details>
+    {% endfor %}
+  </div>
+  <p style="margin:12px 0 0">境外线路可向<a href="/customer-service" style="color:#0086f6">在线客服</a>咨询。下方可查询国内火车票。</p>
+</section>
+{% elif rail_tab == 'timetable' %}
+<section id="rail-timetable" style="padding:20px 24px;background:white;border-radius:12px;margin-bottom:12px">
+  <form method="get" action="/trains">
+    <strong style="font-size:18px">列车时刻表</strong>
+    <input type="hidden" name="tab" value="timetable">
+    <input name="service" value="{{ service }}" placeholder="输入车次，如 G532" aria-label="车次" style="padding:8px;border:1px solid #ccd6e2;margin:0 10px">
+    <button style="background:#0086f6;color:white;padding:8px 18px;border:0;border-radius:6px;cursor:pointer">查询车次</button>
+  </form>
+  <div style="max-height:270px;overflow:auto;margin-top:12px">
+    <table style="width:100%;text-align:center;line-height:36px">
+      <thead style="background:#eef6ff;position:sticky;top:0"><tr><th>车次</th><th>出发站</th><th>出发时间</th><th>到达站</th><th>到达时间</th><th>历时</th></tr></thead>
+      <tbody>
+      {% for row in timetable %}
+        <tr><td>{{ row.service }}</td><td>{{ row.origin_station }}</td><td>{{ row.departure }}</td><td>{{ row.destination_station }}</td><td>{{ row.arrival }}</td><td>{{ row.duration }}</td></tr>
+      {% else %}
+        <tr><td colspan="6">暂无匹配车次，请检查车次编号。</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}

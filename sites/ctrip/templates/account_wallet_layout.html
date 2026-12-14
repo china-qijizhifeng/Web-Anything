@@ -1,0 +1,14 @@
+{% extends "account_section.html" %}
+{% block section %}
+<section class="ct-card">
+  <div class="ct-card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+    <h1>{{ '返现账户' if active_section == 'wallet_cash' else ('钱包安全中心' if active_section == 'wallet_safety' else '我的钱包') }}</h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a href="/my/wallet" class="ct-btn ct-btn-sm {% if active_section == 'wallet' %}ct-btn-primary{% endif %}">钱包总览</a>
+      <a href="/my/wallet/cash" class="ct-btn ct-btn-sm {% if active_section == 'wallet_cash' %}ct-btn-primary{% endif %}">返现账户</a>
+      <a href="/my/wallet/safety" class="ct-btn ct-btn-sm {% if active_section == 'wallet_safety' %}ct-btn-primary{% endif %}">安全中心</a>
+    </div>
+  </div>
+  {% block wallet_content %}{% endblock %}
+</section>
+{% endblock %}

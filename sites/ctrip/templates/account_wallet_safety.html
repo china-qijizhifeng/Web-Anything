@@ -1,0 +1,19 @@
+{% extends "account_wallet_layout.html" %}
+{% block wallet_content %}
+  <div style="display:grid;gap:12px;">
+    <div style="padding:14px;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
+      <div><strong>实名认证</strong><div style="font-size:12px;color:#64748b;">已完成居民身份核验（林小雨）</div></div>
+      <span style="color:#16a34a;font-weight:700;font-size:13px;">已认证</span>
+    </div>
+    <div style="padding:14px;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
+      <div><strong>绑定手机校验</strong><div style="font-size:12px;color:#64748b;">当前绑定手机：138****8026</div></div>
+      <span style="color:#16a34a;font-weight:700;font-size:13px;">已开启</span>
+    </div>
+    <div style="padding:14px;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
+      <div><strong>小额免密支付保护</strong><div style="font-size:12px;color:#64748b;">单笔 ¥300 以内免输密码，可随时开关</div></div>
+      <form method="post" action="/my/wallet/safety/toggle">
+        <button type="submit" class="ct-btn ct-btn-sm {% if safety_nopwd %}ct-btn-primary{% endif %}">{{ '已开启（点击关闭）' if safety_nopwd else '已关闭（点击开启）' }}</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -654,23 +654,6 @@ def _quick_actions_for_faq(faq: dict) -> list[dict]:
     ]
 
 
-def render_help_page(template, state, **context):
-    markup = render_template('capture-help-home.html', hot_faqs=[], tab_faqs={})
-    prefix = markup.split('<header class="header">', 1)[0]
-    suffix = '<section class="seo-link">' + markup.split('<section class="seo-link">', 1)[1]
-    prefix = prefix.replace('data-capture="help-home"', 'data-capture="' + state + '"')
-    title = context.get('page_title') or (
-        '新手上路' if state == 'help-new-user'
-        else '携程旅行网-帮助中心-新手上路教程-酒店预订-机票预订-旅游度假预订-高铁预订'
-    )
-    if state.startswith('help-notice'):
-        title = '携程旅行网-帮助中心-公告-酒店预订-机票预订-旅游度假预订-高铁预订'
-    prefix = prefix.replace('<title>帮助中心首页</title>', '<title>' + str(escape(title)) + '</title>')
-    if state in {'help-new-user', 'help-tutorial'}:
-        prefix = prefix.replace('</head>', '<link rel="stylesheet" href="/assets/help-beginner.css"></head>')
-    return render_template(template, shell_prefix=prefix, shell_suffix=suffix, **context)
-
-
 def install(app, connect=None):
     @app.get('/customer-service')
     def customer_service():
@@ -704,18 +687,18 @@ def install(app, connect=None):
             'li_9': [f for f in faqs if f['tab_group'] == 'tickets'][:8],
         }
         return render_template(
-            'capture-help-home.html',
+            'help-home.html',
             hot_faqs=tab_faqs['li_1'],
             tab_faqs=tab_faqs,
         )
 
     @app.get('/help/new-user')
     def help_new_user():
-        return render_help_page('help-new-user.html', 'help-new-user')
+        return render_template('help-new-user.html', help_state='help-new-user')
 
     @app.get('/newUser')
     def help_new_user_source_path():
-        return render_help_page('help-new-user.html', 'help-new-user')
+        return render_template('help-new-user.html', help_state='help-new-user')
 
     @app.get('/help/tutorial')
     def help_tutorial():
@@ -730,9 +713,9 @@ def install(app, connect=None):
             TUTORIAL_GUIDES['train'],
             TUTORIAL_GUIDES['order'],
         ]
-        return render_help_page(
+        return render_template(
             'help-tutorial.html',
-            'help-tutorial',
+            help_state='help-tutorial',
             tutorial=tutorial,
             all_tutorials=all_tutorials,
             page_title=f"{tutorial['title']} - 携程帮助中心",
@@ -740,25 +723,25 @@ def install(app, connect=None):
 
     @app.get('/help/notices')
     def help_notices():
-        return render_help_page('help-notices.html', 'help-notices', notices=NOTICES)
+        return render_template('help-notices.html', help_state='help-notices', notices=NOTICES)
 
     @app.get('/notice')
     def help_notices_source_path():
-        return render_help_page('help-notices.html', 'help-notices', notices=NOTICES)
+        return render_template('help-notices.html', help_state='help-notices', notices=NOTICES)
 
     @app.get('/help/notices/<notice_id>')
     def help_notice(notice_id):
         notice = next((item for item in NOTICES if item['id'] == notice_id), None)
         if notice is None:
             abort(404)
-        return render_help_page('help-notice.html', 'help-notice', notice=notice)
+        return render_template('help-notice.html', help_state='help-notice', notice=notice)
 
     @app.get('/notice/<notice_id>')
     def help_notice_source_path(notice_id):
         notice = next((item for item in NOTICES if item['id'] == notice_id), None)
         if notice is None:
             abort(404)
-        return render_help_page('help-notice.html', 'help-notice', notice=notice)
+        return render_template('help-notice.html', help_state='help-notice', notice=notice)
 
     @app.get('/help/search')
     def help_search():
@@ -801,9 +784,9 @@ def install(app, connect=None):
             related.extend(extras[: 6 - len(related)])
         paragraphs = [line.strip() for line in faq['answer'].split('\n') if line.strip()]
         voted = session.get('faq_votes', {}).get(str(faq_id))
-        return render_help_page(
+        return render_template(
             'help_question_detail.html',
-            'help-question-detail',
+            help_state='help-question-detail',
             faq=faq,
             paragraphs=paragraphs,
             related_faqs=related,

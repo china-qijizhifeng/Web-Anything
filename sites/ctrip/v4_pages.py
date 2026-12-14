@@ -749,7 +749,7 @@ def install(app, connect):
             if (status == "all" or c["status"] == status) and (scope == "all" or c["scope"] == scope)
         ]
         return render_template(
-            "account_subpage.html",
+            "account_coupons.html",
             session_state=get_session_state(connect),
             active_section="coupons",
             page_title="优惠券 - 我的携程",
@@ -791,7 +791,7 @@ def install(app, connect):
         elif kind == "spend":
             rows = [r for r in rows if r["delta"] < 0]
         return render_template(
-            "account_subpage.html",
+            "account_points.html",
             session_state=get_session_state(connect),
             active_section="points",
             page_title="我的积分 - 我的携程",
@@ -820,15 +820,7 @@ def install(app, connect):
             headers={"Content-Disposition": "attachment; filename=ctrip_points_ledger.csv"},
         )
 
-    @app.get("/my/wallet")
-    @app.get("/my/wallet/cash")
-    @app.get("/my/wallet/safety")
-    def my_wallet_views():
-        section = (
-            "wallet_cash"
-            if request.path.endswith("/cash")
-            else ("wallet_safety" if request.path.endswith("/safety") else "wallet")
-        )
+    def wallet_context(section):
         conn = connect()
         try:
             seed_v4_tables(conn)
@@ -836,8 +828,7 @@ def install(app, connect):
             ws = conn.execute("SELECT cashback_balance, safety_nopwd FROM user_wallet_state WHERE id = 1").fetchone()
         finally:
             conn.close()
-        return render_template(
-            "account_subpage.html",
+        return dict(
             session_state=get_session_state(connect),
             active_section=section,
             page_title="我的钱包 - 我的携程",
@@ -846,6 +837,18 @@ def install(app, connect):
             safety_nopwd=bool(ws["safety_nopwd"]) if ws else True,
             flash_msg=request.args.get("msg", ""),
         )
+
+    @app.get("/my/wallet")
+    def my_wallet():
+        return render_template("account_wallet.html", **wallet_context("wallet"))
+
+    @app.get("/my/wallet/cash")
+    def my_wallet_cash():
+        return render_template("account_wallet_cash.html", **wallet_context("wallet_cash"))
+
+    @app.get("/my/wallet/safety")
+    def my_wallet_safety():
+        return render_template("account_wallet_safety.html", **wallet_context("wallet_safety"))
 
     @app.post("/my/wallet/topup")
     def my_wallet_topup():
@@ -908,7 +911,7 @@ def install(app, connect):
         finally:
             conn.close()
         return render_template(
-            "account_subpage.html",
+            "account_address.html",
             session_state=get_session_state(connect),
             active_section="address",
             page_title="常用地址 - 我的携程",
@@ -946,7 +949,7 @@ def install(app, connect):
         finally:
             conn.close()
         return render_template(
-            "account_subpage.html",
+            "account_invoice.html",
             session_state=get_session_state(connect),
             active_section="invoice",
             page_title="发票抬头与报销凭证 - 我的携程",
@@ -967,46 +970,41 @@ def install(app, connect):
     # ------------------------------------------------------------------
     # 4. 垂直业务页 (/vacations/grouptravel, /flights/actualtime/search, /hotels/jiudian, /gifts/enterprise, /passport/fast-order, /you/members, /you/dianping)
     # ------------------------------------------------------------------
-    @app.get("/vacations/grouptravel")
-    @app.get("/vacations/freetravel")
-    @app.get("/vacations/privategroup")
-    def v4_vacations_grouptravel():
-        path_l = request.path.lower()
-        if path_l.endswith("/freetravel"):
-            sub_kind = "freetravel"
-            page_title = "携程自由行 - 机酒自由搭配"
-        elif path_l.endswith("/privategroup"):
-            sub_kind = "privategroup"
-            page_title = "携程私家团 - 一单一团专属导游"
-        else:
-            sub_kind = "grouptravel"
-            page_title = "携程跟团游 - 品质小团"
-        city = (request.args.get("city") or "").strip()
-        q = (request.args.get("q") or "").strip()
+    def vacation_context(category):
+        city = request.args.get("city", "").strip()
+        q = request.args.get("q", "").strip()
         conn = connect()
         try:
-            rows = [dict(r) for r in conn.execute("SELECT * FROM vacation_packages ORDER BY is_featured DESC, sales DESC").fetchall()]
+            catalog = [dict(row) for row in conn.execute(
+                "SELECT * FROM vacation_packages WHERE category = ? ORDER BY is_featured DESC, sales DESC",
+                (category,),
+            )]
         finally:
             conn.close()
-        filtered = []
-        for r in rows:
-            blob = f"{r.get('title','')} {r.get('destination','')} {r.get('destinations_search','')}"
-            if city and city not in blob:
-                continue
-            if q and q.lower() not in blob.lower():
-                continue
-            filtered.append(r)
-        return render_template(
-            "v4_vertical.html",
-            mode="grouptravel",
-            vac_sub_kind=sub_kind,
-            page_title=page_title,
-            session_state=get_session_state(connect),
-            packages=filtered[:12],
-            cities=["上海", "杭州", "北京", "三亚", "成都", "西安", "厦门"],
-            city=city,
-            q=q,
+        packages = [
+            row for row in catalog
+            if (not city or row["destination"] == city)
+            and q.casefold() in " ".join(str(row[k]) for k in ("title", "destination", "destinations_search")).casefold()
+        ]
+        return dict(
+            session_state=get_session_state(connect), category=category, catalog=catalog,
+            packages=packages, cities=sorted({row["destination"] for row in catalog}), city=city, q=q,
         )
+
+    @app.get("/vacations/grouptravel")
+    def v4_vacations_grouptravel():
+        return render_template("vacations_grouptravel.html", page_title="携程跟团游 - 品质小团",
+                               **vacation_context("跟团游"))
+
+    @app.get("/vacations/freetravel")
+    def v4_vacations_freetravel():
+        return render_template("vacations_freetravel.html", page_title="携程自由行 - 机酒自由搭配",
+                               **vacation_context("自由行"))
+
+    @app.get("/vacations/privategroup")
+    def v4_vacations_privategroup():
+        return render_template("vacations_privategroup.html", page_title="携程私家团 - 一单一团专属导游",
+                               **vacation_context("私家团"))
 
     @app.get("/vacations/travel/detail/<pkg_ref>")
     def v4_vacations_travel_detail(pkg_ref: str):
@@ -1017,18 +1015,23 @@ def install(app, connect):
         q = (request.args.get("q") or "").strip()
         conn = connect()
         try:
-            rows = [dict(r) for r in conn.execute("SELECT * FROM flights ORDER BY id ASC LIMIT 30").fetchall()]
+            rows = [dict(r) for r in conn.execute("SELECT * FROM flights ORDER BY id ASC").fetchall()]
         finally:
             conn.close()
+        by_city = request.args.get("mode") == "city"
+        fields = ("origin", "destination", "origin_airport", "destination_airport") if by_city else ("service", "carrier")
+        if "mode" not in request.args:
+            fields += ("origin", "destination", "origin_airport", "destination_airport")
         if q:
-            rows = [
-                f
-                for f in rows
-                if q.lower() in f"{f['service']} {f['carrier']} {f['origin']} {f['destination']} {f['origin_airport']} {f['destination_airport']}".lower()
-            ]
+            rows = [r for r in rows if any(q.casefold() in str(r[k]).casefold() for k in fields)]
+        try:
+            travel_date = datetime.date.fromisoformat(request.args.get("date", TODAY_STR)).isoformat()
+        except ValueError:
+            travel_date = TODAY_STR
         return render_template(
-            "v4_vertical.html",
-            mode="flight_status",
+            "flight_status.html",
+            by_city=by_city,
+            travel_date=travel_date,
             page_title="航班动态实时查询 - 携程机票",
             session_state=get_session_state(connect),
             flights=rows[:15],
@@ -1047,8 +1050,7 @@ def install(app, connect):
         if city:
             rows = [r for r in rows if r["city"] == city]
         return render_template(
-            "v4_vertical.html",
-            mode="hotels_dir",
+            "hotels_dir.html",
             page_title="携程国内城市酒店推荐",
             session_state=get_session_state(connect),
             hotels=rows[:12],
@@ -1083,8 +1085,7 @@ def install(app, connect):
                 conn.close()
             return redirect("/gifts/enterprise?msg=" + quote(f"已提交 {company} 的企业采购需求，顾问将尽快联系您！"))
         return render_template(
-            "v4_vertical.html",
-            mode="gifts_enterprise",
+            "gifts_enterprise.html",
             page_title="携程礼品卡 - 企业采购",
             session_state=get_session_state(connect),
             flash_msg=request.args.get("msg", ""),
@@ -1095,14 +1096,13 @@ def install(app, connect):
         q = (request.args.get("q") or "").strip()
         conn = connect()
         try:
-            rows = [dict(r) for r in conn.execute("SELECT * FROM orders ORDER BY id DESC LIMIT 12").fetchall()]
+            rows = [dict(r) for r in conn.execute("SELECT * FROM orders WHERE deleted = 0 ORDER BY id DESC").fetchall()]
         finally:
             conn.close()
         if q:
             rows = [o for o in rows if q.lower() in f"{o.get('id','')} {o.get('title','')} {o.get('passenger','')} {o.get('origin','')} {o.get('destination','')}".lower()]
         return render_template(
-            "v4_vertical.html",
-            mode="passport_fast_order",
+            "passport_fast_order.html",
             page_title="手机快速查单 - 携程旅行网",
             session_state=get_session_state(connect),
             orders=rows,
@@ -1110,21 +1110,33 @@ def install(app, connect):
         )
 
     @app.get("/you/members")
-    @app.get("/you/dianping")
-    def v4_you_members_dianping():
-        mode = "dianping" if request.path.endswith("/dianping") else "members"
+    def v4_you_members():
         conn = connect()
         try:
             seed_v4_tables(conn)
-            travels = [dict(r) for r in conn.execute("SELECT * FROM you_travels ORDER BY likes DESC").fetchall()]
+            ask_count = conn.execute("SELECT COUNT(*) FROM you_asks").fetchone()[0]
+            travel_count = conn.execute("SELECT COUNT(*) FROM you_travels").fetchone()[0]
+            points = conn.execute("SELECT points FROM user_profile WHERE id = 1").fetchone()[0]
         finally:
             conn.close()
         return render_template(
-            "v4_vertical.html",
-            mode=mode,
-            page_title=("携程旅行真实点评精选" if mode == "dianping" else "携程攻略社区达人榜"),
-            session_state=get_session_state(connect),
-            travels=travels,
+            "you_members.html", page_title="携程攻略社区个人主页", session_state=get_session_state(connect),
+            ask_count=ask_count, travel_count=travel_count, points=points,
+        )
+
+    @app.get("/you/dianping")
+    def v4_you_dianping():
+        city = request.args.get("city", "").strip()
+        conn = connect()
+        try:
+            seed_v4_tables(conn)
+            travels = [dict(r) for r in conn.execute("SELECT * FROM you_travels ORDER BY likes DESC")]
+        finally:
+            conn.close()
+        return render_template(
+            "you_dianping.html", page_title="携程旅行真实点评精选", session_state=get_session_state(connect),
+            cities=sorted({r["city"] for r in travels}),
+            travels=[r for r in travels if not city or r["city"] == city],
         )
 
     @app.get("/cruise")

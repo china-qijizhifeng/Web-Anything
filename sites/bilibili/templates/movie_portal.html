@@ -1,5 +1,6 @@
-{% extends "base.html" %}{% set compact_header = True %}
-{% block header_class %}compact{% endblock %}
-{% block title %}光影放映厅 - 哔哩哔哩{% endblock %}{% block body %}<main class="s2-shell"><div class="s2-hero"><h1>光影放映厅</h1><p>电影、剧集、纪录片与综艺，在这里发现值得看的故事。</p></div><nav class="s2-tabs"><a href="/movie">电影</a><a href="/tv">电视剧</a><a href="/documentary">纪录片</a><a href="/variety">综艺</a></nav>
-<form method="get" class="s2-tabs"><input name="catalog_q" value="{{ request.args.get('catalog_q','') }}" placeholder="搜索本栏目作品" aria-label="搜索本栏目作品"><button>筛选</button></form>
-{% if catalog_total %}<p class="s2-muted">共 {{ catalog_total }} 部作品 · 按目录顺序浏览，或输入作品名筛选。</p>{% else %}<p>没有找到匹配作品，请调整关键词。</p>{% endif %}</main>{% endblock %}
+{% extends "_ogv.html" %}
+{% block browse %}
+  {% for key in ['movie','tv','documentary','variety'] %}
+    <a href="/{{ key }}" {% if key == catalog_vertical %}aria-current="page"{% endif %}>{{ channels[key] }}</a>
+  {% endfor %}
+{% endblock %}

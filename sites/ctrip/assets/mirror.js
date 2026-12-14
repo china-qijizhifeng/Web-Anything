@@ -250,15 +250,15 @@ function installNavigation() {
     // 机票 8项
     '国内/国际/中国港澳台': ['/flights', 'nav-domestic-flights'],
     '特价机票': ['/flights?tab=deals', 'nav-flight-deals'],
-    '航班动态': ['/flights/results?origin=%E4%B8%8A%E6%B5%B7&destination=%E5%8C%97%E4%BA%AC&date=2026-11-04&trip=oneway', 'nav-flight-status'],
+    '航班动态': ['/flights/actualtime/search', 'nav-flight-status'],
     '值机选座': ['/orders?type=flight', 'nav-flight-checkin'],
     '退票改签': ['/orders?type=flight', 'nav-flight-refund'],
     '报销凭证': ['/orders?type=flight', 'nav-flight-invoice'],
     '机场攻略': ['/flights/airports', 'nav-airport-guides'],
-    '定制包机': ['/cars/charter', 'nav-flight-charter'],
+    '定制包机': ['/customer-service', 'nav-flight-charter'],
     // 火车票 2项
-    '国内火车票': ['/trains', 'nav-domestic-trains'],
-    '国际/中国港澳台': ['/trains?region=intl', 'nav-intl-trains'],
+    '国内火车票': ['/trains?scope=domestic', 'nav-domestic-trains'],
+    '国际/中国港澳台': ['/trains?scope=intl', 'nav-intl-trains'],
     // 旅游 13项
     '旅游首页': ['/vacations', 'nav-vacation-home'],
     '跟团游': ['/vacations/grouptravel', 'nav-vac-group'],
@@ -814,38 +814,10 @@ function trainSearch() {
     });
   }));
 
-  // Distinct International / HK-Macau-Taiwan Rail mode for /trains?region=intl
-  if (query.get('region') === 'intl' && !resultsPage) {
-    if (!origin.value) origin.value = '上海';
-    if (!destination.value) destination.value = '广州';
-    const intlSection = document.createElement('section');
-    intlSection.id = 'ct-intl-trains-panel';
-    intlSection.style.cssText = 'max-width:1180px;margin:20px auto;padding:20px 24px;background:#fff;border:1px solid #e6ebf2;border-radius:10px;box-shadow:0 4px 16px rgba(15,41,77,.06);';
-    const intlRoutes = [
-      { title: '香港西九龙 ↔ 广州南（广深港高铁）', meta: '直达 47分钟 · 复兴号动感号 · 电子客票免取票', price: '¥215', href: '/trains/results?origin=%E5%B9%BF%E5%B7%9E&destination=%E6%B7%B1%E5%9C%B3&date=' + BASELINE_DATE + '&trip=oneway' },
-      { title: '香港西九龙 ↔ 上海虹桥（G100直达）', meta: '夕发朝至动卧 / 日间高铁 · 一地两检', price: '¥894', href: '/trains/results?origin=%E4%B8%8A%E6%B5%B7&destination=%E5%B9%BF%E5%B7%9E&date=' + BASELINE_DATE + '&trip=oneway' },
-      { title: '东京 ↔ 京都 / 大阪（东海道新干线）', meta: '希望号 Nozomi 2小时11分 · 二维码扫码进站', price: '¥680', href: '/trains/results?origin=%E4%B8%8A%E6%B5%B7&destination=%E6%9D%AD%E5%B7%9E&date=' + BASELINE_DATE + '&trip=oneway' },
-      { title: '伦敦 ↔ 巴黎（欧洲之星 Eurostar）', meta: '英吉利海峡隧道 2小时16分 · 市中心直达', price: '¥548', href: '/trains/results?origin=%E4%B8%8A%E6%B5%B7&destination=%E5%8C%97%E4%BA%AC&date=' + BASELINE_DATE + '&trip=oneway' },
-      { title: '苏黎世 ↔ 采尔马特（瑞士冰川快车）', meta: '全景天窗观景列车 · 瑞士通票可用', price: '¥790', href: '/trains/results?origin=%E6%88%90%E9%83%BD&destination=%E9%87%8D%E5%BA%86&date=' + BASELINE_DATE + '&trip=oneway' },
-      { title: '台北 ↔ 高雄左营（台湾高铁）', meta: '直达 1小时34分 · 境外旅客8折优惠', price: '¥328', href: '/trains/results?origin=%E5%8D%97%E4%BA%AC&destination=%E6%9D%AD%E5%B7%9E&date=' + BASELINE_DATE + '&trip=oneway' },
-    ];
-    intlSection.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">' +
-        '<div><h2 style="margin:0;font-size:20px;color:#0f294d;">国际 / 中国港澳台火车票 · 跨境高铁直通</h2>' +
-        '<p style="margin:4px 0 0;font-size:13px;color:#66758c;">覆盖广深港高铁、日本新干线、欧洲之星与瑞士通票，支持中文选座与人民币直付</p></div>' +
-        '<a href="/trains" style="font-size:13px;color:#0086f6;text-decoration:none;border:1px solid #cce3ff;padding:6px 14px;border-radius:16px;background:#f4f9ff;">返回国内火车票</a>' +
-      '</div>' +
-      '<div class="ct-deals-grid">' +
-      intlRoutes.map(r =>
-        '<a class="ct-deal-card" href="' + r.href + '">' +
-          '<div><div class="ct-deal-route">' + r.title + '</div><div class="ct-deal-meta">' + r.meta + '</div></div>' +
-          '<div><div class="ct-deal-price">' + r.price + '</div><span class="ct-deal-tag">立即预订</span></div>' +
-        '</a>'
-      ).join('') + '</div>';
-    const anchor = one('.index-search') || one('.train-search') || one('#main');
-    if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(intlSection, anchor.nextSibling);
-    all('#leftSideNavLayer .lsn_son_nav_LbhRN').forEach(a => {
-      a.classList.toggle('lsn_son_nav_active_E-1fy', a.textContent.includes('国际/中国港澳台'));
+  const railTab = one('#rail-nav [aria-current]')?.dataset.railTab;
+  if (railTab) {
+    all('#nav-domestic-trains, #nav-intl-trains').forEach(link => {
+      link.classList.toggle('lsn_son_nav_active_E-1fy', link.id === 'nav-' + railTab + '-trains');
     });
   }
 }
@@ -1182,9 +1154,9 @@ function capturedFlightSearch() {
   let trip = query.get('trip') || 'oneway';
   let passengerType = query.get('passenger_type') || 'adult';
   let cabinType = query.get('cabin') || 'all';
-  origin.value = query.get('origin') || '上海';
-  destination.value = query.get('destination') || '北京';
-  departure.value = query.get('date') || BASELINE_DATE;
+  origin.value = query.get('from') || query.get('origin') || '上海';
+  destination.value = query.get('to') || query.get('destination') || '北京';
+  departure.value = query.get('depart') || query.get('date') || BASELINE_DATE;
   returning.value = query.get('return_date') || '2026-11-06';
 
   const modes = all('.form-select-radio-group > li', form);
@@ -1338,6 +1310,8 @@ function capturedFlightSearch() {
     }).catch(() => {});
   }
 
+  if (query.get('tab') === 'cities') destination.focus();
+
   // Distinct /flights?tab=deals mode: highlight sidebar & surface deals banner
   if (query.get('tab') === 'deals') {
     all('#leftSideNavLayer .lsn_son_nav_LbhRN').forEach(a => {
@@ -1455,20 +1429,6 @@ function signinPage() {
 
 function homepageRecommendations() {
   if (document.body.dataset.capture !== 'home') return;
-
-  // Wire homepage 特价机票 5 cards to /flights/results with real origin/dest/date params! (VF-06)
-  const iataToCity = { SHA: '上海', NKG: '南京', CGO: '郑州', DLC: '大连', CGQ: '长春', KWE: '贵阳', BJS: '北京', PEK: '北京', CAN: '广州', SZX: '深圳', CTU: '成都', SYX: '三亚', HGH: '杭州' };
-  all('a[data-source-href*="flights.ctrip.com/itinerary/roundtrip/"]').forEach(link => {
-    const src = link.dataset.sourceHref || '';
-    const m = src.match(/roundtrip\/([A-Z]{3})-([A-Z]{3})\?date=(\d{4}-\d{2}-\d{2}),(\d{4}-\d{2}-\d{2})/);
-    if (m) {
-      const o = iataToCity[m[1]] || '上海';
-      const d = iataToCity[m[2]] || '北京';
-      const qs = new URLSearchParams({ origin: o, destination: d, date: m[3], return_date: m[4], trip: 'round' });
-      link.href = '/flights/results?' + qs;
-      delete link.dataset.outOfScope;
-    }
-  });
 
   // Wire homepage 酒店推荐 cards to real local hotel detail pages
   const recommendations = one('.pas_hotel-container_D5uyO');

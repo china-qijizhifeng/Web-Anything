@@ -1,4 +1,8 @@
-{{ shell_prefix|safe }}
+{% extends "help-layout.html" %}
+{% block help_body %}
+
 <header class="header"><section class="search sub_tab search_tab"><ul class="tab_head search_tab_head clearfix"><li><a href="/help" id="help-center-home">帮助中心</a><b class="rc_lt"></b><b class="rc_rt"></b></li><li class="current"><a href="/help/new-user" target="_blank" id="help-new-user">新手上路</a><b class="rc_lt"></b><b class="rc_rt"></b></li></ul><div class="tab_con search_tab_con novice_start_con clearfix" id="divSearchModule_Search" style="display:none;"><div class="m_search clearfix"><input type="text" name="wd" placeholder="请输入帮助问题关键词，例：机票预订" title="请输入帮助问题关键词，例：机票预订" class="keyword" id="m_keyword"><input type="button" class="submit" value="搜索帮助"></div><p class="hot_search clearfix"><span>热门搜索：</span><a style="margin-left:10px;">消费券</a><a style="margin-left:10px;">忘记密码</a><a style="margin-left:10px;">积分兑换</a><a style="margin-left:10px;">订单状态</a><a style="margin-left:10px;">报销</a><a style="margin-left:10px;">支付</a><a style="margin-left:10px;">送票</a><a style="margin-left:10px;">担保</a></p></div><div class="tab_con search_tab_con novice_start_con clearfix" id="divSearchModule_NewHand"><div class="banner">新人报道，快速玩转，轻松预订！</div><div class="contact" id="aContact"></div></div></section></header>
 {% block help_content %}{% endblock %}
-{{ shell_suffix|safe }}
+{% endblock %}
+{% block default_title %}新手上路 - 携程帮助中心{% endblock %}
+{% block help_styles %}<link rel="stylesheet" href="/assets/help-beginner.css">{% endblock %}

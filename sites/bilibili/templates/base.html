@@ -141,7 +141,7 @@
   </header>
 
   {% block body %}{% endblock %}
-  {% if catalog_total %}{% include "_catalog_explorer.html" %}{% endif %}
+  {% if catalog_total and not channel_portal %}{% include "_catalog_explorer.html" %}{% endif %}
 
   <!-- Authentic Bilibili Login / Register Modal -->
   <div class="modal-backdrop" id="login-modal-backdrop" role="dialog" aria-modal="true" aria-label="登录哔哩哔哩">

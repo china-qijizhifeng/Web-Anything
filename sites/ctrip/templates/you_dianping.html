@@ -1,0 +1,23 @@
+{% extends "pc_channel_layout.html" %}
+{% set active_nav = 'guides' %}
+{% set active_subnav = 'dianping' %}
+{% block content %}
+  <div class="v-wrap">
+    <h1 style="font-size:22px;margin:0 0 12px;">携程旅行点评 · 真实出行反馈</h1>
+    <p style="font-size:13px;color:#666;margin:0 0 18px;">从旅行者的游记中了解目的地、景点与住宿体验。</p>
+    <div class="hd-bar"><a href="/you/dianping">全部目的地</a>
+      {% for c in cities %}<a href="?city={{ c }}" style="margin-left:16px">{{ c }}</a>{% endfor %}
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;">
+      {% for item in travels %}
+      <a href="/you/travels/{{ item.slug }}" style="border:1px solid #e6ebf2;border-radius:6px;overflow:hidden;display:block;background:#fff;">
+        <img src="{{ item.cover }}" alt="{{ item.title }}" style="width:100%;height:150px;object-fit:cover;display:block;">
+        <div style="padding:12px 14px;">
+          <div style="font-weight:600;color:#222;margin-bottom:6px;">{{ item.title }}</div>
+          <div style="font-size:12px;color:#8c96a4;">{{ item.city }} · {{ item.author }} · {{ item.likes }} 赞</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

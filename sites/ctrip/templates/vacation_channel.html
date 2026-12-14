@@ -1,0 +1,81 @@
+{% extends "pc_channel_layout.html" %}
+{% set active_nav = 'vacations' %}
+{% block content %}
+  <div class="v-wrap">
+    <div class="gt-top-search">
+      <a href="/vacations/{{ active_subnav }}" class="gt-station">📍 {{ city or '全部目的地' }}</a>
+      <form class="gt-search-form" method="get" action="/vacations/{{ active_subnav }}">
+        <span class="gt-search-tag">{{ category }}</span>
+        <input type="text" name="q" value="{{ q }}" placeholder="请输入目的地、主题或关键字">
+        <button type="submit">🔍 搜索</button>
+      </form>
+    </div>
+
+    <div class="gt-hero-grid" style="grid-template-columns:236px 1fr;">
+      <div class="gt-dir">
+        {% for place in cities %}
+        <div class="gt-dir-sec">
+          <a class="gt-dir-title" href="?city={{ place }}">{{ place }}</a>
+          <div class="gt-dir-links">
+            {% for item in catalog if item.destination == place %}
+            <a href="/vacations/detail/{{ item.id }}">{{ item.title }}</a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+        {% block planning %}{% endblock %}
+        <div class="gt-dir-sec">
+          <div class="gt-dir-title">更多出游方式</div>
+          <div class="gt-dir-links">
+            <a href="/vacations/freetravel">自由行</a>
+            <a href="/vacations/grouptravel">跟团游</a>
+            <a href="/vacations/privategroup">私家团</a>
+          </div>
+        </div>
+      </div>
+      <div class="gt-right-col">
+        {% set featured = (packages or catalog)|first %}
+        {% if featured %}
+        <a href="/vacations/detail/{{ featured.id }}" class="gt-banner" style="height:316px;background:#14598d">
+          <img src="{{ featured.image }}" alt="{{ featured.title }}" style="opacity:.68">
+          <div class="gt-banner-cap" style="text-align:center;inset:0;display:grid;align-content:center;gap:12px;background:linear-gradient(transparent,rgba(0,32,75,.48))">
+            {% block hero %}{% endblock %}
+            <span style="font-size:18px">{{ featured.title }} · ¥{{ featured.adult_price }} 起 ›</span>
+          </div>
+        </a>
+        {% endif %}
+        <div class="gt-sub-banners">
+          {% block offers %}{% endblock %}
+        </div>
+      </div>
+    </div>
+
+    <div class="gt-sec-head">
+      <div class="gt-sec-badge">热门{{ category }}</div>
+      <div class="gt-sec-tabs">
+        <a href="/vacations/{{ active_subnav }}" class="{% if not city %}active{% endif %}">精选</a>
+        {% for c in cities %}
+        <a href="/vacations/{{ active_subnav }}?city={{ c }}" class="{% if city == c %}active{% endif %}">{{ c }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="gt-grid" style="margin-bottom:28px;">
+      {% for p in packages %}
+      <a href="/vacations/detail/{{ p.id }}" class="gt-card">
+        <div class="gt-card-img">
+          <img src="{{ p.image }}" alt="{{ p.title }}">
+          <span class="gt-card-tag">{{ p.category or '出发地参团' }}</span>
+          <span class="gt-card-dep">{{ p.departure }}出发</span>
+        </div>
+        <div class="gt-card-body">
+          <div class="gt-card-title">{{ p.title }}</div>
+          <div class="gt-card-price">¥{{ p.adult_price }}<small>起 · {{ p.score }}分</small></div>
+        </div>
+      </a>
+      {% else %}
+      <p>暂无符合条件的线路，<a href="{{ request.path }}">查看全部{{ category }}</a></p>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

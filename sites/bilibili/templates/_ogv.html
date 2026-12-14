@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% set channel_portal = true %}
+{% block body_class %}bili-movie-dark{% endblock %}
+{% block header_class %}portal-overlay-header{% endblock %}
+{% block title %}{{ channel }} - 哔哩哔哩{% endblock %}
+{% macro detail(x, origin) %}/catalog/{{ catalog_vertical }}/{{ x.id }}{% if origin %}?from={{ origin }}{% elif browse_args %}?{{ browse_args|urlencode }}{% endif %}{% endmacro %}
+{% macro card(x, rank=0, origin='') %}
+<a class="mm-card" href="{{ detail(x, origin) }}" title="{{ x.title }}">
+  <div class="{{ 'mr-poster' if rank else 'mm-thumb' }}">
+    <img src="{{ x.cover }}" alt="{{ x.title }}">
+    {% if rank %}<i>{{ rank }}</i>{% endif %}
+    {% if x.extra.score %}<strong class="mm-score">{{ x.extra.score }}</strong>{% endif %}
+  </div>
+  <div class="mm-title">{{ x.title }}</div>
+  {% if x.subtitle or x.tags %}<div class="mm-sub">{{ x.subtitle or x.tags }}</div>{% endif %}
+</a>
+{% endmacro %}
+{% block body %}
+<main class="movie-main">
+  <section id="focus" class="movie-hero" aria-label="{{ channel }}焦点">
+    {% for x in playlist %}
+    <a class="movie-slide" style="--art-width:{{ (x.width * 1.75)|int }}px; --art:url('{{ x.cover }}')" href="{{ detail(x, 'focus') }}" aria-label="{{ x.title }}" {% if not loop.first %}hidden{% endif %}>
+      <img src="{{ x.cover }}" alt="">
+      <h1>{{ x.title }}</h1>
+    </a>
+    {% endfor %}
+    <nav class="movie-playlist" aria-label="焦点推荐">
+      {% for x in playlist %}
+      <a href="{{ detail(x, 'focus') }}" title="{{ x.title }}" aria-current="{{ 'true' if loop.first else 'false' }}">
+        <b>《{{ x.title }}》</b><small>{{ x.subtitle }}</small>
+      </a>
+      {% endfor %}
+    </nav>
+  </section>
+  <nav class="movie-index-bar" aria-label="分类筛选">
+    {% for group, options in groups.items() %}
+    <section>
+      <h2>{{ group }} <a href="{{ request.path }}#catalog">全部 〉</a></h2>
+      <div class="mi-links">
+        {% for label in options %}
+        <a href="{{ request.path }}?filter={{ label|urlencode }}#catalog" {% if active == label %}aria-current="true"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+    <section>
+      <h2>热搜</h2>
+      <div class="mi-links">
+      {% for x in picks[:4] %}
+        <a href="{{ request.path }}?catalog_q={{ x.title|urlencode }}#catalog" title="{{ x.title }}">{{ x.title }}</a>
+      {% endfor %}
+      </div>
+    </section>
+  </nav>
+  {% if preview %}
+  <section id="featured" class="movie-split-row" aria-label="精选推荐">
+    <a class="movie-preview-box" href="{{ detail(preview, 'featured') }}">
+      <img src="{{ preview.cover }}" alt="{{ preview.title }}">
+      <div class="mp-top-bar">{{ preview.title }}<span>查看详情 〉</span></div>
+    </a>
+    <div class="movie-mini-grid">{% for x in picks %}{{ card(x, origin='featured') }}{% endfor %}</div>
+  </section>
+  {% endif %}
+  <section id="ranking">
+    <div class="movie-sec-head">
+      <h2>{{ channel }}热播榜</h2>
+      <a class="movie-top-btn" href="{{ request.path }}?filter=热播榜#catalog">TOP100 〉</a>
+    </div>
+    <div class="movie-rank-grid">{% for x in ranked %}{{ card(x, loop.index, 'ranking') }}{% endfor %}</div>
+  </section>
+  <section id="catalog">
+    <div class="movie-sec-head">
+      <h2>{{ active or '全部' + channel }} <small>{{ catalog_total }} 部</small></h2>
+      <nav>{% block browse %}{% endblock %}</nav>
+      <form action="{{ request.path }}#catalog" method="get">
+        {% if active %}<input name="filter" type="hidden" value="{{ active }}">{% endif %}
+        <input name="catalog_q" type="search" value="{{ request.args.get('catalog_q','') }}" placeholder="搜索本栏目作品" aria-label="搜索本栏目作品">
+        <button>筛选</button>
+      </form>
+      {% if active or request.args.get('catalog_q') %}<a href="{{ request.path }}#catalog">重置</a>{% endif %}
+    </div>
+    <div class="movie-catalog">
+      {% for x in catalog_slice %}{{ card(x) }}{% else %}<p>没有找到匹配作品，请调整关键词。</p>{% endfor %}
+    </div>
+    {% with page=catalog_page,pages=catalog_pages,total=catalog_total,fragment='#catalog' %}{% include '_pagination.html' %}{% endwith %}
+  </section>
+</main>
+<script>
+  const slides = document.querySelectorAll('.movie-slide');
+  const choices = document.querySelectorAll('.movie-playlist a');
+  choices.forEach((link, index) => {
+    function select() {
+      slides.forEach((slide, i) => slide.hidden = i !== index);
+      choices.forEach((item, i) => item.setAttribute('aria-current', String(i === index)));
+    }
+    link.addEventListener('mouseenter', select);
+    link.addEventListener('focus', select);
+  });
+</script>
+{% endblock %}

@@ -3,11 +3,22 @@
 {% block title %}任务 - 飞书{% endblock %}
 {% block content %}
 <aside class="task-side">
-  <div style="font-weight:600;font-size:15px;padding:4px 10px 12px">任务</div>
+  <div style="font-weight:600;font-size:15px;padding:4px 10px 12px;display:flex;align-items:center;justify-content:space-between">
+    <span>任务</span>
+    <span style="color:var(--fs-text-3);font-size:13px">···</span>
+  </div>
   <a class="docs-nav-item {% if task_scope == 'mine' %}active{% endif %}" href="/tasks?scope=mine&view={{ task_view }}">
     {{ ic.task(15) }} <span>我负责的</span>
     <span style="margin-left:auto;font-size:12px;color:var(--fs-text-3)">{{ task_counts.mine }}</span>
   </a>
+  <a class="docs-nav-item {% if task_scope == 'watching' %}active{% endif %}" href="/tasks?scope=all&view={{ task_view }}&filter=watching">
+    {{ ic.star(15) if ic.star is defined else ic.doc(15) }} <span>我关注的</span>
+  </a>
+  <a class="docs-nav-item" href="/meetings">
+    {{ ic.clock(15) if ic.clock is defined else ic.calendar(15) }} <span>动态</span>
+  </a>
+
+  <div class="docs-side-sec" style="margin-top:8px;padding-top:10px;border-top:1px solid var(--fs-border)">▾ 快速访问</div>
   <a class="docs-nav-item {% if task_scope == 'all' %}active{% endif %}" href="/tasks?scope=all&view={{ task_view }}">
     {{ ic.list_ico(15) }} <span>全部任务</span>
     <span style="margin-left:auto;font-size:12px;color:var(--fs-text-3)">{{ task_counts.all }}</span>
@@ -17,6 +28,12 @@
     {{ ic.check_ring(15) }} <span>已完成</span>
     <span style="margin-left:auto;font-size:12px;color:var(--fs-text-3)">{{ task_counts.done }}</span>
   </a>
+
+  <div class="docs-side-sec" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--fs-border);display:flex;align-items:center;justify-content:space-between">
+    <span>任务清单</span>
+    <button type="button" data-open-modal="new-task-modal" title="新建任务" style="border:0;background:transparent;color:var(--fs-text-3);cursor:pointer;font-size:15px">+</button>
+  </div>
+  <button type="button" data-open-modal="new-task-modal" class="docs-nav-item" style="border:0;background:transparent;width:100%;text-align:left;color:var(--fs-text-3);cursor:pointer;font-size:13px">+ 新建分组</button>
 </aside>
 
 <section class="task-main">
