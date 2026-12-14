@@ -481,6 +481,113 @@ def mobile_search():
         conn.close()
 
 
+MALL_SHOPS: dict[str, dict[str, Any]] = {
+    "shop_self": {
+        "id": "shop_self",
+        "cat": "figure",
+        "short": "自营",
+        "name": "哔哩哔哩会员购自营店",
+        "badge": "5 好物推荐官",
+        "fans": 42800,
+        "sales": "50万+",
+        "rate": "99.84%",
+        "views": "37万人浏览",
+        "repeat": "3000+回头客",
+        "favs": "6.9万人收藏",
+        "coupon_val": 5,
+        "coupon_min": "58.0",
+    },
+    "shop_magic": {
+        "id": "shop_magic",
+        "cat": "blindbox",
+        "short": "魔力赏",
+        "name": "bilibili魔力赏潮玩社",
+        "badge": "5 官方潮玩店",
+        "fans": 26400,
+        "sales": "20万+",
+        "rate": "99.62%",
+        "views": "28万人浏览",
+        "repeat": "1800+回头客",
+        "favs": "4.2万人收藏",
+        "coupon_val": 3,
+        "coupon_min": "29.0",
+    },
+    "shop_ticket": {
+        "id": "shop_ticket",
+        "cat": "ticket",
+        "short": "票务",
+        "name": "哔哩哔哩会员购票务",
+        "badge": "5 独家票务官",
+        "fans": 89100,
+        "sales": "100万+",
+        "rate": "99.91%",
+        "views": "64万人浏览",
+        "repeat": "9200+回头客",
+        "favs": "11万人收藏",
+        "coupon_val": 10,
+        "coupon_min": "99.0",
+    },
+    "shop_goods": {
+        "id": "shop_goods",
+        "cat": "goods",
+        "short": "周边",
+        "name": "bilibiliGoods官方旗舰店",
+        "badge": "5 好物推荐官",
+        "fans": 31500,
+        "sales": "12万+",
+        "rate": "99.84%",
+        "views": "37万人浏览",
+        "repeat": "3000+回头客",
+        "favs": "6.9万人收藏",
+        "coupon_val": 3,
+        "coupon_min": "58.0",
+    },
+}
+
+
+def _shop_for_cat(cat: str) -> dict[str, Any]:
+    if cat == "figure":
+        return MALL_SHOPS["shop_self"]
+    if cat == "blindbox":
+        return MALL_SHOPS["shop_magic"]
+    if cat == "ticket":
+        return MALL_SHOPS["shop_ticket"]
+    return MALL_SHOPS["shop_goods"]
+
+
+def _ensure_mall_tables(conn: Any) -> None:
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS mall_cart (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            uid INTEGER NOT NULL,
+            item_id TEXT NOT NULL,
+            sku_label TEXT NOT NULL DEFAULT '',
+            unit_price REAL NOT NULL DEFAULT 0,
+            qty INTEGER NOT NULL DEFAULT 1,
+            shop_id TEXT NOT NULL DEFAULT 'shop_goods',
+            checked INTEGER NOT NULL DEFAULT 1,
+            created_at INTEGER NOT NULL,
+            UNIQUE(uid, item_id, sku_label)
+        );
+        CREATE TABLE IF NOT EXISTS mall_shop_follows (
+            uid INTEGER NOT NULL,
+            shop_id TEXT NOT NULL,
+            created_at INTEGER NOT NULL,
+            PRIMARY KEY (uid, shop_id)
+        );
+        """
+    )
+
+
+def _cart_count(conn: Any, uid: int | None) -> int:
+    if uid is None:
+        return 0
+    _ensure_mall_tables(conn)
+    row = conn.execute("SELECT COALESCE(SUM(qty), 0) AS c FROM mall_cart WHERE uid = ?", (uid,)).fetchone()
+    return int(row["c"] or 0) if row else 0
+
+
 @mobile_bp.route("/mall")
 def mobile_mall():
     cat = request.args.get("cat", "all").strip()
@@ -503,6 +610,7 @@ def mobile_mall():
             order_cnt = int(
                 conn.execute("SELECT COUNT(*) FROM wallet_transactions WHERE uid = ? AND kind = 'mall'", (uid,)).fetchone()[0]
             )
+        cart_cnt = _cart_count(conn, uid)
         ctx = _mobile_ctx(conn, user, bottom_tab="mall", top_tab="")
         return render_template(
             "mobile/mall.html",
@@ -511,6 +619,7 @@ def mobile_mall():
             mall_query=q,
             goods=goods,
             order_cnt=order_cnt,
+            cart_cnt=cart_cnt,
             **ctx,
         )
     finally:
@@ -535,7 +644,7 @@ def _build_mall_item_detail(item: dict[str, Any], pool: list[dict[str, Any]]) ->
         ship_line = "包邮 · 预售批次按付款顺序发出" if "预售" in item["title"] else "包邮 · 48小时内发货"
         guarantee_line = "支持7天无理由(拆封后不支持) · 正版防伪溯源"
         spec_summary = "正版PVC/ABS · 约20CM"
-        store = {"name": "哔哩哔哩会员购自营店", "sales": "50万+", "rate": "99.84%", "views": "37万人浏览", "repeat": "3000+回头客", "favs": "6.9万人收藏"}
+        store = dict(_shop_for_cat("figure"))
         reviews = [
             {"user": "橘猫三色", "avatar": "/static/avatars/125526.jpg", "text": "涂装和脸模都很还原，包装八角尖尖，自营发货很稳！", "time": "2天前"},
             {"user": "秋叶原观测员", "avatar": "/static/avatars/16015678.jpg", "text": "实物比官图还精致，摆在桌搭里太好看了。", "time": "5天前"},
@@ -549,7 +658,7 @@ def _build_mall_item_detail(item: dict[str, Any], pool: list[dict[str, Any]]) ->
         ship_line = "满3件包邮 · 魔力赏实时开箱"
         guarantee_line = "官方概率公示 · 支持盒柜一键发货"
         spec_summary = "魔力赏盲盒 · 官方正品"
-        store = {"name": "bilibili魔力赏潮玩社", "sales": "20万+", "rate": "99.62%", "views": "28万人浏览", "repeat": "1800+回头客", "favs": "4.2万人收藏"}
+        store = dict(_shop_for_cat("blindbox"))
         reviews = [
             {"user": "欧皇附体中", "avatar": "/static/avatars/1683678.jpg", "text": "随手两抽直接出了心愿款，顺丰隔天就到！", "time": "1天前"},
             {"user": "次元开箱君", "avatar": "/static/avatars/210752.jpg", "text": "包装严实没有压盒，价格比线下划算。", "time": "4天前"},
@@ -563,7 +672,7 @@ def _build_mall_item_detail(item: dict[str, Any], pool: list[dict[str, Any]]) ->
         ship_line = "电子票 · 凭二维码扫码核验入场"
         guarantee_line = "官方独家票务 · 演出开始前48小时可退"
         spec_summary = "实名电子票 · 一人一证"
-        store = {"name": "哔哩哔哩会员购票务", "sales": "100万+", "rate": "99.91%", "views": "64万人浏览", "repeat": "9200+回头客", "favs": "11万人收藏"}
+        store = dict(_shop_for_cat("ticket"))
         reviews = [
             {"user": "漫展打卡人", "avatar": "/static/avatars/30502823.jpg", "text": "扫码入场超丝滑，场贩周边也很丰富，体验拉满！", "time": "3天前"},
         ]
@@ -576,7 +685,7 @@ def _build_mall_item_detail(item: dict[str, Any], pool: list[dict[str, Any]]) ->
         ship_line = "包邮 · 5天内发货"
         guarantee_line = "支持7天无理由(拆封后不支持)"
         spec_summary = "官方正版授权 · 精工工艺"
-        store = {"name": "bilibiliGoods官方旗舰店", "sales": "12万+", "rate": "99.84%", "views": "37万人浏览", "repeat": "300+回头客", "favs": "6900+人收藏"}
+        store = dict(_shop_for_cat("goods"))
         reviews = [
             {"user": "橘猫三色", "avatar": "/static/avatars/125526.jpg", "text": "还行，还不错，手感很舒服做工挺扎实！", "time": "2天前"},
             {"user": "谷子收藏夹", "avatar": "/static/avatars/16015678.jpg", "text": "正版印刷很清晰，发货比预期还快。", "time": "6天前"},
@@ -623,6 +732,7 @@ def mobile_mall_item(item_id: str):
             order_cnt = int(
                 conn.execute("SELECT COUNT(*) FROM wallet_transactions WHERE uid = ? AND kind = 'mall'", (uid,)).fetchone()[0]
             )
+        cart_cnt = _cart_count(conn, uid)
         detail = _build_mall_item_detail(item, pool)
         ctx = _mobile_ctx(conn, user, bottom_tab="mall", top_tab="")
         return render_template(
@@ -630,8 +740,304 @@ def mobile_mall_item(item_id: str):
             item=item,
             detail=detail,
             order_cnt=order_cnt,
+            cart_cnt=cart_cnt,
             **ctx,
         )
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/mall/shop/<shop_id>")
+def mobile_mall_shop(shop_id: str):
+    """Dedicated 会员购 店铺主页 (1:1 calibrated to 23_shop_page.png)."""
+    shop = MALL_SHOPS.get(shop_id) or MALL_SHOPS["shop_self"]
+    q = (request.args.get("q") or "").strip()
+    sort = request.args.get("sort", "default").strip()
+    if sort not in ("default", "sales", "price_asc", "price_desc", "new"):
+        sort = "default"
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        uid = user["uid"] if user else None
+        _ensure_mall_tables(conn)
+        is_followed = False
+        if uid is not None:
+            is_followed = bool(
+                conn.execute("SELECT 1 FROM mall_shop_follows WHERE uid = ? AND shop_id = ?", (uid, shop["id"])).fetchone()
+            )
+        pool = load_mall_goods()
+        shop_goods = [g for g in pool if _shop_for_cat(g.get("cat") or "goods")["id"] == shop["id"]]
+        if q:
+            low = q.lower()
+            shop_goods = [g for g in shop_goods if low in g["title"].lower() or low in g.get("tag", "").lower()]
+        if sort == "price_asc":
+            shop_goods.sort(key=lambda x: float(x.get("price") or 0))
+        elif sort == "price_desc":
+            shop_goods.sort(key=lambda x: -float(x.get("price") or 0))
+        elif sort == "new":
+            shop_goods = list(reversed(shop_goods))
+        elif sort == "sales":
+            shop_goods.sort(key=lambda x: -abs(hash(x["id"])) % 500)
+        cart_cnt = _cart_count(conn, uid)
+        fans_display = shop["fans"] + (1 if is_followed else 0)
+        ctx = _mobile_ctx(conn, user, bottom_tab="mall", top_tab="")
+        return render_template(
+            "mobile/mall_shop.html",
+            shop=shop,
+            fans_display=fans_display,
+            is_followed=is_followed,
+            goods=shop_goods,
+            shop_query=q,
+            sort=sort,
+            cart_cnt=cart_cnt,
+            **ctx,
+        )
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/mall/shop/<shop_id>/follow", methods=["POST"])
+def mobile_mall_shop_follow(shop_id: str):
+    shop = MALL_SHOPS.get(shop_id)
+    if not shop:
+        return jsonify({"ok": False, "error": "店铺不存在"}), 404
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        _ensure_mall_tables(conn)
+        exists = conn.execute(
+            "SELECT 1 FROM mall_shop_follows WHERE uid = ? AND shop_id = ?", (user["uid"], shop_id)
+        ).fetchone()
+        if exists:
+            conn.execute("DELETE FROM mall_shop_follows WHERE uid = ? AND shop_id = ?", (user["uid"], shop_id))
+            followed = False
+        else:
+            conn.execute(
+                "INSERT INTO mall_shop_follows(uid, shop_id, created_at) VALUES (?, ?, ?)",
+                (user["uid"], shop_id, int(time.time())),
+            )
+            followed = True
+        conn.commit()
+        return jsonify({"ok": True, "followed": followed, "fans": shop["fans"] + (1 if followed else 0)})
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/mall/cart")
+def mobile_mall_cart():
+    """Dedicated 会员购 购物车页面 (1:1 calibrated to 22_cart_page.png), backed by SQLite mall_cart."""
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        uid = user["uid"] if user else None
+        _ensure_mall_tables(conn)
+        pool = load_mall_goods()
+        by_id = {g["id"]: g for g in pool}
+        groups: dict[str, dict[str, Any]] = {}
+        total_qty = 0
+        checked_total = 0.0
+        checked_count = 0
+        all_checked = True
+
+        if uid is not None:
+            rows = conn.execute(
+                "SELECT * FROM mall_cart WHERE uid = ? ORDER BY created_at DESC, id DESC", (uid,)
+            ).fetchall()
+            for r in rows:
+                item = by_id.get(r["item_id"])
+                if not item:
+                    continue
+                sid = r["shop_id"] if r["shop_id"] in MALL_SHOPS else _shop_for_cat(item.get("cat") or "goods")["id"]
+                shop = MALL_SHOPS[sid]
+                grp = groups.setdefault(sid, {"shop": shop, "items": [], "all_checked": True})
+                unit_p = float(r["unit_price"] or item["price"])
+                orig_p = round(max(unit_p + 5, unit_p * 1.15), 1)
+                qty = int(r["qty"] or 1)
+                is_chk = bool(r["checked"])
+                total_qty += qty
+                if is_chk:
+                    checked_total += unit_p * qty
+                    checked_count += qty
+                else:
+                    grp["all_checked"] = False
+                    all_checked = False
+                grp["items"].append({
+                    "cart_id": r["id"],
+                    "item_id": item["id"],
+                    "title": item["title"],
+                    "img": item["img"],
+                    "sku_label": r["sku_label"] or f"{item['title'][:12]} 标准款",
+                    "unit_price": int(unit_p) if unit_p.is_integer() else round(unit_p, 2),
+                    "orig_price": int(orig_p) if float(orig_p).is_integer() else round(orig_p, 1),
+                    "qty": qty,
+                    "checked": is_chk,
+                    "promo": item.get("promo") or "满58减3元",
+                })
+        if total_qty == 0:
+            all_checked = False
+        checked_total_fmt = int(checked_total) if float(checked_total).is_integer() else round(checked_total, 2)
+        in_cart_ids = {it["item_id"] for g in groups.values() for it in g["items"]}
+        recs = [g for g in pool if g["id"] not in in_cart_ids][:8]
+        ctx = _mobile_ctx(conn, user, bottom_tab="mall", top_tab="")
+        return render_template(
+            "mobile/mall_cart.html",
+            cart_groups=list(groups.values()),
+            total_qty=total_qty,
+            checked_count=checked_count,
+            checked_total=checked_total_fmt,
+            all_checked=all_checked,
+            recs=recs,
+            **ctx,
+        )
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/mall/cart/add", methods=["POST"])
+def mobile_mall_cart_add():
+    body = request.get_json(silent=True) or {}
+    item_id = str(body.get("item_id") or "").strip()
+    pool = load_mall_goods()
+    item = next((g for g in pool if g["id"] == item_id), None)
+    if not item:
+        return jsonify({"ok": False, "error": "商品不存在"}), 404
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        _ensure_mall_tables(conn)
+        sku_label = str(body.get("sku") or "").strip()[:32] or f"{item['title'][:14]} 标准款"
+        qty = max(1, min(99, int(body.get("qty") or 1)))
+        try:
+            unit_price = float(body.get("unit_price") if body.get("unit_price") is not None else item["price"])
+        except Exception:
+            unit_price = float(item["price"])
+        shop_id = _shop_for_cat(item.get("cat") or "goods")["id"]
+        now = int(time.time())
+        conn.execute(
+            """INSERT INTO mall_cart(uid, item_id, sku_label, unit_price, qty, shop_id, checked, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, 1, ?)
+               ON CONFLICT(uid, item_id, sku_label)
+               DO UPDATE SET qty = MIN(99, mall_cart.qty + excluded.qty), checked = 1, created_at = excluded.created_at""",
+            (user["uid"], item_id, sku_label, unit_price, qty, shop_id, now),
+        )
+        record_sync_event(conn, "mobile", "mall_cart", f"加入购物车 {item['title'][:16]}", uid=user["uid"])
+        conn.commit()
+        return jsonify({"ok": True, "cart_cnt": _cart_count(conn, user["uid"]), "title": item["title"]})
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/mall/cart/qty", methods=["POST"])
+def mobile_mall_cart_qty():
+    body = request.get_json(silent=True) or {}
+    cart_id = int(body.get("cart_id") or 0)
+    delta = int(body.get("delta") or 0)
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        _ensure_mall_tables(conn)
+        row = conn.execute("SELECT qty FROM mall_cart WHERE id = ? AND uid = ?", (cart_id, user["uid"])).fetchone()
+        if not row:
+            return jsonify({"ok": False, "error": "记录不存在"}), 404
+        new_qty = int(row["qty"]) + delta
+        if new_qty <= 0:
+            conn.execute("DELETE FROM mall_cart WHERE id = ? AND uid = ?", (cart_id, user["uid"]))
+        else:
+            conn.execute("UPDATE mall_cart SET qty = ? WHERE id = ? AND uid = ?", (min(99, new_qty), cart_id, user["uid"]))
+        conn.commit()
+        return jsonify({"ok": True, "qty": max(0, min(99, new_qty)), "cart_cnt": _cart_count(conn, user["uid"])})
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/mall/cart/toggle", methods=["POST"])
+def mobile_mall_cart_toggle():
+    body = request.get_json(silent=True) or {}
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        _ensure_mall_tables(conn)
+        if body.get("all") is not None:
+            val = 1 if body.get("all") else 0
+            conn.execute("UPDATE mall_cart SET checked = ? WHERE uid = ?", (val, user["uid"]))
+        elif body.get("shop_id"):
+            val = 1 if body.get("checked") else 0
+            conn.execute("UPDATE mall_cart SET checked = ? WHERE uid = ? AND shop_id = ?", (val, user["uid"], str(body["shop_id"])))
+        elif body.get("cart_id"):
+            cid = int(body["cart_id"])
+            row = conn.execute("SELECT checked FROM mall_cart WHERE id = ? AND uid = ?", (cid, user["uid"])).fetchone()
+            if row:
+                conn.execute("UPDATE mall_cart SET checked = ? WHERE id = ? AND uid = ?", (0 if row["checked"] else 1, cid, user["uid"]))
+        conn.commit()
+        return jsonify({"ok": True})
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/mall/cart/remove", methods=["POST"])
+def mobile_mall_cart_remove():
+    body = request.get_json(silent=True) or {}
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        _ensure_mall_tables(conn)
+        if body.get("cart_id"):
+            conn.execute("DELETE FROM mall_cart WHERE id = ? AND uid = ?", (int(body["cart_id"]), user["uid"]))
+        else:
+            conn.execute("DELETE FROM mall_cart WHERE uid = ? AND checked = 1", (user["uid"],))
+        conn.commit()
+        return jsonify({"ok": True, "cart_cnt": _cart_count(conn, user["uid"])})
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/mall/cart/checkout", methods=["POST"])
+def mobile_mall_cart_checkout():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        _ensure_mall_tables(conn)
+        rows = conn.execute("SELECT * FROM mall_cart WHERE uid = ? AND checked = 1", (user["uid"],)).fetchall()
+        if not rows:
+            return jsonify({"ok": False, "error": "请先勾选要结算的商品"}), 400
+        by_id = {g["id"]: g for g in load_mall_goods()}
+        now = int(time.time())
+        total_paid = 0.0
+        count = 0
+        for r in rows:
+            item = by_id.get(r["item_id"])
+            if not item:
+                continue
+            qty = int(r["qty"] or 1)
+            amt_f = float(r["unit_price"] or item["price"]) * qty
+            amt = max(1, int(round(amt_f)))
+            total_paid += amt_f
+            count += qty
+            conn.execute(
+                "INSERT INTO wallet_transactions(uid, kind, amount, title, created_at) VALUES (?, 'mall', ?, ?, ?)",
+                (user["uid"], amt, f"会员购 · {item['title'][:20]} ×{qty}", now),
+            )
+        conn.execute("DELETE FROM mall_cart WHERE uid = ? AND checked = 1", (user["uid"],))
+        record_sync_event(conn, "mobile", "mall_order", f"购物车结算 {count} 件商品", uid=user["uid"])
+        conn.commit()
+        return jsonify({
+            "ok": True,
+            "count": count,
+            "total": int(total_paid) if float(total_paid).is_integer() else round(total_paid, 2),
+            "cart_cnt": _cart_count(conn, user["uid"]),
+        })
     finally:
         conn.close()
 
@@ -664,7 +1070,7 @@ def mobile_mall_order():
             "INSERT INTO wallet_transactions(uid, kind, amount, title, created_at) VALUES (?, 'mall', ?, ?, ?)",
             (user["uid"], amt, order_title, now),
         )
-        record_sync_event(conn, "mobile", "mall_order", f"会员购下单 {item['title'][:16]}", user["uid"])
+        record_sync_event(conn, "mobile", "mall_order", f"会员购下单 {item['title'][:16]}", uid=user["uid"])
         conn.commit()
         cnt = int(conn.execute("SELECT COUNT(*) FROM wallet_transactions WHERE uid = ? AND kind = 'mall'", (user["uid"],)).fetchone()[0])
         return jsonify({"ok": True, "order_cnt": cnt, "title": item["title"], "price": round(paid, 2) if not float(paid).is_integer() else int(paid), "qty": qty, "sku": sku_label})

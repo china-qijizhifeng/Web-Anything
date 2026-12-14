@@ -1,0 +1,179 @@
+{% extends "mobile/base.html" %}
+{% block header %}{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block content %}
+<!-- Dedicated 会员购 购物车页 (1:1 calibrated to real Android APK 22_cart_page.png) -->
+<div class="m-cart-page" id="m-cart-page">
+  <header class="m-cart-topbar">
+    <a class="m-cart-back" href="/m/mall" aria-label="返回会员购">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </a>
+    <h1>购物车 <span id="m-cart-title-cnt">{{ total_qty if total_qty > 0 else '' }}</span></h1>
+    <button type="button" class="m-cart-manage" id="m-cart-manage-btn">管理</button>
+  </header>
+
+  {% if cart_groups %}
+  <div class="m-cart-groups">
+    {% for grp in cart_groups %}
+    <section class="m-cart-group" data-shop-group="{{ grp.shop.id }}">
+      <div class="m-cart-shop-head">
+        <button type="button" class="m-cart-chk {% if grp.all_checked %}checked{% endif %}"
+                data-toggle-shop="{{ grp.shop.id }}"
+                data-next-checked="{{ 0 if grp.all_checked else 1 }}"
+                aria-label="选择店铺商品"></button>
+        <span class="m-cart-shop-tag">小店</span>
+        <a class="m-cart-shop-name" href="/m/mall/shop/{{ grp.shop.id }}">{{ grp.shop.name }} &rsaquo;</a>
+      </div>
+
+      {% for it in grp['items'] %}
+      <div class="m-cart-item" data-cart-row="{{ it.cart_id }}">
+        <button type="button" class="m-cart-chk {% if it.checked %}checked{% endif %}"
+                data-toggle-item="{{ it.cart_id }}" aria-label="勾选商品"></button>
+        <a class="m-cart-thumb" href="/m/mall/item/{{ it.item_id }}">
+          <img src="{{ it.img }}" alt="{{ it.title }}">
+        </a>
+        <div class="m-cart-info">
+          <div class="m-cart-row-top">
+            <a class="m-cart-it-title" href="/m/mall/item/{{ it.item_id }}">{{ it.title }}</a>
+            <div class="m-cart-qty-ctl">
+              <button type="button" data-qty-id="{{ it.cart_id }}" data-qty-delta="-1" aria-label="减少">&minus;</button>
+              <span>x{{ it.qty }}</span>
+              <button type="button" data-qty-id="{{ it.cart_id }}" data-qty-delta="1" aria-label="增加">+</button>
+            </div>
+          </div>
+          <div class="m-cart-sku">{{ it.sku_label }}</div>
+          <div class="m-cart-tags">
+            <span class="t-pink">{{ it.promo }}</span>
+            <span class="t-pink">满58减3元</span>
+            <span class="t-gray">48小时发货</span>
+            <span class="t-gray">7天无理由</span>
+          </div>
+          <div class="m-cart-price-line">
+            <span class="m-cart-price"><small>到手价&yen;</small>{{ it.unit_price }}</span>
+            <span class="m-cart-orig">&yen;{{ it.orig_price }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+  {% else %}
+  <section class="m-cart-empty">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h11.2l2-8H6.2"/></svg>
+    <p>购物车暂无商品</p>
+    <a class="m-cart-go-mall" href="/m/mall">去会员购逛逛</a>
+  </section>
+  {% endif %}
+
+  <!-- 你可能还喜欢 (calibrated to 22_cart_page.png) -->
+  <section class="m-cart-recs">
+    <h2 class="m-cart-recs-title">你可能还喜欢</h2>
+    <div class="m-mall-grid">
+      {% for g in recs %}
+      <a class="m-mall-card" href="/m/mall/item/{{ g.id }}">
+        <div class="m-mall-thumb"><img src="{{ g.img }}" alt="{{ g.title }}" loading="lazy"></div>
+        <div class="m-mall-info">
+          <div class="m-mall-title">
+            <span class="m-mall-pill pill-{{ g.badge_style or 'self' }}">{{ g.badge }}</span>
+            <span>{{ g.title }}</span>
+          </div>
+          {% if g.promo %}<div class="m-mall-promo">{{ g.promo }}</div>{% endif %}
+          <div class="m-mall-price-row">
+            <span class="m-mall-price"><small>{{ g.price_prefix or '到手价' }}&yen;</small>{{ g.price }}{% if g.price_unit %}<small>{{ g.price_unit }}</small>{% endif %}</span>
+            <span class="m-mall-interest">{{ g.interest }}</span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Fixed Bottom Checkout / Delete Bar (1:1 to 22_cart_page.png) -->
+  <footer class="m-cart-footer">
+    <button type="button" class="m-cart-all-btn" id="m-cart-all-btn" data-next-all="{{ 0 if all_checked else 1 }}">
+      <span class="m-cart-chk {% if all_checked %}checked{% endif %}"></span>
+      <span>全选</span>
+    </button>
+    <div class="m-cart-ft-right" id="m-cart-checkout-bar">
+      <div class="m-cart-total">合计 <strong><small>&yen;</small>{{ checked_total }}</strong></div>
+      <button type="button" class="m-cart-submit" id="m-cart-checkout-btn">结算{% if checked_count > 0 %}({{ checked_count }}){% endif %}</button>
+    </div>
+    <div class="m-cart-ft-right" id="m-cart-delete-bar" style="display:none">
+      <button type="button" class="m-cart-del-btn" id="m-cart-del-btn">删除已选</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  function toast(msg) {
+    let t = document.getElementById('m-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'm-toast';
+      t.className = 'm-toast';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  async function post(url, body = {}) {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    return r.json();
+  }
+
+  document.querySelectorAll('[data-toggle-item]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      await post('/m/api/mall/cart/toggle', { cart_id: Number(b.dataset.toggleItem) });
+      location.reload();
+    });
+  });
+  document.querySelectorAll('[data-toggle-shop]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      await post('/m/api/mall/cart/toggle', { shop_id: b.dataset.toggleShop, checked: b.dataset.nextChecked === '1' });
+      location.reload();
+    });
+  });
+  document.getElementById('m-cart-all-btn')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    await post('/m/api/mall/cart/toggle', { all: btn.dataset.nextAll === '1' });
+    location.reload();
+  });
+  document.querySelectorAll('[data-qty-id]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      await post('/m/api/mall/cart/qty', { cart_id: Number(b.dataset.qtyId), delta: Number(b.dataset.qtyDelta) });
+      location.reload();
+    });
+  });
+
+  let managing = false;
+  const mgBtn = document.getElementById('m-cart-manage-btn');
+  const chkBar = document.getElementById('m-cart-checkout-bar');
+  const delBar = document.getElementById('m-cart-delete-bar');
+  mgBtn?.addEventListener('click', () => {
+    managing = !managing;
+    mgBtn.textContent = managing ? '完成' : '管理';
+    chkBar.style.display = managing ? 'none' : 'flex';
+    delBar.style.display = managing ? 'flex' : 'none';
+  });
+
+  document.getElementById('m-cart-del-btn')?.addEventListener('click', async () => {
+    const d = await post('/m/api/mall/cart/remove');
+    if (d.ok) location.reload();
+  });
+
+  document.getElementById('m-cart-checkout-btn')?.addEventListener('click', async () => {
+    const d = await post('/m/api/mall/cart/checkout');
+    if (d.ok) {
+      toast(`结算成功 ${d.count} 件（实付 ¥${d.total}）`);
+      setTimeout(() => { location.href = '/m/mine?tab=orders'; }, 700);
+    } else {
+      toast(d.error || '请先勾选商品');
+    }
+  });
+})();
+</script>
+{% endblock %}

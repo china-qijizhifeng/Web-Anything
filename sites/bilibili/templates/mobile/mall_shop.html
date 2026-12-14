@@ -1,0 +1,125 @@
+{% extends "mobile/base.html" %}
+{% block header %}{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block content %}
+<!-- Dedicated 会员购 店铺页 (1:1 calibrated to real Android APK 23_shop_page.png) -->
+<div class="m-shop-page">
+  <header class="m-shop-hero">
+    <div class="m-shop-topbar">
+      <a class="m-shop-back" href="/m/mall" aria-label="返回">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </a>
+      <form class="m-shop-search" action="/m/mall/shop/{{ shop.id }}" method="get">
+        <input type="hidden" name="sort" value="{{ sort }}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9499a0" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="search" name="q" value="{{ shop_query }}" placeholder="搜小店" autocomplete="off">
+      </form>
+      <button type="button" class="m-shop-tico" id="m-shop-cs-btn" aria-label="客服">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 12a8 8 0 0 1 16 0"/><rect x="2" y="12" width="4" height="6" rx="1.5"/><rect x="18" y="12" width="4" height="6" rx="1.5"/><path d="M18 18a4 4 0 0 1-4 4h-2"/></svg>
+      </button>
+    </div>
+
+    <div class="m-shop-id-row">
+      <span class="m-shop-avatar">{{ shop.short }}</span>
+      <div class="m-shop-id-meta">
+        <h1>{{ shop.name }} <span>&rsaquo;</span></h1>
+        <div class="m-shop-sub">
+          <span class="m-shop-badge">{{ shop.badge }}</span>
+          <span>粉丝<em id="m-shop-fans">{{ fans_display }}</em></span>
+          <span>已售{{ shop.sales }}</span>
+        </div>
+      </div>
+      <button type="button" class="m-shop-follow {% if is_followed %}following{% endif %}" id="m-shop-follow-btn" data-shop-id="{{ shop.id }}">
+        {% if is_followed %}已关注{% else %}+ 关注{% endif %}
+      </button>
+    </div>
+
+    <div class="m-shop-stats">
+      <span>近期<strong>{{ shop.views }}</strong></span>
+      <span>近期<strong>{{ shop.repeat }}</strong></span>
+      <span>近期<strong>{{ shop.favs }}</strong></span>
+    </div>
+
+    <button type="button" class="m-shop-coupon" id="m-shop-coupon-btn">
+      <span class="c-val"><small>&yen;</small>{{ shop.coupon_val }}</span>
+      <span class="c-cond">满{{ shop.coupon_min }}减</span>
+      <span class="c-act" id="m-shop-coupon-act">可领取</span>
+    </button>
+  </header>
+
+  <!-- White Rounded Goods Sheet with 4 Sort Tabs (1:1 to 23_shop_page.png) -->
+  <main class="m-shop-body">
+    <nav class="m-shop-sortbar" aria-label="店铺商品排序">
+      <a class="{% if sort == 'default' %}active{% endif %}" href="/m/mall/shop/{{ shop.id }}?sort=default{% if shop_query %}&q={{ shop_query }}{% endif %}">综合</a>
+      <a class="{% if sort == 'sales' %}active{% endif %}" href="/m/mall/shop/{{ shop.id }}?sort=sales{% if shop_query %}&q={{ shop_query }}{% endif %}">销量</a>
+      <a class="{% if sort in ('price_asc', 'price_desc') %}active{% endif %}" href="/m/mall/shop/{{ shop.id }}?sort={{ 'price_desc' if sort == 'price_asc' else 'price_asc' }}{% if shop_query %}&q={{ shop_query }}{% endif %}">价格 {{ '↑' if sort == 'price_asc' else ('↓' if sort == 'price_desc' else '⇅') }}</a>
+      <a class="{% if sort == 'new' %}active{% endif %}" href="/m/mall/shop/{{ shop.id }}?sort=new{% if shop_query %}&q={{ shop_query }}{% endif %}">新品</a>
+    </nav>
+
+    <section class="m-mall-grid">
+      {% for g in goods %}
+      <a class="m-mall-card" href="/m/mall/item/{{ g.id }}" data-mall-item="{{ g.id }}">
+        <div class="m-mall-thumb"><img src="{{ g.img }}" alt="{{ g.title }}" {% if loop.index > 6 %}loading="lazy"{% endif %}></div>
+        <div class="m-mall-info">
+          <div class="m-mall-title">
+            <span class="m-mall-pill pill-{{ g.badge_style or 'self' }}">{{ g.badge }}</span>
+            <span>{{ g.title }}</span>
+          </div>
+          {% if g.promo %}<div class="m-mall-promo">{{ g.promo }}</div>{% endif %}
+          <div class="m-mall-price-row">
+            <span class="m-mall-price"><small>{{ g.price_prefix or '新人价' }}&yen;</small>{{ g.price }}{% if g.price_unit %}<small>{{ g.price_unit }}</small>{% endif %}</span>
+            <span class="m-mall-interest">{{ g.interest }}</span>
+          </div>
+        </div>
+      </a>
+      {% else %}
+      <div class="m-mall-empty">本店暂无匹配商品，换个关键词试试～</div>
+      {% endfor %}
+    </section>
+  </main>
+
+  <!-- Floating White Cart FAB (calibrated to 23_shop_page.png) -->
+  <a class="m-shop-cart-fab" href="/m/mall/cart" aria-label="购物车">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h11.2l2-8H6.2"/></svg>
+    {% if cart_cnt > 0 %}<span class="m-dot-badge">{{ cart_cnt }}</span>{% endif %}
+  </a>
+</div>
+
+<script>
+(() => {
+  function toast(msg) {
+    let t = document.getElementById('m-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'm-toast';
+      t.className = 'm-toast';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  const fBtn = document.getElementById('m-shop-follow-btn');
+  const fansEl = document.getElementById('m-shop-fans');
+  fBtn?.addEventListener('click', async () => {
+    const r = await fetch(`/m/api/mall/shop/${encodeURIComponent(fBtn.dataset.shopId)}/follow`, { method: 'POST' });
+    const d = await r.json();
+    if (d.ok) {
+      fBtn.classList.toggle('following', d.followed);
+      fBtn.textContent = d.followed ? '已关注' : '+ 关注';
+      if (fansEl && d.fans !== undefined) fansEl.textContent = String(d.fans);
+      toast(d.followed ? '已关注店铺' : '已取消关注');
+    } else {
+      toast(d.error || '请先登录');
+    }
+  });
+  document.getElementById('m-shop-coupon-btn')?.addEventListener('click', () => {
+    const el = document.getElementById('m-shop-coupon-act');
+    if (el) el.textContent = '已领取';
+    toast('已领取店铺满减券');
+  });
+  document.getElementById('m-shop-cs-btn')?.addEventListener('click', () => toast('店铺客服在线，欢迎咨询发货与售后'));
+})();
+</script>
+{% endblock %}

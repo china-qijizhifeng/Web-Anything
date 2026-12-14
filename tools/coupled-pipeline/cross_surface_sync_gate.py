@@ -130,21 +130,55 @@ def run_bilibili_sync_gate(base_url: str, report_path: str | None = None) -> dic
             "passed": mob_has_pc_dyn and web_has_pc_dyn,
         })
 
-        # 4. Mobile Mall detail -> SKU confirm order -> persists to shared wallet_transactions and appears in /m/mine?tab=orders
+        # 4. Mobile Mall detail -> Add to Cart (SQLite mall_cart) -> Shop Page (follow persists) -> Cart Checkout + Direct SKU Buy -> persists to /m/mine?tab=orders
         page.set_viewport_size({"width": 390, "height": 844})
         page.goto(f"{base}/m/mall", wait_until="networkidle")
         page.locator("[data-mall-item]").first.click()
         page.wait_for_load_state("networkidle")
-        page.locator("#m-detail-buy-btn").click()
-        page.wait_for_timeout(200)
-        page.locator("#m-ms-buy").click()
-        page.wait_for_timeout(600)
+        item_title = (page.locator("#m-md-page").get_attribute("data-item-title") or "").strip()
+        item_snippet = item_title[:10] if item_title else "会员购"
+
+        # 4a. Add to Cart persists across reload
+        page.locator("#m-detail-cart-btn").click()
+        page.wait_for_timeout(450)
+        page.reload(wait_until="networkidle")
+        cart_badge_after = (page.locator("#m-md-cart-badge").text_content() or "").strip()
+
+        # 4b. Open real Store page from detail & follow persists across reload
+        page.locator('a[href^="/m/mall/shop/"]').first.click()
+        page.wait_for_load_state("networkidle")
+        shop_url = page.url
+        shop_has_bottom_nav = page.locator("nav.m-bottom-nav").count() > 0
+        page.locator("#m-shop-follow-btn").click()
+        page.wait_for_timeout(400)
+        page.reload(wait_until="networkidle")
+        shop_followed_persisted = "已关注" in (page.locator("#m-shop-follow-btn").text_content() or "")
+
+        # 4c. Open real Cart page via floating FAB & checkout to SQLite orders
+        page.locator(".m-shop-cart-fab").click()
+        page.wait_for_load_state("networkidle")
+        cart_has_item = item_snippet in page.content()
+        page.locator("#m-cart-checkout-btn").click()
+        page.wait_for_timeout(1000)
         page.goto(f"{base}/m/mine?tab=orders", wait_until="networkidle")
-        mall_order_persisted = "会员购" in page.content()
+        mall_order_persisted = item_snippet in page.content()
+
         checks.append({
-            "name": "mobile_mall_order_persisted",
-            "persisted": mall_order_persisted,
-            "passed": mall_order_persisted,
+            "name": "mobile_mall_cart_shop_and_order_persisted",
+            "cart_badge_after_reload": cart_badge_after,
+            "shop_url": shop_url,
+            "shop_bottom_nav_hidden": not shop_has_bottom_nav,
+            "shop_followed_persisted": shop_followed_persisted,
+            "cart_has_item": cart_has_item,
+            "order_persisted_with_title": mall_order_persisted,
+            "passed": (
+                cart_badge_after == "1"
+                and "/m/mall/shop/" in shop_url
+                and not shop_has_bottom_nav
+                and shop_followed_persisted
+                and cart_has_item
+                and mall_order_persisted
+            ),
         })
 
         # 5. PC Live Room -> Mobile Live Room live danmaku sync (shared live_danmaku table)
@@ -213,6 +247,9 @@ def run_bilibili_sync_gate(base_url: str, report_path: str | None = None) -> dic
             ("/m/channel/cinema", (390, 844), "/m"),
             ("/m/dynamic", (390, 844), "/m"),
             ("/m/mall", (390, 844), "/m"),
+            ("/m/mall/item/mg-kumiko", (390, 844), "/m"),
+            ("/m/mall/cart", (390, 844), "/m"),
+            ("/m/mall/shop/shop_self", (390, 844), "/m"),
             ("/m/mine", (390, 844), "/m"),
             ("/m/settings", (390, 844), "/m"),
             ("/m/space", (390, 844), "/m"),

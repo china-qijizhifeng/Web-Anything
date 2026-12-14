@@ -48,6 +48,7 @@
 
     {% block content %}{% endblock %}
 
+    {% block bottom_nav %}
     {% if not hide_bottom_nav %}
     <!-- Official 5-Tab Bottom Navigation Bar (calibrated to mob_tab_home.png) -->
     <nav class="m-bottom-nav" aria-label="底部导航">
@@ -70,6 +71,7 @@
       </a>
     </nav>
     {% endif %}
+    {% endblock %}
 
     <!-- Channel Drawer Bottom Sheet -->
     <div class="m-sheet-bg" id="m-chan-sheet">
