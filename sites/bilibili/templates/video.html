@@ -9,7 +9,7 @@
     <h1 class="watch-title">{{ video.title }}</h1>
     <div class="watch-meta">
       <span class="stat-item">{{ ic.play_stat() }}<span>{{ video.views | fmt_count }}</span></span>
-      <span class="stat-item" id="dm-count-label">{{ ic.dm_stat() }}<span>{{ video.danmaku_count }}</span></span>
+      <span class="stat-item" id="dm-count-label">{{ ic.dm_stat() }}<span>{{ video.danmaku_count | fmt_count }}</span></span>
       <span>{{ video.pubdate | fmt_datetime }}</span>
       <span class="watch-reprint">未经作者授权，禁止转载</span>
     </div>

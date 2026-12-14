@@ -212,17 +212,18 @@ button, input, textarea, select { font-family: inherit; }
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 16px 6px 4px;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.68) 100%);
+  padding: 14px 5px 4px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.7) 100%);
   color: #fff;
-  font-size: 11px;
+  font-size: 10px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
+  white-space: nowrap;
 }
-.m-thumb-stat { display: inline-flex; align-items: center; gap: 2px; }
-.m-thumb-stat svg { width: 12px; height: 12px; }
-.m-thumb-dur { margin-left: auto; font-variant-numeric: tabular-nums; }
+.m-thumb-stat { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.m-thumb-stat svg { width: 11px; height: 11px; flex-shrink: 0; }
+.m-thumb-dur { margin-left: auto; font-variant-numeric: tabular-nums; flex-shrink: 0; }
 
 .m-card-body { padding: 7px 8px 8px; display: flex; flex-direction: column; flex: 1; }
 .m-card-title {

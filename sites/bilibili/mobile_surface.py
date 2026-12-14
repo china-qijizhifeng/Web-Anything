@@ -280,6 +280,8 @@ def _mobile_ogv_items(verticals: tuple[str, ...], limit: int = 12) -> list[dict[
 
 @mobile_bp.route("/channel/<tab_id>")
 def mobile_channel(tab_id: str):
+    if tab_id == "popular":
+        return redirect("/m/popular")
     channels = MOBILE_CHANNEL_MAP.get(tab_id)
     if not channels:
         return redirect("/m")

@@ -870,13 +870,14 @@
       msgForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const fd = new FormData(msgForm);
+        const toUid = Number(fd.get('to_uid'));
         const { data } = await postJSON('/api/messages/send', {
-          to_uid: Number(fd.get('to_uid')), content: fd.get('content'),
+          to_uid: toUid, content: fd.get('content'),
         });
         if (data.ok) {
           showToast('私信已发送');
           broadcastSync('message', '发送私信');
-          location.reload();
+          location.href = `/desktop/message?tab=chat&to=${encodeURIComponent(toUid)}`;
         } else {
           showToast(data.error || '发送失败');
         }

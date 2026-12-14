@@ -895,25 +895,37 @@ def desktop_message():
                     (uid, uid),
                 ).fetchall()
             ]
-            contacts = [
-                dict(r)
-                for r in conn.execute("SELECT uid, uname, avatar FROM users WHERE uid != ? ORDER BY is_creator ASC, follower_count DESC LIMIT 10", (uid,)).fetchall()
-            ]
-            # Attach last message snippet per contact
-            for c in contacts:
-                last_m = next((m for m in all_msgs if m["sender_uid"] == c["uid"] or m["receiver_uid"] == c["uid"]), None)
-                c["last_msg"] = last_m["content"] if last_m else f"点击向 {c['uname']} 发送私信"
+            contacts_by_uid: dict[int, dict[str, Any]] = {}
+            for m in all_msgs:
+                peer_id = m["sender_uid"] if m["receiver_uid"] == uid else m["receiver_uid"]
+                if peer_id != uid and peer_id not in contacts_by_uid:
+                    prow = conn.execute("SELECT uid, uname, avatar FROM users WHERE uid = ?", (peer_id,)).fetchone()
+                    if prow:
+                        c = dict(prow)
+                        c["last_msg"] = m["content"]
+                        c["last_ts"] = int(m.get("created_at") or 0)
+                        contacts_by_uid[peer_id] = c
+            for r in conn.execute("SELECT uid, uname, avatar FROM users WHERE uid != ? ORDER BY is_creator ASC, follower_count DESC LIMIT 10", (uid,)).fetchall():
+                c = dict(r)
+                if c["uid"] not in contacts_by_uid:
+                    c["last_msg"] = f"点击向 {c['uname']} 发送私信"
+                    c["last_ts"] = 0
+                    contacts_by_uid[c["uid"]] = c
+            contacts = sorted(contacts_by_uid.values(), key=lambda x: (-x["last_ts"], x["uid"]))[:12]
             if msg_tab == "reply":
+                active_peer = {"uid": 0, "uname": "回复我的"}
                 messages = [m for m in all_msgs if "回复" in (m.get("content") or "") or "评论" in (m.get("content") or "")]
             elif msg_tab == "like":
+                active_peer = {"uid": 0, "uname": "收到的赞"}
                 messages = [m for m in all_msgs if "赞" in (m.get("content") or "")]
             elif msg_tab == "at":
+                active_peer = {"uid": 0, "uname": "@我的"}
                 messages = [m for m in all_msgs if "@" in (m.get("content") or "") or "分享" in (m.get("content") or "")]
             elif peer_kind == "sys":
                 active_peer = {"uid": 0, "uname": "系统通知"}
                 messages = [
-                    {"sender_uid": 0, "sender_name": "系统通知", "sender_avatar": "/static/avatars/user_main.jpg", "receiver_name": user["uname"], "created_at": int(time.time()) - 3600, "content": "欢迎使用哔哩哔哩桌面客户端，当前账号安全状态良好。"},
                     {"sender_uid": 0, "sender_name": "系统通知", "sender_avatar": "/static/avatars/user_main.jpg", "receiver_name": user["uname"], "created_at": int(time.time()) - 86400, "content": "你的年度大会员专属 4K 杜比视界与离线缓存权益已生效。"},
+                    {"sender_uid": 0, "sender_name": "系统通知", "sender_avatar": "/static/avatars/user_main.jpg", "receiver_name": user["uname"], "created_at": int(time.time()) - 3600, "content": "欢迎使用哔哩哔哩桌面客户端，当前账号安全状态良好。"},
                 ]
             elif peer_kind == "community":
                 active_peer = {"uid": -1, "uname": "社区中心"}
@@ -924,11 +936,21 @@ def desktop_message():
                 if to_uid_arg.isdigit():
                     tid = int(to_uid_arg)
                     active_peer = next((c for c in contacts if c["uid"] == tid), None)
+                    if not active_peer:
+                        prow = conn.execute("SELECT uid, uname, avatar FROM users WHERE uid = ?", (tid,)).fetchone()
+                        if prow:
+                            active_peer = dict(prow)
+                            active_peer["last_msg"] = f"点击向 {active_peer['uname']} 发送私信"
+                            contacts.insert(0, active_peer)
                     messages = [m for m in all_msgs if m["sender_uid"] == tid or m["receiver_uid"] == tid]
                 else:
                     if contacts:
                         active_peer = contacts[0]
-                    messages = all_msgs
+                        tid = active_peer["uid"]
+                        messages = [m for m in all_msgs if m["sender_uid"] == tid or m["receiver_uid"] == tid]
+                    else:
+                        messages = []
+                messages.reverse()
             conn.execute("UPDATE messages SET is_read = 1 WHERE receiver_uid = ? AND is_read = 0", (uid,))
             conn.commit()
         ctx = _desktop_ctx(conn, user, rail="message", top_tab="")

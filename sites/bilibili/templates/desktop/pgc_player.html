@@ -30,7 +30,7 @@
         <div class="d-stage-controls" style="padding:10px 16px;display:flex;align-items:center;justify-content:space-between">
           <div style="font-size:13px;color:#e3e5e7">正在播放：{{ item.title }} 第 {{ ep }} 话 · 1080P 高码率</div>
           {% if ep < ep_total %}
-          <a class="d-btn-pink" href="/desktop/pgc/{{ item.vertical }}/{{ item.id }}?ep={{ ep + 1 }}" style="height:30px;font-size:12px">下一话 &rsaquo;</a>
+          <a class="d-btn-pink" href="/desktop/pgc/{{ item.vertical }}/{{ item.id }}?ep={{ ep + 1 }}" style="height:30px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:12px">下一话 &rsaquo;</a>
           {% endif %}
         </div>
       </section>

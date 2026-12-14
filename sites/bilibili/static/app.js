@@ -593,8 +593,8 @@
           const cntEl = document.getElementById('dm-count-label');
           if (cntEl) {
             const sp = cntEl.querySelector('span');
-            if (sp) sp.textContent = String(data.danmaku_count);
-            else cntEl.textContent = String(data.danmaku_count);
+            if (sp) sp.textContent = fmtCount(data.danmaku_count);
+            else cntEl.textContent = fmtCount(data.danmaku_count);
           }
           if (dmListBox) {
             const row = document.createElement('div');
@@ -616,6 +616,12 @@
       toastEl.textContent = msg;
       setTimeout(() => { if (toastEl.textContent === msg) toastEl.textContent = ''; }, 2800);
     }
+    function fmtCount(n) {
+      const v = Number(n || 0);
+      if (v >= 100000000) return `${(v / 100000000).toFixed(1)}亿`;
+      if (v >= 10000) return `${(v / 10000).toFixed(1)}万`;
+      return String(v);
+    }
     function syncVideoStats(data) {
       const v = data.video;
       if (!v) return;
@@ -624,7 +630,7 @@
         if (!el) return;
         el.classList.toggle('active', Boolean(active));
         const span = el.querySelector('.cnt');
-        if (span && countText !== undefined) span.textContent = String(countText);
+        if (span && countText !== undefined) span.textContent = fmtCount(countText);
       };
       syncBtn('like', v.is_liked, v.likes);
       syncBtn('coin', Number(v.coin_count) > 0, v.coins);
@@ -653,8 +659,8 @@
           const cntEl = document.getElementById('dm-count-label');
           if (cntEl && d.danmaku_count !== undefined) {
             const sp = cntEl.querySelector('span');
-            if (sp) sp.textContent = String(d.danmaku_count);
-            else cntEl.textContent = String(d.danmaku_count);
+            if (sp) sp.textContent = fmtCount(d.danmaku_count);
+            else cntEl.textContent = fmtCount(d.danmaku_count);
           }
           if (dmListBox) {
             const row = document.createElement('div');

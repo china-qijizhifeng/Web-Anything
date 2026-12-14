@@ -88,15 +88,15 @@
 
   <!-- Active Sub-List (Caches / History / Favorites / Watch Later / Messages / Orders) -->
   {% if mine_tab in ('caches', 'history', 'favorites', 'watch_later') %}
-  <section class="m-hlist" style="border-top:8px solid #f6f7f8;border-bottom:8px solid #f6f7f8">
-    <div style="padding:10px 16px;font-size:13.5px;font-weight:600;border-bottom:1px solid #f1f2f3;display:flex;justify-content:space-between;align-items:center">
+  <section class="m-hlist" style="background:var(--m-white);border-top:8px solid var(--m-bg);border-bottom:8px solid var(--m-bg)">
+    <div style="padding:10px 16px;font-size:13.5px;font-weight:600;color:var(--m-text-1);border-bottom:1px solid var(--m-border);display:flex;justify-content:space-between;align-items:center">
       <span>
         {% if mine_tab == 'caches' %}离线缓存 ({{ items | length }})
         {% elif mine_tab == 'history' %}历史记录 ({{ items | length }})
         {% elif mine_tab == 'favorites' %}我的收藏 ({{ items | length }})
         {% else %}稍后再看 ({{ items | length }}){% endif %}
       </span>
-      <a href="/m/mine" style="font-size:12px;color:#9499a0;font-weight:400">收起</a>
+      <a href="/m/mine" style="font-size:12px;color:var(--m-text-3);font-weight:400">收起</a>
     </div>
     {% for v in items %}
     <a class="m-hcard" href="/m/video/{{ v.bvid }}">
@@ -119,44 +119,44 @@
       </div>
     </a>
     {% else %}
-    <div style="padding:24px;text-align:center;color:#9499a0;font-size:12.5px">当前列表为空</div>
+    <div style="padding:24px;text-align:center;color:var(--m-text-3);font-size:12.5px">当前列表为空</div>
     {% endfor %}
   </section>
   {% elif mine_tab == 'messages' %}
-  <section style="background:#fff;border-top:8px solid #f6f7f8;border-bottom:8px solid #f6f7f8">
-    <div style="padding:10px 16px;font-size:13.5px;font-weight:600;border-bottom:1px solid #f1f2f3;display:flex;justify-content:space-between">
+  <section style="background:var(--m-white);border-top:8px solid var(--m-bg);border-bottom:8px solid var(--m-bg)">
+    <div style="padding:10px 16px;font-size:13.5px;font-weight:600;color:var(--m-text-1);border-bottom:1px solid var(--m-border);display:flex;justify-content:space-between">
       <span>消息通知</span>
-      <a href="/m/mine" style="font-size:12px;color:#9499a0;font-weight:400">收起</a>
+      <a href="/m/mine" style="font-size:12px;color:var(--m-text-3);font-weight:400">收起</a>
     </div>
     {% for m in messages %}
-    <div style="display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid #f5f6f7">
-      <img src="{{ m.sender_avatar }}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover">
+    <div style="display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--m-border)">
+      <img src="{{ m.sender_avatar }}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0">
       <div style="flex:1">
-        <div style="font-size:13px;font-weight:600">{{ m.sender_name }}</div>
-        <div style="font-size:13px;color:#3a3d42;margin:2px 0">{{ m.content }}</div>
-        <div style="font-size:11px;color:#9499a0">{{ m.created_at | fmt_datetime }}</div>
+        <div style="font-size:13px;font-weight:600;color:var(--m-text-1)">{{ m.sender_name }}</div>
+        <div style="font-size:13px;color:var(--m-text-2);margin:2px 0">{{ m.content }}</div>
+        <div style="font-size:11px;color:var(--m-text-3)">{{ m.created_at | fmt_datetime }}</div>
       </div>
     </div>
     {% else %}
-    <div style="padding:24px;text-align:center;color:#9499a0;font-size:12.5px">暂无消息通知</div>
+    <div style="padding:24px;text-align:center;color:var(--m-text-3);font-size:12.5px">暂无消息通知</div>
     {% endfor %}
   </section>
   {% elif mine_tab == 'orders' %}
-  <section style="background:#fff;border-top:8px solid #f6f7f8;border-bottom:8px solid #f6f7f8">
-    <div style="padding:10px 16px;font-size:13.5px;font-weight:600;border-bottom:1px solid #f1f2f3;display:flex;justify-content:space-between">
+  <section style="background:var(--m-white);border-top:8px solid var(--m-bg);border-bottom:8px solid var(--m-bg)">
+    <div style="padding:10px 16px;font-size:13.5px;font-weight:600;color:var(--m-text-1);border-bottom:1px solid var(--m-border);display:flex;justify-content:space-between">
       <span>会员购与钱包记录 ({{ orders | length }})</span>
-      <a href="/m/mine" style="font-size:12px;color:#9499a0;font-weight:400">收起</a>
+      <a href="/m/mine" style="font-size:12px;color:var(--m-text-3);font-weight:400">收起</a>
     </div>
     {% for o in orders %}
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #f5f6f7;font-size:13px">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--m-border);font-size:13px">
       <div>
-        <div style="font-weight:500">{{ o.title }}</div>
-        <div style="font-size:11px;color:#9499a0;margin-top:2px">{{ o.created_at | fmt_datetime }}</div>
+        <div style="font-weight:500;color:var(--m-text-1)">{{ o.title }}</div>
+        <div style="font-size:11px;color:var(--m-text-3);margin-top:2px">{{ o.created_at | fmt_datetime }}</div>
       </div>
       <strong style="color:#ff6699">&yen;{{ o.amount }}</strong>
     </div>
     {% else %}
-    <div style="padding:24px;text-align:center;color:#9499a0;font-size:12.5px">暂无订单记录</div>
+    <div style="padding:24px;text-align:center;color:var(--m-text-3);font-size:12.5px">暂无订单记录</div>
     {% endfor %}
   </section>
   {% endif %}

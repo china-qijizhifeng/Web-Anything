@@ -38,7 +38,7 @@
         </div>
       </a>
       {% for c in contacts %}
-      <a class="d-msg-item {% if not peer_kind and ((selected_uid == c.uid) or (selected_uid == 0 and active_peer and active_peer.uid == c.uid)) %}active{% endif %}" href="/desktop/message?tab=chat&to={{ c.uid }}">
+      <a class="d-msg-item {% if msg_tab == 'chat' and not peer_kind and ((selected_uid == c.uid) or (selected_uid == 0 and active_peer and active_peer.uid == c.uid)) %}active{% endif %}" href="/desktop/message?tab=chat&to={{ c.uid }}">
         <img src="{{ c.avatar }}" alt="{{ c.uname }}" class="d-msg-peer-av">
         <div class="d-msg-item-body">
           <div class="d-msg-item-top"><strong>{{ c.uname }}</strong><span>私信</span></div>
