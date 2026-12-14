@@ -639,19 +639,42 @@ button, input, textarea, select { font-family: inherit; }
   justify-content: center;
   cursor: pointer;
 }
-.d-stage-viewport img {
+.d-stage-viewport img,
+.d-stage-viewport video.d-real-video {
   width: 100%;
   height: 100%;
   max-height: 100%;
   object-fit: contain;
   display: block;
+  background: #000;
+}
+.d-stage-viewport video.d-real-video {
+  position: relative;
+  z-index: 2;
 }
 .d-dm-layer {
   position: absolute;
   inset: 12px 0 60px;
   pointer-events: none;
   overflow: hidden;
+  z-index: 4;
 }
+.bili-unmute-pill {
+  position: absolute;
+  left: 16px;
+  bottom: 18px;
+  z-index: 9;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: 99px;
+  cursor: pointer;
+}
+.bili-unmute-pill:hover { background: rgba(255, 102, 153, 0.9); border-color: #ff6699; }
 .d-dm-item {
   position: absolute;
   white-space: nowrap;
@@ -986,6 +1009,13 @@ button, input, textarea, select { font-family: inherit; }
   inset: 0;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.85) 100%);
   pointer-events: none;
+  z-index: 3;
+}
+.d-selected-media .bili-unmute-pill {
+  top: 16px;
+  left: 18px;
+  bottom: auto;
+  z-index: 12;
 }
 .d-selected-arrows {
   position: absolute;

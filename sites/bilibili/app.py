@@ -792,9 +792,13 @@ def video_detail(bvid: str):
                 (bvid, video["channel"]),
             ).fetchall()
         ]
+        from local_videos import resolve_local_video
+
+        video_media = resolve_local_video(bvid)
         return render_template(
             "video.html",
             video=video,
+            video_media=video_media,
             creator=creator,
             user_action=user_action,
             is_followed=is_followed,

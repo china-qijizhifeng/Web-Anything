@@ -41,11 +41,19 @@
                data-bvid="{{ video.bvid }}"
                data-duration="{{ video.duration }}"
                data-resume="{{ resume_sec }}"
+               data-video-src="{{ video_media.src if video_media else '' }}"
                data-frames='{{ frames | tojson }}'
                data-danmaku='{{ danmaku_rows | tojson }}'>
         <div class="d-stage-viewport">
+          {% if video_media %}
+          <video id="d-stage-video" class="d-real-video" data-src="{{ video_media.src }}" poster="{{ video.cover }}" playsinline preload="none" loop></video>
+          <button type="button" id="d-unmute-pill" class="bili-unmute-pill" style="display:none">🔇 点击开启声音</button>
+          <img id="d-stage-img" src="{{ frames[0].src if frames else video.cover }}" alt="{{ video.title }}" style="display:none">
+          <canvas id="d-motion-canvas" class="d-motion-canvas" style="display:none"></canvas>
+          {% else %}
           <img id="d-stage-img" src="{{ frames[0].src if frames else video.cover }}" alt="{{ video.title }}">
           <canvas id="d-motion-canvas" class="d-motion-canvas"></canvas>
+          {% endif %}
           <div class="d-dm-layer" id="d-dm-layer"></div>
         </div>
 

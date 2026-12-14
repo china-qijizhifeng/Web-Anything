@@ -342,12 +342,23 @@
     const stage = document.getElementById('d-video-stage');
     if (stage) {
       const bvid = stage.dataset.bvid;
-      const duration = Math.max(10, Number(stage.dataset.duration || 180));
+      let duration = Math.max(10, Number(stage.dataset.duration || 180));
+      const origDuration = duration;
       let frames = [], dmList = [];
       try { frames = JSON.parse(stage.dataset.frames || '[]'); } catch (_) {}
       try { dmList = JSON.parse(stage.dataset.danmaku || '[]'); } catch (_) {}
 
+      const rawVideoEl = document.getElementById('d-stage-video');
+      const canPlayMp4 = Boolean(rawVideoEl && rawVideoEl.dataset.src && rawVideoEl.canPlayType && rawVideoEl.canPlayType('video/mp4; codecs="avc1.42E01E"'));
+      const videoEl = canPlayMp4 ? rawVideoEl : null;
+      const unmutePill = document.getElementById('d-unmute-pill');
       const img = document.getElementById('d-stage-img');
+      if (rawVideoEl && !canPlayMp4) {
+        rawVideoEl.style.display = 'none';
+        if (img) img.style.display = 'block';
+        const mc = document.getElementById('d-motion-canvas');
+        if (mc) mc.style.display = 'block';
+      }
       const dmLayer = document.getElementById('d-dm-layer');
       const playBtn = document.getElementById('d-play-toggle');
       const timeLbl = document.getElementById('d-time-label');
@@ -361,6 +372,12 @@
       let curSec = Number(stage.dataset.resume || 0);
       const speeds = [1, 1.25, 1.5, 2];
       let speedIdx = 0;
+
+      function mappedDmSec(rawSec) {
+        const s = Number(rawSec || 0);
+        if (!videoEl || duration <= 0 || origDuration <= duration + 2) return s;
+        return Math.min(duration - 0.5, (s / Math.max(1, origDuration)) * duration);
+      }
 
       let dmLane = 0;
       function spawnDanmaku(text, color = '#ffffff', mode = 'scroll') {
@@ -397,17 +414,17 @@
         txt.textContent = dm.text || '';
         txt.style.color = dm.color || '#e3e5e7';
         row.querySelector('.d-dm-au').textContent = dm.author || '观众';
-        row.addEventListener('click', () => seekTo(Number(row.dataset.seekSec || 0)));
+        row.addEventListener('click', () => seekTo(mappedDmSec(row.dataset.seekSec || 0)));
         box.prepend(row);
         const tabCnt = document.getElementById('d-dm-tab-cnt');
         if (tabCnt) tabCnt.textContent = String(Number(tabCnt.textContent || 0) + 1);
       }
 
       function renderFrame() {
-        const pct = Math.min(100, (curSec / duration) * 100);
+        const pct = duration > 0 ? Math.min(100, (curSec / duration) * 100) : 0;
         if (progFill) progFill.style.width = `${pct}%`;
         if (timeLbl) timeLbl.textContent = `${fmtTime(curSec)} / ${fmtTime(duration)}`;
-        if (frames.length > 0 && img) {
+        if (!videoEl && frames.length > 0 && img) {
           const fi = Math.max(0, Math.min(frames.length - 1, Math.floor((curSec / duration) * frames.length)));
           if (frames[fi] && img.dataset.cur !== frames[fi].src) {
             img.src = frames[fi].src;
@@ -417,19 +434,23 @@
       }
 
       function seekTo(sec) {
-        curSec = Math.max(0, Math.min(duration, Math.floor(sec)));
+        curSec = Math.max(0, Math.min(duration, Number(sec || 0)));
+        if (videoEl && Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+          videoEl.currentTime = Math.min(videoEl.duration - 0.1, curSec);
+        }
+        previousDmSec = curSec;
         renderFrame();
         showToast(`已跳转至 ${fmtTime(curSec)}`);
       }
 
       // Wire clickable existing danmaku rows
       document.querySelectorAll('.d-dm-list-row[data-seek-sec]').forEach((row) => {
-        row.addEventListener('click', () => seekTo(Number(row.dataset.seekSec || 0)));
+        row.addEventListener('click', () => seekTo(mappedDmSec(row.dataset.seekSec || 0)));
       });
 
-      // 60fps Ken-Burns Crossfade Motion Canvas Engine!
+      // Only run synthetic Ken-Burns Motion Canvas if no real MP4 video exists!
       const motionCanvas = document.getElementById('d-motion-canvas');
-      const motionEngine = (motionCanvas && window.BiliMotionStage) ? new window.BiliMotionStage(motionCanvas, frames, duration) : null;
+      const motionEngine = (!videoEl && motionCanvas && window.BiliMotionStage) ? new window.BiliMotionStage(motionCanvas, frames, duration) : null;
       const vp = stage.querySelector('.d-stage-viewport');
 
       // Expose Live Zero-Reload API to BroadcastChannel listener
@@ -446,6 +467,10 @@
           if (window.BiliShowHandoff && vp) {
             window.BiliShowHandoff(vp, srcName, sec, (jumpSec) => {
               curSec = Math.max(0, Math.min(duration, jumpSec));
+              if (videoEl && Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+                videoEl.currentTime = Math.min(videoEl.duration - 0.1, curSec);
+              }
+              previousDmSec = curSec;
               renderFrame();
               if (motionEngine) motionEngine.draw(curSec);
               showToast(`已从 ${srcName} 接力续播 ${fmtTime(curSec)}`);
@@ -458,7 +483,7 @@
       function dispatchDanmaku(sec) {
         const wrapped = sec < previousDmSec;
         for (const dm of dmList) {
-          const at = Number(dm.time_sec || 0);
+          const at = mappedDmSec(dm.time_sec || 0);
           if (wrapped ? (at > previousDmSec || at <= sec) : (at > previousDmSec && at <= sec)) {
             spawnDanmaku(dm.text, dm.color, dm.mode);
           }
@@ -466,22 +491,96 @@
         previousDmSec = sec;
       }
 
-      renderFrame();
-      let lastRaf = performance.now();
-      function rafLoop(now) {
-        const dt = Math.max(0, Math.min(0.1, (now - lastRaf) / 1000));
-        lastRaf = now;
-        if (playing) {
-          curSec = (curSec + dt * speeds[speedIdx]) % duration;
-          renderFrame();
-          dispatchDanmaku(curSec);
+      if (videoEl) {
+        videoEl.volume = 0.75;
+        videoEl.addEventListener('loadedmetadata', () => {
+          if (Number.isFinite(videoEl.duration) && videoEl.duration > 1) {
+            duration = videoEl.duration;
+            if (curSec >= duration - 3 || curSec < 0) curSec = 0;
+            if (curSec > 0) videoEl.currentTime = curSec;
+            previousDmSec = curSec;
+            renderFrame();
+          }
+        });
+        videoEl.addEventListener('timeupdate', () => {
+          if (Number.isFinite(videoEl.currentTime)) {
+            curSec = videoEl.currentTime;
+            renderFrame();
+            dispatchDanmaku(curSec);
+          }
+        });
+        videoEl.addEventListener('play', () => {
+          playing = true;
+          if (playBtn) playBtn.textContent = '⏸';
+        });
+        videoEl.addEventListener('pause', () => {
+          playing = false;
+          if (playBtn) playBtn.textContent = '▶';
+        });
+        const ensureDesktopVideoSrc = () => {
+          if (!videoEl.getAttribute('src') && videoEl.dataset.src) {
+            videoEl.setAttribute('src', videoEl.dataset.src);
+          }
+        };
+        // Auto-start real video gently after load settles so poster renders immediately and networkidle stays clean
+        const startAutoplay = () => {
+          ensureDesktopVideoSrc();
+          if (!videoEl.paused) return;
+          const tryAutoplay = videoEl.play();
+          if (tryAutoplay && typeof tryAutoplay.catch === 'function') {
+            tryAutoplay.catch(() => {
+              videoEl.muted = true;
+              if (unmutePill) unmutePill.style.display = 'inline-flex';
+              videoEl.play().catch(() => {
+                playing = false;
+                if (playBtn) playBtn.textContent = '▶';
+              });
+            });
+          }
+        };
+        if (document.readyState === 'complete') setTimeout(startAutoplay, 850);
+        else window.addEventListener('load', () => setTimeout(startAutoplay, 850), { once: true });
+        if (unmutePill) {
+          unmutePill.addEventListener('click', (e) => {
+            e.stopPropagation();
+            videoEl.muted = false;
+            videoEl.volume = Math.max(0.5, Number(document.getElementById('d-vol-slider')?.value || 75) / 100);
+            unmutePill.style.display = 'none';
+            const vb = document.getElementById('d-vol-btn');
+            if (vb) vb.style.opacity = '1';
+            showToast('声音已开启');
+          });
         }
-        if (motionEngine) motionEngine.draw(curSec);
+        renderFrame();
+      } else {
+        renderFrame();
+        let lastRaf = performance.now();
+        function rafLoop(now) {
+          const dt = Math.max(0, Math.min(0.1, (now - lastRaf) / 1000));
+          lastRaf = now;
+          if (playing) {
+            curSec = (curSec + dt * speeds[speedIdx]) % duration;
+            renderFrame();
+            dispatchDanmaku(curSec);
+          }
+          if (motionEngine) motionEngine.draw(curSec);
+          requestAnimationFrame(rafLoop);
+        }
         requestAnimationFrame(rafLoop);
       }
-      requestAnimationFrame(rafLoop);
 
       function togglePlay() {
+        if (videoEl) {
+          if (!videoEl.getAttribute('src') && videoEl.dataset.src) {
+            videoEl.setAttribute('src', videoEl.dataset.src);
+          }
+          if (videoEl.paused) {
+            videoEl.play().catch(() => {});
+          } else {
+            videoEl.pause();
+          }
+          return;
+        }
         playing = !playing;
         if (playBtn) playBtn.textContent = playing ? '⏸' : '▶';
       }
@@ -493,7 +592,10 @@
       }
 
       if (playBtn) playBtn.addEventListener('click', togglePlay);
-      if (vp) vp.addEventListener('click', (e) => { if (!e.target.closest('.bili-handoff-pill')) togglePlay(); });
+      if (vp) vp.addEventListener('click', (e) => {
+        if (e.target.closest('.bili-handoff-pill, .bili-unmute-pill, .d-selected-arrows, .d-selected-overlay')) return;
+        togglePlay();
+      });
       if (dmToggle) dmToggle.addEventListener('click', toggleDm);
 
       // Volume / Mute + Fullscreen + Description Expand
@@ -502,13 +604,24 @@
       let muted = false;
       if (volBtn && volSlider) {
         volBtn.addEventListener('click', () => {
-          muted = !muted;
+          muted = videoEl ? !videoEl.muted : !muted;
+          if (videoEl) {
+            videoEl.muted = muted;
+            if (!muted && videoEl.volume === 0) videoEl.volume = 0.75;
+            if (!muted && unmutePill) unmutePill.style.display = 'none';
+          }
           volBtn.style.opacity = muted ? '0.45' : '1';
-          volSlider.value = muted ? '0' : '75';
-          showToast(muted ? '已静音' : '音量 75%');
+          volSlider.value = muted ? '0' : String(Math.round((videoEl ? videoEl.volume : 0.75) * 100));
+          showToast(muted ? '已静音' : `音量 ${volSlider.value}%`);
         });
         volSlider.addEventListener('input', () => {
-          muted = Number(volSlider.value) === 0;
+          const v = Number(volSlider.value);
+          muted = v === 0;
+          if (videoEl) {
+            videoEl.volume = v / 100;
+            videoEl.muted = muted;
+            if (!muted && unmutePill) unmutePill.style.display = 'none';
+          }
           volBtn.style.opacity = muted ? '0.45' : '1';
         });
       }
@@ -531,6 +644,10 @@
           const rect = progTrack.getBoundingClientRect();
           const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
           curSec = Math.floor(ratio * duration);
+          if (videoEl && Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+            videoEl.currentTime = Math.min(videoEl.duration - 0.1, ratio * videoEl.duration);
+          }
+          previousDmSec = curSec;
           renderFrame();
           if (motionEngine) motionEngine.draw(curSec);
           await postJSON(`/api/video/${bvid}/progress`, { time_sec: curSec });
@@ -541,6 +658,7 @@
       if (speedBtn) {
         speedBtn.addEventListener('click', () => {
           speedIdx = (speedIdx + 1) % speeds.length;
+          if (videoEl) videoEl.playbackRate = speeds[speedIdx];
           speedBtn.textContent = `${speeds[speedIdx]}x`;
           showToast(`播放倍速：${speeds[speedIdx]}x`);
         });

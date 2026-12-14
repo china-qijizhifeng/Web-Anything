@@ -387,11 +387,22 @@
     const mStage = document.getElementById('m-video-stage');
     if (mStage) {
       const bvid = mStage.dataset.bvid;
-      const duration = Math.max(10, Number(mStage.dataset.duration || 180));
+      let duration = Math.max(10, Number(mStage.dataset.duration || 180));
+      const origDuration = duration;
       let frames = [], dmList = [];
       try { frames = JSON.parse(mStage.dataset.frames || '[]'); } catch (_) {}
       try { dmList = JSON.parse(mStage.dataset.danmaku || '[]'); } catch (_) {}
+      const rawVideoEl = document.getElementById('m-stage-video');
+      const canPlayMp4 = Boolean(rawVideoEl && rawVideoEl.dataset.src && rawVideoEl.canPlayType && rawVideoEl.canPlayType('video/mp4; codecs="avc1.42E01E"'));
+      const videoEl = canPlayMp4 ? rawVideoEl : null;
+      const unmutePill = document.getElementById('m-unmute-pill');
       const img = document.getElementById('m-stage-img');
+      if (rawVideoEl && !canPlayMp4) {
+        rawVideoEl.style.display = 'none';
+        if (img) img.style.display = 'block';
+        const mc = document.getElementById('m-motion-canvas');
+        if (mc) mc.style.display = 'block';
+      }
       const dmLayer = document.getElementById('m-dm-layer');
       const fill = document.getElementById('m-prog-fill');
       const prog = document.getElementById('m-prog');
@@ -401,6 +412,12 @@
       let playing = true;
       let dmOn = true;
       let curSec = Number(mStage.dataset.resume || 0);
+
+      function mappedDmSec(rawSec) {
+        const s = Number(rawSec || 0);
+        if (!videoEl || duration <= 0 || origDuration <= duration + 2) return s;
+        return Math.min(duration - 0.5, (s / Math.max(1, origDuration)) * duration);
+      }
 
       let dmLane = 0;
       function spawnDm(text, color = '#ffffff', mode = 'scroll') {
@@ -427,7 +444,7 @@
       }
 
       const mMotionCanvas = document.getElementById('m-motion-canvas');
-      const mMotion = (mMotionCanvas && window.BiliMotionStage) ? new window.BiliMotionStage(mMotionCanvas, frames, duration) : null;
+      const mMotion = (!videoEl && mMotionCanvas && window.BiliMotionStage) ? new window.BiliMotionStage(mMotionCanvas, frames, duration) : null;
       const mSpeeds = [1.0, 1.25, 1.5, 2.0];
       let mSpeedIdx = 0;
 
@@ -443,6 +460,10 @@
           if (window.BiliShowHandoff) {
             window.BiliShowHandoff(mStage, srcName, sec, (jumpSec) => {
               curSec = Math.max(0, Math.min(duration, jumpSec));
+              if (videoEl && Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+                videoEl.currentTime = Math.min(videoEl.duration - 0.1, curSec);
+              }
+              previousDmSec = curSec;
               render();
               if (mMotion) mMotion.draw(curSec);
               showToast(`已从 ${srcName} 接力续播 ${fmtTime(curSec)}`);
@@ -455,7 +476,7 @@
       function dispatchDanmaku(sec) {
         const wrapped = sec < previousDmSec;
         for (const dm of dmList) {
-          const at = Number(dm.time_sec || 0);
+          const at = mappedDmSec(dm.time_sec || 0);
           if (wrapped ? (at > previousDmSec || at <= sec) : (at > previousDmSec && at <= sec)) {
             spawnDm(dm.text, dm.color, dm.mode);
           }
@@ -464,9 +485,9 @@
       }
 
       function render() {
-        if (fill) fill.style.width = `${Math.min(100, (curSec / duration) * 100)}%`;
+        if (fill) fill.style.width = `${duration > 0 ? Math.min(100, (curSec / duration) * 100) : 0}%`;
         if (timeLbl) timeLbl.textContent = `${fmtTime(curSec)} / ${fmtTime(duration)}`;
-        if (frames.length && img) {
+        if (!videoEl && frames.length && img) {
           const fi = Math.max(0, Math.min(frames.length - 1, Math.floor((curSec / duration) * frames.length)));
           if (frames[fi] && img.dataset.cur !== frames[fi].src) {
             img.src = frames[fi].src;
@@ -474,24 +495,99 @@
           }
         }
       }
-      render();
-      let lastM = performance.now();
-      function mRaf(now) {
-        const dt = Math.max(0, Math.min(0.1, (now - lastM) / 1000));
-        lastM = now;
-        if (playing) {
-          curSec = (curSec + dt * mSpeeds[mSpeedIdx]) % duration;
-          render();
-          dispatchDanmaku(curSec);
+
+      if (videoEl) {
+        videoEl.volume = 0.85;
+        videoEl.addEventListener('loadedmetadata', () => {
+          if (Number.isFinite(videoEl.duration) && videoEl.duration > 1) {
+            duration = videoEl.duration;
+            if (curSec >= duration - 3 || curSec < 0) curSec = 0;
+            if (curSec > 0) videoEl.currentTime = curSec;
+            previousDmSec = curSec;
+            render();
+          }
+        });
+        videoEl.addEventListener('timeupdate', () => {
+          if (Number.isFinite(videoEl.currentTime)) {
+            curSec = videoEl.currentTime;
+            render();
+            dispatchDanmaku(curSec);
+          }
+        });
+        videoEl.addEventListener('play', () => {
+          playing = true;
+          if (playBtn) playBtn.textContent = '⏸';
+        });
+        videoEl.addEventListener('pause', () => {
+          playing = false;
+          if (playBtn) playBtn.textContent = '▶';
+        });
+        const ensureMobileVideoSrc = () => {
+          if (!videoEl.getAttribute('src') && videoEl.dataset.src) {
+            videoEl.setAttribute('src', videoEl.dataset.src);
+          }
+        };
+        const startAutoplay = () => {
+          ensureMobileVideoSrc();
+          if (!videoEl.paused) return;
+          const tryAutoplay = videoEl.play();
+          if (tryAutoplay && typeof tryAutoplay.catch === 'function') {
+            tryAutoplay.catch(() => {
+              videoEl.muted = true;
+              if (unmutePill) unmutePill.style.display = 'inline-flex';
+              videoEl.play().catch(() => {
+                playing = false;
+                if (playBtn) playBtn.textContent = '▶';
+              });
+            });
+          }
+        };
+        if (document.readyState === 'complete') setTimeout(startAutoplay, 850);
+        else window.addEventListener('load', () => setTimeout(startAutoplay, 850), { once: true });
+        if (unmutePill) {
+          unmutePill.addEventListener('click', (e) => {
+            e.stopPropagation();
+            videoEl.muted = false;
+            videoEl.volume = 0.85;
+            unmutePill.style.display = 'none';
+            showToast('声音已开启');
+          });
         }
-        if (mMotion) mMotion.draw(curSec);
+        mStage.addEventListener('click', (e) => {
+          if (e.target.closest('a, button, .m-player-ctrl, .bili-handoff-pill, .bili-unmute-pill')) return;
+          ensureMobileVideoSrc();
+          if (videoEl.paused) videoEl.play().catch(() => {});
+          else videoEl.pause();
+        });
+        render();
+      } else {
+        render();
+        let lastM = performance.now();
+        function mRaf(now) {
+          const dt = Math.max(0, Math.min(0.1, (now - lastM) / 1000));
+          lastM = now;
+          if (playing) {
+            curSec = (curSec + dt * mSpeeds[mSpeedIdx]) % duration;
+            render();
+            dispatchDanmaku(curSec);
+          }
+          if (mMotion) mMotion.draw(curSec);
+          requestAnimationFrame(mRaf);
+        }
         requestAnimationFrame(mRaf);
       }
-      requestAnimationFrame(mRaf);
 
       if (playBtn) {
         playBtn.addEventListener('click', (e) => {
           e.stopPropagation();
+          if (videoEl) {
+            if (!videoEl.getAttribute('src') && videoEl.dataset.src) {
+              videoEl.setAttribute('src', videoEl.dataset.src);
+            }
+            if (videoEl.paused) videoEl.play().catch(() => {});
+            else videoEl.pause();
+            return;
+          }
           playing = !playing;
           playBtn.textContent = playing ? '⏸' : '▶';
         });
@@ -505,7 +601,12 @@
         prog.addEventListener('click', async (e) => {
           e.stopPropagation();
           const r = prog.getBoundingClientRect();
-          curSec = Math.floor(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * duration);
+          const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+          curSec = Math.floor(ratio * duration);
+          if (videoEl && Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+            videoEl.currentTime = Math.min(videoEl.duration - 0.1, ratio * videoEl.duration);
+          }
+          previousDmSec = curSec;
           render();
           if (mMotion) mMotion.draw(curSec);
           await postJSON(`/api/video/${bvid}/progress`, { time_sec: curSec });
@@ -523,6 +624,7 @@
         });
         document.getElementById('m-speed-cycle-btn')?.addEventListener('click', () => {
           mSpeedIdx = (mSpeedIdx + 1) % mSpeeds.length;
+          if (videoEl) videoEl.playbackRate = mSpeeds[mSpeedIdx];
           const lbl = document.getElementById('m-speed-val');
           if (lbl) lbl.textContent = `${mSpeeds[mSpeedIdx]}x ›`;
           showToast(`倍速已切换为 ${mSpeeds[mSpeedIdx]}x`);

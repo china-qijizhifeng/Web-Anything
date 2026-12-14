@@ -421,10 +421,13 @@ def mobile_video(bvid: str):
                 (bvid, video["channel"]),
             ).fetchall()
         ]
+        from local_videos import resolve_local_video
+
         ctx = _mobile_ctx(conn, user, bottom_tab="home", top_tab="")
         return render_template(
             "mobile/video.html",
             video=video,
+            video_media=resolve_local_video(bvid),
             owner=owner,
             owner_video_cnt=owner_video_cnt,
             frames=frames,

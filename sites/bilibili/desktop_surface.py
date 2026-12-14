@@ -414,12 +414,15 @@ def desktop_selected():
             is_followed = bool(conn.execute("SELECT 1 FROM follows WHERE follower_uid = ? AND target_uid = ?", (uid, video["owner_mid"])).fetchone())
             is_cached = bool(conn.execute("SELECT 1 FROM offline_caches WHERE uid = ? AND bvid = ?", (uid, bvid)).fetchone())
 
+        from local_videos import resolve_local_video
+
         prev_idx = (idx - 1) % len(all_videos)
         next_idx = (idx + 1) % len(all_videos)
         ctx = _desktop_ctx(conn, user, rail="selected", top_tab="")
         return render_template(
             "desktop/selected.html",
             video=video,
+            video_media=resolve_local_video(bvid),
             owner=owner_dict,
             frames=frames,
             danmaku_rows=danmaku_rows,
@@ -515,11 +518,14 @@ def desktop_video(bvid: str):
         prev_bvid = related[-1]["bvid"] if related else bvid
         next_bvid = related[0]["bvid"] if related else bvid
 
+        from local_videos import resolve_local_video
+
         ctx = _desktop_ctx(conn, user, rail="home", top_tab="")
         return render_template(
             "desktop/player.html",
             total_comments=total_comments,
             video=video,
+            video_media=resolve_local_video(bvid),
             owner=owner,
             frames=frames,
             danmaku_rows=danmaku_rows,

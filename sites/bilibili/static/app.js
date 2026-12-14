@@ -267,12 +267,25 @@
   const playerRoot = document.getElementById('bili-player');
   if (playerRoot) {
     const bvid = playerRoot.dataset.bvid;
-    const duration = Math.max(10, Number(playerRoot.dataset.duration || 60));
+    let duration = Math.max(10, Number(playerRoot.dataset.duration || 60));
+    const origDuration = duration;
     const frames = JSON.parse(document.getElementById('frames-data').textContent || '[]');
     let danmakuList = JSON.parse(document.getElementById('danmaku-data').textContent || '[]');
 
     const stage = document.getElementById('player-stage');
+    const rawVideoEl = document.getElementById('player-video');
+    const canPlayMp4 = Boolean(rawVideoEl && rawVideoEl.dataset.src && rawVideoEl.canPlayType && rawVideoEl.canPlayType('video/mp4; codecs="avc1.42E01E"'));
+    const videoEl = canPlayMp4 ? rawVideoEl : null;
     const frameImg = document.getElementById('player-frame-img');
+    if (rawVideoEl && !canPlayMp4) {
+      rawVideoEl.style.display = 'none';
+      if (frameImg) frameImg.style.display = 'block';
+    }
+    function ensureWebVideoLoaded() {
+      if (videoEl && !videoEl.getAttribute('src') && videoEl.dataset.src) {
+        videoEl.setAttribute('src', videoEl.dataset.src);
+      }
+    }
     const centerBtn = document.getElementById('player-center-btn');
     const playBtn = document.getElementById('player-play-btn');
     const scrubber = document.getElementById('player-scrubber');
@@ -282,6 +295,7 @@
     const timeLabel = document.getElementById('player-time-label');
     const qualityBtn = document.getElementById('player-quality-btn');
     const speedBtn = document.getElementById('player-speed-btn');
+    const muteBtn = document.getElementById('player-mute-btn');
     const dmToggle = document.getElementById('player-dm-toggle');
     const dmLayer = document.getElementById('danmaku-layer');
 
@@ -291,6 +305,12 @@
     let danmakuEnabled = true;
     let tickTimer = null;
     let firedDanmaku = new Set();
+
+    function mappedDmSec(rawSec) {
+      const s = Number(rawSec || 0);
+      if (!videoEl || duration <= 0 || origDuration <= duration + 2) return s;
+      return Math.min(duration - 1, Math.floor((s / Math.max(1, origDuration)) * duration));
+    }
 
     function frameIndexFor(sec) {
       if (!frames.length) return -1;
@@ -335,12 +355,16 @@
       scrubber.style.setProperty('--pct', `${pct.toFixed(2)}%`);
     }
 
-    function renderAt(sec, { triggerDanmaku = false, useFrame = true } = {}) {
+    function renderAt(sec, { triggerDanmaku = false, useFrame = true, seekVideo = false } = {}) {
       currentSec = Math.max(0, Math.min(duration, Math.floor(sec)));
       scrubber.value = String(currentSec);
       updateScrubFill(currentSec);
       timeLabel.textContent = `${fmtTime(currentSec)} / ${fmtTime(duration)}`;
-      if (useFrame) {
+      if (videoEl) {
+        if (seekVideo && Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+          videoEl.currentTime = Math.min(videoEl.duration - 0.1, Math.max(0, currentSec));
+        }
+      } else if (useFrame) {
         const fIdx = frameIndexFor(currentSec);
         if (fIdx >= 0 && frames[fIdx] && frameImg.getAttribute('src') !== frames[fIdx].src) {
           frameImg.src = frames[fIdx].src;
@@ -348,8 +372,9 @@
       }
       if (triggerDanmaku) {
         for (const dm of danmakuList) {
-          const key = `${dm.id}:${dm.time_sec}`;
-          if (!firedDanmaku.has(key) && Math.abs(dm.time_sec - currentSec) <= 2) {
+          const dmAt = mappedDmSec(dm.time_sec);
+          const key = `${dm.id}:${dmAt}`;
+          if (!firedDanmaku.has(key) && Math.abs(dmAt - currentSec) <= 2) {
             firedDanmaku.add(key);
             spawnDanmaku(dm);
           }
@@ -371,11 +396,38 @@
     const PLAY_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 4.86a1 1 0 0 1 1.52-.85l10.8 6.64a1 1 0 0 1 0 1.7l-10.8 6.64a1 1 0 0 1-1.52-.85V4.86z"/></svg>';
     const PAUSE_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.4"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4"/></svg>';
 
-    function setPlaying(nextState) {
-      playing = nextState;
+    function syncPlayUi(isPlaying) {
+      playing = isPlaying;
       stage.classList.toggle('playing', playing);
       playBtn.innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
       centerBtn.innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
+    }
+
+    function setPlaying(nextState) {
+      if (videoEl) {
+        if (nextState) {
+          ensureWebVideoLoaded();
+          if (Number.isFinite(videoEl.duration) && videoEl.currentTime >= videoEl.duration - 0.3) {
+            videoEl.currentTime = 0;
+            firedDanmaku.clear();
+          }
+          videoEl.playbackRate = speed;
+          const p = videoEl.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              videoEl.muted = true;
+              videoEl.play().catch(() => {});
+            });
+          }
+          syncPlayUi(true);
+        } else {
+          videoEl.pause();
+          syncPlayUi(false);
+          persistProgress();
+        }
+        return;
+      }
+      syncPlayUi(nextState);
       if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
       if (playing) {
         renderAt(currentSec, { triggerDanmaku: true, useFrame: true });
@@ -391,6 +443,35 @@
       } else {
         persistProgress();
       }
+    }
+
+    if (videoEl) {
+      videoEl.addEventListener('loadedmetadata', () => {
+        if (Number.isFinite(videoEl.duration) && videoEl.duration > 1) {
+          duration = Math.max(1, Math.floor(videoEl.duration));
+          scrubber.max = String(duration);
+          if (currentSec >= duration - 3) currentSec = 0;
+          if (currentSec > 0) videoEl.currentTime = currentSec;
+          renderAt(currentSec, { triggerDanmaku: false, useFrame: false });
+        }
+      });
+      videoEl.addEventListener('timeupdate', () => {
+        if (Number.isFinite(videoEl.currentTime)) {
+          renderAt(videoEl.currentTime, { triggerDanmaku: true, useFrame: false });
+        }
+      });
+      videoEl.addEventListener('play', () => syncPlayUi(true));
+      videoEl.addEventListener('pause', () => syncPlayUi(false));
+      videoEl.addEventListener('ended', () => {
+        syncPlayUi(false);
+        persistProgress();
+      });
+    }
+    if (muteBtn && videoEl) {
+      muteBtn.addEventListener('click', () => {
+        videoEl.muted = !videoEl.muted;
+        muteBtn.style.opacity = videoEl.muted ? '0.45' : '1';
+      });
     }
 
     const controlsBar = document.getElementById('player-controls-bar');
@@ -420,7 +501,7 @@
     }
     scrubber.addEventListener('input', () => {
       firedDanmaku.clear();
-      renderAt(Number(scrubber.value), { triggerDanmaku: true });
+      renderAt(Number(scrubber.value), { triggerDanmaku: true, seekVideo: true });
     });
     scrubber.addEventListener('change', persistProgress);
     if (scrubPreview && scrubPreviewImg && scrubPreviewTime) {
@@ -451,7 +532,8 @@
         speed = Number(opt.dataset.speed || 1);
         if (speedBtn) speedBtn.textContent = speed === 1 ? '倍速' : `${speed}x`;
         opt.closest('.p-float-menu')?.querySelectorAll('[data-speed]').forEach((o) => o.classList.toggle('active', o === opt));
-        if (playing) setPlaying(true);
+        if (videoEl) videoEl.playbackRate = speed;
+        else if (playing) setPlaying(true);
       });
     });
 
@@ -484,7 +566,7 @@
     document.querySelectorAll('.dm-row[data-time-sec]').forEach((row) => {
       row.addEventListener('click', () => {
         firedDanmaku.clear();
-        renderAt(Number(row.dataset.timeSec || 0), { triggerDanmaku: true, useFrame: true });
+        renderAt(mappedDmSec(row.dataset.timeSec || 0), { triggerDanmaku: true, useFrame: true, seekVideo: true });
       });
     });
     // Initial render keeps crisp HD cover poster until play/scrub begins
@@ -619,7 +701,7 @@
         if (d.action === 'progress' && d.time_sec !== undefined && window.BiliShowHandoff && stage) {
           window.BiliShowHandoff(stage, srcLabel, Number(d.time_sec), (jumpSec) => {
             firedDanmaku.clear();
-            renderAt(jumpSec, { triggerDanmaku: true, useFrame: true });
+            renderAt(jumpSec, { triggerDanmaku: true, useFrame: true, seekVideo: true });
             showToast(`已从 ${srcLabel} 接力续播 ${fmtTime(jumpSec)}`);
           });
           return true;

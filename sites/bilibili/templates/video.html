@@ -14,9 +14,14 @@
       <span class="watch-reprint">未经作者授权，禁止转载</span>
     </div>
 
-    <div class="player-shell" id="bili-player" data-bvid="{{ video.bvid }}" data-duration="{{ video.duration }}" data-resume-sec="{{ resume_sec }}">
+    <div class="player-shell" id="bili-player" data-bvid="{{ video.bvid }}" data-duration="{{ video.duration }}" data-resume-sec="{{ resume_sec }}" data-video-src="{{ video_media.src if video_media else '' }}">
       <div class="player-stage" id="player-stage">
+        {% if video_media %}
+        <video id="player-video" class="player-real-video" data-src="{{ video_media.src }}" poster="{{ video.cover }}" playsinline preload="none"></video>
+        <img id="player-frame-img" class="player-frame-img" src="{{ video.cover }}" data-cover="{{ video.cover }}" alt="{{ video.title }}" style="display:none">
+        {% else %}
         <img id="player-frame-img" class="player-frame-img" src="{{ video.cover }}" data-cover="{{ video.cover }}" alt="{{ video.title }}">
+        {% endif %}
         <div class="danmaku-layer" id="danmaku-layer"></div>
         <button type="button" class="player-center-btn" id="player-center-btn" aria-label="播放或暂停">{{ ic.player_play() }}</button>
 

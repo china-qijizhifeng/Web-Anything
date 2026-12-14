@@ -9,12 +9,20 @@
        data-bvid="{{ video.bvid }}"
        data-duration="{{ video.duration }}"
        data-resume="{{ resume_sec }}"
+       data-video-src="{{ video_media.src if video_media else '' }}"
        data-frames='{{ frames | tojson }}'
        data-danmaku='{{ danmaku_rows | tojson }}'>
     <a class="m-player-back" href="/m" aria-label="返回首页">‹</a>
     <button type="button" class="m-player-more" id="m-player-more-btn" aria-label="更多选项">⋮</button>
+    {% if video_media %}
+    <video id="m-stage-video" class="m-real-video" data-src="{{ video_media.src }}" poster="{{ video.cover }}" playsinline preload="none" loop></video>
+    <button type="button" id="m-unmute-pill" class="bili-unmute-pill" style="display:none">🔇 点击开启声音</button>
+    <img id="m-stage-img" src="{{ frames[0].src if frames else video.cover }}" alt="{{ video.title }}" style="display:none">
+    <canvas id="m-motion-canvas" class="m-motion-canvas" style="display:none"></canvas>
+    {% else %}
     <img id="m-stage-img" src="{{ frames[0].src if frames else video.cover }}" alt="{{ video.title }}">
     <canvas id="m-motion-canvas" class="m-motion-canvas"></canvas>
+    {% endif %}
     <div class="m-dm-layer" id="m-dm-layer"></div>
     <div class="m-player-ctrl">
       <button type="button" id="m-play-btn" style="border:0;background:transparent;color:#fff;cursor:pointer;font-size:14px">⏸</button>

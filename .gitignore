@@ -26,6 +26,8 @@ sites/*/search-instance.db
 sites/*/runtime.db
 sites/*/vendor/
 sites/*/static/external_cache/
+sites/*/static/videos/*.mp4
+sites/*/static/videos/*.tmp.mp4
 **/private-upstream-screenshots/
 **/*storage-state*.json
 **/*storage_state*.json

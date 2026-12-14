@@ -616,6 +616,7 @@ button, input, select, textarea { font-family: inherit; }
   user-select: none;
 }
 .player-frame-img { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
+.player-real-video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
 .danmaku-layer { position: absolute; inset: 0 0 56px 0; overflow: hidden; pointer-events: none; z-index: 3; }
 .dm-item {
   position: absolute;
