@@ -1779,3 +1779,171 @@ html[data-theme="dark"] .d-mine-vip-card {
 .d-eq-bars i:nth-child(1) { height: 7px; }
 .d-eq-bars i:nth-child(2) { height: 12px; }
 .d-eq-bars i:nth-child(3) { height: 9px; }
+
+
+/* ===== Kakashi PC Round-2 Polish: Live / PGC (Bangumi & Cinema) / Search ===== */
+.d-live-areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.d-live-area {
+  padding: 5px 14px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  color: var(--d-text-1);
+  transition: background 0.12s, color 0.12s;
+}
+.d-live-area:hover { color: var(--d-pink); }
+.d-live-area.active { background: var(--d-pink-soft); color: var(--d-pink); font-weight: 600; }
+.d-live-subtags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-left: 6px;
+}
+.d-live-subtag { font-size: 12.5px; color: var(--d-text-2); }
+.d-live-subtag.active, .d-live-subtag:hover { color: var(--d-pink); font-weight: 500; }
+.d-live-pill {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 102, 153, 0.92);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+.d-live-pill i { width: 5px; height: 5px; border-radius: 50%; background: #fff; display: block; }
+
+/* PC PGC Bangumi & Cinema (pc_e210c54e5f.jpg) */
+.d-pgc-wrap { padding: 8px 28px 52px; }
+.d-pgc-sec { margin-bottom: 28px; }
+.d-pgc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.d-pgc-head h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--d-text-1); }
+.d-pgc-row4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.d-pgc-grid6 {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+.d-pgc-hcard, .d-pgc-vcard { display: flex; flex-direction: column; min-width: 0; }
+.d-pgc-hthumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--d-surface-2);
+  margin-bottom: 8px;
+}
+.d-pgc-vthumb {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--d-surface-2);
+  margin-bottom: 8px;
+}
+.d-pgc-hthumb img, .d-pgc-vthumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s; }
+.d-pgc-hcard:hover img, .d-pgc-vcard:hover img { transform: scale(1.03); }
+.d-pgc-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+}
+.d-pgc-badge.pink { background: #fb7299; }
+.d-pgc-badge.orange { background: #f59e0b; }
+.d-pgc-badge.blue { background: #00aeec; }
+.d-pgc-ep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px 8px 6px;
+  text-align: right;
+  font-size: 11.5px;
+  color: #fff;
+  background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.72));
+}
+.d-pgc-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--d-text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.d-pgc-sub {
+  font-size: 12px;
+  color: var(--d-text-3);
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* PC Search Enhanced (pc_search_results.jpg) */
+.d-srch-cnt {
+  margin-left: 4px;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--d-surface-2);
+  color: var(--d-text-3);
+}
+.d-srch-sortbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.d-srch-pills { display: flex; gap: 10px; }
+.d-srch-pill {
+  padding: 5px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--d-text-2);
+}
+.d-srch-pill.active, .d-srch-pill:hover { background: var(--d-pink-soft); color: var(--d-pink); font-weight: 500; }
+.d-srch-meta { font-size: 12.5px; color: var(--d-text-3); }
+.d-srch-ups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.d-srch-up-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--d-rail-bg);
+  border: 1px solid var(--d-border);
+  border-radius: 10px;
+}
+.d-srch-up-card img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; display: block; flex-shrink: 0; }
+.d-srch-up-info { flex: 1; min-width: 0; }
+.d-srch-up-name { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; }
+.d-srch-up-sub { font-size: 12px; color: var(--d-text-3); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

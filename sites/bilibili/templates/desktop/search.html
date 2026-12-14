@@ -1,20 +1,50 @@
 {% extends "desktop/base.html" %}
 {% import "_icons.html" as ic %}
 {% block top_tabs %}
+<!-- Official PC Search Type Tabs (calibrated to pc_search_results.jpg) -->
 <nav class="d-top-tabs">
-  <a class="d-top-tab {% if sort == 'default' %}active{% endif %}" href="/desktop/search?q={{ query | urlencode }}&sort=default">综合排序</a>
-  <a class="d-top-tab {% if sort == 'views' %}active{% endif %}" href="/desktop/search?q={{ query | urlencode }}&sort=views">最多播放</a>
-  <a class="d-top-tab {% if sort == 'pubdate' %}active{% endif %}" href="/desktop/search?q={{ query | urlencode }}&sort=pubdate">最新发布</a>
-  <a class="d-top-tab {% if sort == 'danmaku' %}active{% endif %}" href="/desktop/search?q={{ query | urlencode }}&sort=danmaku">最多弹幕</a>
+  <a class="d-top-tab {% if search_type == 'all' %}active{% endif %}" href="/desktop/search?q={{ query | urlencode }}&type=all&sort={{ sort }}">综合</a>
+  <a class="d-top-tab {% if search_type == 'video' %}active{% endif %}" href="/desktop/search?q={{ query | urlencode }}&type=video&sort={{ sort }}">视频 <span class="d-srch-cnt">{{ total_videos }}</span></a>
+  <a class="d-top-tab {% if search_type == 'up' %}active{% endif %}" href="/desktop/search?q={{ query | urlencode }}&type=up&sort={{ sort }}">用户 <span class="d-srch-cnt">{{ matched_ups | length }}</span></a>
 </nav>
 {% endblock %}
 {% block content %}
 <main class="d-grid-wrap">
-  {% if query %}
-  <div style="margin-bottom:14px;font-size:13px;color:var(--d-text-2)">
-    共找到 <strong>{{ videos | length }}</strong> 条与「<span style="color:var(--d-pink)">{{ query }}</span>」相关的结果
+  <!-- Sort Pills Row (pc_search_results.jpg) -->
+  <div class="d-srch-sortbar">
+    <div class="d-srch-pills">
+      <a class="d-srch-pill {% if sort == 'default' %}active{% endif %}" href="/desktop/search?q={{ query | urlencode }}&type={{ search_type }}&sort=default">综合排序</a>
+      <a class="d-srch-pill {% if sort == 'views' %}active{% endif %}" href="/desktop/search?q={{ query | urlencode }}&type={{ search_type }}&sort=views">最多点击</a>
+      <a class="d-srch-pill {% if sort == 'pubdate' %}active{% endif %}" href="/desktop/search?q={{ query | urlencode }}&type={{ search_type }}&sort=pubdate">最新发布</a>
+      <a class="d-srch-pill {% if sort == 'danmaku' %}active{% endif %}" href="/desktop/search?q={{ query | urlencode }}&type={{ search_type }}&sort=danmaku">最多弹幕</a>
+    </div>
+    {% if query %}
+    <span class="d-srch-meta">共找到 <strong>{{ total_videos }}</strong> 条与「<span style="color:var(--d-pink)">{{ query }}</span>」相关的结果</span>
+    {% endif %}
   </div>
+
+  <!-- Matched UP Creator Strip (calibrated to pc_search_results.jpg) -->
+  {% if matched_ups and search_type in ('all', 'up') %}
+  <section class="d-srch-ups">
+    {% for up in matched_ups %}
+    <div class="d-srch-up-card">
+      <a href="/desktop/space/{{ up.uid }}"><img src="{{ up.avatar }}" alt="{{ up.uname }}"></a>
+      <div class="d-srch-up-info">
+        <div class="d-srch-up-name">
+          <a href="/desktop/space/{{ up.uid }}">{{ up.uname }}</a>
+          <span class="d-lv">LV{{ up.level or 5 }}</span>
+        </div>
+        <div class="d-srch-up-sub">粉丝：{{ up.follower_count | fmt_count }} · 视频：{{ up.video_count }} · {{ up.bio or 'bilibili 知名UP主' }}</div>
+      </div>
+      <button type="button" class="d-follow-btn {% if up.is_followed %}following{% endif %}" data-d-follow="{{ up.uid }}">
+        {% if up.is_followed %}已关注{% else %}+ 关注{% endif %}
+      </button>
+    </div>
+    {% endfor %}
+  </section>
   {% endif %}
+
+  {% if search_type != 'up' %}
   <section class="d-grid">
     {% for v in videos %}
     <article class="d-card" data-preview-frames='{{ v.preview_frames | tojson }}'>
@@ -28,12 +58,13 @@
       </a>
       <a class="d-card-title" href="/desktop/video/{{ v.bvid }}">{{ v.title }}</a>
       <div class="d-card-meta">
-        <span class="d-up-tag">UP</span><a href="/space/{{ v.owner_mid }}">{{ v.owner_name }}</a><span>· {{ v.pubdate | fmt_date }}</span>
+        <span class="d-up-tag">UP</span><a href="/desktop/space/{{ v.owner_mid }}">{{ v.owner_name }}</a><span>· {{ v.pubdate | fmt_date }}</span>
       </div>
     </article>
     {% else %}
-    <div class="d-panel">未找到匹配的视频，换个关键词试试。</div>
+    <div class="d-mine-empty" style="grid-column:1/-1">未找到匹配的视频，换个关键词试试。</div>
     {% endfor %}
   </section>
+  {% endif %}
 </main>
 {% endblock %}

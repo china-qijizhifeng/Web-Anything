@@ -1,30 +1,30 @@
 {% extends "mobile/base.html" %}
 {% set hide_bottom_nav = True %}
 {% block header %}
-<header class="m-topbar" style="border-bottom:1px solid #f1f2f3">
+<header class="m-topbar" style="border-bottom:1px solid var(--m-border)">
   <div style="height:46px;padding:0 12px;display:flex;align-items:center;justify-content:center;position:relative">
-    <a href="/m/mine" style="position:absolute;left:12px;display:flex;align-items:center;color:#3a3d42;padding:4px" aria-label="返回">
+    <a href="/m/mine" style="position:absolute;left:12px;display:flex;align-items:center;color:var(--m-text-1);padding:4px" aria-label="返回">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
     </a>
-    <strong style="font-size:15px">{{ profile.uname }} 的空间</strong>
+    <strong style="font-size:15px;color:var(--m-text-1)">{{ profile.uname }} 的空间</strong>
   </div>
 </header>
 {% endblock %}
 {% block content %}
-<div style="height:110px;overflow:hidden;background:#dceeff">
+<div style="height:112px;overflow:hidden;background:#dceeff">
   <img src="/static/banners/space_banner.jpg" alt="空间封面" style="width:100%;height:100%;object-fit:cover;display:block">
 </div>
-<section style="background:#fff;padding:0 16px 14px;border-bottom:8px solid #f1f2f3">
-  <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:-30px;margin-bottom:10px">
-    <img src="{{ profile.avatar }}" alt="{{ profile.uname }}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#f1f2f3">
-    <div style="display:flex;gap:18px;text-align:center;padding-bottom:4px">
-      <div><strong style="display:block;font-size:15px">{{ profile.follower_count }}</strong><span style="font-size:11px;color:#9499a0">粉丝</span></div>
-      <div><strong style="display:block;font-size:15px">{{ following_cnt }}</strong><span style="font-size:11px;color:#9499a0">关注</span></div>
-      <div><strong style="display:block;font-size:15px">{{ videos | length }}</strong><span style="font-size:11px;color:#9499a0">投稿</span></div>
+<section style="background:var(--m-white);padding:10px 16px 14px;border-bottom:8px solid var(--m-bg)">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+    <img src="{{ profile.avatar }}" alt="{{ profile.uname }}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid var(--m-white);background:var(--m-surface-2);margin-top:-36px;flex-shrink:0">
+    <div style="display:flex;gap:20px;text-align:center">
+      <div><strong style="display:block;font-size:15px;color:var(--m-text-1)">{{ profile.follower_count }}</strong><span style="font-size:11px;color:var(--m-text-3)">粉丝</span></div>
+      <div><strong style="display:block;font-size:15px;color:var(--m-text-1)">{{ following_cnt }}</strong><span style="font-size:11px;color:var(--m-text-3)">关注</span></div>
+      <div><strong style="display:block;font-size:15px;color:var(--m-text-1)">{{ videos | length }}</strong><span style="font-size:11px;color:var(--m-text-3)">投稿</span></div>
     </div>
   </div>
   <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
-    <strong style="font-size:17px">{{ profile.uname }}</strong>
+    <strong style="font-size:17px;color:var(--m-text-1)">{{ profile.uname }}</strong>
     <span class="m-mine-lv">LV{{ profile.level }}</span>
     {% if not is_self %}
     <button type="button" class="m-follow-pill {% if is_followed %}following{% endif %}" data-m-follow="{{ profile.uid }}" style="margin-left:auto">
@@ -32,23 +32,23 @@
     </button>
     {% endif %}
   </div>
-  <div style="font-size:12.5px;color:#61666d">{{ profile.bio or '这个人很神秘，什么都没有写' }}</div>
+  <div style="font-size:12.5px;color:var(--m-text-2)">{{ profile.bio or '这个人很神秘，什么都没有写' }}</div>
 </section>
 
-<nav style="background:#fff;display:flex;border-bottom:1px solid #eceef0">
-  <a href="/m/space{% if not is_self %}/{{ profile.uid }}{% endif %}?tab=dynamic" style="flex:1;text-align:center;padding:11px 0;font-size:14px;color:{% if space_tab == 'dynamic' %}#ff6699;font-weight:600;border-bottom:2px solid #ff6699{% else %}#61666d{% endif %}">动态</a>
-  <a href="/m/space{% if not is_self %}/{{ profile.uid }}{% endif %}?tab=videos" style="flex:1;text-align:center;padding:11px 0;font-size:14px;color:{% if space_tab == 'videos' %}#ff6699;font-weight:600;border-bottom:2px solid #ff6699{% else %}#61666d{% endif %}">投稿 {{ videos | length }}</a>
+<nav style="background:var(--m-white);display:flex;border-bottom:1px solid var(--m-border)">
+  <a href="/m/space{% if not is_self %}/{{ profile.uid }}{% endif %}?tab=dynamic" style="flex:1;text-align:center;padding:11px 0;font-size:14px;color:{% if space_tab == 'dynamic' %}#ff6699;font-weight:600;border-bottom:2px solid #ff6699{% else %}var(--m-text-2){% endif %}">动态</a>
+  <a href="/m/space{% if not is_self %}/{{ profile.uid }}{% endif %}?tab=videos" style="flex:1;text-align:center;padding:11px 0;font-size:14px;color:{% if space_tab == 'videos' %}#ff6699;font-weight:600;border-bottom:2px solid #ff6699{% else %}var(--m-text-2){% endif %}">投稿 {{ videos | length }}</a>
 </nav>
 
 {% if space_tab == 'dynamic' %}
 <section>
   {% for d in dynamics %}
-  <article style="background:#fff;padding:14px;margin-bottom:8px">
-    <div style="font-size:12px;color:#9499a0;margin-bottom:6px">{{ d.created_at | fmt_datetime }}</div>
-    <div style="font-size:14px;line-height:1.5">{{ d.content }}</div>
+  <article style="background:var(--m-white);padding:14px;margin-bottom:8px">
+    <div style="font-size:12px;color:var(--m-text-3);margin-bottom:6px">{{ d.created_at | fmt_datetime }}</div>
+    <div style="font-size:14px;line-height:1.5;color:var(--m-text-1)">{{ d.content }}</div>
   </article>
   {% else %}
-  <div style="background:#fff;padding:36px;text-align:center;color:#9499a0;font-size:13px">暂无发布的动态</div>
+  <div style="background:var(--m-white);padding:36px;text-align:center;color:var(--m-text-3);font-size:13px">暂无发布的动态</div>
   {% endfor %}
 </section>
 {% else %}
@@ -65,7 +65,7 @@
     </div>
   </a>
   {% else %}
-  <div style="background:#fff;padding:36px;text-align:center;color:#9499a0;font-size:13px">暂无视频投稿</div>
+  <div style="background:var(--m-white);padding:36px;text-align:center;color:var(--m-text-3);font-size:13px">暂无视频投稿</div>
   {% endfor %}
 </section>
 {% endif %}

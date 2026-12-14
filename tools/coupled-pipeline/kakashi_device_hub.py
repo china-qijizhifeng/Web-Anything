@@ -502,6 +502,90 @@ class KakashiCrawlManager:
             "steps": 0, "converged": False, "log": [], "out_dir": str(out_root / "mobile_graph"),
             "gallery": [],
         }
+        self._load_existing_graphs()
+
+    def _load_existing_graphs(self) -> None:
+        # Hydrate persisted PC graph + extra direct shots on startup
+        pc_dir = self.out_root / "pc_graph"
+        pc_gfile = pc_dir / "graph.json"
+        pc_gallery: list[dict[str, Any]] = []
+        seen_shots: set[str] = set()
+        if pc_gfile.exists():
+            try:
+                g = json.loads(pc_gfile.read_text(encoding="utf-8"))
+                tpls = g.get("templates") or list((g.get("nodes") or {}).values())
+                for t in tpls:
+                    s = t.get("screenshot") or ""
+                    if s and (pc_dir / s).exists():
+                        seen_shots.add(s)
+                        pc_gallery.append({"label": t.get("label") or t.get("id") or s, "screenshot": s})
+                self.pc_state["edges"] = len(g.get("edges") or [])
+                self.pc_state["steps"] = int(g.get("steps") or len(tpls))
+                self.pc_state["converged"] = bool(g.get("converged", True))
+            except Exception:
+                pass
+        pc_label_map = {
+            "pc_mine.jpg": "我的 / 历史记录",
+            "pc_mine_我的收藏.jpg": "我的 / 收藏",
+            "pc_mine_离线缓存.jpg": "我的 / 离线缓存",
+            "pc_mine_稍后再看.jpg": "我的 / 稍后再看",
+            "pc_settings.jpg": "设置",
+            "pc_space_profile.jpg": "个人空间",
+            "pc_message.jpg": "消息中心",
+            "pc_player_window.jpg": "独立深色播放窗",
+            "pc_search_results.jpg": "搜索结果",
+        }
+        sdir = pc_dir / "screenshots"
+        if sdir.exists():
+            for fp in sorted(sdir.glob("*.jpg")):
+                rel = f"screenshots/{fp.name}"
+                if rel not in seen_shots and "清空" not in fp.name and " " not in fp.name:
+                    seen_shots.add(rel)
+                    pc_gallery.append({"label": pc_label_map.get(fp.name, fp.stem), "screenshot": rel})
+        if pc_gallery:
+            self.pc_state["templates"] = len(pc_gallery)
+            self.pc_state["gallery"] = pc_gallery
+            self.pc_state["log"] = [f"[已加载] 已归档 {len(pc_gallery)} 个 PC 客户端真实页面模板（含独立播放窗/设置/我的/空间/消息）"]
+
+        # Hydrate persisted Mobile graph + canonical Chinese tabs on startup
+        mob_dir = self.out_root / "mobile_graph"
+        mob_gfile = mob_dir / "graph.json"
+        mob_gallery: list[dict[str, Any]] = []
+        seen_m: set[str] = set()
+        canon_labels = {
+            "mob_tab_home.png": "中文·首页推荐",
+            "mob_tab_popular.png": "中文·热门",
+            "mob_tab_dynamic.png": "中文·动态关注",
+            "mob_tab_mall.png": "中文·会员购",
+            "mob_tab_mine.png": "中文·我的",
+            "mob_tab_mine_scrolled.png": "中文·我的(更多)",
+            "mob_tab_settings.png": "中文·设置",
+        }
+        cdir = mob_dir / "canonical"
+        if cdir.exists():
+            for fname, lbl in canon_labels.items():
+                if (cdir / fname).exists():
+                    rel = f"canonical/{fname}"
+                    seen_m.add(rel)
+                    mob_gallery.append({"label": lbl, "screenshot": rel})
+        if mob_gfile.exists():
+            try:
+                g = json.loads(mob_gfile.read_text(encoding="utf-8"))
+                tpls = g.get("templates") or list((g.get("nodes") or {}).values())
+                for t in tpls:
+                    s = t.get("screenshot") or ""
+                    if s and s not in seen_m and (mob_dir / s).exists():
+                        seen_m.add(s)
+                        mob_gallery.append({"label": t.get("label") or t.get("id") or s, "screenshot": s})
+                self.mobile_state["edges"] = len(g.get("edges") or [])
+                self.mobile_state["steps"] = int(g.get("steps") or len(tpls))
+                self.mobile_state["converged"] = bool(g.get("converged", False))
+            except Exception:
+                pass
+        if mob_gallery:
+            self.mobile_state["templates"] = len(mob_gallery)
+            self.mobile_state["gallery"] = mob_gallery
+            self.mobile_state["log"] = [f"[已加载] 已归档 {len(mob_gallery)} 个 Android 中文真实界面模板（含 7 张核心 Tab Canonical PNG+XML）"]
 
     def _log(self, st: dict[str, Any], msg: str) -> None:
         ts = time.strftime("%H:%M:%S")
@@ -905,11 +989,15 @@ INDEX_HTML = r"""<!doctype html>
   .screen-wrap img { max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; cursor:crosshair; box-shadow:0 6px 24px rgba(0,0,0,.55); user-select:none; -webkit-user-drag:none; }
   .controls { padding:8px 10px; border-top:1px solid var(--bd); display:flex; align-items:center; gap:6px; flex-wrap:wrap; background:var(--card); }
   .inp { height:28px; padding:0 9px; border-radius:6px; border:1px solid var(--bd); background:#0d1117; color:var(--tx); font-size:12px; flex:1; min-width:90px; }
-  .logbox { height:96px; overflow-y:auto; padding:6px 10px; background:#090c10; border-top:1px solid var(--bd); font-family:ui-monospace,Menlo,monospace; font-size:11px; color:#93c5fd; line-height:1.45; }
+  .logbox { height:92px; overflow-y:auto; padding:8px 10px; background:#090c10; border-top:1px solid var(--bd); font-family:ui-monospace,Menlo,monospace; font-size:11px; color:#93c5fd; line-height:1.5; white-space:pre-wrap; }
   .gallery-strip { height:76px; overflow-x:auto; display:flex; gap:6px; padding:6px 10px; background:#11161f; border-top:1px solid var(--bd); align-items:center; }
-  .g-item { flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; color:var(--muted); max-width:86px; }
-  .g-item img { height:46px; border-radius:4px; border:1px solid var(--bd); }
+  .g-item { flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; color:var(--muted); max-width:86px; cursor:pointer; }
+  .g-item img { height:46px; border-radius:4px; border:1px solid var(--bd); transition:border-color .15s; }
+  .g-item:hover img { border-color:var(--pink); }
   .g-item span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:84px; }
+  .lb { position:fixed; inset:0; background:rgba(0,0,0,.78); display:none; align-items:center; justify-content:center; flex-direction:column; gap:10px; z-index:99; padding:24px; }
+  .lb.open { display:flex; }
+  .lb img { max-width:92vw; max-height:84vh; border-radius:10px; box-shadow:0 12px 40px rgba(0,0,0,.6); }
 </style>
 </head>
 <body>
@@ -918,9 +1006,10 @@ INDEX_HTML = r"""<!doctype html>
   <span class="pill" id="mob-pill">Mobile 检测中...</span>
   <span class="pill" id="pc-pill">PC CDP 检测中...</span>
   <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
-    <a class="btn" href="http://127.0.0.1:5198/triple" target="_blank">三端同库预览 :5198/triple</a>
+    <a class="btn pink" href="http://127.0.0.1:5198/desktop" target="_blank">PC 桌面端 :5198/desktop</a>
+    <a class="btn pink" href="http://127.0.0.1:5198/m" target="_blank">手机端 :5198/m</a>
+    <a class="btn" href="http://127.0.0.1:5198/triple" target="_blank">三端同库 :5198/triple</a>
     <a class="btn" href="http://127.0.0.1:5202/" target="_blank">Web 对比台 :5202</a>
-    <a class="btn" href="http://127.0.0.1:8790/" target="_blank">DSW 主页 :8790</a>
   </div>
 </header>
 
@@ -1073,7 +1162,7 @@ async function pollStatus() {
     }
     if (mc.gallery && mc.gallery.length) {
       document.getElementById('mob-gallery').innerHTML = mc.gallery.map(g =>
-        `<div class="g-item" title="${g.label}"><img src="/api/artifact/mobile_graph/${g.screenshot}"><span>${g.label}</span></div>`
+        `<div class="g-item" title="${g.label}" onclick="openLb('/api/artifact/mobile_graph/${g.screenshot}', '${(g.label||'').replace(/'/g,'')}')"><img src="/api/artifact/mobile_graph/${g.screenshot}"><span>${g.label}</span></div>`
       ).join('');
     }
 
@@ -1088,10 +1177,24 @@ async function pollStatus() {
     }
     if (pc.gallery && pc.gallery.length) {
       document.getElementById('pc-gallery').innerHTML = pc.gallery.map(g =>
-        `<div class="g-item" title="${g.label}"><img src="/api/artifact/pc_graph/${g.screenshot}"><span>${g.label}</span></div>`
+        `<div class="g-item" title="${g.label}" onclick="openLb('/api/artifact/pc_graph/${g.screenshot}', '${(g.label||'').replace(/'/g,'')}')"><img src="/api/artifact/pc_graph/${g.screenshot}"><span>${g.label}</span></div>`
       ).join('');
     }
   } catch (e) {}
+}
+
+function openLb(src, title) {
+  let el = document.getElementById('lb');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'lb'; el.className = 'lb';
+    el.innerHTML = '<div id="lb-t" style="font-size:13px;color:#e6edf3"></div><img id="lb-img" src=""><div style="font-size:11px;color:#8b949e">点击任意处关闭</div>';
+    el.onclick = () => el.classList.remove('open');
+    document.body.appendChild(el);
+  }
+  document.getElementById('lb-t').textContent = title;
+  document.getElementById('lb-img').src = src;
+  el.classList.add('open');
 }
 
 refreshOne(mobImg, '/api/mobile/screen.jpg', 1200);

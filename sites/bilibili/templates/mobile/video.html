@@ -132,29 +132,29 @@
 
 <!-- Comments Tab (With 热门/最新 Sort Toggle + 楼中楼 Nested Replies!) -->
 <div data-m-vpanel="comments" {% if active_tab != 'comments' %}style="display:none"{% endif %}>
-  <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#fff;border-bottom:1px solid #f1f2f3;font-size:12px">
-    <strong style="color:#18191c">{{ '热门评论' if comment_sort == 'hot' else '最新评论' }}</strong>
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--m-white);border-bottom:1px solid var(--m-border);font-size:12px">
+    <strong style="color:var(--m-text-1)">{{ '热门评论' if comment_sort == 'hot' else '最新评论' }}</strong>
     <div style="display:flex;gap:10px">
-      <a href="/m/video/{{ video.bvid }}?tab=comments&sort=hot" style="color:{{ '#ff6699;font-weight:600' if comment_sort == 'hot' else '#9499a0' }}">按热度</a>
-      <span style="color:#e3e5e7">|</span>
-      <a href="/m/video/{{ video.bvid }}?tab=comments&sort=new" style="color:{{ '#ff6699;font-weight:600' if comment_sort == 'new' else '#9499a0' }}">按时间</a>
+      <a href="/m/video/{{ video.bvid }}?tab=comments&sort=hot" style="color:{{ '#ff6699;font-weight:600' if comment_sort == 'hot' else 'var(--m-text-3)' }}">按热度</a>
+      <span style="color:var(--m-border)">|</span>
+      <a href="/m/video/{{ video.bvid }}?tab=comments&sort=new" style="color:{{ '#ff6699;font-weight:600' if comment_sort == 'new' else 'var(--m-text-3)' }}">按时间</a>
     </div>
   </div>
-  <form id="m-cmt-form" data-bvid="{{ video.bvid }}" style="display:flex;gap:8px;padding:10px 12px;background:#fff;border-bottom:1px solid #eceef0">
-    <input type="text" name="content" placeholder="发条友善的评论吧~" autocomplete="off" style="flex:1;height:34px;border:0;border-radius:99px;background:#f1f2f3;padding:0 14px;font-size:13px;outline:none">
+  <form id="m-cmt-form" data-bvid="{{ video.bvid }}" style="display:flex;gap:8px;padding:10px 12px;background:var(--m-white);border-bottom:1px solid var(--m-border)">
+    <input type="text" name="content" placeholder="发条友善的评论吧~" autocomplete="off" style="flex:1;height:34px;border:0;border-radius:99px;background:var(--m-surface-2);color:var(--m-text-1);padding:0 14px;font-size:13px;outline:none">
     <button type="submit" style="border:0;border-radius:99px;padding:0 16px;background:var(--m-pink);color:#fff;font-size:12px;font-weight:600;cursor:pointer">发布</button>
   </form>
   <div id="m-cmt-list">
     {% for c in comments %}
-    <div class="m-cmt-card" data-m-cmt-id="{{ c.id }}" style="display:flex;gap:10px;padding:12px 14px;background:#fff;border-bottom:1px solid #f1f2f3">
+    <div class="m-cmt-card" data-m-cmt-id="{{ c.id }}" style="display:flex;gap:10px;padding:12px 14px;background:var(--m-white);border-bottom:1px solid var(--m-border)">
       <img src="{{ c.author_avatar or '/static/avatars/user_alt.jpg' }}" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0">
       <div style="flex:1;min-width:0">
-        <div style="font-size:12px;color:#61666d;font-weight:600;display:flex;align-items:center;gap:6px">
+        <div style="font-size:12px;color:var(--m-text-2);font-weight:600;display:flex;align-items:center;gap:6px">
           <span>{{ c.author }}</span>
-          {% if loop.index == 1 and c.likes >= 100 %}<span style="font-size:10px;padding:0 5px;border-radius:4px;background:#fff0f5;color:#ff6699;font-weight:500">UP主觉得很赞</span>{% endif %}
+          {% if loop.index == 1 and c.likes >= 100 %}<span style="font-size:10px;padding:0 5px;border-radius:4px;background:var(--m-pink-soft);color:#ff6699;font-weight:500">UP主觉得很赞</span>{% endif %}
         </div>
-        <div style="font-size:13.5px;margin:4px 0 6px;line-height:1.45">{{ c.content }}</div>
-        <div style="font-size:11px;color:#9499a0;display:flex;gap:14px;align-items:center">
+        <div style="font-size:13.5px;margin:4px 0 6px;line-height:1.45;color:var(--m-text-1)">{{ c.content }}</div>
+        <div style="font-size:11px;color:var(--m-text-3);display:flex;gap:14px;align-items:center">
           <span>{{ c.created_at | fmt_datetime }}</span>
           <button type="button" class="m-cmt-like-btn {% if c.is_liked %}active{% endif %}" data-m-cmt-like="{{ c.id }}">
             {{ ic.thumb_up(13) }} <span>{{ c.likes }}</span>

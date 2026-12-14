@@ -1,0 +1,49 @@
+{% extends "desktop/base.html" %}
+{% block content %}
+<main class="d-grid-wrap">
+  <!-- Official PC Live 2-Tier Category Pills (calibrated to pc_c344ec321e.jpg) -->
+  <div class="d-live-areas" aria-label="直播一级分区">
+    {% for aid, alabel in areas %}
+    <a class="d-live-area {% if active_area == aid %}active{% endif %}" href="/desktop/channel/live?area={{ aid }}">{{ alabel }}</a>
+    {% endfor %}
+  </div>
+  <div class="d-live-subtags" aria-label="直播二级标签">
+    {% for tag in sub_tags %}
+    <a class="d-live-subtag {% if active_tag == tag %}active{% endif %}" href="/desktop/channel/live?area={{ active_area }}&tag={{ tag | urlencode }}">{{ tag }}</a>
+    {% endfor %}
+  </div>
+
+  <section class="d-grid" aria-label="桌面端直播间列表">
+    {% for room in rooms %}
+    <article class="d-card">
+      <a class="d-thumb" href="/live?room={{ room.id | urlencode }}">
+        <img src="{{ room.cover }}" alt="{{ room.title }}">
+        <span class="d-live-pill"><i></i>LIVE</span>
+        <div class="d-thumb-overlay">
+          <span class="d-thumb-stat">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>{{ room.viewers | fmt_count }}</span>
+          </span>
+          <span class="d-thumb-dur">{{ room.area }}</span>
+        </div>
+      </a>
+      <a class="d-card-title" href="/live?room={{ room.id | urlencode }}">{{ room.title }}</a>
+      <div class="d-card-meta">
+        <span class="d-up-tag">UP</span>
+        <span>{{ room.host }}</span>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+</main>
+
+<!-- Official PC Live Bottom-Right Camera + Refresh FABs (pc_c344ec321e.jpg) -->
+<div class="d-float-btns">
+  <a class="d-float-btn" href="/live#start" title="我要开播" aria-label="我要开播" style="color:var(--d-pink)">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="14" height="12" rx="3"/><polygon points="17 10 22 7 22 17 17 14"/></svg>
+  </a>
+  <button type="button" class="d-float-btn" onclick="location.reload()" title="刷新直播" aria-label="刷新直播">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+  </button>
+</div>
+{% endblock %}

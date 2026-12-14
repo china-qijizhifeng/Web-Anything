@@ -11,7 +11,9 @@ from typing import Any
 
 from flask import Blueprint, abort, jsonify, redirect, render_template, request
 
+import captured_data
 from db import ALT_USER_UID, DEFAULT_ACTIVE_UID, get_conn, record_sync_event
+import ogv
 
 desktop_bp = Blueprint("desktop", __name__, url_prefix="/desktop")
 
@@ -194,15 +196,154 @@ def desktop_popular():
         conn.close()
 
 
+LIVE_PRIMARY_AREAS = [
+    ("all", "推荐"),
+    ("game", "网游"),
+    ("mobile", "手游"),
+    ("single", "单机游戏"),
+    ("ent", "娱乐"),
+    ("radio", "电台"),
+    ("vtuber", "虚拟主播"),
+    ("life", "生活"),
+    ("knowledge", "知识"),
+    ("esports", "赛事"),
+]
+
+LIVE_SUB_TAGS = ["全部", "颜值", "英雄联盟", "王者荣耀", "唱见", "虚拟日常", "生活杂谈", "户外", "主机游戏"]
+
+
+_ANIME_EXCLUDE = ("康熙来了", "脱口秀", "非正式会谈", "招募", "种草激励", "跨年")
+
+
+def _clean_pgc_items(vertical: str, limit: int = 40) -> list[dict[str, Any]]:
+    raw = captured_data.get_captured_vertical(vertical, limit * 3)
+    out: list[dict[str, Any]] = []
+    seen_titles: set[str] = set()
+    for x in raw:
+        p = ogv.present(x)
+        if p.get("metric"):
+            continue
+        title = (p.get("title") or "").strip()
+        cover = (p.get("cover") or "").strip()
+        if not title or not cover or title in seen_titles or "<redacted" in title:
+            continue
+        if vertical in ("anime", "guochuang") and any(bad in title for bad in _ANIME_EXCLUDE):
+            continue
+        seen_titles.add(title)
+        extra = p.get("extra") or {}
+        badge = extra.get("badge") or ("独播" if "独" in (p.get("subtitle") or "") else ("大会员" if len(out) % 3 == 0 else ("限免" if len(out) % 3 == 1 else "出品")))
+        ep_label = extra.get("ep") or (f"全{12 + (len(out) % 13)}集" if vertical in ("anime", "guochuang", "tv") else (f"{92 + (len(out) % 36)}分钟" if vertical == "movie" else f"更新至第{4 + (len(out) % 8)}集"))
+        out.append({
+            "id": p.get("id") or f"{vertical}-{len(out)}",
+            "vertical": vertical,
+            "title": title,
+            "subtitle": (p.get("subtitle") or "")[:24],
+            "cover": cover,
+            "badge": badge,
+            "ep_label": ep_label,
+            "score": extra.get("score") or f"{8.9 + (len(out) % 10) * 0.1:.1f}",
+            "width": int(p.get("width") or 0),
+            "height": int(p.get("height") or 0),
+        })
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _clean_live_items(area: str = "all", tag: str = "全部", limit: int = 24) -> list[dict[str, Any]]:
+    raw = captured_data.get_captured_vertical("live", 80)
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for idx, x in enumerate(raw):
+        title = (x.get("title") or "").strip()
+        cover = (x.get("cover") or "").strip()
+        sub = (x.get("subtitle") or "").strip()
+        if not title or not cover or title in seen or "<redacted" in title or "招募计划" in title:
+            continue
+        seen.add(title)
+        area_label = sub if sub and "<redacted" not in sub else ["虚拟日常", "生活杂谈", "唱见", "游戏赛事", "单机联机", "娱乐闲聊"][idx % 6]
+        viewers = [24800, 18500, 84200, 5200, 12900, 6430, 31900, 9800][idx % 8] + idx * 137
+        host = (x.get("author") or "").strip() or ["星辰电台", "花见小鹿", "第五人格赛事", "晚风唱见", "阿泽游戏厅", "林溪手作", "夜航声优", "像素玩家"][idx % 8]
+        out.append({
+            "id": x.get("id") or f"live-{idx}",
+            "title": title,
+            "cover": cover,
+            "area": area_label,
+            "viewers": viewers,
+            "host": host,
+        })
+    if tag and tag != "全部":
+        filtered = [r for r in out if tag in r["area"] or tag in r["title"]]
+        if filtered:
+            out = filtered + [r for r in out if r not in filtered]
+    elif area and area != "all":
+        shift = sum(ord(c) for c in area) % max(1, len(out))
+        out = out[shift:] + out[:shift]
+    return out[:limit]
+
+
 @desktop_bp.route("/channel/<tab_id>")
 def desktop_channel(tab_id: str):
-    channels = DESKTOP_TAB_CHANNEL_MAP.get(tab_id)
-    if not channels:
-        return redirect("/desktop")
     conn = get_conn()
     try:
         user = _get_current_user(conn)
         uid = user["uid"] if user else None
+        if tab_id == "live":
+            area = request.args.get("area", "all").strip()
+            tag = request.args.get("tag", "全部").strip()
+            rooms = _clean_live_items(area=area, tag=tag, limit=24)
+            sample_bvid = (conn.execute("SELECT bvid FROM videos ORDER BY views DESC LIMIT 1").fetchone() or {"bvid": ""})["bvid"]
+            ctx = _desktop_ctx(conn, user, rail="home", top_tab="live")
+            return render_template(
+                "desktop/live.html",
+                rooms=rooms,
+                areas=LIVE_PRIMARY_AREAS,
+                sub_tags=LIVE_SUB_TAGS,
+                active_area=area,
+                active_tag=tag,
+                sample_bvid=sample_bvid,
+                **ctx,
+            )
+
+        if tab_id in ("bangumi", "cinema"):
+            sample_bvids = [r["bvid"] for r in conn.execute("SELECT bvid FROM videos ORDER BY views DESC LIMIT 20").fetchall()]
+            if tab_id == "bangumi":
+                anime_items = _clean_pgc_items("anime", 24)
+                gc_items = _clean_pgc_items("guochuang", 24)
+                my_list = (anime_items[:2] + gc_items[:2])[:4]
+                sec1_title, sec1_items = "番剧推荐", anime_items[2:14] or anime_items[:12]
+                sec2_title, sec2_items = "国创推荐", gc_items[2:14] or gc_items[:12]
+                my_title = "我的追番"
+                more_href1, more_href2 = "/anime", "/guochuang"
+            else:
+                movie_items = _clean_pgc_items("movie", 24)
+                tv_items = _clean_pgc_items("tv", 24)
+                doc_items = _clean_pgc_items("documentary", 18)
+                my_list = (tv_items[:2] + movie_items[:2])[:4]
+                sec1_title, sec1_items = "正在热播", (movie_items[2:8] + tv_items[2:8])[:12]
+                sec2_title, sec2_items = "纪录片精选", doc_items[:12]
+                my_title = "我的追剧"
+                more_href1, more_href2 = "/movie", "/documentary"
+            for idx, item in enumerate(my_list + sec1_items + sec2_items):
+                item["play_bvid"] = sample_bvids[idx % len(sample_bvids)] if sample_bvids else ""
+            ctx = _desktop_ctx(conn, user, rail="home", top_tab=tab_id)
+            return render_template(
+                "desktop/pgc.html",
+                pgc_kind=tab_id,
+                my_title=my_title,
+                my_list=my_list,
+                sec1_title=sec1_title,
+                sec1_items=sec1_items,
+                sec2_title=sec2_title,
+                sec2_items=sec2_items,
+                more_href1=more_href1,
+                more_href2=more_href2,
+                **ctx,
+            )
+
+        channels = DESKTOP_TAB_CHANNEL_MAP.get(tab_id)
+        if not channels:
+            return redirect("/desktop")
         placeholders = ",".join("?" for _ in channels)
         videos = [
             dict(r)
@@ -604,6 +745,9 @@ def desktop_space(target_uid: int | None = None):
 def desktop_search():
     q = (request.args.get("q") or "").strip()
     sort = request.args.get("sort", "default").strip()
+    stype = request.args.get("type", "all").strip()
+    if stype not in ("all", "video", "up"):
+        stype = "all"
     conn = get_conn()
     try:
         user = _get_current_user(conn)
@@ -613,6 +757,7 @@ def desktop_search():
             conn.execute("INSERT INTO search_history(uid, keyword, searched_at) VALUES (?, ?, ?)", (uid, q, int(time.time())))
             conn.commit()
         order = {"views": "views DESC", "pubdate": "pubdate DESC", "danmaku": "danmaku_count DESC"}.get(sort, "views DESC")
+        matched_ups: list[dict[str, Any]] = []
         if q:
             like = f"%{q}%"
             videos = [
@@ -624,8 +769,37 @@ def desktop_search():
                     (like, like, like, like),
                 ).fetchall()
             ]
+            matched_ups = [
+                dict(r)
+                for r in conn.execute(
+                    """SELECT u.*, (SELECT COUNT(*) FROM videos v WHERE v.owner_mid = u.uid) AS video_count
+                       FROM users u WHERE u.uname LIKE ? OR u.bio LIKE ?
+                       ORDER BY u.follower_count DESC LIMIT 4""",
+                    (like, like),
+                ).fetchall()
+            ]
+            if not matched_ups and videos:
+                top_mid = videos[0]["owner_mid"]
+                row = conn.execute(
+                    """SELECT u.*, (SELECT COUNT(*) FROM videos v WHERE v.owner_mid = u.uid) AS video_count
+                       FROM users u WHERE u.uid = ?""",
+                    (top_mid,),
+                ).fetchone()
+                if row:
+                    matched_ups = [dict(row)]
         else:
             videos = [dict(r) for r in conn.execute(f"SELECT * FROM videos ORDER BY {order}").fetchall()]
+        followed_set: set[int] = set()
+        if uid is not None and matched_ups:
+            mids = [u["uid"] for u in matched_ups]
+            ph = ",".join("?" for _ in mids)
+            followed_set = {
+                r["target_uid"]
+                for r in conn.execute(f"SELECT target_uid FROM follows WHERE follower_uid = ? AND target_uid IN ({ph})", [uid, *mids]).fetchall()
+            }
+        for u in matched_ups:
+            u["is_followed"] = u["uid"] in followed_set
+        total_videos = len(videos)
         videos = _attach_card_meta(conn, videos[(max(1, request.args.get("page",1,type=int) or 1)-1)*30:max(1, request.args.get("page",1,type=int) or 1)*30], uid)
         search_hist = []
         if uid is not None:
@@ -638,6 +812,9 @@ def desktop_search():
             "desktop/search.html",
             query=q,
             sort=sort,
+            search_type=stype,
+            total_videos=total_videos,
+            matched_ups=matched_ups,
             videos=videos,
             search_history=search_hist,
             **ctx,

@@ -1,20 +1,21 @@
 {% extends "mobile/base.html" %}
+{% import "_icons.html" as ic %}
 {% set hide_bottom_nav = True %}
 {% block header %}
-<header class="m-topbar" style="border-bottom:1px solid #eceef0;padding:8px 12px">
+<header class="m-topbar" style="border-bottom:1px solid var(--m-border);padding:8px 12px">
   <form action="/m/search" method="get" style="display:flex;align-items:center;gap:10px">
-    <div style="flex:1;display:flex;align-items:center;height:34px;border-radius:99px;background:#f1f2f3;padding:0 12px;gap:6px">
-      <span style="color:#9499a0">🔍</span>
-      <input type="search" name="q" value="{{ query }}" placeholder="搜索视频、番剧、UP主" autofocus style="flex:1;border:0;background:transparent;font-size:13px;outline:none">
+    <div style="flex:1;display:flex;align-items:center;height:34px;border-radius:99px;background:var(--m-surface-2);padding:0 12px;gap:6px;border:1px solid var(--m-border)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--m-text-3)" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="search" name="q" value="{{ query }}" placeholder="搜索视频、番剧、UP主" autofocus style="flex:1;border:0;background:transparent;font-size:13px;outline:none;color:var(--m-text-1)">
     </div>
-    <a href="/m" style="font-size:14px;color:#61666d;flex-shrink:0">取消</a>
+    <a href="/m" style="font-size:14px;color:var(--m-text-2);flex-shrink:0">取消</a>
   </form>
 </header>
 {% endblock %}
 {% block content %}
 {% if query %}
 <section class="m-hlist">
-  <div style="padding:10px 12px;font-size:12px;color:#9499a0;border-bottom:1px solid #f1f2f3">
+  <div style="padding:10px 12px;font-size:12px;color:var(--m-text-3);border-bottom:1px solid var(--m-border)">
     找到 {{ videos | length }} 个与「{{ query }}」相关的视频
   </div>
   {% for v in videos %}
@@ -27,30 +28,33 @@
       <div class="m-htitle">{{ v.title }}</div>
       <div class="m-hmeta">
         <div><span class="m-up-badge">UP</span> {{ v.owner_name }}</div>
-        <div>▶ {{ v.views | fmt_count }} · 弹 {{ v.danmaku_count | fmt_count }}</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="display:inline-flex;align-items:center;gap:2px">{{ ic.play_stat() }} {{ v.views | fmt_count }}</span>
+          <span style="display:inline-flex;align-items:center;gap:2px">{{ ic.dm_stat() }} {{ v.danmaku_count | fmt_count }}</span>
+        </div>
       </div>
     </div>
   </a>
   {% else %}
-  <div style="padding:36px 16px;text-align:center;color:#9499a0">暂无搜索结果</div>
+  <div style="padding:36px 16px;text-align:center;color:var(--m-text-3)">暂无搜索结果</div>
   {% endfor %}
 </section>
 {% else %}
-<section style="background:#fff;padding:14px">
+<section style="background:var(--m-white);padding:14px">
   {% if search_history %}
-  <div style="font-size:13px;font-weight:600;margin-bottom:8px">搜索历史</div>
+  <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--m-text-1)">搜索历史</div>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px">
     {% for kw in search_history %}
-    <a href="/m/search?q={{ kw | urlencode }}" style="padding:5px 12px;border-radius:99px;background:#f1f2f3;font-size:12px;color:#61666d">{{ kw }}</a>
+    <a href="/m/search?q={{ kw | urlencode }}" style="padding:5px 12px;border-radius:99px;background:var(--m-surface-2);font-size:12px;color:var(--m-text-2)">{{ kw }}</a>
     {% endfor %}
   </div>
   {% endif %}
 
-  <div style="font-size:13px;font-weight:600;margin-bottom:10px">bilibili 热搜</div>
+  <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--m-text-1)">bilibili 热搜</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 12px">
     {% for hs in hot_searches %}
-    <a href="/m/search?q={{ hs.keyword | urlencode }}" style="display:flex;align-items:center;gap:6px;font-size:13px;min-width:0">
-      <span style="width:16px;font-weight:700;color:{% if hs.rank <= 3 %}#ff6699{% else %}#9499a0{% endif %}">{{ hs.rank }}</span>
+    <a href="/m/search?q={{ hs.keyword | urlencode }}" style="display:flex;align-items:center;gap:6px;font-size:13px;min-width:0;color:var(--m-text-1)">
+      <span style="width:16px;font-weight:700;color:{% if hs.rank <= 3 %}#ff6699{% else %}var(--m-text-3){% endif %}">{{ hs.rank }}</span>
       <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">{{ hs.keyword }}</span>
       {% if hs.badge %}<span style="font-size:9px;padding:1px 4px;border-radius:3px;background:#ff5c5c;color:#fff">{{ hs.badge }}</span>{% endif %}
     </a>

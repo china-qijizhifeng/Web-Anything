@@ -2,6 +2,26 @@
 {% import "_icons.html" as ic %}
 {% set show_top_tabs = True %}
 {% block content %}
+{% if ogv_items %}
+<section class="m-ogv-strip" aria-label="{{ ogv_title }}">
+  <div class="m-ogv-strip-head">
+    <span>{{ ogv_title }}</span>
+    <span style="font-size:11.5px;font-weight:400;color:var(--m-text-3)">共 {{ ogv_items | length }} 部精选</span>
+  </div>
+  <div class="m-ogv-scroll">
+    {% for it in ogv_items %}
+    <a class="m-ogv-card" href="/{{ it.vertical }}?catalog_q={{ it.title | urlencode }}">
+      <div class="m-ogv-poster">
+        <img src="{{ it.cover }}" alt="{{ it.title }}">
+        <span class="m-ogv-b">{{ it.badge }}</span>
+      </div>
+      <div class="m-ogv-t">{{ it.title }}</div>
+      <div class="m-ogv-s">{{ it.subtitle }}</div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 <main class="m-feed-grid" aria-label="手机端双列推荐流">
   {% for v in videos %}
   <article class="m-card" data-card-bvid="{{ v.bvid }}">

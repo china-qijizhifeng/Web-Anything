@@ -1,0 +1,73 @@
+{% extends "desktop/base.html" %}
+{% block content %}
+<main class="d-pgc-wrap">
+  <!-- Section 1: 我的追番 / 我的追剧 4-Column Landscape Row (calibrated to pc_e210c54e5f.jpg) -->
+  <section class="d-pgc-sec">
+    <div class="d-pgc-head">
+      <h2>{{ my_title }}</h2>
+      <a class="d-mine-outline-btn" href="/desktop/mine?tab=favorites">{{ my_title }} &rsaquo;</a>
+    </div>
+    <div class="d-pgc-row4">
+      {% for item in my_list %}
+      <a class="d-pgc-hcard" href="/{{ item.vertical }}?catalog_q={{ item.title | urlencode }}">
+        <div class="d-pgc-hthumb">
+          <img src="{{ item.cover }}" alt="{{ item.title }}">
+          <span class="d-pgc-badge {% if item.badge == '大会员' %}pink{% elif item.badge == '限免' %}orange{% else %}blue{% endif %}">{{ item.badge }}</span>
+          <span class="d-pgc-ep">{{ item.ep_label }}</span>
+        </div>
+        <div class="d-pgc-title">{{ item.title }}</div>
+        <div class="d-pgc-sub">{{ item.subtitle or ('看到第' ~ loop.index ~ '话 · ' ~ item.score ~ '分') }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Section 2: 番剧推荐 / 正在热播 6-Column Vertical Poster Grid -->
+  <section class="d-pgc-sec">
+    <div class="d-pgc-head">
+      <h2>{{ sec1_title }}</h2>
+      <a class="d-mine-outline-btn" href="{{ more_href1 }}">查看全部 &rsaquo;</a>
+    </div>
+    <div class="d-pgc-grid6">
+      {% for item in sec1_items %}
+      <a class="d-pgc-vcard" href="/{{ item.vertical }}?catalog_q={{ item.title | urlencode }}">
+        <div class="d-pgc-vthumb">
+          <img src="{{ item.cover }}" alt="{{ item.title }}">
+          <span class="d-pgc-badge {% if item.badge == '大会员' %}pink{% elif item.badge == '限免' %}orange{% else %}blue{% endif %}">{{ item.badge }}</span>
+          <span class="d-pgc-ep">{{ item.ep_label }}</span>
+        </div>
+        <div class="d-pgc-title">{{ item.title }}</div>
+        <div class="d-pgc-sub">{{ item.subtitle or (item.score ~ '分 · 高能热播') }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Section 3: 国创推荐 / 纪录片精选 6-Column Vertical Poster Grid -->
+  <section class="d-pgc-sec">
+    <div class="d-pgc-head">
+      <h2>{{ sec2_title }}</h2>
+      <a class="d-mine-outline-btn" href="{{ more_href2 }}">查看全部 &rsaquo;</a>
+    </div>
+    <div class="d-pgc-grid6">
+      {% for item in sec2_items %}
+      <a class="d-pgc-vcard" href="/{{ item.vertical }}?catalog_q={{ item.title | urlencode }}">
+        <div class="d-pgc-vthumb">
+          <img src="{{ item.cover }}" alt="{{ item.title }}">
+          <span class="d-pgc-badge {% if item.badge == '大会员' %}pink{% elif item.badge == '限免' %}orange{% else %}blue{% endif %}">{{ item.badge }}</span>
+          <span class="d-pgc-ep">{{ item.ep_label }}</span>
+        </div>
+        <div class="d-pgc-title">{{ item.title }}</div>
+        <div class="d-pgc-sub">{{ item.subtitle or (item.score ~ '分 · 编辑推荐') }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+
+<div class="d-float-btns">
+  <button type="button" class="d-float-btn" onclick="location.reload()" title="刷新">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+  </button>
+</div>
+{% endblock %}

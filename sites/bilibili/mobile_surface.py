@@ -10,7 +10,9 @@ from typing import Any
 
 from flask import Blueprint, abort, jsonify, redirect, render_template, request
 
+import captured_data
 from db import ALT_USER_UID, DEFAULT_ACTIVE_UID, get_conn, record_sync_event
+import ogv
 
 mobile_bp = Blueprint("mobile", __name__, url_prefix="/m")
 
@@ -237,6 +239,36 @@ def mobile_home():
         conn.close()
 
 
+_MOBILE_OGV_EXCLUDE = ("康熙来了", "脱口秀", "非正式会谈", "招募", "种草激励", "跨年")
+
+
+def _mobile_ogv_items(verticals: tuple[str, ...], limit: int = 12) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for vname in verticals:
+        for x in captured_data.get_captured_vertical(vname, limit * 3):
+            p = ogv.present(x)
+            if p.get("metric"):
+                continue
+            title = (p.get("title") or "").strip()
+            cover = (p.get("cover") or "").strip()
+            if not title or not cover or title in seen or "<redacted" in title:
+                continue
+            if vname in ("anime", "guochuang") and any(bad in title for bad in _MOBILE_OGV_EXCLUDE):
+                continue
+            seen.add(title)
+            out.append({
+                "vertical": vname,
+                "title": title,
+                "subtitle": (p.get("subtitle") or "")[:18] or ("热播推荐" if len(out) % 2 == 0 else "高分精选"),
+                "cover": cover,
+                "badge": "独播" if len(out) % 3 == 0 else ("大会员" if len(out) % 3 == 1 else "限免"),
+            })
+            if len(out) >= limit:
+                return out
+    return out
+
+
 @mobile_bp.route("/channel/<tab_id>")
 def mobile_channel(tab_id: str):
     channels = MOBILE_CHANNEL_MAP.get(tab_id)
@@ -246,15 +278,31 @@ def mobile_channel(tab_id: str):
     try:
         user = _get_current_user(conn)
         uid = user["uid"] if user else None
-        ph = ",".join("?" for _ in channels)
-        videos = [dict(r) for r in conn.execute(f"SELECT * FROM videos WHERE channel IN ({ph}) ORDER BY views DESC", channels).fetchall()]
+        ogv_title = ""
+        ogv_items: list[dict[str, Any]] = []
+        if tab_id == "anime":
+            ogv_title = "番剧与国创热播"
+            ogv_items = _mobile_ogv_items(("anime", "guochuang"), 10)
+            videos = [dict(r) for r in conn.execute("SELECT * FROM videos WHERE channel IN ('动画','国创','番剧','二次元') ORDER BY views DESC").fetchall()]
+        elif tab_id == "cinema":
+            ogv_title = "正在热播 · 电影与剧集"
+            ogv_items = _mobile_ogv_items(("movie", "tv", "documentary"), 10)
+            videos = [dict(r) for r in conn.execute("SELECT * FROM videos WHERE channel IN ('影视','纪录片','知识') ORDER BY views DESC").fetchall()]
+        elif tab_id == "live":
+            ogv_title = "热门直播间"
+            ogv_items = _mobile_ogv_items(("live",), 10)
+            ph = ",".join("?" for _ in channels)
+            videos = [dict(r) for r in conn.execute(f"SELECT * FROM videos WHERE channel IN ({ph}) ORDER BY views DESC", channels).fetchall()]
+        else:
+            ph = ",".join("?" for _ in channels)
+            videos = [dict(r) for r in conn.execute(f"SELECT * FROM videos WHERE channel IN ({ph}) ORDER BY views DESC", channels).fetchall()]
         if len(videos) < 6:
             extra = [dict(r) for r in conn.execute("SELECT * FROM videos ORDER BY likes DESC LIMIT 10").fetchall()]
             seen = {v["bvid"] for v in videos}
             videos.extend([v for v in extra if v["bvid"] not in seen])
         videos = _attach_mobile_flags(conn, videos[(max(1, request.args.get("page",1,type=int) or 1)-1)*30:max(1, request.args.get("page",1,type=int) or 1)*30], uid)
         ctx = _mobile_ctx(conn, user, bottom_tab="home", top_tab=tab_id if tab_id in ("live", "anime", "cinema") else "recommends")
-        return render_template("mobile/home.html", videos=videos, next_offset=0, **ctx)
+        return render_template("mobile/home.html", videos=videos, next_offset=0, ogv_title=ogv_title, ogv_items=ogv_items, **ctx)
     finally:
         conn.close()
 
