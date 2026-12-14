@@ -23,7 +23,9 @@
       <tr data-title="{{ m.title }}">
         <td>
           <a class="fm-file-cell" href="/minutes/{{ m.id }}">
-            <div class="fm-thumb" style="background:{{ m.thumb_bg }};">{{ m.thumb_label }}</div>
+            <div class="fm-thumb" style="background:{{ m.thumb_bg }};">
+              <img src="/static/feishu_cdn/minutes/cover_{{ ((loop.index0) % 4) + 1 }}.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
+            </div>
             <div>
               <div class="fm-title">{{ m.title }} <span class="fm-tag">{{ m.badge }}</span></div>
               <div class="fm-dur">{{ m.duration }}</div>

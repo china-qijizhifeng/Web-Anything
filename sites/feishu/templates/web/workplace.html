@@ -21,7 +21,7 @@
     <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:34px">
       {% for a in favorite_apps[:12] %}
       <a href="{{ a.href }}{{ '&' if '?' in a.href else '?' }}from=pin&idx={{ loop.index }}" style="display:flex;align-items:center;gap:12px;height:68px;padding:0 18px;background:#fff;border-radius:10px;border:1px solid rgba(31,35,41,.06);box-shadow:0 1px 4px rgba(31,35,41,.03);transition:box-shadow .15s,transform .15s" onmouseover="this.style.boxShadow='0 4px 14px rgba(31,35,41,.08)'" onmouseout="this.style.boxShadow='0 1px 4px rgba(31,35,41,.03)'">
-        {{ ic.wp_app_icon(a.name, a.color, 34) }}
+        {% if a.icon_url %}<img src="{{ a.icon_url }}" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;display:block">{% else %}{{ ic.wp_app_icon(a.name, a.color, 32) }}{% endif %}
         <span style="font-size:14px;font-weight:500;color:var(--fs-text-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ a.name }}</span>
       </a>
       {% endfor %}
@@ -43,7 +43,7 @@
     <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px">
       {% for a in apps %}
       <a href="{{ a.href }}{{ '&' if '?' in a.href else '?' }}from=all&idx={{ loop.index }}" style="display:flex;align-items:center;gap:12px;padding:16px 16px;background:#fff;border-radius:10px;border:1px solid rgba(31,35,41,.06);box-shadow:0 1px 4px rgba(31,35,41,.03);transition:box-shadow .15s" onmouseover="this.style.boxShadow='0 4px 14px rgba(31,35,41,.08)'" onmouseout="this.style.boxShadow='0 1px 4px rgba(31,35,41,.03)'">
-        {{ ic.wp_app_icon(a.name, a.color, 36) }}
+        {% if a.icon_url %}<img src="{{ a.icon_url }}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;display:block">{% else %}{{ ic.wp_app_icon(a.name, a.color, 36) }}{% endif %}
         <div style="min-width:0">
           <div style="font-weight:500;font-size:14px;color:var(--fs-text-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ a.name }}</div>
           <div style="font-size:12px;color:var(--fs-text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.desc }}</div>

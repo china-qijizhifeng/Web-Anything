@@ -150,7 +150,7 @@
 {% endmacro %}
 
 {% macro avatar(avatar_url='', avatar_bg='#3370FF', avatar_text='林', size=36, font_size=13) %}
-<span class="fs-avatar" style="width:{{ size }}px;height:{{ size }}px;background:{{ avatar_bg }};font-size:{{ font_size }}px">
+<span class="fs-avatar" style="width:{{ size }}px;height:{{ size }}px;background:{% if avatar_url %}transparent{% else %}{{ avatar_bg }}{% endif %};font-size:{{ font_size }}px">
   {% if avatar_url %}<img src="{{ avatar_url }}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">{% else %}{{ avatar_text }}{% endif %}
 </span>
 {% endmacro %}

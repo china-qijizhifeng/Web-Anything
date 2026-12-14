@@ -34,7 +34,7 @@
   <div class="im-conv-scroll">
     {% for c in conversations %}
     <a class="im-conv-row {% if active_conv and active_conv.id == c.id %}active{% endif %}" href="/?chat={{ c.id }}&filter={{ active_filter }}">
-      <span class="fs-avatar" style="width:40px;height:40px;background:{{ c.avatar_bg }};font-size:14px">
+      <span class="fs-avatar" style="width:40px;height:40px;background:{% if c.avatar_url %}transparent{% else %}{{ c.avatar_bg }}{% endif %};font-size:14px">
         {% if c.avatar_url %}<img src="{{ c.avatar_url }}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">{% else %}{{ c.avatar_text }}{% endif %}
         {% if c.unread_count > 0 %}<span class="im-conv-unread" style="{% if c.is_muted %}background:#8f959e{% endif %}">{{ c.unread_count }}</span>{% endif %}
       </span>

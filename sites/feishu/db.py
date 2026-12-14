@@ -236,10 +236,10 @@ def build_seed_db(force: bool = False) -> Path:
         (1006, "shenmohan", pw, "沈墨涵", "Mohan Shen", "科研项目经理", "产品与体验设计组", "shenmohan@starlab.ai", "#E5487B", "墨涵", "/static/avatars/1006.svg", "online", "在线", 0),
         (1007, "linxi", pw, "林溪", "Xi Lin", "外部评测顾问", "外部合作伙伴", "linxi@openbench.org", "#7A5AF8", "林溪", "/static/avatars/1007.svg", "online", "外部", 0),
         (1008, "zhaomingxuan", pw, "赵明轩", "Mingxuan Zhao", "联合实验室成员", "外部合作伙伴", "zhaomx@ailab.edu", "#2E7D32", "明轩", "/static/avatars/1008.svg", "focus", "外部", 0),
-        (1090, "star_assistant", pw, "星辰 AI 助手", "Star AI", "智能协同机器人", "系统应用", "bot@starlab.ai", "#4E6EF2", "AI", "/static/avatars/1090.svg", "online", "随时待命", 1),
-        (1091, "approval_bot", pw, "审批助手", "Approval Bot", "流程审批通知", "系统应用", "approval@starlab.ai", "#F27B1D", "批", "/static/avatars/1091.svg", "online", "自动同步", 1),
-        (1092, "calendar_bot", pw, "日历助手", "Calendar Bot", "日程提醒与邀请", "系统应用", "calendar@starlab.ai", "#F54A45", "历", "/static/avatars/1092.svg", "online", "自动同步", 1),
-        (1093, "bitable_bot", pw, "多维表格助手", "Bitable Bot", "多维表格变更订阅", "系统应用", "bitable@starlab.ai", "#7A5AF8", "表", "/static/avatars/1093.svg", "online", "自动同步", 1),
+        (1090, "star_assistant", pw, "星辰 AI 助手", "Star AI", "智能协同机器人", "系统应用", "bot@starlab.ai", "#4E6EF2", "AI", "/static/feishu_cdn/bots/feishu_bot.webp", "online", "随时待命", 1),
+        (1091, "approval_bot", pw, "审批助手", "Approval Bot", "流程审批通知", "系统应用", "approval@starlab.ai", "#F27B1D", "批", "/static/feishu_cdn/bots/approval_bot.webp", "online", "自动同步", 1),
+        (1092, "calendar_bot", pw, "日历助手", "Calendar Bot", "日程提醒与邀请", "系统应用", "calendar@starlab.ai", "#F54A45", "历", "/static/feishu_cdn/bots/calendar_bot.webp", "online", "自动同步", 1),
+        (1093, "bitable_bot", pw, "多维表格助手", "Bitable Bot", "多维表格变更订阅", "系统应用", "bitable@starlab.ai", "#7A5AF8", "表", "/static/feishu_cdn/bots/bitable_bot.webp", "online", "自动同步", 1),
     ]
     conn.executemany(
         """INSERT INTO users(
@@ -252,15 +252,15 @@ def build_seed_db(force: bool = False) -> Path:
     # 2. 12 Rich Conversations (Pinned Groups, DMs, External, Muted, Official Bots — 100% Authentic Enterprise R&D)
     convs = [
         (1, "group", "星云引擎核心研发群", "讨论星云智能引擎 v3.2 架构升级、推理加速与灰度发布进展", "部门", "#3370FF", "星", "", 1, 0, 6, 3, now - 180),
-        (2, "group", "Q4 技术白皮书与发布会评审", "技术博客审稿、产品架构图定稿与客户案例核对", "项目", "#7A5AF8", "发", "", 1, 0, 5, 2, now - 900),
+        (2, "group", "Q4 技术白皮书与发布会评审", "技术博客审稿、产品架构图定稿与客户案例核对", "项目", "#00A870", "发", "/static/feishu_cdn/groups/group_doc.png", 1, 0, 5, 2, now - 900),
         (3, "dm", "陈宇航", "智能体算法研究员 · 多模态算法组", "", "#2B73FF", "宇航", "/static/avatars/1002.svg", 1, 0, 2, 1, now - 1500),
         (4, "dm", "苏婉清", "设计系统负责人 · 产品与体验设计组", "", "#F56A00", "婉清", "/static/avatars/1004.svg", 0, 0, 2, 0, now - 3600),
-        (5, "bot", "审批助手", "审批流实时卡片推送，支持一键同意/驳回", "机器人", "#F27B1D", "批", "/static/avatars/1091.svg", 0, 0, 2, 2, now - 4200),
-        (6, "bot", "星辰 AI 助手", "会议纪要总结、文档检索与日程冲突提醒", "官方", "#4E6EF2", "AI", "/static/avatars/1090.svg", 1, 0, 2, 0, now - 5100),
-        (7, "group", "联合实验室学术协作群", "开放基准联合研究、实验复现协议对齐", "外部", "#00A870", "联", "", 0, 1, 8, 4, now - 6400),
-        (8, "bot", "日历助手", "会议邀请 RSVP 与会议室预定通知", "机器人", "#F54A45", "历", "/static/avatars/1092.svg", 0, 0, 2, 1, now - 8200),
-        (9, "bot", "多维表格助手", "Q4 OKR 总表状态变更自动推送", "机器人", "#7A5AF8", "表", "/static/avatars/1093.svg", 0, 0, 2, 1, now - 9800),
-        (10, "group", "前端与设计系统组", "Universe Design Token 与暗黑模式规范讨论", "部门", "#0099CC", "设", "", 0, 1, 5, 0, now - 18000),
+        (5, "bot", "审批助手", "审批流实时卡片推送，支持一键同意/驳回", "机器人", "#F27B1D", "批", "/static/feishu_cdn/bots/approval_bot.webp", 0, 0, 2, 2, now - 4200),
+        (6, "bot", "星辰 AI 助手", "会议纪要总结、文档检索与日程冲突提醒", "官方", "#4E6EF2", "AI", "/static/feishu_cdn/bots/feishu_bot.webp", 1, 0, 2, 0, now - 5100),
+        (7, "group", "联合实验室学术协作群", "开放基准联合研究、实验复现协议对齐", "外部", "#00A870", "联", "/static/feishu_cdn/groups/group_olive.png", 0, 1, 8, 4, now - 6400),
+        (8, "bot", "日历助手", "会议邀请 RSVP 与会议室预定通知", "机器人", "#F54A45", "历", "/static/feishu_cdn/bots/calendar_bot.webp", 0, 0, 2, 1, now - 8200),
+        (9, "bot", "多维表格助手", "Q4 OKR 总表状态变更自动推送", "机器人", "#7A5AF8", "表", "/static/feishu_cdn/bots/bitable_bot.webp", 0, 0, 2, 1, now - 9800),
+        (10, "group", "前端与设计系统组", "Universe Design Token 与暗黑模式规范讨论", "部门", "#0099CC", "设", "/static/feishu_cdn/groups/group_green.png", 0, 1, 5, 0, now - 18000),
         (11, "dm", "周明远", "工程平台负责人 · 基础设施平台部", "", "#00A870", "明远", "/static/avatars/1003.svg", 0, 0, 2, 0, now - 26000),
         (12, "dm", "林溪", "外部技术顾问 · OpenBench", "外部", "#7A5AF8", "林溪", "/static/avatars/1007.svg", 0, 0, 2, 0, now - 54000),
     ]
