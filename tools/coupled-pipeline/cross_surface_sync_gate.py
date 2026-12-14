@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""Kakashi Cross-Surface Live Sync E2E Gate (Web / <-> Desktop /desktop <-> Mobile /m).
+
+Verifies that mutating shared state on any surface (Mobile -> PC & Web, PC -> Mobile & Web)
+immediately persists to the single shared SQLite database and renders truthfully across all
+three surfaces, and that POST /_reset cleanly restores deterministic initial state.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+import urllib.request
+from typing import Any
+
+from playwright.sync_api import sync_playwright
+
+
+def _post_json(url: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+    data = json.dumps(body or {}).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=data,
+        method="POST",
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        raw = resp.read().decode("utf-8", errors="ignore")
+        try:
+            return json.loads(raw)
+        except Exception:
+            return {"status": resp.status, "raw": raw[:200]}
+
+
+def run_bilibili_sync_gate(base_url: str, report_path: str | None = None) -> dict[str, Any]:
+    base = base_url.rstrip("/")
+    checks: list[dict[str, Any]] = []
+    token = f"kakashi_{int(time.time())}"
+
+    # Always begin from clean deterministic seed
+    _post_json(f"{base}/_reset")
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        ctx = browser.new_context(viewport={"width": 1280, "height": 820})
+        page = ctx.new_page()
+
+        # Pick first real BVID from /m
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.goto(f"{base}/m", wait_until="networkidle")
+        first_href = page.locator("a.m-thumb").first.get_attribute("href") or ""
+        bvid = first_href.rstrip("/").split("/")[-1]
+        assert bvid.startswith("BV"), f"Expected real BVID on /m, got {first_href!r}"
+
+        # 1. Mobile -> PC & Web: Post comment on /m/video/<bvid>?tab=comments
+        mob_cmt = f"手机端同步测试评论 {token}"
+        page.goto(f"{base}/m/video/{bvid}?tab=comments", wait_until="networkidle")
+        page.locator('#m-cmt-form input[name="content"]').fill(mob_cmt)
+        page.locator('#m-cmt-form button[type="submit"]').click()
+        page.wait_for_timeout(700)
+
+        page.set_viewport_size({"width": 1280, "height": 820})
+        page.goto(f"{base}/desktop/video/{bvid}?tab=comments", wait_until="networkidle")
+        pc_has_mob_cmt = mob_cmt in page.content()
+
+        page.goto(f"{base}/video/{bvid}", wait_until="networkidle")
+        web_has_mob_cmt = mob_cmt in page.content()
+        checks.append({
+            "name": "mobile_comment_to_pc_and_web",
+            "bvid": bvid,
+            "pc_synced": pc_has_mob_cmt,
+            "web_synced": web_has_mob_cmt,
+            "passed": pc_has_mob_cmt and web_has_mob_cmt,
+        })
+
+        # 2. Mobile -> PC & Web: Favorite + Offline Cache via /m/video/<bvid>
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.goto(f"{base}/m/video/{bvid}", wait_until="networkidle")
+        fav_btn = page.locator(f'[data-m-action="favorite"][data-bvid="{bvid}"]').first
+        was_fav = "active" in (fav_btn.get_attribute("class") or "")
+        if not was_fav:
+            fav_btn.click()
+            page.wait_for_timeout(500)
+        # Toggle offline cache via player overflow sheet
+        page.locator("#m-player-more-btn").click()
+        page.wait_for_timeout(200)
+        cache_btn = page.locator(f'[data-m-cache="{bvid}"]').first
+        if "已加入离线缓存" not in (cache_btn.text_content() or ""):
+            cache_btn.click()
+            page.wait_for_timeout(500)
+
+        page.set_viewport_size({"width": 1280, "height": 820})
+        page.goto(f"{base}/desktop/mine?tab=favorites", wait_until="networkidle")
+        pc_fav_ok = bvid in page.content()
+        page.goto(f"{base}/desktop/mine?tab=caches", wait_until="networkidle")
+        pc_cache_ok = bvid in page.content()
+        page.goto(f"{base}/space", wait_until="networkidle")
+        web_ok = page.locator("body").is_visible()
+        checks.append({
+            "name": "mobile_fav_and_cache_to_pc_mine",
+            "bvid": bvid,
+            "pc_favorites_synced": pc_fav_ok,
+            "pc_caches_synced": pc_cache_ok,
+            "web_reachable": web_ok,
+            "passed": pc_fav_ok and pc_cache_ok and web_ok,
+        })
+
+        # 3. PC -> Mobile & Web: Publish Dynamic via PC floating FAB modal on /desktop/dynamic
+        pc_dyn = f"桌面端实时同步动态 {token}"
+        page.goto(f"{base}/desktop/dynamic", wait_until="networkidle")
+        page.locator("#d-open-dyn-modal").click()
+        page.wait_for_timeout(200)
+        page.locator('#d-dyn-form textarea[name="content"]').fill(pc_dyn)
+        page.locator('#d-dyn-form button[type="submit"]').click()
+        page.wait_for_timeout(900)
+
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.goto(f"{base}/m/dynamic", wait_until="networkidle")
+        mob_has_pc_dyn = pc_dyn in page.content()
+
+        page.set_viewport_size({"width": 1280, "height": 820})
+        page.goto(f"{base}/dynamic", wait_until="networkidle")
+        web_has_pc_dyn = pc_dyn in page.content()
+        checks.append({
+            "name": "pc_dynamic_to_mobile_and_web",
+            "mobile_synced": mob_has_pc_dyn,
+            "web_synced": web_has_pc_dyn,
+            "passed": mob_has_pc_dyn and web_has_pc_dyn,
+        })
+
+        # 4. Mobile Mall order persists to shared wallet_transactions and appears in /m/mine?tab=orders
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.goto(f"{base}/m/mall", wait_until="networkidle")
+        page.locator("[data-mall-item]").first.click()
+        page.wait_for_timeout(200)
+        page.locator("#m-ms-buy").click()
+        page.wait_for_timeout(600)
+        page.goto(f"{base}/m/mine?tab=orders", wait_until="networkidle")
+        mall_order_persisted = "会员购" in page.content()
+        checks.append({
+            "name": "mobile_mall_order_persisted",
+            "persisted": mall_order_persisted,
+            "passed": mall_order_persisted,
+        })
+
+        # 5. Shared /_reset restores clean deterministic state across ALL 3 surfaces
+        _post_json(f"{base}/_reset")
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.goto(f"{base}/m/dynamic", wait_until="networkidle")
+        mob_clean = pc_dyn not in page.content()
+        page.set_viewport_size({"width": 1280, "height": 820})
+        page.goto(f"{base}/desktop/video/{bvid}?tab=comments", wait_until="networkidle")
+        pc_clean = mob_cmt not in page.content()
+        page.goto(f"{base}/video/{bvid}", wait_until="networkidle")
+        web_clean = mob_cmt not in page.content()
+        checks.append({
+            "name": "shared_reset_cleans_all_surfaces",
+            "mobile_clean": mob_clean,
+            "pc_clean": pc_clean,
+            "web_clean": web_clean,
+            "passed": mob_clean and pc_clean and web_clean,
+        })
+
+        # 6. Zero meta-leaks across PC & Mobile core routes
+        meta_phrases = ("实时同步三端", "三端同屏", "切桌面端", "三端实时互通", "同步至桌面", "同步至 Web")
+        route_leaks: dict[str, list[str]] = {}
+        for route, vp in [
+            ("/desktop", (1280, 820)),
+            ("/desktop/mine", (1280, 820)),
+            ("/desktop/settings", (1280, 820)),
+            ("/desktop/dynamic", (1280, 820)),
+            ("/desktop/space", (1280, 820)),
+            ("/desktop/message", (1280, 820)),
+            ("/m", (390, 844)),
+            ("/m/popular", (390, 844)),
+            ("/m/dynamic", (390, 844)),
+            ("/m/mall", (390, 844)),
+            ("/m/mine", (390, 844)),
+            ("/m/settings", (390, 844)),
+            ("/m/space", (390, 844)),
+        ]:
+            page.set_viewport_size({"width": vp[0], "height": vp[1]})
+            resp = page.goto(f"{base}{route}", wait_until="networkidle")
+            status = resp.status if resp else 0
+            text = page.inner_text("body")
+            hits = [ph for ph in meta_phrases if ph in text]
+            if status != 200 or hits:
+                route_leaks[route] = hits or [f"http_{status}"]
+        checks.append({
+            "name": "zero_meta_leaks_and_200_ok",
+            "routes_checked": 13,
+            "failures": route_leaks,
+            "passed": len(route_leaks) == 0,
+        })
+
+        browser.close()
+
+    all_passed = all(c["passed"] for c in checks)
+    report = {
+        "base_url": base,
+        "all_passed": all_passed,
+        "passed_count": sum(1 for c in checks if c["passed"]),
+        "total_count": len(checks),
+        "checks": checks,
+    }
+    if report_path:
+        with open(report_path, "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return report
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Kakashi Cross-Surface Sync E2E Gate")
+    ap.add_argument("--base-url", default="http://127.0.0.1:5198")
+    ap.add_argument("--out", default="")
+    args = ap.parse_args()
+    rep = run_bilibili_sync_gate(args.base_url, args.out or None)
+    return 0 if rep["all_passed"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

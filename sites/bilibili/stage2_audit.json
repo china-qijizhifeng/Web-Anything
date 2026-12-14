@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "route_count": 142,
+  "route_count": 145,
   "route_errors": [],
   "broken_local_images": [],
   "duplicate_card_hrefs": [],
@@ -14,19 +14,19 @@
       "no_mega_stub": {
         "status": "passed",
         "passed": true,
-        "checked": 299,
+        "checked": 308,
         "findings": []
       },
       "no_dead_or_collapsed_entry": {
         "status": "passed",
         "passed": true,
-        "checked": 142,
+        "checked": 145,
         "findings": []
       },
       "no_meta_leak": {
         "status": "passed",
         "passed": true,
-        "checked": 141,
+        "checked": 144,
         "findings": []
       },
       "mutation_reload_persistence": {
@@ -181,6 +181,7 @@
       "/desktop/search",
       "/desktop/selected",
       "/desktop/settings",
+      "/desktop/space",
       "/desktop/video/BV12CyUzVEBP",
       "/documentary",
       "/dynamic",
@@ -215,6 +216,8 @@
       "/m/mine",
       "/m/popular",
       "/m/search",
+      "/m/settings",
+      "/m/space",
       "/m/video/BV12CyUzVEBP",
       "/mall",
       "/manga",

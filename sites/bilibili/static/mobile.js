@@ -184,7 +184,7 @@
           const on = Boolean(data.video?.is_watch_later);
           const trigger = document.querySelector(`[data-open-card-sheet="${sheetBvid}"]`);
           if (trigger) trigger.dataset.cardWl = on ? '1' : '0';
-          showToast(on ? '已加入稍后再看（三端同步）' : '已移出稍后再看');
+          showToast(on ? '已加入稍后再看' : '已移出稍后再看');
           broadcastSync('watch_later', on ? `稍后再看 ${sheetBvid}` : `取消稍后再看 ${sheetBvid}`, sheetBvid, { video: data.video });
         }
       });
@@ -197,7 +197,7 @@
           const on = Boolean(data.is_cached);
           const trigger = document.querySelector(`[data-open-card-sheet="${sheetBvid}"]`);
           if (trigger) trigger.dataset.cardCached = on ? '1' : '0';
-          showToast(on ? '已加入离线缓存（桌面端同步）' : '已移除离线缓存');
+          showToast(on ? '已加入离线缓存' : '已移除离线缓存');
           broadcastSync('offline_cache', on ? `手机端缓存 ${sheetBvid}` : `移除缓存 ${sheetBvid}`, sheetBvid, { is_cached: on });
         }
       });
@@ -667,5 +667,105 @@
         }
       });
     }
+
+    // Kakashi Mobile Channel Drawer (≡)
+    const chanBtn = document.getElementById('m-open-chan-drawer');
+    const chanSheet = document.getElementById('m-chan-sheet');
+    if (chanBtn && chanSheet) {
+      chanBtn.addEventListener('click', () => chanSheet.classList.add('open'));
+      chanSheet.addEventListener('click', (e) => {
+        if (e.target === chanSheet || e.target.closest('[data-close-sheet]')) chanSheet.classList.remove('open');
+      });
+    }
+
+    // Mobile Mall Coupon Claim + Product Order Sheet
+    const couponBtn = document.getElementById('m-claim-coupon-btn');
+    if (couponBtn) {
+      couponBtn.addEventListener('click', () => {
+        couponBtn.textContent = '已领取 ✓';
+        couponBtn.disabled = true;
+        showToast('已领取 ¥27 新人券包');
+      });
+    }
+    const mallSheet = document.getElementById('m-mall-sheet');
+    let activeMallId = null;
+    if (mallSheet) {
+      document.querySelectorAll('[data-mall-item]').forEach((card) => {
+        card.addEventListener('click', () => {
+          activeMallId = card.dataset.mallItem;
+          document.getElementById('m-ms-img').src = card.dataset.mallImg || '';
+          document.getElementById('m-ms-title').textContent = card.dataset.mallTitle || '';
+          document.getElementById('m-ms-tag').textContent = card.dataset.mallTag || '';
+          document.getElementById('m-ms-price').textContent = card.dataset.mallPrice || '';
+          mallSheet.classList.add('open');
+        });
+      });
+      mallSheet.addEventListener('click', (e) => {
+        if (e.target === mallSheet || e.target.closest('[data-close-sheet]')) mallSheet.classList.remove('open');
+      });
+      document.getElementById('m-ms-buy')?.addEventListener('click', async () => {
+        if (!activeMallId) return;
+        const { data } = await postJSON('/m/api/mall/order', { item_id: activeMallId });
+        mallSheet.classList.remove('open');
+        if (data.ok) {
+          const badge = document.getElementById('m-mall-order-badge');
+          if (badge) {
+            badge.textContent = String(data.order_cnt || 1);
+            badge.style.display = 'flex';
+          }
+          showToast(`已下单 ¥${data.price} · 可在「我的-会员购订单」查看`);
+          broadcastSync('mall_order', `会员购下单 ${data.title || ''}`);
+        } else {
+          showToast(data.error || '下单失败');
+        }
+      });
+    }
+
+    // Mobile Clear History in Settings
+    document.getElementById('m-clear-hist-btn')?.addEventListener('click', async () => {
+      const { data } = await postJSON('/api/history/clear');
+      if (data.ok) {
+        showToast('已清理观看历史');
+        broadcastSync('history_clear', '清理观看历史');
+        location.reload();
+      }
+    });
+
+    // Mobile interactive settings preference toggles
+    document.querySelectorAll('[data-m-set-pref]').forEach((btn) => {
+      const key = 'bili_m_pref_' + btn.dataset.mSetPref;
+      const opts = (btn.dataset.options || '').split(',').filter(Boolean);
+      const valEl = btn.querySelector('[data-val]');
+      const saved = localStorage.getItem(key);
+      if (saved && valEl) valEl.textContent = `${saved} ›`;
+      btn.addEventListener('click', () => {
+        if (!opts.length || !valEl) return;
+        const cur = localStorage.getItem(key) || opts[0];
+        const next = opts[(opts.indexOf(cur) + 1) % opts.length];
+        localStorage.setItem(key, next);
+        valEl.textContent = `${next} ›`;
+        showToast(`已切换为：${next}`);
+      });
+    });
+
+    // Mobile Dark Mode Toggle
+    const initMTheme = () => {
+      if (localStorage.getItem('bili_mobile_theme') === 'dark') {
+        document.documentElement.setAttribute('data-m-theme', 'dark');
+      }
+    };
+    initMTheme();
+    document.getElementById('m-dark-toggle')?.addEventListener('click', () => {
+      const dark = document.documentElement.getAttribute('data-m-theme') === 'dark';
+      if (dark) {
+        document.documentElement.removeAttribute('data-m-theme');
+        localStorage.setItem('bili_mobile_theme', 'light');
+        showToast('已切换至日间模式');
+      } else {
+        document.documentElement.setAttribute('data-m-theme', 'dark');
+        localStorage.setItem('bili_mobile_theme', 'dark');
+        showToast('已切换至夜间模式');
+      }
+    });
   });
 })();

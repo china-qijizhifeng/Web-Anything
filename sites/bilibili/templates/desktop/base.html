@@ -45,9 +45,9 @@
           <div class="d-user-pop" id="d-user-pop">
             {% if desktop_user %}
             <div class="d-pop-head">
-              <img src="{{ desktop_user.avatar }}" alt="">
+              <a href="/desktop/space"><img src="{{ desktop_user.avatar }}" alt=""></a>
               <div>
-                <div class="d-pop-name">{{ desktop_user.uname }}</div>
+                <a class="d-pop-name" href="/desktop/space">{{ desktop_user.uname }}</a>
                 <div class="d-pop-badges">
                   <span class="d-lv">LV{{ desktop_user.level }}</span>
                   {% if desktop_user.is_vip %}<span class="d-vip">{{ desktop_user.vip_label or '大会员' }}</span>{% endif %}
@@ -59,7 +59,7 @@
               <a href="/desktop/mine?tab=favorites"><strong>{{ desktop_stats.favs }}</strong><span>收藏</span></a>
               <a href="/desktop/mine?tab=caches"><strong>{{ desktop_stats.caches }}</strong><span>离线缓存</span></a>
             </div>
-            <div style="font-size:11px;color:var(--d-text-3);margin-bottom:6px">硬币: <strong>{{ desktop_user.coins }}</strong> · 快捷切换账号（三端同步）</div>
+            <div style="font-size:11px;color:var(--d-text-3);margin-bottom:6px">硬币: <strong>{{ desktop_user.coins }}</strong> · 切换账号</div>
             <div class="d-pop-switch">
               {% for au in desktop_alt_users %}
               {% if au.uid != desktop_user.uid %}
@@ -70,12 +70,13 @@
               {% endif %}
               {% endfor %}
             </div>
+            <a class="d-pop-link" href="/desktop/space"><span>个人空间</span><span>›</span></a>
             <a class="d-pop-link" href="/desktop/mine?tab=caches"><span>离线缓存管理</span><span>{{ desktop_stats.caches }} ›</span></a>
             <a class="d-pop-link" href="/desktop/settings"><span>客户端设置</span><span>›</span></a>
             <button type="button" class="d-pop-link" data-d-logout><span>退出登录</span><span>›</span></button>
             {% else %}
-            <div style="font-weight:600;margin-bottom:8px">登录哔哩哔哩桌面客户端</div>
-            <div style="font-size:12px;color:var(--d-text-3);margin-bottom:10px">点击下方本地账号一键登录，三端即时同步：</div>
+            <div style="font-weight:600;margin-bottom:8px">登录哔哩哔哩</div>
+            <div style="font-size:12px;color:var(--d-text-3);margin-bottom:10px">选择账号登录：</div>
             <div class="d-pop-switch">
               {% for au in desktop_alt_users %}
               <button type="button" class="d-pop-switch-btn" data-switch-account="{{ au.username }}">

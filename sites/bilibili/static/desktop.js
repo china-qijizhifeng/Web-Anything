@@ -738,5 +738,56 @@
         }
       });
     }
+
+    // Kakashi PC Modals (Settings account switch + Dynamic compose FAB)
+    const openModal = (id) => document.getElementById(id)?.classList.add('open');
+    document.getElementById('d-open-acct-modal')?.addEventListener('click', () => openModal('d-acct-modal'));
+    document.getElementById('d-open-dyn-modal')?.addEventListener('click', () => openModal('d-dyn-modal'));
+    document.querySelectorAll('.d-modal-bg').forEach((bg) => {
+      bg.addEventListener('click', (e) => {
+        if (e.target === bg || e.target.closest('[data-close-modal]')) bg.classList.remove('open');
+      });
+    });
+
+    // Settings theme select dropdown
+    const themeSel = document.getElementById('d-theme-select');
+    if (themeSel) {
+      themeSel.value = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      themeSel.addEventListener('change', () => {
+        const next = themeSel.value === 'dark' ? 'dark' : 'light';
+        if (next === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        else document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('bili_desktop_theme', next);
+        updateThemeIcon();
+        showToast(next === 'dark' ? '已切换至深色模式' : '已切换至浅色模式');
+      });
+    }
+
+    // Settings right TOC active link highlight
+    document.querySelectorAll('.d-set-toc a').forEach((link) => {
+      link.addEventListener('click', () => {
+        document.querySelectorAll('.d-set-toc a').forEach((a) => a.classList.remove('active'));
+        link.classList.add('active');
+      });
+    });
+
+    // Clear watch history button (shared SQLite state)
+    document.querySelectorAll('#d-clear-history-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const { data } = await postJSON('/api/history/clear');
+        if (data.ok) {
+          showToast('已清空历史记录');
+          broadcastSync('history_clear', '清空历史记录');
+          location.reload();
+        }
+      });
+    });
+
+    // Cache reset button in settings
+    document.getElementById('d-reset-state-btn')?.addEventListener('click', async () => {
+      await fetch('/_reset', { method: 'POST' });
+      broadcastSync('reset', '恢复初始状态');
+      location.href = '/desktop';
+    });
   });
 })();

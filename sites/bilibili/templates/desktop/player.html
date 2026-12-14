@@ -29,7 +29,7 @@
         <button type="button" class="d-player-nav-btn" id="d-pip-btn" title="小窗模式 (S)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="5" rx="1" fill="currentColor"/></svg>
         </button>
-        <a class="d-player-nav-btn" href="/video/{{ video.bvid }}" title="在 Web 网页端打开同一视频">
+        <a class="d-player-nav-btn" href="/desktop/settings" title="播放窗口设置">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </a>
       </div>
@@ -162,7 +162,20 @@
               <button type="button" class="d-triple-btn" data-d-action="triple" data-bvid="{{ video.bvid }}">一键三连（赞 · 币 · 藏）</button>
             </div>
 
-            <div style="font-size:13px;font-weight:600;color:#c9cdd4;margin-bottom:10px">接下来播放</div>
+            <div class="d-playlist-box">
+              <div class="d-playlist-head">
+                <div>
+                  <div class="d-playlist-title">{{ video.channel }}区推荐合集 <span>(1/{{ related | length + 1 }})</span></div>
+                  <div class="d-playlist-sub">接下来自动播放</div>
+                </div>
+                <button type="button" class="d-sub-coll-btn" onclick="this.textContent=this.textContent==='已订阅'?'订阅合集':'已订阅'">订阅合集</button>
+              </div>
+              <div class="d-playlist-now">
+                <span class="d-eq-bars"><i></i><i></i><i></i></span>
+                <span class="d-playlist-now-title">{{ video.title }}</span>
+                <span class="d-playlist-dur">{{ video.duration | fmt_duration }}</span>
+              </div>
+            </div>
             {% for rv in related %}
             <a class="d-rel-card" href="/desktop/video/{{ rv.bvid }}">
               <div class="d-rel-thumb">
@@ -172,7 +185,7 @@
               <div class="d-rel-info">
                 <div class="d-rel-title">{{ rv.title }}</div>
                 <div class="d-rel-meta">{{ rv.owner_name }}</div>
-                <div class="d-rel-meta">▶ {{ rv.views | fmt_count }} · 弹 {{ rv.danmaku_count | fmt_count }}</div>
+                <div class="d-rel-meta">{{ rv.views | fmt_count }}播放 · {{ rv.danmaku_count | fmt_count }}弹幕</div>
               </div>
             </a>
             {% endfor %}
@@ -193,7 +206,7 @@
                   <div class="d-cmt-text">{{ c.content }}</div>
                   <div class="d-cmt-foot">
                     <span>{{ c.created_at | fmt_datetime }}</span>
-                    <button type="button" class="{% if c.is_liked %}active{% endif %}" data-d-cmt-like="{{ c.id }}">👍 <span>{{ c.likes }}</span></button>
+                    <button type="button" class="{% if c.is_liked %}active{% endif %}" data-d-cmt-like="{{ c.id }}">{{ ic.thumb_up(13) }} <span>{{ c.likes }}</span></button>
                   </div>
                   {% if c.replies %}
                   <div class="d-cmt-replies" data-parent-id="{{ c.id }}">
@@ -205,7 +218,7 @@
                         <div class="d-cmt-text">{{ rep.content }}</div>
                         <div class="d-cmt-foot">
                           <span>{{ rep.created_at | fmt_datetime }}</span>
-                          <button type="button" class="{% if rep.is_liked %}active{% endif %}" data-d-cmt-like="{{ rep.id }}">👍 <span>{{ rep.likes }}</span></button>
+                          <button type="button" class="{% if rep.is_liked %}active{% endif %}" data-d-cmt-like="{{ rep.id }}">{{ ic.thumb_up(13) }} <span>{{ rep.likes }}</span></button>
                         </div>
                       </div>
                     </div>

@@ -1,132 +1,279 @@
 {% extends "mobile/base.html" %}
 {% block header %}
-<header class="m-topbar" style="border-bottom:1px solid #f1f2f3">
-  <div style="height:44px;padding:0 14px;display:flex;align-items:center;justify-content:space-between">
-    <strong style="font-size:15px">我的</strong>
-    <div style="display:flex;gap:12px;font-size:12px;color:#61666d">
-      <a href="/desktop" style="color:#00aeec">切桌面端</a>
-      <a href="/triple" style="color:#ff6699;font-weight:600">三端同屏</a>
-    </div>
+<!-- Official Bilibili Android '我的' Top Utility Icons (calibrated to mob_tab_mine.png) -->
+<header class="m-mine-topbar">
+  <div class="m-mine-top-icons">
+    <a href="/m/popular" title="投屏推荐" aria-label="投屏">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="13" rx="2.5"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>
+    </a>
+    <a href="/m/search" title="扫一扫" aria-label="扫一扫">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><line x1="6" y1="12" x2="18" y2="12"/></svg>
+    </a>
+    <a href="/m/mall?cat=goods" title="个性装扮" aria-label="个性装扮">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l4 2 4-2 4 3-2 4-2-1v10H8V10l-2 1-2-4 4-3z"/></svg>
+    </a>
+    <button type="button" id="m-dark-toggle" title="夜间模式" aria-label="夜间模式">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
+    </button>
   </div>
 </header>
 {% endblock %}
 {% block content %}
-<!-- Profile Header -->
-<section style="background:#fff;padding:16px 14px 14px;margin-bottom:8px">
-  {% if m_user %}
-  <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-    <img src="{{ m_user.avatar }}" alt="{{ m_user.uname }}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #ffe0eb">
-    <div style="flex:1;min-width:0">
-      <div style="display:flex;align-items:center;gap:6px">
-        <strong style="font-size:16px">{{ m_user.uname }}</strong>
-        <span style="background:#ff6b35;color:#fff;font-size:10px;padding:1px 5px;border-radius:3px;font-weight:700">LV{{ m_user.level }}</span>
-        {% if m_user.is_vip %}<span style="background:#ff6699;color:#fff;font-size:10px;padding:1px 6px;border-radius:3px">{{ m_user.vip_label }}</span>{% endif %}
+<div class="m-mine-page">
+  <!-- User Profile Header (calibrated to mob_tab_mine.png) -->
+  <section class="m-mine-profile">
+    {% if m_user %}
+    <div class="m-mine-prow">
+      <a href="/m/space?tab=dynamic"><img src="{{ m_user.avatar }}" alt="{{ m_user.uname }}" class="m-mine-av"></a>
+      <div class="m-mine-pinfo">
+        <div class="m-mine-pname">
+          <a href="/m/space?tab=dynamic"><strong>{{ m_user.uname }}</strong></a>
+          <span class="m-mine-lv">LV{{ m_user.level }}</span>
+        </div>
+        <div class="m-mine-ptags">
+          <span class="m-mine-member-pill">{{ m_user.vip_label if m_user.is_vip else '正式会员' }}</span>
+        </div>
+        <div class="m-mine-pcoins">B币：{{ m_user.b_coins }} &nbsp; 硬币：{{ m_user.coins }}</div>
       </div>
-      <div style="font-size:12px;color:#9499a0;margin-top:4px">B币: {{ m_user.b_coins }} · 硬币: <strong style="color:#18191c">{{ m_user.coins }}</strong></div>
+      <a class="m-mine-space-btn" href="/m/space?tab=videos">空间 &rsaquo;</a>
     </div>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding-top:10px;border-top:1px solid #f5f6f7">
-    <a href="/m/dynamic"><div style="font-size:15px;font-weight:700">{{ m_stats.dynamics }}</div><div style="font-size:11px;color:#9499a0">动态</div></a>
-    <a href="/m/mine?tab=favorites"><div style="font-size:15px;font-weight:700">{{ m_stats.following }}</div><div style="font-size:11px;color:#9499a0">关注</div></a>
-    <div><div style="font-size:15px;font-weight:700">{{ m_user.follower_count }}</div><div style="font-size:11px;color:#9499a0">粉丝</div></div>
-  </div>
-  {% else %}
-  <div style="text-align:center;padding:8px 0">
-    <div style="font-size:15px;font-weight:600;margin-bottom:10px">点击登录本地账号（三端同步）</div>
-    <div style="display:flex;gap:8px;justify-content:center">
-      {% for au in m_alt_users %}
-      <button type="button" data-m-switch="{{ au.username }}" style="height:34px;padding:0 16px;border:0;border-radius:8px;background:var(--m-pink);color:#fff;font-weight:600;cursor:pointer">{{ au.uname }}</button>
-      {% endfor %}
-    </div>
-  </div>
-  {% endif %}
-</section>
 
-<!-- 4-Column Quick Service Grid -->
-<section style="background:#fff;padding:14px 8px;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin-bottom:8px">
-  <a href="/m/mine?tab=caches" style="color:{% if mine_tab == 'caches' %}#ff6699{% else %}#18191c{% endif %}">
-    <div style="font-size:20px;margin-bottom:3px">⬇</div>
-    <div style="font-size:12px">离线缓存</div>
-    <div style="font-size:10px;color:#9499a0">{{ m_stats.caches }}</div>
-  </a>
-  <a href="/m/mine?tab=history" style="color:{% if mine_tab == 'history' %}#ff6699{% else %}#18191c{% endif %}">
-    <div style="font-size:20px;margin-bottom:3px">🕒</div>
-    <div style="font-size:12px">历史记录</div>
-    <div style="font-size:10px;color:#9499a0">{{ m_stats.history }}</div>
-  </a>
-  <a href="/m/mine?tab=favorites" style="color:{% if mine_tab == 'favorites' %}#ff6699{% else %}#18191c{% endif %}">
-    <div style="font-size:20px;margin-bottom:3px">⭐</div>
-    <div style="font-size:12px">我的收藏</div>
-    <div style="font-size:10px;color:#9499a0">{{ m_stats.favs }}</div>
-  </a>
-  <a href="/m/mine?tab=watch_later" style="color:{% if mine_tab == 'watch_later' %}#ff6699{% else %}#18191c{% endif %}">
-    <div style="font-size:20px;margin-bottom:3px">📌</div>
-    <div style="font-size:12px">稍后再看</div>
-    <div style="font-size:10px;color:#9499a0">{{ m_stats.watch_later }}</div>
-  </a>
-</section>
-
-<!-- Active Sub-List -->
-{% if mine_tab in ('caches', 'history', 'favorites', 'watch_later') %}
-<section class="m-hlist" style="margin-bottom:8px">
-  <div style="padding:10px 14px;font-size:13px;font-weight:600;border-bottom:1px solid #f1f2f3">
-    {% if mine_tab == 'caches' %}离线缓存 ({{ items | length }})
-    {% elif mine_tab == 'history' %}历史记录 ({{ items | length }})
-    {% elif mine_tab == 'favorites' %}我的收藏 ({{ items | length }})
-    {% else %}稍后再看 ({{ items | length }}){% endif %}
-  </div>
-  {% for v in items %}
-  <a class="m-hcard" href="/m/video/{{ v.bvid }}">
-    <div class="m-hthumb">
-      <img src="{{ v.cover }}" alt="{{ v.title }}">
-      <span class="m-hthumb-dur">{{ v.duration | fmt_duration }}</span>
+    <div class="m-mine-stats">
+      <a href="/m/dynamic?type=all"><strong>{{ m_stats.dynamics }}</strong><span>动态</span></a>
+      <span class="m-mine-sdiv"></span>
+      <a href="/m/mine?tab=favorites"><strong>{{ m_stats.following }}</strong><span>关注</span></a>
+      <span class="m-mine-sdiv"></span>
+      <div class="m-mine-stat-static"><strong>{{ m_user.follower_count }}</strong><span>粉丝</span></div>
     </div>
-    <div class="m-hinfo">
-      <div class="m-htitle">{{ v.title }}</div>
-      <div class="m-hmeta">
-        <div><span class="m-up-badge">UP</span> {{ v.owner_name }}</div>
-        {% if mine_tab == 'caches' %}
-        <div style="color:#00aeec">{{ v.quality }} · {{ v.size_mb }}MB</div>
-        {% elif mine_tab == 'history' %}
-        <div>上次看到 {{ v.last_sec | fmt_duration }}</div>
-        {% else %}
-        <div>▶ {{ v.views | fmt_count }} · 弹 {{ v.danmaku_count | fmt_count }}</div>
-        {% endif %}
+    {% else %}
+    <div style="text-align:center;padding:10px 0 14px">
+      <div style="font-size:15px;font-weight:600;margin-bottom:10px">登录哔哩哔哩账号</div>
+      <div style="display:flex;gap:8px;justify-content:center">
+        {% for au in m_alt_users %}
+        <button type="button" data-m-switch="{{ au.username }}" style="height:34px;padding:0 16px;border:0;border-radius:8px;background:var(--m-pink);color:#fff;font-weight:600;cursor:pointer">{{ au.uname }}</button>
+        {% endfor %}
       </div>
     </div>
-  </a>
-  {% else %}
-  <div style="padding:24px;text-align:center;color:#9499a0;font-size:12px">当前列表为空</div>
-  {% endfor %}
-</section>
-{% elif mine_tab == 'messages' %}
-<section style="background:#fff;margin-bottom:8px">
-  <div style="padding:10px 14px;font-size:13px;font-weight:600;border-bottom:1px solid #f1f2f3">消息通知</div>
-  {% for m in messages %}
-  <div style="display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid #f5f6f7">
-    <img src="{{ m.sender_avatar }}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover">
-    <div style="flex:1">
-      <div style="font-size:12.5px;font-weight:600">{{ m.sender_name }}</div>
-      <div style="font-size:13px;color:#3a3d42;margin:2px 0">{{ m.content }}</div>
-      <div style="font-size:10.5px;color:#9499a0">{{ m.created_at | fmt_datetime }}</div>
-    </div>
-  </div>
-  {% endfor %}
-</section>
-{% endif %}
-
-<!-- Account Switch & Controls -->
-{% if m_user %}
-<section style="background:#fff;padding:12px 14px">
-  <div style="font-size:12px;color:#9499a0;margin-bottom:8px">多账号切换（Web / 桌面 / 手机实时联动）</div>
-  <div style="display:flex;flex-direction:column;gap:8px">
-    {% for au in m_alt_users %}
-    {% if au.uid != m_user.uid %}
-    <button type="button" data-m-switch="{{ au.username }}" style="height:36px;border:1px solid #eceef0;border-radius:8px;background:#f8f9fa;color:#18191c;font-size:13px;cursor:pointer">切换到 {{ au.uname }} (LV{{ au.level }})</button>
     {% endif %}
+
+    <!-- Pink VIP Banner Card -->
+    <a class="m-mine-vip-banner" href="/m/mall?cat=figure">
+      <div>
+        <div class="m-mine-vip-t">您的特惠福利已到账</div>
+        <div class="m-mine-vip-s">大会员x联合会员低至4.0折 &rsaquo;</div>
+      </div>
+      <span class="m-mine-vip-btn">大会员中心</span>
+    </a>
+  </section>
+
+  <!-- 4-Column Blue Outline SVG Quick Actions (mob_tab_mine.png) -->
+  <section class="m-mine-quick4">
+    <a href="/m/mine?tab=caches" class="{% if mine_tab == 'caches' %}active{% endif %}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00aeec" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M12 10v5m0 0l-2.5-2.5M12 15l2.5-2.5"/></svg>
+      <span>离线缓存</span>
+    </a>
+    <a href="/m/mine?tab=history" class="{% if mine_tab == 'history' %}active{% endif %}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00aeec" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><polyline points="12 7.5 12 12 15.5 13.8"/></svg>
+      <span>历史记录</span>
+    </a>
+    <a href="/m/mine?tab=favorites" class="{% if mine_tab == 'favorites' %}active{% endif %}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00aeec" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 3.5 14.8 9.2 21 10.1 16.5 14.5 17.6 20.6 12 17.7 6.4 20.6 7.5 14.5 3 10.1 9.2 9.2 12 3.5"/></svg>
+      <span>我的收藏</span>
+    </a>
+    <a href="/m/mine?tab=watch_later" class="{% if mine_tab == 'watch_later' %}active{% endif %}">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00aeec" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><polygon points="10.5 8.8 15.8 12 10.5 15.2" fill="#00aeec" stroke="none"/></svg>
+      <span>稍后再看</span>
+    </a>
+  </section>
+
+  <!-- Active Sub-List (Caches / History / Favorites / Watch Later / Messages / Orders) -->
+  {% if mine_tab in ('caches', 'history', 'favorites', 'watch_later') %}
+  <section class="m-hlist" style="border-top:8px solid #f6f7f8;border-bottom:8px solid #f6f7f8">
+    <div style="padding:10px 16px;font-size:13.5px;font-weight:600;border-bottom:1px solid #f1f2f3;display:flex;justify-content:space-between;align-items:center">
+      <span>
+        {% if mine_tab == 'caches' %}离线缓存 ({{ items | length }})
+        {% elif mine_tab == 'history' %}历史记录 ({{ items | length }})
+        {% elif mine_tab == 'favorites' %}我的收藏 ({{ items | length }})
+        {% else %}稍后再看 ({{ items | length }}){% endif %}
+      </span>
+      <a href="/m/mine" style="font-size:12px;color:#9499a0;font-weight:400">收起</a>
+    </div>
+    {% for v in items %}
+    <a class="m-hcard" href="/m/video/{{ v.bvid }}">
+      <div class="m-hthumb">
+        <img src="{{ v.cover }}" alt="{{ v.title }}">
+        <span class="m-hthumb-dur">{{ v.duration | fmt_duration }}</span>
+      </div>
+      <div class="m-hinfo">
+        <div class="m-htitle">{{ v.title }}</div>
+        <div class="m-hmeta">
+          <div><span class="m-up-badge">UP</span> {{ v.owner_name }}</div>
+          {% if mine_tab == 'caches' %}
+          <div style="color:#00aeec">{{ v.quality }} · {{ v.size_mb }}MB</div>
+          {% elif mine_tab == 'history' %}
+          <div>上次看到 {{ v.last_sec | fmt_duration }}</div>
+          {% else %}
+          <div>{{ v.views | fmt_count }}播放 · {{ v.danmaku_count | fmt_count }}弹幕</div>
+          {% endif %}
+        </div>
+      </div>
+    </a>
+    {% else %}
+    <div style="padding:24px;text-align:center;color:#9499a0;font-size:12.5px">当前列表为空</div>
     {% endfor %}
-    <button type="button" data-m-logout style="height:36px;border:1px solid #ffe0eb;border-radius:8px;background:#fff;color:#ff6699;font-size:13px;cursor:pointer">退出当前账号</button>
-  </div>
-</section>
-{% endif %}
+  </section>
+  {% elif mine_tab == 'messages' %}
+  <section style="background:#fff;border-top:8px solid #f6f7f8;border-bottom:8px solid #f6f7f8">
+    <div style="padding:10px 16px;font-size:13.5px;font-weight:600;border-bottom:1px solid #f1f2f3;display:flex;justify-content:space-between">
+      <span>消息通知</span>
+      <a href="/m/mine" style="font-size:12px;color:#9499a0;font-weight:400">收起</a>
+    </div>
+    {% for m in messages %}
+    <div style="display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid #f5f6f7">
+      <img src="{{ m.sender_avatar }}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover">
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600">{{ m.sender_name }}</div>
+        <div style="font-size:13px;color:#3a3d42;margin:2px 0">{{ m.content }}</div>
+        <div style="font-size:11px;color:#9499a0">{{ m.created_at | fmt_datetime }}</div>
+      </div>
+    </div>
+    {% else %}
+    <div style="padding:24px;text-align:center;color:#9499a0;font-size:12.5px">暂无消息通知</div>
+    {% endfor %}
+  </section>
+  {% elif mine_tab == 'orders' %}
+  <section style="background:#fff;border-top:8px solid #f6f7f8;border-bottom:8px solid #f6f7f8">
+    <div style="padding:10px 16px;font-size:13.5px;font-weight:600;border-bottom:1px solid #f1f2f3;display:flex;justify-content:space-between">
+      <span>会员购与钱包记录 ({{ orders | length }})</span>
+      <a href="/m/mine" style="font-size:12px;color:#9499a0;font-weight:400">收起</a>
+    </div>
+    {% for o in orders %}
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #f5f6f7;font-size:13px">
+      <div>
+        <div style="font-weight:500">{{ o.title }}</div>
+        <div style="font-size:11px;color:#9499a0;margin-top:2px">{{ o.created_at | fmt_datetime }}</div>
+      </div>
+      <strong style="color:#ff6699">&yen;{{ o.amount }}</strong>
+    </div>
+    {% else %}
+    <div style="padding:24px;text-align:center;color:#9499a0;font-size:12.5px">暂无订单记录</div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <!-- 创作中心 Section (calibrated to mob_tab_mine.png) -->
+  <section class="m-mine-section">
+    <div class="m-mine-sec-head">
+      <h2>创作中心</h2>
+      <button type="button" class="m-mine-pub-pill" onclick="document.getElementById('m-publish-sheet').classList.add('open')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span>发布</span>
+      </button>
+    </div>
+    <div class="m-mine-grid4">
+      <a href="/m/space?tab=videos">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f5a623" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+        <span>创作中心</span>
+      </a>
+      <a href="/m/space?tab=videos">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f5a623" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><polygon points="10 11 15 14 10 17" fill="#f5a623" stroke="none"/></svg>
+        <span>稿件管理</span>
+      </a>
+      <a href="/m/space?tab=dynamic#stats">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f5a623" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><polyline points="7 13 10.5 9.5 13.5 12 17 8.5"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+        <span>数据中心</span>
+      </a>
+      <a href="/m/popular?sub=weekly">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f5a623" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v17"/><path d="M5 5h12l-2.5 4.5L17 14H5"/></svg>
+        <span>有奖活动</span>
+      </a>
+    </div>
+    <a class="m-mine-tip-strip" href="/m/popular?sub=must">
+      <span>你的喜欢，不止「一键三连」 &raquo;</span>
+      <span style="color:#ff6699">点击前往 &rsaquo;</span>
+    </a>
+  </section>
+
+  <!-- 我的服务 4-Col Pink Outline SVG Grid (calibrated to mob_tab_mine.png) -->
+  <section class="m-mine-section">
+    <div class="m-mine-sec-head"><h2>我的服务</h2></div>
+    <div class="m-mine-grid4">
+      <a href="/m/channel/live?from=mini">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8.5 12c0-1.4 1.1-2.5 2.5-2.5s2.5 2.5 2.5 2.5 1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5"/></svg>
+        <span>在用小程序</span>
+      </a>
+      <a href="/m/channel/tech">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><line x1="9" y1="8" x2="16" y2="8"/><line x1="9" y1="12" x2="14" y2="12"/></svg>
+        <span>我的课程</span>
+      </a>
+      <a href="/m/settings#net">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+        <span>免流量服务</span>
+      </a>
+      <a href="/m/mall?cat=goods">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8" stroke-linejoin="round"><path d="M8 4l4 2 4-2 4 3-2 4-2-1v10H8V10l-2 1-2-4 4-3z"/></svg>
+        <span>个性装扮</span>
+      </a>
+      <a href="/m/mine?tab=orders">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M15 12h6v3h-6a1.5 1.5 0 0 1 0-3z"/></svg>
+        <span>我的钱包</span>
+      </a>
+      <a href="/m/channel/game">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r="1" fill="#ff6699"/><circle cx="17.5" cy="13" r="1" fill="#ff6699"/></svg>
+        <span>游戏中心</span>
+      </a>
+      <a href="/m/mine?tab=orders">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span>会员购订单</span>
+      </a>
+      <a href="/m/channel/live?from=live">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>我的直播</span>
+      </a>
+      <a href="/m/channel/anime">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2.5"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="9" y1="12" x2="20" y2="12"/></svg>
+        <span>漫画</span>
+      </a>
+      <a href="/m/popular?sub=rank">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><path d="M12 3c3 3 6 6.2 6 10a6 6 0 1 1-12 0c0-2.5 1.5-5 3.2-6.8C9.2 8.2 10.5 9.5 12 9.5c0-2.5.8-4.5 0-6.5z"/></svg>
+        <span>必火推广</span>
+      </a>
+      <a href="/m/mine?tab=messages">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-8 8H5l2-3.5A8 8 0 1 1 21 12z"/><line x1="9" y1="10.5" x2="15" y2="10.5"/><line x1="9" y1="14" x2="13" y2="14"/></svg>
+        <span>社区中心</span>
+      </a>
+      <a href="/m/channel/life">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>
+        <span>哔哩哔哩公益</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 更多服务 List Rows (calibrated to mob_tab_mine_scrolled.png) -->
+  <section class="m-mine-section" style="padding-bottom:14px">
+    <div class="m-mine-sec-head"><h2>更多服务</h2></div>
+    <div class="m-mine-more-list">
+      <a class="m-mine-more-row" href="/m/mine?tab=messages">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="3.5" height="6" rx="1.5"/><rect x="17.5" y="13" width="3.5" height="6" rx="1.5"/></svg>
+        <span>联系客服</span>
+        <i>&rsaquo;</i>
+      </a>
+      <a class="m-mine-more-row" href="/m/channel/music">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><path d="M4 14a8 8 0 0 1 16 0"/><path d="M4 14v4a2 2 0 0 0 2 2h1v-6H4zM20 14v4a2 2 0 0 1-2 2h-1v-6h3z"/></svg>
+        <span>听视频</span>
+        <i>&rsaquo;</i>
+      </a>
+      <a class="m-mine-more-row" href="/m/settings#youth">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><path d="M12 21V9"/><path d="M12 13c0-4-3.5-7-8-7 0 4.5 3 7 8 7zM12 11c0-3.5 3-6 7-6 0 4-2.5 6-7 6z"/></svg>
+        <span>未成年人守护</span>
+        <i>&rsaquo;</i>
+      </a>
+      <a class="m-mine-more-row" href="/m/settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+        <span>设置</span>
+        <i>&rsaquo;</i>
+      </a>
+    </div>
+  </section>
+</div>
 {% endblock %}

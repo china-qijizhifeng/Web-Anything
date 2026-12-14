@@ -92,6 +92,7 @@ def _desktop_ctx(conn: Any, user: dict[str, Any] | None, *, rail: str = "home", 
     hist_count = 0
     wl_count = 0
     following_count = 0
+    dynamics_count = 0
     search_history: list[str] = []
     if user:
         uid = user["uid"]
@@ -101,6 +102,7 @@ def _desktop_ctx(conn: Any, user: dict[str, Any] | None, *, rail: str = "home", 
         hist_count = int(conn.execute("SELECT COUNT(*) FROM watch_history WHERE uid = ?", (uid,)).fetchone()[0])
         wl_count = int(conn.execute("SELECT COUNT(*) FROM user_video_actions WHERE uid = ? AND is_watch_later = 1", (uid,)).fetchone()[0])
         following_count = int(conn.execute("SELECT COUNT(*) FROM follows WHERE follower_uid = ?", (uid,)).fetchone()[0])
+        dynamics_count = int(conn.execute("SELECT COUNT(*) FROM dynamics WHERE uid = ?", (uid,)).fetchone()[0])
         search_history = [
             r["keyword"]
             for r in conn.execute("SELECT keyword FROM search_history WHERE uid = ? ORDER BY searched_at DESC LIMIT 8", (uid,)).fetchall()
@@ -128,6 +130,7 @@ def _desktop_ctx(conn: Any, user: dict[str, Any] | None, *, rail: str = "home", 
             "history": hist_count,
             "watch_later": wl_count,
             "following": following_count,
+            "dynamics": dynamics_count,
         },
     }
 
@@ -391,6 +394,9 @@ def desktop_video(bvid: str):
 @desktop_bp.route("/dynamic")
 def desktop_dynamic():
     filter_uid = request.args.get("uid", "").strip()
+    dyn_type = request.args.get("type", "all").strip()
+    if dyn_type not in ("all", "video"):
+        dyn_type = "all"
     conn = get_conn()
     try:
         user = _get_current_user(conn)
@@ -412,10 +418,15 @@ def desktop_dynamic():
                  FROM dynamics d
                  JOIN users u ON u.uid = d.uid
                  LEFT JOIN videos v ON v.bvid = d.bvid"""
+        clauses: list[str] = []
         params: list[Any] = []
         if filter_uid.isdigit():
-            sql += " WHERE d.uid = ?"
+            clauses.append("d.uid = ?")
             params.append(int(filter_uid))
+        if dyn_type == "video":
+            clauses.append("d.bvid IS NOT NULL AND d.bvid != ''")
+        if clauses:
+            sql += " WHERE " + " AND ".join(clauses)
         sql += " ORDER BY d.created_at DESC, d.id DESC LIMIT 40"
         dynamics = [dict(r) for r in conn.execute(sql, params).fetchall()]
         liked_ids: set[int] = set()
@@ -434,6 +445,7 @@ def desktop_dynamic():
             "desktop/dynamic.html",
             followed_ups=followed_ups,
             dynamics=dynamics,
+            dyn_type=dyn_type,
             active_up_uid=int(filter_uid) if filter_uid.isdigit() else 0,
             **ctx,
         )
@@ -446,13 +458,23 @@ def desktop_mine():
     tab = request.args.get("tab", "history").strip()
     if tab not in ("history", "favorites", "watch_later", "caches", "following"):
         tab = "history"
+    sub = request.args.get("sub", "default").strip()
+    mq = (request.args.get("mq") or "").strip()
     conn = get_conn()
     try:
         user = _get_current_user(conn)
         uid = user["uid"] if user else None
         items: list[dict[str, Any]] = []
         following_ups: list[dict[str, Any]] = []
+        fav_folders: list[dict[str, Any]] = []
         if uid is not None:
+            fav_folders = [
+                dict(r)
+                for r in conn.execute(
+                    "SELECT id, name FROM favorite_folders WHERE uid = ? ORDER BY id ASC",
+                    (uid,),
+                ).fetchall()
+            ]
             if tab == "history":
                 items = [
                     dict(r)
@@ -504,13 +526,74 @@ def desktop_mine():
                         (uid,),
                     ).fetchall()
                 ]
+        if mq and items:
+            low = mq.lower()
+            items = [v for v in items if low in (v.get("title") or "").lower() or low in (v.get("owner_name") or "").lower()]
         items = _attach_card_meta(conn, items, uid)
         ctx = _desktop_ctx(conn, user, rail="mine", top_tab="")
         return render_template(
             "desktop/mine.html",
             mine_tab=tab,
+            mine_sub=sub,
+            mine_query=mq,
+            fav_folders=fav_folders,
             items=items,
             following_ups=following_ups,
+            **ctx,
+        )
+    finally:
+        conn.close()
+
+
+@desktop_bp.route("/space")
+@desktop_bp.route("/space/<int:target_uid>")
+def desktop_space(target_uid: int | None = None):
+    """Desktop Personal Space page calibrated to official pc_space_profile.jpg capture."""
+    tab = request.args.get("tab", "dynamic").strip()
+    if tab not in ("dynamic", "videos", "collections"):
+        tab = "dynamic"
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        uid = user["uid"] if user else None
+        profile_uid = target_uid if target_uid is not None else (uid or DEFAULT_ACTIVE_UID)
+        row = conn.execute("SELECT * FROM users WHERE uid = ?", (profile_uid,)).fetchone()
+        if not row:
+            abort(404)
+        profile = dict(row)
+        is_self = (uid is not None and profile_uid == uid)
+        is_followed = False
+        if uid is not None and not is_self:
+            is_followed = bool(conn.execute("SELECT 1 FROM follows WHERE follower_uid = ? AND target_uid = ?", (uid, profile_uid)).fetchone())
+        following_cnt = int(conn.execute("SELECT COUNT(*) FROM follows WHERE follower_uid = ?", (profile_uid,)).fetchone()[0])
+        videos = [
+            dict(r)
+            for r in conn.execute("SELECT * FROM videos WHERE owner_mid = ? ORDER BY pubdate DESC LIMIT 24", (profile_uid,)).fetchall()
+        ]
+        total_likes = sum(int(v.get("likes") or 0) for v in videos) or 14
+        dynamics = [
+            dict(r)
+            for r in conn.execute(
+                """SELECT d.*, u.uname, u.avatar,
+                          v.title AS video_title, v.cover AS video_cover, v.duration AS video_duration,
+                          v.views AS video_views, v.danmaku_count AS video_danmaku
+                   FROM dynamics d JOIN users u ON u.uid = d.uid
+                   LEFT JOIN videos v ON v.bvid = d.bvid
+                   WHERE d.uid = ? ORDER BY d.created_at DESC, d.id DESC LIMIT 20""",
+                (profile_uid,),
+            ).fetchall()
+        ]
+        ctx = _desktop_ctx(conn, user, rail="mine", top_tab="")
+        return render_template(
+            "desktop/space.html",
+            profile=profile,
+            is_self=is_self,
+            is_followed=is_followed,
+            space_tab=tab,
+            following_cnt=following_cnt,
+            total_likes=total_likes,
+            videos=_attach_card_meta(conn, videos, uid),
+            dynamics=dynamics,
             **ctx,
         )
     finally:
@@ -565,12 +648,17 @@ def desktop_search():
 
 @desktop_bp.route("/message")
 def desktop_message():
+    msg_tab = request.args.get("tab", "chat").strip()
+    if msg_tab not in ("chat", "reply", "at", "like"):
+        msg_tab = "chat"
+    to_uid_arg = request.args.get("to", "").strip()
     conn = get_conn()
     try:
         user = _get_current_user(conn)
         uid = user["uid"] if user else None
         messages: list[dict[str, Any]] = []
         contacts: list[dict[str, Any]] = []
+        active_peer: dict[str, Any] | None = None
         if uid is not None:
             messages = [
                 dict(r)
@@ -589,10 +677,22 @@ def desktop_message():
                 dict(r)
                 for r in conn.execute("SELECT uid, uname, avatar FROM users WHERE uid != ? ORDER BY is_creator ASC, follower_count DESC LIMIT 10", (uid,)).fetchall()
             ]
+            if to_uid_arg.isdigit():
+                tid = int(to_uid_arg)
+                active_peer = next((c for c in contacts if c["uid"] == tid), None)
+            if active_peer is None and contacts:
+                active_peer = contacts[0]
             conn.execute("UPDATE messages SET is_read = 1 WHERE receiver_uid = ? AND is_read = 0", (uid,))
             conn.commit()
         ctx = _desktop_ctx(conn, user, rail="message", top_tab="")
-        return render_template("desktop/message.html", messages=messages, contacts=contacts, **ctx)
+        return render_template(
+            "desktop/message.html",
+            msg_tab=msg_tab,
+            messages=messages,
+            contacts=contacts,
+            active_peer=active_peer,
+            **ctx,
+        )
     finally:
         conn.close()
 

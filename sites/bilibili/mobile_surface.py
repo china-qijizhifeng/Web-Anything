@@ -8,9 +8,9 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from flask import Blueprint, abort, redirect, render_template, request
+from flask import Blueprint, abort, jsonify, redirect, render_template, request
 
-from db import ALT_USER_UID, DEFAULT_ACTIVE_UID, get_conn
+from db import ALT_USER_UID, DEFAULT_ACTIVE_UID, get_conn, record_sync_event
 
 mobile_bp = Blueprint("mobile", __name__, url_prefix="/m")
 
@@ -27,7 +27,132 @@ MOBILE_CHANNEL_MAP = {
     "anime": ("动画", "音乐"),
     "cinema": ("影视", "知识"),
     "game": ("游戏", "科技"),
+    "tech": ("科技", "知识"),
+    "music": ("音乐", "生活"),
+    "life": ("生活", "美食"),
 }
+
+MALL_CATEGORIES = [
+    {"id": "all", "label": "推荐", "thumb": "/static/portals/mall_hero.jpg"},
+    {"id": "figure", "label": "手办", "thumb": "/static/portals/anime_hero.jpg"},
+    {"id": "model", "label": "模型", "thumb": "/static/portals/guochuang_hero.jpg"},
+    {"id": "ticket", "label": "漫展", "thumb": "/static/portals/festival.avif"},
+    {"id": "blindbox", "label": "盲盒", "thumb": "/static/portals/cheese_hero.jpg"},
+    {"id": "goods", "label": "周边", "thumb": "/static/portals/shangri.avif"},
+]
+
+MALL_GOODS = [
+    {
+        "id": "mg-101",
+        "title": "哔哩哔哩 2233娘 幻梦礼服 1/7 比例涂装完成品手办",
+        "cat": "figure",
+        "badge": "预售",
+        "price": 699,
+        "orig_price": 799,
+        "interest": "2.4万+人感兴趣",
+        "img": "/static/portals/anime_hero.jpg",
+        "tag": "官方正品 · 满减50",
+    },
+    {
+        "id": "mg-102",
+        "title": "BilibiliWorld 2026 上海国际动漫展 VIP 单日电子票",
+        "cat": "ticket",
+        "badge": "漫展",
+        "price": 128,
+        "orig_price": 168,
+        "interest": "6.8万+人感兴趣",
+        "img": "/static/portals/festival.avif",
+        "tag": "独家票务 · 电子票",
+    },
+    {
+        "id": "mg-103",
+        "title": "香格里拉边境 桑乐 战斗姿态 景品手办 现货速发",
+        "cat": "figure",
+        "badge": "现货",
+        "price": 159,
+        "orig_price": 199,
+        "interest": "1.6万+人感兴趣",
+        "img": "/static/portals/shangri.avif",
+        "tag": "48小时发货",
+    },
+    {
+        "id": "mg-104",
+        "title": "国创经典联名 机甲组装模型 特别电镀配色限定版",
+        "cat": "model",
+        "badge": "限定",
+        "price": 268,
+        "orig_price": 320,
+        "interest": "9800+人感兴趣",
+        "img": "/static/portals/guochuang_hero.jpg",
+        "tag": "包邮 · 赠特典底座",
+    },
+    {
+        "id": "mg-105",
+        "title": "欧气一番赏 二次元热门角色随机毛绒盲盒（含隐藏款）",
+        "cat": "blindbox",
+        "badge": "盲盒",
+        "price": 59,
+        "orig_price": 69,
+        "interest": "3.1万+人感兴趣",
+        "img": "/static/portals/cheese_hero.jpg",
+        "tag": "满3盒立减15",
+    },
+    {
+        "id": "mg-106",
+        "title": "名侦探柯南 剧场版 金属徽章+亚克力立牌珍藏礼盒",
+        "cat": "goods",
+        "badge": "现货",
+        "price": 118,
+        "orig_price": 148,
+        "interest": "1.9万+人感兴趣",
+        "img": "/static/portals/conan.avif",
+        "tag": "官方授权",
+    },
+    {
+        "id": "mg-107",
+        "title": "明日方舟 周年纪念 角色Q版可动粘土人 豪华配件版",
+        "cat": "figure",
+        "badge": "预售",
+        "price": 349,
+        "orig_price": 399,
+        "interest": "4.2万+人感兴趣",
+        "img": "/static/portals/ark.webp",
+        "tag": "定金¥50 · 赠挂件",
+    },
+    {
+        "id": "mg-108",
+        "title": "BML 哔哩哔哩大型线下演唱会 纪念应援荧光棒套装",
+        "cat": "ticket",
+        "badge": "展演",
+        "price": 89,
+        "orig_price": 109,
+        "interest": "1.2万+人感兴趣",
+        "img": "/static/portals/mall_hero.jpg",
+        "tag": "24色可变光",
+    },
+    {
+        "id": "mg-109",
+        "title": "蔚蓝档案 校园日常系列 桌面大号加厚锁边鼠标垫",
+        "cat": "goods",
+        "badge": "现货",
+        "price": 79,
+        "orig_price": 99,
+        "interest": "1.5万+人感兴趣",
+        "img": "/static/portals/blue.webp",
+        "tag": "800×400mm",
+    },
+    {
+        "id": "mg-110",
+        "title": "热门动漫 经典名场面 收藏级精装设定画集（含书签）",
+        "cat": "goods",
+        "badge": "上新",
+        "price": 138,
+        "orig_price": 168,
+        "interest": "8600+人感兴趣",
+        "img": "/static/portals/anime_poster_alt.jpg",
+        "tag": "全彩铜版纸",
+    },
+]
 
 
 def _get_current_user(conn: Any) -> dict[str, Any] | None:
@@ -266,6 +391,9 @@ def mobile_video(bvid: str):
 @mobile_bp.route("/dynamic")
 def mobile_dynamic():
     filter_uid = request.args.get("uid", "").strip()
+    dyn_type = request.args.get("type", "all").strip()
+    if dyn_type not in ("all", "video"):
+        dyn_type = "all"
     conn = get_conn()
     try:
         user = _get_current_user(conn)
@@ -287,10 +415,15 @@ def mobile_dynamic():
                  FROM dynamics d
                  JOIN users u ON u.uid = d.uid
                  LEFT JOIN videos v ON v.bvid = d.bvid"""
+        clauses: list[str] = []
         params: list[Any] = []
         if filter_uid.isdigit():
-            sql += " WHERE d.uid = ?"
+            clauses.append("d.uid = ?")
             params.append(int(filter_uid))
+        if dyn_type == "video":
+            clauses.append("d.bvid IS NOT NULL AND d.bvid != ''")
+        if clauses:
+            sql += " WHERE " + " AND ".join(clauses)
         sql += " ORDER BY d.created_at DESC, d.id DESC LIMIT 30"
         dynamics = [dict(r) for r in conn.execute(sql, params).fetchall()]
         liked_ids: set[int] = set()
@@ -317,6 +450,7 @@ def mobile_dynamic():
             followed_ups=followed_ups,
             dynamics=dynamics,
             creators=creators,
+            dyn_type=dyn_type,
             active_up_uid=int(filter_uid) if filter_uid.isdigit() else 0,
             **ctx,
         )
@@ -360,12 +494,58 @@ def mobile_search():
 
 @mobile_bp.route("/mall")
 def mobile_mall():
+    cat = request.args.get("cat", "all").strip()
+    q = (request.args.get("q") or "").strip()
     conn = get_conn()
     try:
         user = _get_current_user(conn)
-        featured = [dict(r) for r in conn.execute("SELECT * FROM videos ORDER BY likes DESC LIMIT 6").fetchall()]
+        uid = user["uid"] if user else None
+        goods = list(MALL_GOODS)
+        if cat and cat != "all":
+            goods = [g for g in goods if g["cat"] == cat]
+        if q:
+            low = q.lower()
+            goods = [g for g in goods if low in g["title"].lower() or low in g["badge"].lower() or low in g["tag"].lower()]
+        order_cnt = 0
+        if uid is not None:
+            order_cnt = int(
+                conn.execute("SELECT COUNT(*) FROM wallet_transactions WHERE uid = ? AND kind = 'mall'", (uid,)).fetchone()[0]
+            )
         ctx = _mobile_ctx(conn, user, bottom_tab="mall", top_tab="")
-        return render_template("mobile/mall.html", featured=featured, **ctx)
+        return render_template(
+            "mobile/mall.html",
+            categories=MALL_CATEGORIES,
+            active_cat=cat,
+            mall_query=q,
+            goods=goods,
+            order_cnt=order_cnt,
+            **ctx,
+        )
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/mall/order", methods=["POST"])
+def mobile_mall_order():
+    body = request.get_json(silent=True) or {}
+    item_id = str(body.get("item_id") or "").strip()
+    item = next((g for g in MALL_GOODS if g["id"] == item_id), None)
+    if not item:
+        return jsonify({"ok": False, "error": "商品不存在"}), 404
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        now = int(time.time())
+        conn.execute(
+            "INSERT INTO wallet_transactions(uid, kind, amount, title, created_at) VALUES (?, 'mall', ?, ?, ?)",
+            (user["uid"], int(item["price"]), f"会员购 · {item['title'][:26]}", now),
+        )
+        record_sync_event(conn, "mobile", "mall_order", f"会员购下单 {item['title'][:16]}", user["uid"])
+        conn.commit()
+        cnt = int(conn.execute("SELECT COUNT(*) FROM wallet_transactions WHERE uid = ? AND kind = 'mall'", (user["uid"],)).fetchone()[0])
+        return jsonify({"ok": True, "order_cnt": cnt, "title": item["title"], "price": item["price"]})
     finally:
         conn.close()
 
@@ -373,7 +553,7 @@ def mobile_mall():
 @mobile_bp.route("/mine")
 def mobile_mine():
     tab = request.args.get("tab", "overview").strip()
-    if tab not in ("overview", "caches", "history", "favorites", "watch_later", "messages"):
+    if tab not in ("overview", "caches", "history", "favorites", "watch_later", "messages", "orders"):
         tab = "overview"
     conn = get_conn()
     try:
@@ -381,6 +561,7 @@ def mobile_mine():
         uid = user["uid"] if user else None
         items: list[dict[str, Any]] = []
         messages: list[dict[str, Any]] = []
+        orders: list[dict[str, Any]] = []
         if uid is not None:
             if tab == "caches":
                 items = [
@@ -427,7 +608,76 @@ def mobile_mine():
                 ]
                 conn.execute("UPDATE messages SET is_read = 1 WHERE receiver_uid = ? AND is_read = 0", (uid,))
                 conn.commit()
+            elif tab == "orders":
+                orders = [
+                    dict(r)
+                    for r in conn.execute(
+                        "SELECT * FROM wallet_transactions WHERE uid = ? ORDER BY created_at DESC LIMIT 20",
+                        (uid,),
+                    ).fetchall()
+                ]
         ctx = _mobile_ctx(conn, user, bottom_tab="mine", top_tab="")
-        return render_template("mobile/mine.html", mine_tab=tab, items=items, messages=messages, **ctx)
+        return render_template("mobile/mine.html", mine_tab=tab, items=items, messages=messages, orders=orders, **ctx)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/settings")
+def mobile_settings():
+    """Mobile Settings screen calibrated to official Android mob_tab_settings.png."""
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        ctx = _mobile_ctx(conn, user, bottom_tab="mine", top_tab="")
+        return render_template("mobile/settings.html", **ctx)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/space")
+@mobile_bp.route("/space/<int:target_uid>")
+def mobile_space(target_uid: int | None = None):
+    """Mobile Personal Space page reachable from '空间 >' on 我的."""
+    tab = request.args.get("tab", "dynamic").strip()
+    if tab not in ("dynamic", "videos"):
+        tab = "dynamic"
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        uid = user["uid"] if user else None
+        profile_uid = target_uid if target_uid is not None else (uid or DEFAULT_ACTIVE_UID)
+        row = conn.execute("SELECT * FROM users WHERE uid = ?", (profile_uid,)).fetchone()
+        if not row:
+            abort(404)
+        profile = dict(row)
+        is_self = (uid is not None and profile_uid == uid)
+        is_followed = False
+        if uid is not None and not is_self:
+            is_followed = bool(conn.execute("SELECT 1 FROM follows WHERE follower_uid = ? AND target_uid = ?", (uid, profile_uid)).fetchone())
+        following_cnt = int(conn.execute("SELECT COUNT(*) FROM follows WHERE follower_uid = ?", (profile_uid,)).fetchone()[0])
+        videos = [dict(r) for r in conn.execute("SELECT * FROM videos WHERE owner_mid = ? ORDER BY pubdate DESC LIMIT 20", (profile_uid,)).fetchall()]
+        dynamics = [
+            dict(r)
+            for r in conn.execute(
+                """SELECT d.*, u.uname, u.avatar,
+                          v.title AS video_title, v.cover AS video_cover, v.duration AS video_duration
+                   FROM dynamics d JOIN users u ON u.uid = d.uid
+                   LEFT JOIN videos v ON v.bvid = d.bvid
+                   WHERE d.uid = ? ORDER BY d.created_at DESC LIMIT 20""",
+                (profile_uid,),
+            ).fetchall()
+        ]
+        ctx = _mobile_ctx(conn, user, bottom_tab="mine", top_tab="")
+        return render_template(
+            "mobile/space.html",
+            profile=profile,
+            is_self=is_self,
+            is_followed=is_followed,
+            space_tab=tab,
+            following_cnt=following_cnt,
+            videos=videos,
+            dynamics=dynamics,
+            **ctx,
+        )
     finally:
         conn.close()

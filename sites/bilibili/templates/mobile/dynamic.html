@@ -1,26 +1,43 @@
 {% extends "mobile/base.html" %}
+{% import "_icons.html" as ic %}
 {% block header %}
-<header class="m-topbar" style="border-bottom:1px solid #eceef0">
+<header class="m-topbar" style="border-bottom:1px solid #f1f2f3">
   <div style="height:46px;padding:0 14px;display:flex;align-items:center;justify-content:center;position:relative">
     <strong style="font-size:16px">动态</strong>
-    <button type="button" onclick="document.getElementById('m-publish-sheet').classList.add('open')" style="position:absolute;right:12px;border:0;background:transparent;font-size:18px;color:#3a3d42;cursor:pointer" title="发布动态">✎</button>
+    <button type="button" onclick="document.getElementById('m-publish-sheet').classList.add('open')" style="position:absolute;right:12px;border:0;background:transparent;color:#3a3d42;cursor:pointer;display:flex;align-items:center;padding:4px" title="发布动态" aria-label="发布动态">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    </button>
+  </div>
+  <!-- Segmented Pills (calibrated to mob_tab_dynamic.png: 全部 / 视频) -->
+  <div class="m-dyn-seg">
+    <a class="{% if dyn_type == 'all' %}active{% endif %}" href="/m/dynamic?type=all{% if active_up_uid %}&uid={{ active_up_uid }}{% endif %}">全部</a>
+    <a class="{% if dyn_type == 'video' %}active{% endif %}" href="/m/dynamic?type=video{% if active_up_uid %}&uid={{ active_up_uid }}{% endif %}">视频</a>
   </div>
 </header>
 {% endblock %}
 {% block content %}
 {% if m_user and followed_ups %}
-<!-- Followed UP horizontal avatar strip -->
-<section style="background:#fff;padding:12px 10px;display:flex;gap:14px;overflow-x:auto;border-bottom:8px solid #f1f2f3">
-  <a href="/m/dynamic" style="display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;width:54px">
-    <span style="width:44px;height:44px;border-radius:50%;background:{% if active_up_uid == 0 %}#ff6699{% else %}#f1f2f3{% endif %};color:{% if active_up_uid == 0 %}#fff{% else %}#61666d{% endif %};display:flex;align-items:center;justify-content:center;font-weight:700">全</span>
-    <span style="font-size:11px;color:{% if active_up_uid == 0 %}#ff6699{% else %}#61666d{% endif %}">全部</span>
-  </a>
-  {% for up in followed_ups %}
-  <a href="/m/dynamic?uid={{ up.uid }}" style="display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;width:58px">
-    <img src="{{ up.avatar }}" alt="{{ up.uname }}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid {% if active_up_uid == up.uid %}#ff6699{% else %}transparent{% endif %}">
-    <span style="font-size:11px;color:#61666d;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ up.uname }}</span>
-  </a>
-  {% endfor %}
+<!-- 最常访问 UP Avatar Strip (calibrated to mob_tab_dynamic.png) -->
+<section class="m-dyn-visit-box">
+  <div class="m-dyn-visit-head">
+    <strong>最常访问</strong>
+    <a href="/m/mine?tab=favorites">更多 &rsaquo;</a>
+  </div>
+  <div class="m-dyn-visit-row">
+    <a href="/m/dynamic?uid=0{% if dyn_type == 'video' %}&type=video{% endif %}" class="m-dyn-up-item">
+      <span class="m-dyn-all-ring {% if active_up_uid == 0 %}active{% endif %}">全</span>
+      <span class="{% if active_up_uid == 0 %}active{% endif %}">全部</span>
+    </a>
+    {% for up in followed_ups %}
+    <a href="/m/dynamic?uid={{ up.uid }}{% if dyn_type == 'video' %}&type=video{% endif %}" class="m-dyn-up-item">
+      <span class="m-dyn-av-wrap {% if active_up_uid == up.uid %}active{% endif %}">
+        <img src="{{ up.avatar }}" alt="{{ up.uname }}">
+        {% if loop.index <= 4 %}<i class="m-dyn-unread-dot"></i>{% endif %}
+      </span>
+      <span class="{% if active_up_uid == up.uid %}active{% endif %}">{{ up.uname }}</span>
+    </a>
+    {% endfor %}
+  </div>
 </section>
 {% endif %}
 
@@ -36,33 +53,52 @@
 </div>
 {% endif %}
 
-<!-- Dynamic Feed Cards -->
+<!-- Dynamic Feed Cards with Crisp Outline SVG Actions -->
 <section>
   {% for d in dynamics %}
   <article style="background:#fff;padding:14px;margin-bottom:8px">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-      <img src="{{ d.avatar }}" alt="{{ d.uname }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover">
-      <div>
-        <div style="font-size:13.5px;font-weight:600;color:#ff6699">{{ d.uname }}</div>
-        <div style="font-size:11px;color:#9499a0">{{ d.created_at | fmt_datetime }}</div>
+      <a href="/m/space/{{ d.uid }}"><img src="{{ d.avatar }}" alt="{{ d.uname }}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;display:block"></a>
+      <div style="flex:1;min-width:0">
+        <a href="/m/space/{{ d.uid }}" style="font-size:14px;font-weight:600;color:#ff6699">{{ d.uname }}</a>
+        <div style="font-size:11px;color:#9499a0">{{ d.created_at | fmt_datetime }}{% if d.bvid and d.video_title %} · 投稿了视频{% endif %}</div>
       </div>
+      <span style="color:#9499a0;font-size:16px">⋮</span>
     </div>
-    <div style="font-size:14px;line-height:1.5;margin-bottom:10px">{{ d.content }}</div>
+    <div style="font-size:14.5px;line-height:1.55;margin-bottom:10px;color:#18191c">{{ d.content }}</div>
     {% if d.bvid and d.video_title %}
     <a href="/m/video/{{ d.bvid }}" style="display:block;border-radius:8px;overflow:hidden;border:1px solid #eceef0;margin-bottom:10px">
       <div style="position:relative;aspect-ratio:16/9">
         <img src="{{ d.video_cover }}" alt="{{ d.video_title }}" style="width:100%;height:100%;object-fit:cover;display:block">
         <span style="position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;padding:1px 6px;border-radius:4px">{{ d.video_duration | fmt_duration }}</span>
       </div>
-      <div style="padding:8px 10px;font-size:13px;font-weight:500">{{ d.video_title }}</div>
+      <div style="padding:8px 10px;font-size:13.5px;font-weight:500">{{ d.video_title }}</div>
     </a>
     {% endif %}
-    <div style="display:flex;justify-content:space-around;padding-top:8px;border-top:1px solid #f5f6f7;font-size:12px;color:#61666d">
-      <button type="button" data-m-dyn-like="{{ d.id }}" style="border:0;background:transparent;color:{% if d.is_liked %}#ff6699{% else %}#61666d{% endif %};cursor:pointer;font-size:12px">👍 <span>{{ d.likes }}</span></button>
-      {% if d.bvid %}<a href="/m/video/{{ d.bvid }}?tab=comments">💬 评论</a>{% endif %}
-      <span>↗ 转发</span>
+    <div class="m-dyn-actions">
+      <button type="button" class="m-dyn-act-btn" onclick="navigator.clipboard?.writeText(location.href)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l6 6-6 6"/><path d="M21 11H10a7 7 0 0 0-7 7v1"/></svg>
+        <span>转发</span>
+      </button>
+      {% if d.bvid %}
+      <a class="m-dyn-act-btn" href="/m/video/{{ d.bvid }}?tab=comments">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span>评论</span>
+      </a>
+      {% else %}
+      <span class="m-dyn-act-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span>评论</span>
+      </span>
+      {% endif %}
+      <button type="button" class="m-dyn-act-btn {% if d.is_liked %}active{% endif %}" data-m-dyn-like="{{ d.id }}">
+        {{ ic.thumb_up(16) }}
+        <span>{{ d.likes }}</span>
+      </button>
     </div>
   </article>
+  {% else %}
+  <div style="background:#fff;padding:42px 16px;text-align:center;color:#9499a0;font-size:13px">暂无该分类动态</div>
   {% endfor %}
 </section>
 {% endblock %}

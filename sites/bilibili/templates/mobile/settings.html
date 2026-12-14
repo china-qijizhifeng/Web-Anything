@@ -1,0 +1,62 @@
+{% extends "mobile/base.html" %}
+{% set hide_bottom_nav = True %}
+{% block header %}
+<header class="m-topbar" style="border-bottom:1px solid #f1f2f3">
+  <div style="height:48px;padding:0 12px;display:flex;align-items:center;justify-content:center;position:relative">
+    <a href="/m/mine" style="position:absolute;left:12px;display:flex;align-items:center;color:#3a3d42;padding:4px" aria-label="返回">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </a>
+    <strong style="font-size:16px">设置</strong>
+  </div>
+</header>
+{% endblock %}
+{% block content %}
+<!-- Official Android Settings Grouped Interactive Rows (calibrated to mob_tab_settings.png) -->
+<div class="m-set-group">
+  <a class="m-set-row" href="/m/space"><span>账号资料</span><span>{{ m_user.uname if m_user else '未登录' }} &rsaquo;</span></a>
+  <button type="button" class="m-set-row m-set-btn" data-m-set-pref="privacy" data-options="已保护,仅互关可见"><span>安全隐私</span><span data-val>已保护 &rsaquo;</span></button>
+  <a class="m-set-row" href="/m/mine?tab=orders"><span>收货信息</span><span>管理地址 &rsaquo;</span></a>
+</div>
+
+<div class="m-set-group">
+  <button type="button" class="m-set-row m-set-btn" data-m-set-pref="lang" data-options="简体中文,繁體中文"><span>语言</span><span data-val>简体中文 &rsaquo;</span></button>
+</div>
+
+<div class="m-set-group" id="net">
+  <button type="button" class="m-set-row m-set-btn" data-m-set-pref="splash" data-options="默认开屏,极简开屏"><span>开屏画面设置</span><span data-val>默认开屏 &rsaquo;</span></button>
+  <button type="button" class="m-set-row m-set-btn" data-m-set-pref="feed_autoplay" data-options="Wi-Fi自动播放,关闭自动播放">
+    <div>
+      <div>首页推荐设置</div>
+      <div style="font-size:11px;color:#9499a0;margin-top:2px">双列/Wi-Fi/免流/移动网络下自动播放</div>
+    </div>
+    <span data-val>Wi-Fi自动播放 &rsaquo;</span>
+  </button>
+  <button type="button" class="m-set-row m-set-btn" data-m-set-pref="quality" data-options="1080P 高清,4K 超清,720P 流畅"><span>播放设置</span><span data-val>1080P 高清 &rsaquo;</span></button>
+  <a class="m-set-row" href="/m/mine?tab=caches"><span>离线设置</span><span>已缓存 {{ m_stats.caches }} &rsaquo;</span></a>
+  <a class="m-set-row" href="/m/channel/anime"><span>追番/追剧设置</span><span>查看追番 &rsaquo;</span></a>
+</div>
+
+<div class="m-set-group" id="youth">
+  <button type="button" class="m-set-row m-set-btn" data-m-set-pref="push" data-options="已开启,仅重要通知"><span>推送设置</span><span data-val>已开启 &rsaquo;</span></button>
+  <a class="m-set-row" href="/m/mine?tab=messages"><span>消息设置</span><span>查看消息 &rsaquo;</span></a>
+  <button type="button" class="m-set-row m-set-btn" id="m-clear-hist-btn">
+    <span>清理观看历史</span>
+    <span>{{ m_stats.history }}条 &rsaquo;</span>
+  </button>
+</div>
+
+<!-- Clean Account Switcher & Logout -->
+<div class="m-set-group">
+  {% for au in m_alt_users %}
+  {% if not m_user or au.uid != m_user.uid %}
+  <button type="button" class="m-set-row m-set-btn" data-m-switch="{{ au.username }}">
+    <span>切换账号：{{ au.uname }} (LV{{ au.level }})</span>
+    <span style="color:#ff6699">切换 &rsaquo;</span>
+  </button>
+  {% endif %}
+  {% endfor %}
+  {% if m_user %}
+  <button type="button" class="m-set-logout" data-m-logout>退出登录</button>
+  {% endif %}
+</div>
+{% endblock %}

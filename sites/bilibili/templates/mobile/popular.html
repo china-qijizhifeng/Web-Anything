@@ -1,24 +1,33 @@
 {% extends "mobile/base.html" %}
+{% import "_icons.html" as ic %}
 {% set show_top_tabs = True %}
 {% block content %}
-<!-- Top Shortcut Circles (calibrated to apk_05_trending.png) -->
+<!-- Top Vector Shortcut Circles (calibrated to mob_tab_popular.png) -->
 <section class="m-pop-shortcuts">
   <a class="m-pop-sc" href="/m/popular?sub=rank">
-    <span class="m-pop-circle" style="background:#ff6699">榜</span>
+    <span class="m-pop-circle" style="background:#ff6699">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><rect x="4" y="11" width="4" height="9" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="16" y="8" width="4" height="12" rx="1"/></svg>
+    </span>
     <span>排行榜</span>
   </a>
   <a class="m-pop-sc" href="/m/popular?sub=weekly">
-    <span class="m-pop-circle" style="background:#f5c736">周</span>
-    <span class="m-pop-new">已更新</span>
+    <span class="m-pop-circle" style="background:#f5c736">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M9 15h6"/></svg>
+    </span>
+    <span class="m-pop-new">更新啦</span>
     <span>每周必看</span>
   </a>
   <a class="m-pop-sc" href="/m/popular?sub=must">
-    <span class="m-pop-circle" style="background:#f08a24">必</span>
+    <span class="m-pop-circle" style="background:#f08a24">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="14" r="6"/><path d="M8.5 8.5L7 3h10l-1.5 5.5"/><polygon points="12 11 13.1 13.2 15.5 13.5 13.7 15.2 14.2 17.5 12 16.3 9.8 17.5 10.3 15.2 8.5 13.5 10.9 13.2" fill="#fff" stroke="none"/></svg>
+    </span>
     <span>入站必刷</span>
   </a>
   <a class="m-pop-sc" href="/m/mine?tab=caches">
-    <span class="m-pop-circle" style="background:#00aeec">存</span>
-    <span>离线缓存</span>
+    <span class="m-pop-circle" style="background:#fb7299">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="11" r="6"/><path d="M8 20h8"/><path d="M12 8v3l2 1.5"/></svg>
+    </span>
+    <span>热门精选</span>
   </a>
 </section>
 
@@ -34,16 +43,16 @@
       <div class="m-htitle">{{ v.title }}</div>
       <div class="m-hmeta">
         <div>
-          {% if v.likes >= 55000 %}
-          <span class="m-tag-orange">{{ (v.likes // 10000) }}万点赞</span>
-          {% elif v.views >= 1000000 %}
+          {% if v.views >= 1000000 %}
           <span class="m-tag-orange">百万播放</span>
+          {% elif v.likes >= 55000 %}
+          <span class="m-tag-orange">{{ (v.likes // 10000) }}万点赞</span>
           {% else %}
-          <span class="m-tag-orange">很多人分享</span>
+          <span class="m-tag-orange">热门趋势</span>
           {% endif %}
         </div>
         <div><span class="m-up-badge">UP</span> {{ v.owner_name }}</div>
-        <div>▶ {{ v.views | fmt_count }}观看 · {{ v.pubdate | fmt_date }}</div>
+        <div style="display:flex;align-items:center;gap:4px">{{ ic.play_stat() }} <span>{{ v.views | fmt_count }}播放 · {{ v.pubdate | fmt_date }}</span></div>
       </div>
     </div>
   </a>

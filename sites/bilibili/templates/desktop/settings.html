@@ -1,40 +1,180 @@
 {% extends "desktop/base.html" %}
 {% block top_tabs %}
-<nav class="d-top-tabs">
-  <a class="d-top-tab active" href="/desktop/settings">桌面客户端设置</a>
-</nav>
+<div class="d-settings-top-title">设置</div>
 {% endblock %}
 {% block content %}
-<main class="d-grid-wrap">
-  <div class="d-panel">
-    <h2 style="margin:0 0 18px;font-size:17px">外观与窗口设置（bilibili macOS Client v1.21.0）</h2>
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--d-border)">
+<div class="d-set-layout">
+  <main class="d-set-main">
+    <!-- Top User Profile & Switch Account Row (calibrated to pc_settings.jpg) -->
+    <section class="d-set-user-bar">
+      {% if desktop_user %}
+      <a href="/desktop/space"><img src="{{ desktop_user.avatar }}" alt="{{ desktop_user.uname }}" class="d-set-avatar"></a>
       <div>
-        <div style="font-weight:600">外观主题（浅色 / 深色模式）</div>
-        <div style="font-size:12px;color:var(--d-text-3)">实时切换桌面客户端界面配色，匹配官方 #17181A 深色主题</div>
+        <div class="d-set-uname-row">
+          <strong>{{ desktop_user.uname }}</strong>
+          <span class="d-lv">LV{{ desktop_user.level }}</span>
+        </div>
+        <button type="button" class="d-set-switch-link" id="d-open-acct-modal">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+          <span>切换或退出账号</span>
+        </button>
       </div>
-      <button type="button" class="d-btn-pink" data-theme-toggle>切换深色 / 浅色</button>
-    </div>
+      {% else %}
+      <div>
+        <div class="d-set-uname-row"><strong>未登录</strong></div>
+        <button type="button" class="d-set-switch-link" id="d-open-acct-modal">立即登录账号</button>
+      </div>
+      {% endif %}
+    </section>
 
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--d-border)">
-      <div>
-        <div style="font-weight:600">多端入口快速切换</div>
-        <div style="font-size:12px;color:var(--d-text-3)">Web 网页端、macOS 桌面端、手机端账号与历史记录实时同步</div>
+    <!-- 常规设置 -->
+    <section class="d-set-sec" id="sec-general">
+      <h2>常规设置</h2>
+      <div class="d-set-field">
+        <label class="d-set-label" for="d-theme-select">主界面颜色模式设置：<span>（切换后立即生效）</span></label>
+        <select id="d-theme-select" class="d-set-select">
+          <option value="light">浅色模式</option>
+          <option value="dark">深色模式</option>
+        </select>
       </div>
-      <div style="display:flex;gap:8px">
-        <a class="d-btn-ghost" href="/" style="display:inline-flex;align-items:center">Web 网页端</a>
-        <a class="d-btn-ghost" href="/m" style="display:inline-flex;align-items:center">手机 App 端</a>
-        <a class="d-btn-pink" href="/triple" style="display:inline-flex;align-items:center">多端同步视图</a>
-      </div>
-    </div>
 
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0">
-      <div>
-        <div style="font-weight:600">恢复默认初始状态</div>
-        <div style="font-size:12px;color:var(--d-text-3)">清空本地缓存与历史记录，多端恢复至初始状态</div>
+      <div class="d-set-field">
+        <div class="d-set-label">启动选项：</div>
+        <label class="d-set-check"><input type="checkbox" data-pref="autostart"><span>开机自动启动</span></label>
+        <label class="d-set-check"><input type="checkbox" data-pref="start_selected"><span>启动时默认进入精选页</span></label>
+        <label class="d-set-check"><input type="checkbox" data-pref="disable_gpu"><span>禁用GPU加速 <em>（如果界面显示异常或模糊尝试勾选此项，一般不推荐禁用）</em></span></label>
       </div>
-      <button type="button" class="d-btn-ghost" onclick="fetch('/_reset',{method:'POST'}).then(()=>location.href='/desktop')">恢复默认</button>
+
+      <div class="d-set-field">
+        <div class="d-set-label">关闭主界面时：</div>
+        <label class="d-set-radio"><input type="radio" name="close_action" value="tray" checked><span>最小化到系统托盘</span></label>
+        <label class="d-set-radio"><input type="radio" name="close_action" value="quit"><span>退出哔哩哔哩程序</span></label>
+        <label class="d-set-check" style="margin-top:8px"><input type="checkbox" checked><span>关闭时提示</span></label>
+      </div>
+    </section>
+
+    <!-- 窗口设置 -->
+    <section class="d-set-sec" id="sec-window">
+      <h2>窗口设置</h2>
+      <div class="d-set-field">
+        <label class="d-set-label" for="d-player-theme">播放窗口颜色模式设置：</label>
+        <select id="d-player-theme" class="d-set-select">
+          <option value="dark" selected>深色模式</option>
+          <option value="light">浅色模式</option>
+          <option value="system">跟随主界面</option>
+        </select>
+      </div>
+      <div class="d-set-field">
+        <label class="d-set-check"><input type="checkbox" checked><span>在独立播放窗口打开视频</span></label>
+        <label class="d-set-check"><input type="checkbox"><span>小窗播放时默认置顶显示</span></label>
+      </div>
+    </section>
+
+    <!-- 快捷键 -->
+    <section class="d-set-sec" id="sec-shortcut">
+      <h2>快捷键</h2>
+      <div class="d-set-kv-list">
+        <div class="d-set-kv"><span>播放 / 暂停</span><kbd>Space</kbd></div>
+        <div class="d-set-kv"><span>开启 / 关闭弹幕</span><kbd>D</kbd></div>
+        <div class="d-set-kv"><span>进入 / 退出全屏</span><kbd>F</kbd></div>
+        <div class="d-set-kv"><span>切换小窗模式</span><kbd>S</kbd></div>
+      </div>
+    </section>
+
+    <!-- 下载设置 -->
+    <section class="d-set-sec" id="sec-download">
+      <h2>下载设置</h2>
+      <div class="d-set-field">
+        <label class="d-set-label">优先缓存清晰度：</label>
+        <select class="d-set-select">
+          <option value="1080p" selected>1080P 高清</option>
+          <option value="4k">4K 超清（大会员）</option>
+          <option value="720p">720P 高清</option>
+        </select>
+      </div>
+      <div class="d-set-field">
+        <div class="d-set-label">离线缓存目录：</div>
+        <div class="d-set-path-row">
+          <input type="text" readonly value="~/Movies/bilibili" class="d-set-path-input">
+        </div>
+      </div>
+    </section>
+
+    <!-- 缓存管理 -->
+    <section class="d-set-sec" id="sec-cache">
+      <h2>缓存管理</h2>
+      <div class="d-set-row-action">
+        <div>
+          <div style="font-weight:500">观看历史与本地缓存</div>
+          <div class="d-set-hint">当前已缓存 {{ desktop_stats.caches }} 个视频 · 观看历史 {{ desktop_stats.history }} 条</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="d-mine-outline-btn" id="d-clear-history-btn">清空观看历史</button>
+          <button type="button" class="d-mine-outline-btn" id="d-reset-state-btn">清理并重置缓存</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 播放设置 -->
+    <section class="d-set-sec" id="sec-play">
+      <h2>播放设置</h2>
+      <label class="d-set-check"><input type="checkbox" checked><span>自动连播推荐视频</span></label>
+      <label class="d-set-check"><input type="checkbox" checked><span>开启硬件解码加速</span></label>
+      <label class="d-set-check"><input type="checkbox" checked><span>自动续播上次观看进度</span></label>
+    </section>
+
+    <!-- 消息设置 -->
+    <section class="d-set-sec" id="sec-msg">
+      <h2>消息设置</h2>
+      <label class="d-set-check"><input type="checkbox" checked><span>接收私信与回复消息提醒</span></label>
+      <label class="d-set-check"><input type="checkbox" checked><span>显示侧栏未读消息红点</span></label>
+    </section>
+
+    <!-- 关于哔哩哔哩 -->
+    <section class="d-set-sec" id="sec-about" style="border-bottom:0">
+      <h2>关于哔哩哔哩</h2>
+      <div class="d-set-row-action">
+        <div>
+          <div style="font-weight:500">哔哩哔哩桌面客户端 v1.21.0</div>
+          <div class="d-set-hint">当前已是最新版本</div>
+        </div>
+        <button type="button" class="d-mine-outline-btn" onclick="this.textContent='已是最新版本'">检查更新</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Right Sticky Anchor TOC (calibrated to pc_settings.jpg) -->
+  <aside class="d-set-toc" aria-label="设置目录">
+    <a class="active" href="#sec-general">常规设置</a>
+    <a href="#sec-window">窗口设置</a>
+    <a href="#sec-shortcut">快捷键</a>
+    <a href="#sec-download">下载设置</a>
+    <a href="#sec-cache">缓存管理</a>
+    <a href="#sec-play">播放设置</a>
+    <a href="#sec-msg">消息设置</a>
+    <a href="#sec-about">关于哔哩哔哩</a>
+  </aside>
+</div>
+
+<!-- Account Switch / Logout Modal -->
+<div class="d-modal-bg" id="d-acct-modal">
+  <div class="d-modal">
+    <div class="d-modal-head">
+      <strong>切换或退出账号</strong>
+      <button type="button" class="d-modal-close" data-close-modal>&times;</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      {% for au in desktop_alt_users %}
+      <button type="button" class="d-pop-switch-btn" data-switch-account="{{ au.username }}">
+        <img src="{{ au.avatar }}" alt="">
+        <span>{{ au.uname }} (LV{{ au.level }})</span>
+        {% if desktop_user and desktop_user.uid == au.uid %}<span style="margin-left:auto;color:var(--d-pink);font-size:11px">当前账号</span>{% endif %}
+      </button>
+      {% endfor %}
+      {% if desktop_user %}
+      <button type="button" class="d-mine-outline-btn" data-d-logout style="justify-content:center;color:var(--d-pink);border-color:#ffd6e4;margin-top:4px">退出当前登录</button>
+      {% endif %}
     </div>
   </div>
-</main>
+</div>
 {% endblock %}

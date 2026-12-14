@@ -38,9 +38,9 @@
           <a class="m-tab {% if m_top_tab == tab.id %}active{% endif %}" href="{{ tab.href }}">{{ tab.label }}</a>
           {% endfor %}
         </div>
-        <a class="m-tabs-menu" href="/m/search" title="全部分区" aria-label="全部分区">
+        <button type="button" class="m-tabs-menu" id="m-open-chan-drawer" title="全部分区" aria-label="全部分区">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-        </a>
+        </button>
       </nav>
       {% endif %}
     </header>
@@ -49,7 +49,7 @@
     {% block content %}{% endblock %}
 
     {% if not hide_bottom_nav %}
-    <!-- Official 5-Tab Bottom Navigation Bar (calibrated to apk_04_home.png) -->
+    <!-- Official 5-Tab Bottom Navigation Bar (calibrated to mob_tab_home.png) -->
     <nav class="m-bottom-nav" aria-label="底部导航">
       <a class="m-bnav-item {% if m_bottom_tab == 'home' %}active{% endif %}" href="/m">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
@@ -71,11 +71,33 @@
     </nav>
     {% endif %}
 
+    <!-- Channel Drawer Bottom Sheet -->
+    <div class="m-sheet-bg" id="m-chan-sheet">
+      <div class="m-sheet">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <strong style="font-size:15px">全部分区</strong>
+          <button type="button" data-close-sheet style="border:0;background:transparent;font-size:20px;color:#9499a0;cursor:pointer">&times;</button>
+        </div>
+        <div class="m-chan-grid">
+          <a href="/m">推荐</a>
+          <a href="/m/popular">热门</a>
+          <a href="/m/channel/live">直播</a>
+          <a href="/m/channel/anime">动画</a>
+          <a href="/m/channel/cinema">影视</a>
+          <a href="/m/channel/game">游戏</a>
+          <a href="/m/channel/tech">科技</a>
+          <a href="/m/channel/music">音乐</a>
+          <a href="/m/channel/life">生活</a>
+          <a href="/m/mall">会员购</a>
+        </div>
+      </div>
+    </div>
+
     <!-- Center '+' Publish Bottom Sheet -->
     <div class="m-sheet-bg" id="m-publish-sheet">
       <div class="m-sheet">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-          <strong style="font-size:15px">发布内容（实时同步三端）</strong>
+          <strong style="font-size:15px">发布动态与投稿</strong>
           <button type="button" data-close-sheet style="border:0;background:transparent;font-size:20px;color:#9499a0;cursor:pointer">×</button>
         </div>
         <form id="m-dyn-form" style="margin-bottom:14px">

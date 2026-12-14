@@ -1,73 +1,205 @@
 {% extends "desktop/base.html" %}
 {% import "_icons.html" as ic %}
-{% block top_tabs %}
-<nav class="d-top-tabs">
-  <a class="d-top-tab {% if mine_tab == 'history' %}active{% endif %}" href="/desktop/mine?tab=history">历史记录</a>
-  <a class="d-top-tab {% if mine_tab == 'favorites' %}active{% endif %}" href="/desktop/mine?tab=favorites">我的收藏</a>
-  <a class="d-top-tab {% if mine_tab == 'watch_later' %}active{% endif %}" href="/desktop/mine?tab=watch_later">稍后再看</a>
-  <a class="d-top-tab {% if mine_tab == 'caches' %}active{% endif %}" href="/desktop/mine?tab=caches">离线缓存 ({{ desktop_stats.caches }})</a>
-  <a class="d-top-tab {% if mine_tab == 'following' %}active{% endif %}" href="/desktop/mine?tab=following">我的关注</a>
-</nav>
-{% endblock %}
+{% block top_tabs %}{% endblock %}
 {% block content %}
-<main class="d-grid-wrap">
+<main class="d-mine-wrap">
   {% if not desktop_user %}
-  <div class="d-panel" style="text-align:center">
-    <h2 style="margin-top:0">你还未登录桌面客户端</h2>
-    <p style="color:var(--d-text-3)">登录后可跨 Web、桌面客户端、手机 App 实时同步历史、收藏与离线缓存。</p>
+  <div class="d-panel" style="text-align:center;max-width:520px;margin:40px auto">
+    <h2 style="margin-top:0">登录哔哩哔哩</h2>
+    <p style="color:var(--d-text-3)">登录后可查看历史记录、离线缓存、我的收藏与稍后再看。</p>
     <div style="display:flex;justify-content:center;gap:12px;margin-top:16px">
       {% for au in desktop_alt_users %}
       <button type="button" class="d-btn-pink" data-switch-account="{{ au.username }}">以 {{ au.uname }} 登录</button>
       {% endfor %}
     </div>
   </div>
-  {% elif mine_tab == 'following' %}
-  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+  {% else %}
+  <!-- Official PC '我的' Top Profile Card + Right Pink VIP Banner (calibrated to pc_mine.jpg) -->
+  <section class="d-mine-hero">
+    <div class="d-mine-profile-card">
+      <a class="d-mine-avatar" href="/desktop/space">
+        <img src="{{ desktop_user.avatar }}" alt="{{ desktop_user.uname }}">
+      </a>
+      <div class="d-mine-ident">
+        <div class="d-mine-name-row">
+          <a class="d-mine-uname" href="/desktop/space">{{ desktop_user.uname }}</a>
+          <span class="d-lv">LV{{ desktop_user.level }}</span>
+          <span class="d-mine-vip-tag {% if desktop_user.is_vip %}active{% endif %}">{{ desktop_user.vip_label or '大会员' }}</span>
+        </div>
+        <div class="d-mine-coins">
+          <span>B币：{{ desktop_user.b_coins }}</span>
+          <span>硬币：{{ desktop_user.coins }}</span>
+        </div>
+      </div>
+
+      <div class="d-mine-metrics">
+        <a href="/desktop/space?tab=dynamic">
+          <strong>{{ desktop_stats.dynamics }}</strong>
+          <span>动态</span>
+        </a>
+        <span class="d-mine-vdiv"></span>
+        <a href="/desktop/mine?tab=following">
+          <strong>{{ desktop_stats.following }}</strong>
+          <span>关注</span>
+        </a>
+        <span class="d-mine-vdiv"></span>
+        <div class="d-mine-metric-static">
+          <strong>{{ desktop_user.follower_count }}</strong>
+          <span>粉丝</span>
+        </div>
+      </div>
+
+      <a class="d-mine-space-link" href="/desktop/space?tab=videos">空间 &rsaquo;</a>
+    </div>
+
+    <a class="d-mine-vip-card" href="/vip">
+      <div class="d-mine-vip-title">{% if desktop_user.is_vip %}{{ desktop_user.vip_label or '年度大会员' }}{% else %}成为大会员{% endif %}</div>
+      <div class="d-mine-vip-sub">了解更多权益 &rsaquo;</div>
+    </a>
+  </section>
+
+  <!-- Inline Tab Bar + Right Search Input (calibrated to pc_mine.jpg) -->
+  <div class="d-mine-tabbar">
+    <nav class="d-mine-tabs" aria-label="我的内容分类">
+      <a class="d-mine-tab {% if mine_tab == 'history' %}active{% endif %}" href="/desktop/mine?tab=history">历史记录</a>
+      <a class="d-mine-tab {% if mine_tab == 'caches' %}active{% endif %}" href="/desktop/mine?tab=caches">离线缓存</a>
+      <a class="d-mine-tab {% if mine_tab == 'favorites' %}active{% endif %}" href="/desktop/mine?tab=favorites">我的收藏</a>
+      <a class="d-mine-tab {% if mine_tab == 'watch_later' %}active{% endif %}" href="/desktop/mine?tab=watch_later">稍后再看</a>
+      <a class="d-mine-tab {% if mine_tab == 'following' %}active{% endif %}" href="/desktop/mine?tab=following">我的关注</a>
+    </nav>
+    {% if mine_tab != 'following' %}
+    <form class="d-mine-search" action="/desktop/mine" method="get">
+      <input type="hidden" name="tab" value="{{ mine_tab }}">
+      <input type="search" name="mq" value="{{ mine_query or '' }}"
+             placeholder="{% if mine_tab == 'history' %}搜索你的历史记录{% elif mine_tab == 'caches' %}搜索你的离线缓存{% elif mine_tab == 'favorites' %}搜索你的收藏内容{% else %}搜索稍后再看{% endif %}">
+      <button type="submit" aria-label="筛选">{{ ic.search() }}</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <!-- Sub-toolbar matching real PC captures -->
+  {% if mine_tab == 'history' %}
+  <div class="d-mine-subbar">
+    <span class="d-mine-date-label">今天</span>
+    <button type="button" class="d-mine-outline-btn" id="d-clear-history-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      <span>清空历史记录</span>
+    </button>
+  </div>
+  {% elif mine_tab == 'favorites' %}
+  <div class="d-mine-subbar">
+    <div class="d-mine-subtabs">
+      {% for f in fav_folders %}
+      <a class="d-mine-subtab {% if loop.first %}active{% endif %}" href="/desktop/mine?tab=favorites&sub={{ f.id }}">{{ f.name }}</a>
+      {% else %}
+      <span class="d-mine-subtab active">默认收藏夹</span>
+      {% endfor %}
+      <a class="d-mine-subtab" href="/desktop/mine?tab=favorites&sub=created">我创建的收藏夹</a>
+      <a class="d-mine-subtab" href="/desktop/mine?tab=favorites&sub=subs">我的收藏与订阅</a>
+      <a class="d-mine-subtab" href="/desktop/channel/bangumi">我的追番</a>
+      <a class="d-mine-subtab" href="/desktop/channel/cinema">我的追剧</a>
+    </div>
+    {% if items %}
+    <a class="d-mine-playall-btn" href="/desktop/video/{{ items[0].bvid }}">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      <span>播放全部</span>
+    </a>
+    {% endif %}
+  </div>
+  {% elif mine_tab == 'caches' %}
+  <div class="d-mine-subbar">
+    <div class="d-mine-subtabs">
+      <span class="d-mine-subtab active">已缓存视频 ({{ items | length }})</span>
+      <span class="d-mine-subtab">正在缓存</span>
+    </div>
+    {% if items %}
+    <a class="d-mine-playall-btn" href="/desktop/video/{{ items[0].bvid }}">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      <span>播放全部</span>
+    </a>
+    {% endif %}
+  </div>
+  {% elif mine_tab == 'watch_later' %}
+  <div class="d-mine-subbar">
+    <span class="d-mine-date-label">共 {{ items | length }} 个待看视频</span>
+    {% if items %}
+    <a class="d-mine-playall-btn" href="/desktop/video/{{ items[0].bvid }}">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      <span>播放全部</span>
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if mine_tab == 'following' %}
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px">
     {% for up in following_ups %}
     <div style="background:var(--d-surface);border:1px solid var(--d-border);border-radius:10px;padding:16px;display:flex;align-items:center;gap:12px">
-      <img src="{{ up.avatar }}" alt="{{ up.uname }}" style="width:48px;height:48px;border-radius:50%;object-fit:cover">
+      <a href="/desktop/space/{{ up.uid }}"><img src="{{ up.avatar }}" alt="{{ up.uname }}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;display:block"></a>
       <div style="flex:1;min-width:0">
-        <div style="font-weight:600">{{ up.uname }}</div>
+        <a href="/desktop/space/{{ up.uid }}" style="font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ up.uname }}</a>
         <div style="font-size:12px;color:var(--d-text-3)">{{ up.follower_count | fmt_count }}粉丝 · {{ up.video_count }}稿件</div>
       </div>
       <button type="button" class="d-follow-btn following" data-d-follow="{{ up.uid }}">已关注</button>
     </div>
     {% else %}
-    <div class="d-panel">暂无关注的 UP 主。</div>
+    <div class="d-mine-empty">暂无关注的 UP 主</div>
     {% endfor %}
   </div>
-  {% else %}
-  {% if items %}
-  <section class="d-grid">
+  {% elif items %}
+  <section class="d-grid d-mine-grid">
     {% for v in items %}
     <article class="d-card" data-preview-frames='{{ v.preview_frames | tojson }}'>
       <a class="d-thumb" href="/desktop/video/{{ v.bvid }}">
         <img src="{{ v.cover }}" alt="{{ v.title }}">
         <div class="d-thumb-overlay">
+          {% if mine_tab == 'history' %}
+          <span class="d-thumb-stat">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+            <span>今天</span>
+          </span>
+          <span class="d-thumb-dur">{{ v.last_sec | fmt_duration }}/{{ v.duration | fmt_duration }}</span>
+          {% else %}
           <span class="d-thumb-stat">{{ ic.play_stat() }}<span>{{ v.views | fmt_count }}</span></span>
           <span class="d-thumb-stat">{{ ic.dm_stat() }}<span>{{ v.danmaku_count | fmt_count }}</span></span>
           <span class="d-thumb-dur">{{ v.duration | fmt_duration }}</span>
+          {% endif %}
         </div>
       </a>
-      <a class="d-card-title" href="/desktop/video/{{ v.bvid }}">{{ v.title }}</a>
+      <div class="d-mine-title-row">
+        <a class="d-card-title" href="/desktop/video/{{ v.bvid }}">{{ v.title }}</a>
+      </div>
       <div class="d-card-meta">
         {% if mine_tab == 'caches' %}
         <span class="d-cache-pill">{{ v.quality }} · {{ v.size_mb }}MB</span>
         <button type="button" data-d-cache="{{ v.bvid }}" style="margin-left:auto;border:0;background:transparent;color:var(--d-pink);cursor:pointer;font-size:11px">移除</button>
-        {% elif mine_tab == 'history' %}
-        <span class="d-up-tag">UP</span><a href="/space/{{ v.owner_mid }}">{{ v.owner_name }}</a><span>· 看到 {{ v.last_sec | fmt_duration }}</span>
         {% else %}
-        <span class="d-up-tag">UP</span><a href="/space/{{ v.owner_mid }}">{{ v.owner_name }}</a><span>· {{ v.pubdate | fmt_date }}</span>
+        <span class="d-up-tag">UP</span>
+        <a href="/desktop/space/{{ v.owner_mid }}">{{ v.owner_name }}</a>
+        {% if mine_tab != 'history' %}<span>· {{ v.pubdate | fmt_date }}</span>{% endif %}
         {% endif %}
       </div>
     </article>
     {% endfor %}
   </section>
   {% else %}
-  <div class="d-panel" style="text-align:center;color:var(--d-text-3)">
-    当前列表暂无内容，去 <a href="/desktop" style="color:var(--d-pink);font-weight:600">首页推荐</a> 逛逛吧～
+  <div class="d-mine-empty">
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" style="margin-bottom:10px;opacity:.75">
+      <rect x="10" y="18" width="44" height="32" rx="8" stroke="#9499a0" stroke-width="2.5"/>
+      <path d="M22 10l8 8M42 10l-8 8" stroke="#9499a0" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="24" cy="34" r="2.5" fill="#9499a0"/><circle cx="40" cy="34" r="2.5" fill="#9499a0"/>
+      <path d="M28 41c2.5-1.5 5.5-1.5 8 0" stroke="#9499a0" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div>{% if mine_tab == 'caches' %}暂无缓存的视频{% elif mine_tab == 'history' %}暂无观看历史{% elif mine_tab == 'favorites' %}当前收藏夹为空{% else %}稍后再看列表为空{% endif %}</div>
+    <a href="/desktop" style="margin-top:10px;color:var(--d-pink);font-size:13px;font-weight:500">去首页推荐逛逛 &rsaquo;</a>
   </div>
   {% endif %}
   {% endif %}
 </main>
+
+<div class="d-float-btns">
+  <button class="d-float-btn" onclick="location.reload()" title="刷新">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+  </button>
+</div>
 {% endblock %}
