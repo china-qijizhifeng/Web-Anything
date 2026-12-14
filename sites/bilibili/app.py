@@ -2046,7 +2046,25 @@ def live_portal():
 
 @app.route("/mall")
 def mall_portal():
-    return render_template("mall_portal.html", query="")
+    from mobile_surface import load_mall_goods
+
+    tab = request.args.get("tab", "all").strip()
+    q = (request.args.get("catalog_q") or request.args.get("q") or "").strip()
+    goods = list(load_mall_goods())
+    if tab and tab != "all":
+        goods = [g for g in goods if g.get("cat") == tab]
+    if q:
+        low = q.lower()
+        goods = [g for g in goods if low in g["title"].lower() or low in g.get("tag", "").lower() or low in g.get("badge", "").lower()]
+    return render_template(
+        "mall_portal.html",
+        query="",
+        active_tab=tab,
+        mall_q=q,
+        goods=goods,
+        catalog_total=len(goods),
+        catalog_slice=[],
+    )
 
 
 @app.route("/read")

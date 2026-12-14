@@ -1,11 +1,11 @@
 {% extends "mobile/base.html" %}
 {% block header %}
-<!-- Official Bilibili Android 会员购 Soft-Pink Top Header (calibrated to mob_tab_mall.png) -->
+<!-- Official Bilibili Android 会员购 Soft-Pink Top Header (1:1 calibrated to mob_tab_mall.png / 01_mall_top.png) -->
 <header class="m-mall-header">
   <div class="m-mall-search-row">
     <form class="m-mall-search-pill" action="/m/mall" method="get">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="2.1"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-      <input type="search" name="q" value="{{ mall_query or '' }}" placeholder="搜索手办、漫展、周边" autocomplete="off">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff5c93" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="search" name="q" value="{{ mall_query or '' }}" placeholder="初音未来" autocomplete="off">
       <button type="submit">搜索</button>
     </form>
     <a class="m-mall-hico" href="/m/mine?tab=orders" title="会员购订单" aria-label="订单">
@@ -20,53 +20,64 @@
     </a>
   </div>
 
-  <!-- Horizontal IP / Category Strip (real local static/portals artwork) -->
-  <nav class="m-mall-cats" aria-label="会员购分类">
-    {% for c in categories %}
-    <a class="m-mall-cat {% if active_cat == c.id %}active{% endif %}" href="/m/mall?cat={{ c.id }}">
-      <span class="m-mall-cat-img"><img src="{{ c.thumb }}" alt="{{ c.label }}"></span>
-      <span>{{ c.label }}</span>
-    </a>
-    {% endfor %}
-  </nav>
+  <!-- Horizontal IP / Category Strip (real Android APK icons + trailing '+' button) -->
+  <div class="m-mall-cats-wrap">
+    <nav class="m-mall-cats" aria-label="会员购分类">
+      {% for c in categories %}
+      <a class="m-mall-cat {% if active_cat == c.id %}active{% endif %}" href="/m/mall?cat={{ c.id }}">
+        <span class="m-mall-cat-img">
+          <img src="{{ c.thumb }}" alt="{{ c.label }}">
+          {% if c.plus %}<i class="m-mall-cat-plus" aria-hidden="true">+</i>{% endif %}
+        </span>
+        <span class="m-mall-cat-lbl">{{ c.label }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+    <a class="m-mall-cats-more" href="/m/mall?cat=all&from=more" title="全部分类" aria-label="全部分类">+</a>
+  </div>
 </header>
 {% endblock %}
 {% block content %}
 <main class="m-mall-body">
-  <!-- 4-Card Quick Promo Tiles (calibrated to mob_tab_mall.png) -->
+  <!-- 4-Card Quick Promo Tiles (1:1 real APK white-bg cutouts + pastel watermarks) -->
   <section class="m-mall-quad">
-    <a class="m-mall-qcard" href="/m/mall?cat=ticket">
+    <a class="m-mall-qcard q-ticket" href="/m/mall?cat=ticket">
+      <i class="m-mall-qwm" aria-hidden="true">TICKET</i>
       <strong>漫展演出</strong>
-      <img src="/static/portals/festival.avif" alt="漫展演出">
-      <span style="color:#00aeec">独家票务</span>
+      <img src="/static/captured/mall/ui_quad_ticket.jpg" alt="漫展演出">
+      <span style="color:#3678e8">独家票务</span>
     </a>
-    <a class="m-mall-qcard" href="/m/mall?cat=figure">
+    <a class="m-mall-qcard q-market" href="/m/mall?cat=figure&from=market">
+      <i class="m-mall-qwm" aria-hidden="true">MARKET</i>
       <strong>市集转卖</strong>
-      <img src="/static/portals/anime_hero.jpg" alt="市集转卖">
-      <span style="color:#ff6699">&yen;228起</span>
+      <img src="/static/captured/mall/ui_quad_market.jpg" alt="市集转卖">
+      <span style="color:#ff5487">&yen;228</span>
     </a>
-    <a class="m-mall-qcard" href="/m/mall?cat=goods">
+    <a class="m-mall-qcard q-new" href="/m/mall?cat=goods">
+      <i class="m-mall-qwm" aria-hidden="true">NEW</i>
       <strong>今日上新</strong>
-      <img src="/static/portals/shangri.avif" alt="今日上新">
-      <span style="color:#f08a24">上新1048</span>
+      <img src="/static/captured/mall/ui_quad_new.jpg" alt="今日上新">
+      <span style="color:#e67a1e">上新1048</span>
     </a>
-    <a class="m-mall-qcard" href="/m/mall?cat=blindbox">
+    <a class="m-mall-qcard q-lucky" href="/m/mall?cat=blindbox">
+      <i class="m-mall-qwm" aria-hidden="true">LUCKY</i>
       <strong>欧气盲盒</strong>
-      <img src="/static/portals/cheese_hero.jpg" alt="欧气盲盒">
-      <span style="color:#7c5cff">3魔晶待领</span>
+      <img src="/static/captured/mall/ui_quad_lucky.jpg" alt="欧气盲盒">
+      <span style="color:#6c5ce7">3魔晶待领</span>
     </a>
   </section>
 
-  <!-- Pink Newcomer Coupon Banner -->
+  <!-- Pink Newcomer Coupon Banner (calibrated to 01_mall_top.png) -->
   <div class="m-mall-coupon">
     <div class="m-mall-coupon-left">
-      <span class="m-mall-coupon-val">&yen;27</span>
-      <span class="m-mall-coupon-txt"><strong>新人券包</strong> <em>满99可用</em></span>
+      <span class="m-mall-coupon-val"><small>&yen;</small>27</span>
+      <span class="m-mall-coupon-badge">新人券包</span>
+      <span class="m-mall-coupon-timer">仅剩07:06:27</span>
     </div>
     <button type="button" class="m-mall-coupon-btn" id="m-claim-coupon-btn">立即领取</button>
   </div>
 
-  <!-- 2-Column Real ACG Merchandise Masonry Grid -->
+  <!-- 2-Column Real Bilibili 会员购 Merchandise Feed (clean studio photos + inline badges) -->
   <section class="m-mall-grid" aria-label="会员购商品列表">
     {% for g in goods %}
     <button type="button" class="m-mall-card"
@@ -76,20 +87,26 @@
             data-mall-img="{{ g.img }}"
             data-mall-tag="{{ g.tag }}">
       <div class="m-mall-thumb">
-        <img src="{{ g.img }}" alt="{{ g.title }}">
-        <span class="m-mall-badge">{{ g.badge }}</span>
+        <img src="{{ g.img }}" alt="{{ g.title }}" {% if loop.index > 6 %}loading="lazy"{% endif %}>
       </div>
       <div class="m-mall-info">
-        <div class="m-mall-title">{{ g.title }}</div>
-        <div class="m-mall-tag">{{ g.tag }}</div>
+        <div class="m-mall-title">
+          <span class="m-mall-pill pill-{{ g.badge_style or 'self' }}">{{ g.badge }}</span>
+          <span>{{ g.title }}</span>
+        </div>
+        {% if g.promo %}
+        <div class="m-mall-promo {% if g.promo == '独家' %}is-purple{% endif %}">{{ g.promo }}</div>
+        {% endif %}
         <div class="m-mall-price-row">
-          <span class="m-mall-price"><small>到手价 &yen;</small>{{ g.price }}</span>
+          <span class="m-mall-price">
+            {% if g.price_prefix %}<small>{{ g.price_prefix }} </small>{% endif %}<small>&yen;</small>{{ g.price }}{% if g.price_unit %}<small>{{ g.price_unit }}</small>{% endif %}
+          </span>
           <span class="m-mall-interest">{{ g.interest }}</span>
         </div>
       </div>
     </button>
     {% else %}
-    <div style="grid-column:1/-1;background:#fff;border-radius:10px;padding:36px;text-align:center;color:#9499a0;font-size:13px">
+    <div class="m-mall-empty">
       没有找到相关周边商品，试试切换分类吧～
     </div>
     {% endfor %}
@@ -100,14 +117,14 @@
 <div class="m-sheet-bg" id="m-mall-sheet">
   <div class="m-sheet">
     <div style="display:flex;gap:12px;margin-bottom:14px">
-      <img id="m-ms-img" src="/static/portals/mall_hero.jpg" alt="商品预览" style="width:84px;height:84px;border-radius:8px;object-fit:cover;flex-shrink:0">
+      <img id="m-ms-img" src="/static/captured/mall/30be84b62bbee4.jpg" alt="商品预览" style="width:84px;height:84px;border-radius:8px;object-fit:cover;background:#fff;flex-shrink:0">
       <div style="flex:1;min-width:0">
-        <div id="m-ms-title" style="font-size:14px;font-weight:600;line-height:1.4;margin-bottom:6px"></div>
-        <div id="m-ms-tag" style="font-size:11.5px;color:#9499a0;margin-bottom:6px"></div>
-        <div style="font-size:18px;font-weight:700;color:#ff6699">&yen;<span id="m-ms-price"></span></div>
+        <div id="m-ms-title" style="font-size:14px;font-weight:600;line-height:1.4;margin-bottom:6px;color:var(--m-text-1)"></div>
+        <div id="m-ms-tag" style="font-size:11.5px;color:var(--m-text-3);margin-bottom:6px"></div>
+        <div style="font-size:18px;font-weight:700;color:#ff4d7e">&yen;<span id="m-ms-price"></span></div>
       </div>
     </div>
-    <button type="button" id="m-ms-buy" style="width:100%;height:40px;border:0;border-radius:99px;background:#ff6699;color:#fff;font-size:14px;font-weight:600;cursor:pointer">立即下单预约</button>
+    <button type="button" id="m-ms-buy" style="width:100%;height:40px;border:0;border-radius:99px;background:#ff5487;color:#fff;font-size:14px;font-weight:600;cursor:pointer">立即下单预约</button>
     <button type="button" class="m-act-sheet-cancel" data-close-sheet>取消</button>
   </div>
 </div>

@@ -5,6 +5,8 @@ Shares the exact same SQLite database (`instance/app.db`) and session cookies wi
 
 from __future__ import annotations
 
+import json
+import pathlib
 import time
 from typing import Any
 
@@ -35,126 +37,51 @@ MOBILE_CHANNEL_MAP = {
 }
 
 MALL_CATEGORIES = [
-    {"id": "all", "label": "推荐", "thumb": "/static/portals/mall_hero.jpg"},
-    {"id": "figure", "label": "手办", "thumb": "/static/portals/anime_hero.jpg"},
-    {"id": "model", "label": "模型", "thumb": "/static/portals/guochuang_hero.jpg"},
-    {"id": "ticket", "label": "漫展", "thumb": "/static/portals/festival.avif"},
-    {"id": "blindbox", "label": "盲盒", "thumb": "/static/portals/cheese_hero.jpg"},
-    {"id": "goods", "label": "周边", "thumb": "/static/portals/shangri.avif"},
+    {"id": "all", "label": "推荐", "thumb": "/static/captured/mall/ui_ip_rec.jpg", "plus": False},
+    {"id": "figure", "label": "手办", "thumb": "/static/captured/mall/ui_ip_figure.jpg", "plus": True},
+    {"id": "miku", "label": "初音未来", "thumb": "/static/captured/mall/api_dc60d4212279.jpg", "plus": True},
+    {"id": "ark", "label": "明日方舟", "thumb": "/static/captured/mall/apk_ark_apple.jpg", "plus": True},
+    {"id": "eupho", "label": "吹响吧！上", "thumb": "/static/captured/mall/ui_ip_eupho.jpg", "plus": True},
+    {"id": "bili", "label": "哔哩哔哩", "thumb": "/static/captured/mall/apk_bili_pillow.jpg", "plus": True},
 ]
 
-MALL_GOODS = [
-    {
-        "id": "mg-101",
-        "title": "哔哩哔哩 2233娘 幻梦礼服 1/7 比例涂装完成品手办",
-        "cat": "figure",
-        "badge": "预售",
-        "price": 699,
-        "orig_price": 799,
-        "interest": "2.4万+人感兴趣",
-        "img": "/static/portals/anime_hero.jpg",
-        "tag": "官方正品 · 满减50",
-    },
-    {
-        "id": "mg-102",
-        "title": "BilibiliWorld 2026 上海国际动漫展 VIP 单日电子票",
-        "cat": "ticket",
-        "badge": "漫展",
-        "price": 128,
-        "orig_price": 168,
-        "interest": "6.8万+人感兴趣",
-        "img": "/static/portals/festival.avif",
-        "tag": "独家票务 · 电子票",
-    },
-    {
-        "id": "mg-103",
-        "title": "香格里拉边境 桑乐 战斗姿态 景品手办 现货速发",
-        "cat": "figure",
-        "badge": "现货",
-        "price": 159,
-        "orig_price": 199,
-        "interest": "1.6万+人感兴趣",
-        "img": "/static/portals/shangri.avif",
-        "tag": "48小时发货",
-    },
-    {
-        "id": "mg-104",
-        "title": "国创经典联名 机甲组装模型 特别电镀配色限定版",
-        "cat": "model",
-        "badge": "限定",
-        "price": 268,
-        "orig_price": 320,
-        "interest": "9800+人感兴趣",
-        "img": "/static/portals/guochuang_hero.jpg",
-        "tag": "包邮 · 赠特典底座",
-    },
-    {
-        "id": "mg-105",
-        "title": "欧气一番赏 二次元热门角色随机毛绒盲盒（含隐藏款）",
-        "cat": "blindbox",
-        "badge": "盲盒",
-        "price": 59,
-        "orig_price": 69,
-        "interest": "3.1万+人感兴趣",
-        "img": "/static/portals/cheese_hero.jpg",
-        "tag": "满3盒立减15",
-    },
-    {
-        "id": "mg-106",
-        "title": "名侦探柯南 剧场版 金属徽章+亚克力立牌珍藏礼盒",
-        "cat": "goods",
-        "badge": "现货",
-        "price": 118,
-        "orig_price": 148,
-        "interest": "1.9万+人感兴趣",
-        "img": "/static/portals/conan.avif",
-        "tag": "官方授权",
-    },
-    {
-        "id": "mg-107",
-        "title": "明日方舟 周年纪念 角色Q版可动粘土人 豪华配件版",
-        "cat": "figure",
-        "badge": "预售",
-        "price": 349,
-        "orig_price": 399,
-        "interest": "4.2万+人感兴趣",
-        "img": "/static/portals/ark.webp",
-        "tag": "定金¥50 · 赠挂件",
-    },
-    {
-        "id": "mg-108",
-        "title": "BML 哔哩哔哩大型线下演唱会 纪念应援荧光棒套装",
-        "cat": "ticket",
-        "badge": "展演",
-        "price": 89,
-        "orig_price": 109,
-        "interest": "1.2万+人感兴趣",
-        "img": "/static/portals/mall_hero.jpg",
-        "tag": "24色可变光",
-    },
-    {
-        "id": "mg-109",
-        "title": "蔚蓝档案 校园日常系列 桌面大号加厚锁边鼠标垫",
-        "cat": "goods",
-        "badge": "现货",
-        "price": 79,
-        "orig_price": 99,
-        "interest": "1.5万+人感兴趣",
-        "img": "/static/portals/blue.webp",
-        "tag": "800×400mm",
-    },
-    {
-        "id": "mg-110",
-        "title": "热门动漫 经典名场面 收藏级精装设定画集（含书签）",
-        "cat": "goods",
-        "badge": "上新",
-        "price": 138,
-        "orig_price": 168,
-        "interest": "8600+人感兴趣",
-        "img": "/static/portals/anime_poster_alt.jpg",
-        "tag": "全彩铜版纸",
-    },
-]
+_MALL_CATALOG_PATH = pathlib.Path(__file__).resolve().parent / "static" / "captured" / "mall" / "catalog.json"
+_MALL_GOODS_CACHE: list[dict[str, Any]] | None = None
+
+
+def load_mall_goods() -> list[dict[str, Any]]:
+    global _MALL_GOODS_CACHE
+    if _MALL_GOODS_CACHE is not None:
+        return _MALL_GOODS_CACHE
+    if _MALL_CATALOG_PATH.exists():
+        try:
+            data = json.loads(_MALL_CATALOG_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, list) and data:
+                _MALL_GOODS_CACHE = data
+                return _MALL_GOODS_CACHE
+        except Exception:
+            pass
+    _MALL_GOODS_CACHE = [
+        {
+            "id": "mg-gpw5",
+            "title": "一发入魂 6款罗技GPW5雪豹",
+            "cat": "blindbox",
+            "ip": "",
+            "badge": "盲盒",
+            "badge_style": "blindbox",
+            "price_prefix": "到手价",
+            "price": 2,
+            "price_unit": "/抽",
+            "promo": "2折",
+            "interest": "1.6万+人感兴趣",
+            "img": "/static/captured/mall/30be84b62bbee4.jpg",
+            "tag": "魔力赏 · 2折抽赏",
+        },
+    ]
+    return _MALL_GOODS_CACHE
+
+
+MALL_GOODS = load_mall_goods()
 
 
 def _get_current_user(conn: Any) -> dict[str, Any] | None:
@@ -562,12 +489,15 @@ def mobile_mall():
     try:
         user = _get_current_user(conn)
         uid = user["uid"] if user else None
-        goods = list(MALL_GOODS)
+        goods = list(load_mall_goods())
         if cat and cat != "all":
-            goods = [g for g in goods if g["cat"] == cat]
+            if cat in ("miku", "ark", "eupho", "bili"):
+                goods = [g for g in goods if g.get("ip") == cat]
+            else:
+                goods = [g for g in goods if g.get("cat") == cat]
         if q:
             low = q.lower()
-            goods = [g for g in goods if low in g["title"].lower() or low in g["badge"].lower() or low in g["tag"].lower()]
+            goods = [g for g in goods if low in g["title"].lower() or low in g.get("badge", "").lower() or low in g.get("tag", "").lower()]
         order_cnt = 0
         if uid is not None:
             order_cnt = int(
@@ -591,7 +521,8 @@ def mobile_mall():
 def mobile_mall_order():
     body = request.get_json(silent=True) or {}
     item_id = str(body.get("item_id") or "").strip()
-    item = next((g for g in MALL_GOODS if g["id"] == item_id), None)
+    goods_pool = load_mall_goods()
+    item = next((g for g in goods_pool if g["id"] == item_id), None)
     if not item:
         return jsonify({"ok": False, "error": "商品不存在"}), 404
     conn = get_conn()
@@ -600,9 +531,10 @@ def mobile_mall_order():
         if not user:
             return jsonify({"ok": False, "error": "请先登录"}), 401
         now = int(time.time())
+        amt = max(1, int(round(float(item["price"]))))
         conn.execute(
             "INSERT INTO wallet_transactions(uid, kind, amount, title, created_at) VALUES (?, 'mall', ?, ?, ?)",
-            (user["uid"], int(item["price"]), f"会员购 · {item['title'][:26]}", now),
+            (user["uid"], amt, f"会员购 · {item['title'][:26]}", now),
         )
         record_sync_event(conn, "mobile", "mall_order", f"会员购下单 {item['title'][:16]}", user["uid"])
         conn.commit()
