@@ -364,9 +364,14 @@ class HeadlessAdbBridge:
     def dump_xml(self) -> str:
         with self._lock:
             try:
-                self._run(["shell", "uiautomator", "dump", "--compressed", "/sdcard/kakashi_ui.xml"], timeout=14.0)
+                self._run(["shell", "rm", "-f", "/sdcard/kakashi_ui.xml"], timeout=4.0)
+                d = self._run(["shell", "uiautomator", "dump", "--compressed", "/sdcard/kakashi_ui.xml"], timeout=12.0)
+                out_msg = (d.stdout or "") + " " + (d.stderr or "")
+                if d.returncode != 0 or ("dumped to" not in out_msg and "ERROR" in out_msg):
+                    return ""
                 r = self._run(["shell", "cat", "/sdcard/kakashi_ui.xml"], timeout=6.0)
-                return r.stdout or ""
+                txt = (r.stdout or "").strip()
+                return txt if txt.startswith("<") else ""
             except subprocess.TimeoutExpired:
                 return ""
             except Exception:
@@ -483,7 +488,222 @@ PC_EXTRACT_DOM_JS = r"""() => {
   });
 }"""
 
-SAFETY_BLOCK_RE = re.compile(r"(退出登录|注销|删除账号|支付|充值|立即购买|确认付款|解绑|清除全部|清空全部|关闭账号|logout|sign out|多语言|语言设置|^语言$|^Language$|切换账号|青少年模式)", re.I)
+# Precision safety guard: block final monetary payment, auth/logout, language switch, and destructive actions.
+# Intentionally ALLOWS safe pre-checkout UI triggers (领券购买 / 立即购买 / 加入购物车 / 选择规格 / 共N款可选)
+# so the crawler captures SKU sheets and Confirm-Order screens and stops strictly BEFORE final payment (立即支付).
+SAFETY_BLOCK_RE = re.compile(
+    r"(退出登录|注销|删除账号|立即支付|确认支付|确认付款|去付款|免密支付|确认支付|充值|开通大会员|立即开通|"
+    r"解绑|清除全部|清空全部|关闭账号|logout|sign out|多语言|语言设置|^语言$|^Language$|切换账号|青少年模式|"
+    r"开启拍摄权限|允许访问|授权登录|立即充值|微信支付|支付宝支付)",
+    re.I,
+)
+
+# Low-value external legal/policy links that trap crawlers inside endless WebView document trees.
+BLACKHOLE_CONTROL_RE = re.compile(
+    r"(服务协议|隐私政策|用户协议|免责声明|活动规则|资质规则|营业执照|浏览器打开|下载App|去App Store|"
+    r"客服协议|权限说明|举报|投诉|个人信息保护|儿童隐私|备案号)",
+    re.I,
+)
+
+# Screens that are terminal boundaries (cashier/paywall/legal/permission prompts): archive ONCE, immediately back out.
+BLACKHOLE_SCREEN_RE = re.compile(
+    r"(服务协议|隐私政策|用户协议|确认放弃支付|内完成支付|开启悬浮窗|开启拍摄权限|浏览器打开|"
+    r"活动规则|金山办公个人订阅|百度网盘会员|您的大会员已过期|B省联萌)",
+    re.I,
+)
+BLACKHOLE_ACTIVITY_RE = re.compile(r"(Cashier|PayActivity|Alipay|WeChatPay|LoginActivity|GrantPermissions)", re.I)
+
+# Transient splash / tutorial / promo overlays that should be dismissed cleanly before crawling.
+DISMISS_POPUP_RE = re.compile(r"(^跳过$|^知道了$|^我知道了$|^暂不开启$|^残忍拒绝$|^以后再说$|^关闭$|秒后关闭)", re.I)
+
+# High-value interactive CTAs on detail/WebView screens (for OCR fallback & subpage deep drill).
+DETAIL_CTA_RE = re.compile(
+    r"(领券购买|立即购买|立即预定|立即抢购|加入购物车|加购物车|选择规格|款可选|规格|确认订单|"
+    r"评论|晒图评论|详情|进店逛逛|查看全部|全部订单|离线缓存|历史记录|我的收藏|稍后再看|设置|消息|搜索)",
+    re.I,
+)
+
+_VISION_OCR_SWIFT = r"""
+import Foundation
+import Vision
+import AppKit
+
+let args = CommandLine.arguments
+guard args.count > 1 else { exit(1) }
+let url = URL(fileURLWithPath: args[1])
+guard let img = NSImage(contentsOf: url),
+      let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil) else { exit(2) }
+let w = Double(cg.width), h = Double(cg.height)
+let req = VNRecognizeTextRequest()
+req.recognitionLevel = .accurate
+req.recognitionLanguages = ["zh-Hans", "en-US"]
+req.usesLanguageCorrection = false
+let handler = VNImageRequestHandler(cgImage: cg, options: [:])
+try handler.perform([req])
+var out: [[String: Any]] = []
+for obs in req.results ?? [] {
+    guard let top = obs.topCandidates(1).first else { continue }
+    let b = obs.boundingBox
+    let x1 = Int(b.origin.x * w)
+    let y1 = Int((1.0 - b.origin.y - b.size.height) * h)
+    let x2 = Int((b.origin.x + b.size.width) * w)
+    let y2 = Int((1.0 - b.origin.y) * h)
+    out.append([
+        "text": top.string,
+        "x1": x1, "y1": y1, "x2": x2, "y2": y2,
+        "cx": (x1 + x2) / 2, "cy": (y1 + y2) / 2,
+        "w": x2 - x1, "h": y2 - y1,
+    ])
+}
+let data = try JSONSerialization.data(withJSONObject: out, options: [])
+print(String(data: data, encoding: .utf8)!)
+"""
+
+
+class MacVisionOCR:
+    """Zero-cost offline macOS Vision.framework OCR for empty-XML WebView / Flutter / Canvas screens."""
+
+    def __init__(self) -> None:
+        self._bin_path = Path.home() / ".cache" / "kakashi" / "vision_ocr"
+        self._src_path = Path.home() / ".cache" / "kakashi" / "vision_ocr.swift"
+        self._lock = threading.Lock()
+        self._unavailable = False
+
+    def _ensure_binary(self) -> Path | None:
+        if self._unavailable:
+            return None
+        with self._lock:
+            if self._bin_path.is_file() and os.access(self._bin_path, os.X_OK):
+                return self._bin_path
+            swiftc = shutil.which("swiftc")
+            if not swiftc:
+                self._unavailable = True
+                return None
+            try:
+                self._bin_path.parent.mkdir(parents=True, exist_ok=True)
+                self._src_path.write_text(_VISION_OCR_SWIFT, encoding="utf-8")
+                r = subprocess.run(
+                    [swiftc, "-O", str(self._src_path), "-o", str(self._bin_path)],
+                    capture_output=True, text=True, timeout=45.0, check=False,
+                )
+                if r.returncode == 0 and self._bin_path.is_file():
+                    return self._bin_path
+            except Exception:
+                pass
+            self._unavailable = True
+            return None
+
+    def recognize_png(self, png_bytes: bytes) -> list[dict[str, Any]]:
+        bin_path = self._ensure_binary()
+        if not bin_path or not png_bytes:
+            return []
+        tmp = self._bin_path.parent / f"ocr_{threading.get_ident()}.png"
+        try:
+            tmp.write_bytes(png_bytes)
+            r = subprocess.run([str(bin_path), str(tmp)], capture_output=True, text=True, timeout=8.0, check=False)
+            if r.returncode != 0 or not r.stdout.strip():
+                return []
+            data = json.loads(r.stdout)
+            return data if isinstance(data, list) else []
+        except Exception:
+            return []
+        finally:
+            try:
+                tmp.unlink(missing_ok=True)
+            except Exception:
+                pass
+
+
+def is_blackhole_screen(activity: str, texts: list[str]) -> bool:
+    if BLACKHOLE_ACTIVITY_RE.search(activity or ""):
+        return True
+    joined = " ".join(texts or [])
+    if BLACKHOLE_SCREEN_RE.search(joined):
+        return True
+    return False
+
+
+def is_safe_control(label: str) -> bool:
+    if not label:
+        return True
+    if SAFETY_BLOCK_RE.search(label):
+        return False
+    if BLACKHOLE_CONTROL_RE.search(label):
+        return False
+    return True
+
+
+def parse_ocr_controls(
+    ocr_items: list[dict[str, Any]],
+    width: int = 1080,
+    height: int = 2400,
+) -> tuple[str, list[str], list[dict[str, Any]]]:
+    """Convert raw Vision OCR boxes on empty-XML WebView/Canvas screens into structured clickable controls."""
+    texts: list[str] = []
+    controls: list[dict[str, Any]] = []
+    sig_parts: list[str] = []
+    seen: set[str] = set()
+    w = max(1, int(width))
+    h = max(1, int(height))
+
+    for item in ocr_items:
+        raw = str(item.get("text") or "").strip()
+        if not raw:
+            continue
+        cx = int(item.get("cx") or 0)
+        cy = int(item.get("cy") or 0)
+        bw = int(item.get("w") or 0)
+        bh = int(item.get("h") or 0)
+        # Ignore status bar clock/battery noise at very top
+        if cy < int(h * 0.045):
+            continue
+        if len(raw) <= 28:
+            texts.append(raw)
+        # Skip pure prices/counts/ratios as tap targets unless paired with CTA words
+        is_pure_num = bool(re.fullmatch(r"[\d¥￥.,:/+\-—\s万千亿元折起抽%]+", raw))
+        # Structural band signature ignores dynamic product names & numbers
+        y_band = int((cy / h) * 12)
+        if DETAIL_CTA_RE.search(raw):
+            sig_parts.append(f"cta:{y_band}:{raw[:8]}")
+        elif not is_pure_num and len(raw) <= 10:
+            sig_parts.append(f"lbl:{y_band}:{raw[:6]}")
+        else:
+            sig_parts.append(f"blk:{y_band}")
+
+        if is_pure_num:
+            continue
+        if bw < 28 or bh < 18 or bw > int(w * 0.85):
+            continue
+
+        bucket = ""
+        if DETAIL_CTA_RE.search(raw):
+            bucket = "cta"
+        elif cy <= int(h * 0.18) and len(raw) <= 10:
+            bucket = "top_tab"
+        elif cy >= int(h * 0.88) and len(raw) <= 8:
+            # OCR footer items on WebViews (e.g. 店铺/客服/收藏) are detail-page actions, NOT native root bottom tabs
+            bucket = "action"
+        elif (raw.endswith((">", "›", "〉")) or len(raw) <= 10) and cy >= int(h * 0.2):
+            bucket = "action"
+
+        if not bucket:
+            continue
+        key = f"{bucket}:{raw[:18]}:{cx // 60}:{cy // 60}"
+        if key not in seen:
+            seen.add(key)
+            controls.append({
+                "label": raw[:32],
+                "rid": "ocr",
+                "bucket": bucket,
+                "cx": cx,
+                "cy": cy,
+                "w": bw,
+                "h": bh,
+                "source": "vision_ocr",
+            })
+
+    sh = hashlib.sha1("|".join(sorted(set(sig_parts))[:60]).encode("utf-8")).hexdigest()[:10]
+    return sh, list(dict.fromkeys(texts))[:16], controls
 
 
 class KakashiCrawlManager:
@@ -500,8 +720,9 @@ class KakashiCrawlManager:
         self.mobile_state: dict[str, Any] = {
             "running": False, "stop": False, "templates": 0, "edges": 0,
             "steps": 0, "converged": False, "log": [], "out_dir": str(out_root / "mobile_graph"),
-            "gallery": [],
+            "gallery": [], "tab_coverage": {},
         }
+        self.ocr = MacVisionOCR()
         self._load_existing_graphs()
 
     def _load_existing_graphs(self) -> None:
@@ -776,12 +997,25 @@ class KakashiCrawlManager:
         finally:
             st["running"] = False
 
-    # ---- Mobile Android Deep BFS (wraps DSW v3 utg_crawler when available, or built-in ADB BFS) ----
-    def start_mobile_bfs(self, package: str = "tv.danmaku.bili", max_steps: int = 70) -> dict[str, Any]:
+    # ---- Mobile Android Deep Balanced Convergence BFS (v2: Per-Tab Balanced + Vision OCR WebView Fallback + Blackhole Guard) ----
+    def start_mobile_bfs(
+        self,
+        package: str = "tv.danmaku.bili",
+        max_steps: int = 0,
+        per_tab_steps: int = 38,
+        max_depth: int = 4,
+    ) -> dict[str, Any]:
         if self.mobile_state["running"]:
             return {"started": False, "reason": "already running"}
-        self.mobile_state.update({"running": True, "stop": False, "converged": False, "steps": 0, "log": [], "gallery": []})
-        t = threading.Thread(target=self._run_mobile_bfs, args=(package, max_steps), daemon=True)
+        self.mobile_state.update({
+            "running": True, "stop": False, "converged": False, "steps": 0,
+            "log": [], "gallery": [], "tab_coverage": {},
+        })
+        t = threading.Thread(
+            target=self._run_mobile_bfs,
+            args=(package, max_steps, per_tab_steps, max_depth),
+            daemon=True,
+        )
         t.start()
         return {"started": True}
 
@@ -789,7 +1023,7 @@ class KakashiCrawlManager:
         self.mobile_state["stop"] = True
         return {"stopping": True}
 
-    def _parse_android_clickable(self, xml_str: str) -> tuple[str, list[str], list[dict[str, Any]]]:
+    def _parse_android_clickable(self, xml_str: str, package: str = "tv.danmaku.bili") -> tuple[str, list[str], list[dict[str, Any]]]:
         if not xml_str.strip():
             return "empty", [], []
         try:
@@ -800,9 +1034,11 @@ class KakashiCrawlManager:
         texts = []
         struct_parts = []
         seen = set()
+        w_scr = max(1, int(self.adb.width or 1080))
+        h_scr = max(1, int(self.adb.height or 2400))
         for node in root.iter("node"):
             pkg = node.attrib.get("package", "")
-            if pkg and pkg not in ("tv.danmaku.bili", "android"):
+            if pkg and pkg not in (package, "android", "com.android.systemui"):
                 continue
             txt = (node.attrib.get("text") or "").strip()
             desc = (node.attrib.get("content-desc") or "").strip()
@@ -817,29 +1053,46 @@ class KakashiCrawlManager:
             if w < 24 or h < 24:
                 continue
             label = txt or desc
-            if label and len(label) <= 24:
+            if label and len(label) <= 28:
                 texts.append(label)
-            struct_parts.append(f"{cls}:{rid}:{y1//160}")
+            # Stable structural signature: ignore vertical scroll jitter of feed items; anchor on (cls, rid) + top/bottom nav labels
+            if rid or y1 < int(h_scr * 0.20) or y1 >= int(h_scr * 0.86):
+                struct_parts.append(f"{cls}:{rid}:{label[:8] if (y1 < int(h_scr * 0.20) or y1 >= int(h_scr * 0.86)) else ''}")
             clickable = node.attrib.get("clickable") == "true"
-            if clickable and w < 960 and h < 1200:
+            if clickable and w < int(w_scr * 0.92) and h < int(h_scr * 0.52):
                 cx, cy = (x1 + x2) // 2, (y1 + y2) // 2
-                # Bucket: bottom tab / top tab / normal button / feed card
-                if y1 >= 2100:
+                if y1 >= int(h_scr * 0.905):
                     bucket = "bottom_tab"
-                elif y2 <= 420:
+                elif y2 <= int(h_scr * 0.19):
                     bucket = "top_tab"
-                elif h >= 320 and w >= 380:
+                elif DETAIL_CTA_RE.search(label):
+                    bucket = "cta"
+                elif h >= int(h_scr * 0.12) and w >= int(w_scr * 0.34):
                     bucket = "card"
                 else:
                     bucket = "action"
-                sig = f"{bucket}:{label[:20]}:{cx//40}:{cy//40}"
+                sig = f"{bucket}:{label[:20]}:{cx // 45}:{cy // 45}"
                 if sig not in seen:
                     seen.add(sig)
-                    controls.append({"label": label[:32], "rid": rid, "bucket": bucket, "cx": cx, "cy": cy, "w": w, "h": h})
-        sh = hashlib.sha1(("|".join(struct_parts[:140])).encode("utf-8")).hexdigest()[:10]
-        return sh, list(dict.fromkeys(texts))[:12], controls
+                    controls.append({
+                        "label": label[:32], "rid": rid, "bucket": bucket,
+                        "cx": cx, "cy": cy, "w": w, "h": h, "source": "uiautomator",
+                    })
+        # Deduplicate repeated list-item structure tokens so identical feeds don't hash differently
+        sh = hashlib.sha1("|".join(dict.fromkeys(struct_parts[:140])).encode("utf-8")).hexdigest()[:10]
+        return sh, list(dict.fromkeys(texts))[:14], controls
 
-    def _run_mobile_bfs(self, package: str, max_steps: int) -> None:
+    def _run_mobile_bfs(
+        self,
+        package: str,
+        max_steps: int = 0,
+        per_tab_steps: int = 38,
+        max_depth: int = 4,
+    ) -> dict[str, Any]:
+        """True per-root-tab balanced multi-depth BFS with Vision OCR WebView fallback and blackhole circuit-breaker.
+
+        `max_steps <= 0` runs until all discovered root tabs converge (bounded by a generous 240-step safety ceiling).
+        """
         st = self.mobile_state
         gdir = self.out_root / "mobile_graph"
         shots_dir = gdir / "screenshots"
@@ -847,128 +1100,396 @@ class KakashiCrawlManager:
         shots_dir.mkdir(parents=True, exist_ok=True)
         xml_dir.mkdir(parents=True, exist_ok=True)
 
+        global_cap = max_steps if max_steps > 0 else 240
+        max_templates_per_aux_act = 5
         templates: dict[str, dict[str, Any]] = {}
         edges: list[dict[str, Any]] = []
-        clicked: dict[str, set[str]] = {}
-        card_hits: dict[str, int] = {}
+        activity_tpl_counts: dict[str, int] = {}
+        tab_coverage: dict[str, dict[str, Any]] = {}
+        main_activity = ""
+
+        def budget_ok(tab_steps_used: int) -> bool:
+            return (not st["stop"]) and st["steps"] < global_cap and tab_steps_used < per_tab_steps
+
+        def ensure_in_app() -> None:
+            cur_pkg = self.adb.get_status().get("foreground_package") or ""
+            if cur_pkg and cur_pkg != package:
+                self.adb.launch_package(package)
+                time.sleep(2.0)
+
+        def observe(via: str, from_tid: str | None, tab_name: str, depth: int) -> dict[str, Any]:
+            xml_str = self.adb.dump_xml()
+            status = self.adb.get_status()
+            act = status.get("foreground_activity") or "unknown"
+            source = "uiautomator"
+            png_bytes: bytes | None = None
+
+            sh, texts, controls = self._parse_android_clickable(xml_str, package) if xml_str.strip() else ("empty", [], [])
+
+            # Universal WebView / Flutter / Animated-screen fallback: invoke Vision OCR whenever XML is empty or opaque (< 2 controls)!
+            if (not xml_str.strip()) or len(controls) < 2 or (len(controls) < 3 and act != main_activity):
+                try:
+                    png_bytes = self.adb.screenshot_png()
+                    ocr_items = self.ocr.recognize_png(png_bytes)
+                    if ocr_items:
+                        ocr_sh, ocr_texts, ocr_ctrls = parse_ocr_controls(ocr_items, self.adb.width, self.adb.height)
+                        source = "vision_ocr"
+                        sh = f"ocr_{ocr_sh}"
+                        texts = list(dict.fromkeys(ocr_texts + texts))[:16]
+                        # Merge unique OCR controls ahead of any sparse native controls (always preserving bottom_tab!)
+                        controls = ocr_ctrls + controls
+                except Exception:
+                    pass
+
+            blackhole = is_blackhole_screen(act, texts)
+            tid_seed = f"{act}|{source}|{sh}" if sh not in ("empty", "bad_xml") else f"{act}|empty|{via[:24]}"
+            tid = "mob_" + hashlib.sha1(tid_seed.encode("utf-8")).hexdigest()[:10]
+            is_new = tid not in templates
+
+            if is_new:
+                if png_bytes is None:
+                    png_bytes = self.adb.screenshot_png()
+                (shots_dir / f"{tid}.png").write_bytes(png_bytes)
+                if xml_str.strip():
+                    (xml_dir / f"{tid}.xml").write_text(xml_str, encoding="utf-8")
+                lbl_core = " / ".join(texts[:3]) or act.split(".")[-1]
+                tag_prefix = "[黑洞熔断] " if blackhole else ("[WebView/OCR] " if source == "vision_ocr" else "")
+                lbl = f"{tag_prefix}{lbl_core}"[:52]
+                templates[tid] = {
+                    "id": tid,
+                    "label": lbl,
+                    "activity": act,
+                    "root_tab": tab_name,
+                    "depth": depth,
+                    "source": source,
+                    "is_blackhole": blackhole,
+                    "texts": texts,
+                    "screenshot": f"screenshots/{tid}.png",
+                    "xml": f"ui_trees/{tid}.xml" if xml_str.strip() else "",
+                    "control_count": len(controls),
+                }
+                activity_tpl_counts[act] = activity_tpl_counts.get(act, 0) + 1
+                st["templates"] = len(templates)
+                st["gallery"] = list(templates.values())[-48:]
+                self._log(
+                    st,
+                    f"[{tab_name}|d={depth}] 新模板 #{len(templates)}: {tid} {lbl[:38]} ({act.split('.')[-1]}, {source}, ctrls={len(controls)})",
+                )
+            if from_tid and from_tid != tid:
+                edges.append({"from": from_tid, "to": tid, "action": via, "root_tab": tab_name, "depth": depth})
+                st["edges"] = len(edges)
+
+            # Blackhole circuit-breaker: archive once, never click children inside paywall/legal/permission traps!
+            if blackhole:
+                controls = []
+
+            return {
+                "tid": tid, "is_new": is_new, "activity": act, "source": source,
+                "texts": texts, "controls": controls, "blackhole": blackhole,
+            }
+
+        def dismiss_transient_popup(obs: dict[str, Any], tab_name: str) -> dict[str, Any]:
+            for c in obs["controls"]:
+                if DISMISS_POPUP_RE.search(c["label"]):
+                    self.adb.tap_norm(c["cx"] / self.adb.width, c["cy"] / self.adb.height)
+                    time.sleep(1.1)
+                    return observe(f"dismiss:{c['label']}", obs["tid"], tab_name, 0)
+            return obs
+
+        def return_to_tab_root(tab_ctrl: dict[str, Any], cur_obs: dict[str, Any], tab_name: str) -> dict[str, Any]:
+            obs = cur_obs
+            for _ in range(5):
+                if obs["activity"] == main_activity and any(c["bucket"] == "bottom_tab" for c in obs["controls"]):
+                    break
+                self.adb.key("back")
+                time.sleep(1.2)
+                ensure_in_app()
+                obs = observe("back", obs["tid"], tab_name, 0)
+                obs = dismiss_transient_popup(obs, tab_name)
+            # Re-tap current root tab icon to ensure we are cleanly on its root
+            if tab_ctrl:
+                self.adb.tap_norm(tab_ctrl["cx"] / self.adb.width, tab_ctrl["cy"] / self.adb.height)
+                time.sleep(1.2)
+                obs = observe(f"reanchor:{tab_name}", obs["tid"], tab_name, 0)
+            return obs
 
         try:
-            self._log(st, f"开始 Android 无窗后台（{self.adb.serial}）模板级重遍历 BFS（package={package}）...")
+            self._log(st, f"开始 Mobile v2 均衡深度收敛遍历（serial={self.adb.serial}, package={package}, per_tab={per_tab_steps}, max_depth={max_depth}）...")
             self.adb.launch_package(package)
-            time.sleep(2.5)
+            time.sleep(2.4)
 
-            def observe(via: str, from_tid: str | None) -> tuple[str, bool, list[dict[str, Any]]]:
-                xml_str = self.adb.dump_xml()
-                status = self.adb.get_status()
-                act = status.get("foreground_activity") or "unknown"
-                if not xml_str.strip():
-                    # Animated screen (e.g. Live stream / video playback) blocked uiautomator idle wait:
-                    # still archive the screenshot as a distinct template and let caller press back!
-                    png = self.adb.screenshot_png()
-                    tid = "mob_" + hashlib.sha1(f"{act}|anim|{via}".encode("utf-8")).hexdigest()[:10]
-                    is_new = tid not in templates
-                    if is_new:
-                        (shots_dir / f"{tid}.png").write_bytes(png)
-                        templates[tid] = {
-                            "id": tid, "label": f"[动画/播放页] {via}"[:48], "activity": act,
-                            "texts": [via], "screenshot": f"screenshots/{tid}.png", "xml": "", "control_count": 0,
-                        }
-                        clicked[tid] = set()
-                        st["templates"] = len(templates)
-                        st["gallery"] = list(templates.values())[-40:]
-                        self._log(st, f"发现新 Mobile 模板 #{len(templates)}: {tid} [[动画/播放页] {via[:26]}] ({act})")
-                    if from_tid and from_tid != tid:
-                        edges.append({"from": from_tid, "to": tid, "action": via})
-                        st["edges"] = len(edges)
-                    return tid, is_new, []
-                sh, texts, controls = self._parse_android_clickable(xml_str)
-                tid = "mob_" + hashlib.sha1(f"{act}|{sh}".encode("utf-8")).hexdigest()[:10]
-                is_new = tid not in templates
-                if is_new:
-                    (shots_dir / f"{tid}.png").write_bytes(self.adb.screenshot_png())
-                    (xml_dir / f"{tid}.xml").write_text(xml_str, encoding="utf-8")
-                    lbl = " / ".join(texts[:3]) or act
-                    templates[tid] = {
-                        "id": tid,
-                        "label": lbl[:48],
-                        "activity": act,
-                        "texts": texts,
-                        "screenshot": f"screenshots/{tid}.png",
-                        "xml": f"ui_trees/{tid}.xml",
-                        "control_count": len(controls),
-                    }
-                    clicked[tid] = set()
-                    st["templates"] = len(templates)
-                    st["gallery"] = list(templates.values())[-40:]
-                    self._log(st, f"发现新 Mobile 模板 #{len(templates)}: {tid} [{lbl[:36]}] ({act})")
-                if from_tid and from_tid != tid:
-                    edges.append({"from": from_tid, "to": tid, "action": via})
-                    st["edges"] = len(edges)
-                return tid, is_new, controls
+            init_obs = observe("init", None, "root", 0)
+            init_obs = dismiss_transient_popup(init_obs, "root")
+            # Universal Phase 0 Root-Shell Unwind: if app resumed on a deep subpage (no native bottom tabs),
+            # unwind via Back up to 6 times until the true root navigation shell (>= 2 native bottom tabs) appears.
+            for _ in range(6):
+                b_cnt = sum(
+                    1 for c in init_obs["controls"]
+                    if c["bucket"] == "bottom_tab" and c.get("source") == "uiautomator" and is_safe_control(c["label"])
+                )
+                if b_cnt >= 2:
+                    break
+                self.adb.key("back")
+                time.sleep(1.3)
+                ensure_in_app()
+                init_obs = observe("unwind_to_root", init_obs["tid"], "root", 0)
+                init_obs = dismiss_transient_popup(init_obs, "root")
+            # If still stuck on a deep activity with no native bottom tabs, clean relaunch to root shell
+            if sum(1 for c in init_obs["controls"] if c["bucket"] == "bottom_tab" and c.get("source") == "uiautomator") < 2:
+                if hasattr(self.adb, "_run"):
+                    self.adb._run(["shell", "am", "force-stop", package], timeout=5.0)
+                    time.sleep(1.0)
+                self.adb.launch_package(package)
+                time.sleep(3.0)
+                init_obs = observe("cold_root", init_obs["tid"], "root", 0)
+                init_obs = dismiss_transient_popup(init_obs, "root")
+            main_activity = init_obs["activity"]
 
-            cur_tid, _, cur_ctrls = observe("init", None)
-            no_new = 0
-            prio = {"bottom_tab": 0, "top_tab": 1, "action": 2, "card": 3}
+            # Discover all Root Bottom Tabs: anchor on the lowest aligned horizontal nav bar row (within 50px of max cy)
+            raw_bottom = [
+                c for c in init_obs["controls"]
+                if c["bucket"] == "bottom_tab" and c.get("source") == "uiautomator" and is_safe_control(c["label"])
+            ]
+            if raw_bottom:
+                max_cy = max(c["cy"] for c in raw_bottom)
+                raw_bottom = [c for c in raw_bottom if abs(c["cy"] - max_cy) <= 50]
+            raw_bottom.sort(key=lambda c: c["cx"])
+            root_tabs: list[dict[str, Any]] = []
+            seen_tab_x: list[int] = []
+            for b in raw_bottom:
+                # Skip center camera/publish '+' button sitting dead-center between main tabs
+                if abs(b["cx"] - self.adb.width // 2) < 95 and (not b["label"] or any(k in b["label"] for k in ("发布", "创作", "投稿", "拍摄", "+"))):
+                    continue
+                if any(abs(b["cx"] - sx) < 70 for sx in seen_tab_x):
+                    continue
+                seen_tab_x.append(b["cx"])
+                root_tabs.append(b)
+            if not root_tabs:
+                root_tabs = [{"label": "首页", "cx": int(self.adb.width * 0.12), "cy": int(self.adb.height * 0.94), "bucket": "bottom_tab"}]
 
-            while st["steps"] < max_steps and not st["stop"] and no_new < 16:
-                # Pick next unclicked safe control on current screen
-                cur_ctrls.sort(key=lambda c: (prio.get(c["bucket"], 9), c["cy"], c["cx"]))
-                picked = None
-                for c in cur_ctrls:
-                    lbl = c["label"]
-                    if SAFETY_BLOCK_RE.search(lbl):
-                        continue
-                    coord_fb = f"{c['cx']},{c['cy']}"
-                    key = f"{c['bucket']}:{lbl or c['rid'] or coord_fb}"
-                    if key in clicked.setdefault(cur_tid, set()):
-                        continue
-                    if c["bucket"] == "card":
-                        if card_hits.get(cur_tid, 0) >= 2:
-                            continue
-                        card_hits[cur_tid] = card_hits.get(cur_tid, 0) + 1
-                    picked = (key, c)
+            tab_names_preview = [t["label"] or f"tab@{t['cx']}" for t in root_tabs]
+            self._log(st, f"发现 {len(root_tabs)} 个底栏主 Tab: {tab_names_preview}")
+
+            # Phase 1: Explore EVERY Root Tab with dedicated balanced budget & deep WebView drill
+            all_tabs_converged = True
+            for tab_idx, tab_ctrl in enumerate(root_tabs):
+                if st["stop"] or st["steps"] >= global_cap:
+                    all_tabs_converged = False
                     break
 
-                if not picked:
-                    # Press back to explore parent's remaining siblings
-                    self.adb.key("back")
-                    time.sleep(1.3)
-                    # Make sure still inside target app
-                    if self.adb.get_status().get("foreground_package") != package:
-                        self.adb.launch_package(package)
-                        time.sleep(2.0)
-                    prev_tid = cur_tid
-                    cur_tid, is_new, cur_ctrls = observe("back", prev_tid)
-                    no_new = 0 if is_new else (no_new + 1)
-                    continue
+                tab_name = tab_ctrl["label"] or f"tab_{tab_idx + 1}"
+                tab_steps = 0
+                tab_start_tpls = len(templates)
+                tab_ocr_tpls = 0
+                tab_clicked: set[str] = set()
+                self._log(st, f"=== [{tab_idx + 1}/{len(root_tabs)}] 进入底栏 Tab「{tab_name}」深度遍历 ===")
 
-                key, c = picked
-                clicked[cur_tid].add(key)
+                # Ensure we are cleanly back on the main root navigation shell before tapping this Root Tab
+                pre_obs = observe(f"pre_tab:{tab_name}", None, tab_name, 0)
+                pre_obs = return_to_tab_root(tab_ctrl, pre_obs, tab_name)
                 st["steps"] += 1
-                self.adb.tap_norm(c["cx"] / self.adb.width, c["cy"] / self.adb.height)
-                time.sleep(1.6)
-                if self.adb.get_status().get("foreground_package") != package:
-                    self.adb.launch_package(package)
-                    time.sleep(2.0)
-                prev_tid = cur_tid
-                cur_tid, is_new, cur_ctrls = observe(f"tap:{c['label'] or c['rid']}", prev_tid)
-                no_new = 0 if is_new else (no_new + 1)
+                tab_steps += 1
+                root_obs = dismiss_transient_popup(pre_obs, tab_name)
 
-            if not st["stop"] and no_new >= 16:
+                # Recursive bounded deep drill for subpages (works identically for native XML AND OCR WebViews!)
+                def drill_subpage(parent_obs: dict[str, Any], depth: int) -> None:
+                    nonlocal tab_steps, tab_ocr_tpls
+                    if depth >= max_depth or not budget_ok(tab_steps):
+                        return
+                    if parent_obs["blackhole"]:
+                        return
+                    act = parent_obs["activity"]
+                    # Prevent cross-tab drift: if a subpage click bounced back to the root bottom-tab shell, stop drilling here!
+                    if depth >= 2 and act == main_activity and sum(
+                        1 for c in parent_obs["controls"] if c["bucket"] == "bottom_tab" and c.get("source") == "uiautomator"
+                    ) >= 2:
+                        return
+                    if act != main_activity and activity_tpl_counts.get(act, 0) > max_templates_per_aux_act:
+                        return
+
+                    # On depth-1 detail pages (native OR WebView/OCR), scroll once to capture mid-page sections (specs/reviews/store)
+                    if depth == 1 and budget_ok(tab_steps):
+                        self.adb.swipe_norm(0.5, 0.72, 0.5, 0.28, duration_ms=420)
+                        time.sleep(1.3)
+                        st["steps"] += 1
+                        tab_steps += 1
+                        mid_obs = observe(f"scroll:{tab_name}:d1", parent_obs["tid"], tab_name, depth)
+                        if mid_obs["source"] == "vision_ocr" and mid_obs["is_new"]:
+                            tab_ocr_tpls += 1
+                        # Merge any newly visible CTA controls after scroll
+                        sub_candidates = list(parent_obs["controls"]) + list(mid_obs["controls"])
+                    else:
+                        sub_candidates = list(parent_obs["controls"])
+
+                    # Pick up to 3 highest-value safe interactive controls on this subpage (CTA > top_tab > action)
+                    sub_prio = {"cta": 0, "top_tab": 1, "action": 2, "card": 3}
+                    sub_candidates = [
+                        c for c in sub_candidates
+                        if c["bucket"] != "bottom_tab" and is_safe_control(c["label"]) and not DISMISS_POPUP_RE.search(c["label"])
+                    ]
+                    sub_candidates.sort(key=lambda c: (sub_prio.get(c["bucket"], 9), -int(bool(DETAIL_CTA_RE.search(c["label"]))), c["cy"], c["cx"]))
+
+                    tried_here = 0
+                    seen_sub_sig: set[str] = set()
+                    for sc in sub_candidates:
+                        if tried_here >= 3 or not budget_ok(tab_steps):
+                            break
+                        sig = f"{parent_obs['tid']}:{sc['bucket']}:{sc['label'] or sc['rid']}:{sc['cx']//70}"
+                        if sig in tab_clicked or sig in seen_sub_sig:
+                            continue
+                        seen_sub_sig.add(sig)
+                        tab_clicked.add(sig)
+                        tried_here += 1
+
+                        self.adb.tap_norm(sc["cx"] / self.adb.width, sc["cy"] / self.adb.height)
+                        time.sleep(1.9)
+                        st["steps"] += 1
+                        tab_steps += 1
+                        ensure_in_app()
+                        child_obs = observe(f"tap:{sc['label'] or sc['rid']}", parent_obs["tid"], tab_name, depth + 1)
+                        if child_obs["source"] == "vision_ocr" and child_obs["is_new"]:
+                            tab_ocr_tpls += 1
+
+                        if child_obs["tid"] != parent_obs["tid"]:
+                            if not child_obs["blackhole"]:
+                                drill_subpage(child_obs, depth + 1)
+                            # Step back to parent screen
+                            self.adb.key("back")
+                            time.sleep(1.3)
+                            ensure_in_app()
+
+                # Build Tab Root Frontier: top_tabs + key actions + representative cards (including scrolled cards!)
+                root_ctrls = [
+                    c for c in root_obs["controls"]
+                    if c["bucket"] != "bottom_tab" and is_safe_control(c["label"])
+                ]
+                top_tabs = [c for c in root_ctrls if c["bucket"] == "top_tab"][:4]
+                actions = [c for c in root_ctrls if c["bucket"] == "action"][:4]
+                cards = [c for c in root_ctrls if c["bucket"] == "card"][:2]
+
+                # 1) Explore Top Tabs on this Root Tab
+                cur_obs = root_obs
+                for tc in top_tabs:
+                    if not budget_ok(tab_steps):
+                        break
+                    sig = f"root:{tab_name}:top:{tc['label'] or tc['cx']}"
+                    if sig in tab_clicked:
+                        continue
+                    tab_clicked.add(sig)
+                    self.adb.tap_norm(tc["cx"] / self.adb.width, tc["cy"] / self.adb.height)
+                    time.sleep(1.5)
+                    st["steps"] += 1
+                    tab_steps += 1
+                    cur_obs = observe(f"top_tab:{tc['label'] or tc['rid']}", root_obs["tid"], tab_name, 1)
+                    if cur_obs["activity"] != main_activity:
+                        drill_subpage(cur_obs, 1)
+                        cur_obs = return_to_tab_root(tab_ctrl, cur_obs, tab_name)
+
+                # Re-anchor to tab root before exploring actions & cards
+                cur_obs = return_to_tab_root(tab_ctrl, cur_obs, tab_name)
+
+                # 2) Explore Key Actions (e.g. Settings / Orders / Caches / History / Search / Filters)
+                for ac in actions:
+                    if not budget_ok(tab_steps):
+                        break
+                    sig = f"root:{tab_name}:act:{ac['label'] or ac['rid'] or ac['cx']}"
+                    if sig in tab_clicked:
+                        continue
+                    tab_clicked.add(sig)
+                    self.adb.tap_norm(ac["cx"] / self.adb.width, ac["cy"] / self.adb.height)
+                    time.sleep(1.8)
+                    st["steps"] += 1
+                    tab_steps += 1
+                    ensure_in_app()
+                    sub_obs = observe(f"action:{ac['label'] or ac['rid']}", cur_obs["tid"], tab_name, 1)
+                    if sub_obs["source"] == "vision_ocr" and sub_obs["is_new"]:
+                        tab_ocr_tpls += 1
+                    if sub_obs["tid"] != cur_obs["tid"]:
+                        drill_subpage(sub_obs, 1)
+                    cur_obs = return_to_tab_root(tab_ctrl, sub_obs, tab_name)
+
+                # 3) Scroll once on this Root Tab so cards below promo banners (like 会员购) are guaranteed visible!
+                scrolled_cards: list[dict[str, Any]] = []
+                if budget_ok(tab_steps):
+                    self.adb.swipe_norm(0.5, 0.72, 0.5, 0.30, duration_ms=420)
+                    time.sleep(1.4)
+                    st["steps"] += 1
+                    tab_steps += 1
+                    scr_obs = observe(f"scroll:{tab_name}", cur_obs["tid"], tab_name, 0)
+                    scrolled_cards = [
+                        c for c in scr_obs["controls"]
+                        if c["bucket"] == "card" and is_safe_control(c["label"])
+                    ][:3]
+                    if not scrolled_cards and scr_obs["controls"]:
+                        # Fallback for grids whose cards have smaller bounds (e.g. 2-column Mall tiles)
+                        scrolled_cards = [
+                            c for c in scr_obs["controls"]
+                            if c["bucket"] in ("card", "action")
+                            and c["cy"] > int(self.adb.height * 0.25)
+                            and c["cy"] < int(self.adb.height * 0.84)
+                            and c["w"] >= int(self.adb.width * 0.22)
+                            and is_safe_control(c["label"])
+                        ][:2]
+                    cur_obs = scr_obs
+
+                # 4) Tap Representative Feed/Product Cards -> Deep Drill (Depth 1 -> Depth 2 -> Depth 3, incl. WebView OCR!)
+                target_cards = scrolled_cards or cards
+                for card_i, cc in enumerate(target_cards[:2]):
+                    if not budget_ok(tab_steps):
+                        break
+                    self.adb.tap_norm(cc["cx"] / self.adb.width, cc["cy"] / self.adb.height)
+                    time.sleep(2.3)
+                    st["steps"] += 1
+                    tab_steps += 1
+                    ensure_in_app()
+                    detail_obs = observe(f"card:{cc['label'] or f'#{card_i+1}'}", cur_obs["tid"], tab_name, 1)
+                    if detail_obs["source"] == "vision_ocr" and detail_obs["is_new"]:
+                        tab_ocr_tpls += 1
+                    if detail_obs["tid"] != cur_obs["tid"]:
+                        drill_subpage(detail_obs, 1)
+                    cur_obs = return_to_tab_root(tab_ctrl, detail_obs, tab_name)
+                    # Re-scroll once before tapping second card
+                    if card_i == 0 and len(target_cards) > 1 and budget_ok(tab_steps):
+                        self.adb.swipe_norm(0.5, 0.72, 0.5, 0.30, duration_ms=400)
+                        time.sleep(1.1)
+
+                tab_done = (not st["stop"]) and st["steps"] < global_cap
+                if not tab_done:
+                    all_tabs_converged = False
+                tab_coverage[tab_name] = {
+                    "templates_added": len(templates) - tab_start_tpls,
+                    "webview_ocr_templates": tab_ocr_tpls,
+                    "steps": tab_steps,
+                    "converged": tab_done,
+                }
+                st["tab_coverage"] = dict(tab_coverage)
+                self._log(
+                    st,
+                    f"✓ 底栏「{tab_name}」完成：+{len(templates) - tab_start_tpls} 个模板（含 WebView/OCR {tab_ocr_tpls} 个），消耗 {tab_steps} 步",
+                )
+
+            if not st["stop"] and all_tabs_converged and len(tab_coverage) == len(root_tabs):
                 st["converged"] = True
+
             graph = {
-                "schema_version": "kakashi_mobile_graph_v1",
+                "schema_version": "kakashi_mobile_graph_v2",
                 "platform": "android_adb",
                 "package": package,
                 "templates": list(templates.values()),
                 "edges": edges,
                 "steps": st["steps"],
                 "converged": st["converged"],
+                "tab_coverage": tab_coverage,
             }
             (gdir / "graph.json").write_text(json.dumps(graph, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            self._log(st, f"Mobile BFS 结束：共收敛 {len(templates)} 个唯一模板、{len(edges)} 条转移边（steps={st['steps']}, converged={st['converged']}）")
+            self._log(
+                st,
+                f"Mobile v2 BFS 结束：共收敛 {len(templates)} 个唯一模板、{len(edges)} 条转移边（steps={st['steps']}, converged={st['converged']}）",
+            )
+            return graph
         except Exception as exc:
             self._log(st, f"Mobile BFS 异常: {exc}")
+            return {"error": str(exc), "converged": False}
         finally:
             st["running"] = False
 
@@ -1147,7 +1668,7 @@ async function pcKey(k) { await fetch('/api/pc/key', {method:'POST', headers:{'C
 async function pcWheel(dy) { await fetch('/api/pc/wheel', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({nx:0.5,ny:0.5,delta_y:dy})}); setTimeout(refreshScreens, 300); }
 async function pcInput() { const el=document.getElementById('pc-txt'); if(!el.value)return; await fetch('/api/pc/input', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text:el.value})}); el.value=''; setTimeout(refreshScreens, 350); }
 
-async function startMobileBfs() { await fetch('/api/crawl/mobile/start', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({package:'tv.danmaku.bili', max_steps:70})}); pollStatus(); }
+async function startMobileBfs() { await fetch('/api/crawl/mobile/start', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({package:'tv.danmaku.bili', max_steps:0, per_tab_steps:38, max_depth:4})}); pollStatus(); }
 async function stopMobileBfs() { await fetch('/api/crawl/mobile/stop', {method:'POST'}); pollStatus(); }
 async function startPcBfs() { await fetch('/api/crawl/pc/start', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({max_steps:80})}); pollStatus(); }
 async function stopPcBfs() { await fetch('/api/crawl/pc/stop', {method:'POST'}); pollStatus(); }
@@ -1301,7 +1822,12 @@ def create_app(adb: HeadlessAdbBridge, cdp: RawCDPClient, out_root: Path) -> Fla
     @app.post("/api/crawl/mobile/start")
     def api_crawl_mob_start():
         b = request.get_json(silent=True) or {}
-        return jsonify(crawler.start_mobile_bfs(str(b.get("package", "tv.danmaku.bili")), int(b.get("max_steps", 70))))
+        return jsonify(crawler.start_mobile_bfs(
+            str(b.get("package", "tv.danmaku.bili")),
+            int(b.get("max_steps", 0)),
+            int(b.get("per_tab_steps", 38)),
+            int(b.get("max_depth", 4)),
+        ))
 
     @app.post("/api/crawl/mobile/stop")
     def api_crawl_mob_stop():
