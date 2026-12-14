@@ -1,0 +1,22 @@
+<section class="v-catalog" id="catalog">
+  <div class="v-heading">
+    <h2>{{ active or '全部' + label }} <small>{{ catalog_total }} 部</small></h2>
+    <form action="{{ request.path }}#catalog">
+      {% if active %}<input type="hidden" name="filter" value="{{ active }}">{% endif %}
+      <input type="search" aria-label="搜索{{ label }}" name="catalog_q" value="{{ request.args.get('catalog_q','') }}">
+      <button>筛选</button>
+      {% if active or request.args.get('catalog_q') %}<a href="{{ request.path }}#catalog">重置</a>{% endif %}
+    </form>
+  </div>
+  <div class="v-grid">
+    {% for x in catalog_slice %}
+      {% set title = aliases.get(x.title, x.title) if aliases is defined else x.title %}
+      <a href="/catalog/{{ catalog_vertical }}/{{ x.id }}{% if browse_args %}?{{ browse_args|urlencode }}{% endif %}">
+        <img loading="lazy" src="{{ x.cover }}" alt="{{ title }}">
+        <strong>{{ title }}</strong>
+        {% if x.subtitle and title == x.title and '<redacted>' not in x.subtitle %}<small>{{ x.subtitle }}</small>{% endif %}
+      </a>
+    {% else %}<p>没有找到匹配作品，请调整关键词。</p>{% endfor %}
+  </div>
+  {% with page=catalog_page,pages=catalog_pages,total=catalog_total,fragment='#catalog' %}{% include '_pagination.html' %}{% endwith %}
+</section>

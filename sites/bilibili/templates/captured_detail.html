@@ -2,4 +2,14 @@
 {% set compact_header = True %}
 {% block header_class %}compact{% endblock %}
 {% block title %}作品介绍 - 哔哩哔哩{% endblock %}
-{% block body %}<main class="s2-shell"><nav class="s2-tabs"><a href="{{ back }}">返回内容目录</a></nav><article class="s2-panel"><h1>{{ item.title }}</h1><p class="s2-muted">{{ item.subtitle }}</p><img class="s2-hero-art" src="{{ item.cover }}" alt="{{ item.title }}"><h2>作品介绍</h2><p>{{ item.subtitle or item.title }}</p><p>浏览本栏目更多作品，发现感兴趣的主题。</p></article>{% if related_videos %}<h2>相关视频</h2><div class="s2-grid">{% for video in related_videos %}<a class="s2-tile" href="/video/{{ video.bvid }}"><img src="{{ video.cover }}" alt="{{ video.title }}"><h3>{{ video.title }}</h3></a>{% endfor %}</div>{% endif %}</main>{% endblock %}
+{% block body %}<main class="s2-shell"><nav class="s2-tabs">{% set origin = request.args.get('from') %}
+{% if vertical == 'game' and origin in ['campaign','recommended','charts','spotlight','download'] %}
+  <a href="/game#{{ 'recommended' if origin=='campaign' else 'spotlight' if origin=='download' else origin }}">返回游戏中心</a>
+{% else %}<a href="{{ back }}">返回内容目录</a>{% endif %}</nav><article class="s2-panel"><h1>{{ item.title }}</h1><p class="s2-muted">{{ item.subtitle }}</p><img class="s2-hero-art" src="{{ item.cover }}" alt="{{ item.title }}">{% if vertical == 'game' and origin=='download' %}
+<section id="download">
+  <h2>游戏下载</h2>
+  <p>当前没有可用的本地安装包。</p>
+  <a href="/game/kf">游戏帮助 ›</a>
+</section>
+{% elif vertical=='game' and origin=='campaign' %}<h2>活动介绍</h2>
+{% else %}<h2>作品介绍</h2>{% endif %}<p>{{ item.subtitle or item.title }}</p><p>浏览本栏目更多作品，发现感兴趣的主题。</p></article>{% if related_videos %}<h2>相关视频</h2><div class="s2-grid">{% for video in related_videos %}<a class="s2-tile" href="/video/{{ video.bvid }}"><img src="{{ video.cover }}" alt="{{ video.title }}"><h3>{{ video.title }}</h3></a>{% endfor %}</div>{% endif %}</main>{% endblock %}

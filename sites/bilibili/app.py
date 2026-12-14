@@ -237,6 +237,8 @@ def stage2_context():
     catalog = load_captured_catalog().get("verticals", {})
     items = list(catalog.get(vertical, []))
     view = {}
+    if vertical in {"game", "manga"}:
+        view["collection"] = list(items)
     if vertical in LABELS:
         view = portal(vertical, items, request.args)
         items = view.pop("results")
@@ -1456,13 +1458,19 @@ def bangumi_media_page(md_id: str):
 
 def _manga_catalog_data() -> list[dict[str, Any]]:
     cap_manga = get_captured_vertical("manga", limit=0)
-    genres = ["奇幻", "校园", "古风", "悬疑", "都市", "科幻", "热血", "日常"]
+    genres = ["奇幻", "校园", "古风", "悬疑", "都市", "科幻", "热血", "日常",
+              "玄幻", "武侠仙侠", "悬疑灵异", "历史", "游戏竞技", "青春"]
     if cap_manga:
         out = []
         for idx, row in enumerate(cap_manga):
             ex = row.get("extra") or {}
             g = ex.get("genre") or (row.get("subtitle") if row.get("subtitle") in genres + ["西幻", "现代", "架空"] else "未标注")
-            mc_match = re.search(r"(mc\d+)", row.get("href") or "", flags=re.I)
+            if g == "未标注":
+                for genre, pattern in [("历史", "黄金神威|战国千年"), ("青春", "青之箱|跳跃和乐福鞋"),
+                                       ("游戏竞技", "排球少年|蓝色监狱|香格里拉边境"), ("悬疑", "湖村怪物|愚者之夜")]:
+                    if re.search(pattern, row["title"]):
+                        g = genre
+                        break
             mc_id = f"mc{row['id']}"
             out.append({
                 "mc_id": mc_id,

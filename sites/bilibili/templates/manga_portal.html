@@ -1,4 +1,83 @@
 {% extends "base.html" %}{% set compact_header = True %}
 {% block header_class %}compact{% endblock %}
-{% block title %}哔哩哔哩漫画{% endblock %}{% block body %}<main class="s2-shell"><div class="s2-hero"><h1>哔哩哔哩漫画</h1><p>读喜欢的故事，遇见不同的世界。</p></div><nav class="s2-tabs"><a href="/manga/classify">分类索引</a><a href="/manga/ranking">人气排行</a><a href="/manga/updates">更新日历</a><a href="/manga/account-center">我的书架</a><a href="/manga/app-download">移动阅读</a></nav>
-{% if detail_manga %}<article class="s2-panel"><h2>{{ detail_manga.title }}</h2><div style="display:flex;gap:24px"><img src="{{ detail_manga.cover }}" alt="{{ detail_manga.title }}" style="width:220px;object-fit:contain"><div><p>{{ detail_manga.desc }}</p><p>{{ detail_manga.genre }} · {{ detail_manga.status }}</p><form class="s2-form" data-s2-post="/api/manga/shelf/{{ detail_manga.mc_id }}"><label>阅读至第几话<input type="number" name="chapter" min="1" max="999" value="{{ request.args.get('chapter',1) }}"></label><button>保存阅读进度并加入书架</button><p role="status"></p></form></div></div></article>{% else %}<h2>正版漫画 · {{ manga_list|length }} 部</h2><p class="s2-muted">使用分类、排行榜或更新日历查找作品；阅读进度保存在你的书架中。</p>{% endif %}</main>{% endblock %}
+{% block title %}哔哩哔哩漫画{% endblock %}{% set channel_portal=true %}
+{% block body_class %}v-page v-custom comics{% endblock %}
+{% block body %}
+{% import "_vertical_nav.html" as nav %}
+<link rel="stylesheet" href="/static/vertical.css">
+<link rel="stylesheet" href="/static/comics.css">
+<nav class="v-wrap v-nav">
+  <span class="v-brand"><img width="32" src="/static/portals/comic.avif" alt="">哔哩哔哩漫画</span>
+  <a href="/">{{ ic.tv_mini() }} 主站</a>
+  <a href="/manga" class="chosen">首页</a><a href="/manga/classify">分类</a><a href="/manga/updates">更新</a><a href="/manga/ranking">排行榜</a>
+  {{ nav.search('九柱神','/manga#catalog') }}
+  <a href="/manga/app-download">下载 APP</a>
+  {{ nav.account(current_user) }}
+  {% if current_user %}<a href="/manga/account-center">书架</a>{% else %}<button data-open-login="register">注册</button>{% endif %}
+  <a class="v-pink" href="/creator/upload">{{ ic.upload() }}投稿</a>
+</nav>
+{% if detail_manga %}<main class="s2-shell">{% if request.args.get('from') in ['recommend','wall'] %}<a href="/manga#{{ request.args['from'] }}">‹ 返回{{ '为你推荐' if request.args['from']=='recommend' else '漫画精选' }}</a>{% endif %}
+<article class="s2-panel"><h2>{{ detail_manga.title }}</h2><div style="display:flex;gap:24px"><img src="{{ detail_manga.cover }}" alt="{{ detail_manga.title }}" style="width:220px;object-fit:contain"><div><p>{{ detail_manga.desc }}</p><p>{{ detail_manga.genre }} · {{ detail_manga.status }}</p><form class="s2-form" data-s2-post="/api/manga/shelf/{{ detail_manga.mc_id }}"><label>阅读至第几话<input type="number" name="chapter" min="1" max="999" value="{{ request.args.get('chapter',1) }}"></label><button>保存阅读进度并加入书架</button><p role="status"></p></form></div></div></article></main>
+{% elif not collection %}
+<main class="s2-shell"><a href="/manga/classify">浏览全部漫画</a></main>
+{% else %}
+{% macro book(x) %}/manga/detail/mc{{ x.id }}{% endmacro %}
+<section id="wall" class="comic-wall">
+  <div class="comic-track">
+    {% for group in [[55,122],[0,63],[51],[114,69],[98],[19,128],[132,151],[97],[10,28]] %}
+    <div>
+      {% for idx in group %}
+      {% set x=collection[idx] %}
+      <a href="{{ book(x) }}?from=wall" title="{{ x.title }}">
+        <img src="{{ x.cover }}" alt="{{ x.title }}">
+        {% if group|length==1 %}
+        <section>
+          <strong>{{ x.title }}</strong>
+          <div><img src="{{ x.cover }}" alt=""><span>{{ x.title }}<small>立即阅读 ›</small></span><b>{{ x.subtitle }}</b></div>
+        </section>
+        {% endif %}
+      </a>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  <button aria-label="上一组">‹</button><button aria-label="下一组">›</button>
+</section>
+<nav class="genres"><div class="v-wrap v-flex">
+  {% for genre in '热血 古风 玄幻 奇幻 悬疑 都市 历史 武侠仙侠 游戏竞技 悬疑灵异 架空 青春 西幻 现代 全部'.split() %}
+  <a href="/manga/classify?genre={{ genre|urlencode }}">{{ genre }}{% if loop.last %} &gt;{% endif %}</a>
+  {% endfor %}
+</div></nav>
+<main class="v-wrap">
+  <h2 id="recommend">为你推荐 <small>Pick你的最爱！</small></h2>
+  <section class="comic-feature" data-carousel>
+    {% set books=[(15,'穿越　游戏　欢喜冤家','和冤家穿进游戏里？！为了改变世界毁灭的结局，奇幻之旅开始了！'),(0,'西幻　恋爱　日常','职业媒人受托牵红线，怎么牵到自己身上了？！'),(78,'现代','徐姝的女儿因救人而死，在痛苦与迷茫中，她遇到了叛逆女孩青青。')] %}
+    {% for idx,tags,desc in books %}{% set x=collection[idx] %}
+    <a data-slide href="{{ book(x) }}?from=recommend" {% if not loop.first %}hidden{% endif %}>
+      <img class="comic-art" src="{{ x.cover }}" alt="">
+      <h3>{{ x.title }}</h3>
+      {% for tag in tags.split() %}<span>{{ tag }}</span>{% endfor %}
+      <p>{{ desc }}</p>
+    </a>
+    {% endfor %}
+    <div class="comic-mini">
+      {% for idx in [15,0,78,69,132,123,114] %}{% set x=collection[idx] %}
+      {% if loop.index<=3 %}<button data-select aria-pressed="{{ 'true' if loop.first else 'false' }}"><img src="{{ x.cover }}" alt="{{ x.title }}"></button>
+      {% else %}<a href="{{ book(x) }}?from=recommend"><img src="{{ x.cover }}" alt="{{ x.title }}"></a>{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% set label='漫画' %}
+  {% set aliases={'漫画加载失败，请稍后刷新页面重试，非常抱歉 ＞︿＜':'漫画阅读帮助','出错了：漫画阅读器初始化失败 Network Error':'阅读器帮助'} %}
+  {% include '_vertical_catalog.html' %}
+</main>
+<aside class="comic-aside"><a href="/manga/account-center">我的书架</a><a href="#recommend">为你推荐</a><a href="/manga/ranking">排行榜</a><a href="/manga/updates">最新作品</a><a href="#catalog">全部漫画</a><a href="/manga/classify?state=完结">完结佳作</a></aside>
+<script src="/static/vertical.js"></script>
+<script>
+const track = document.querySelector('.comic-track');
+const [prev,next] = document.querySelectorAll('.comic-wall button');
+prev.onclick = () => track.prepend(track.lastElementChild);
+next.onclick = () => track.append(track.firstElementChild);
+</script>
+{% endif %}
+{% endblock %}

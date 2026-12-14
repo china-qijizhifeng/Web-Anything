@@ -92,6 +92,8 @@ def portal(vertical, raw, args):
     else:
         hot["独家"] = [x for x in items if x["subtitle"] == "独家"]
     groups = {"热播": {k: v for k, v in hot.items() if v}, **groups}
+    if vertical in ("anime", "guochuang"):
+        groups.update(animation_filters(vertical, items))
     filters = {k: v for group in groups.values() for k, v in group.items()}
     active = args.get("filter", "")
     if active not in filters:
@@ -106,8 +108,32 @@ def portal(vertical, raw, args):
             tags = [k for k, v in groups.get("风格", {}).items() if item in v and k != "动画"]
             item["tags"] = " · ".join(tags[:2])
     browse_args = {k: args[k] for k in ("filter", "catalog_q", "page") if k in args}
-    return dict(
+    view = dict(
         channel=LABELS[vertical], channels=LABELS, playlist=playlist,
         preview=stage or lead, picks=picks, ranked=ranked[:7], groups=groups,
         active=active, results=results, browse_args=browse_args,
     )
+    if vertical in ("anime", "guochuang"):
+        view["collection"] = items
+    return view
+
+
+# Premiere years refer to the named season, not its latest episode.
+def animation_filters(vertical, items):
+    if vertical == "anime":
+        years = {2025: "常见副作用|暗杀者面板", 2024: "怪兽8号|柱训练篇|我独自升级",
+                 2023: "刀匠村篇|咒术回战 第二季|香格里拉", 2022: "间谍过家家",
+                 2021: "游郭篇|无限列车篇|世界顶尖暗杀者|剧场版 咒术",
+                 2020: "熊熊勇闯|^咒术回战$", 2019: "^鬼灭之刃$", 2018: "JOJO"}
+        scores = {"名侦探柯南": 9.4}
+    else:
+        years = {2026: "镇魂街 第五季", 2024: "牧神记|伍六七之记忆碎片|那年那兔",
+                 2023: "雪王来了|伍六七之暗影宿命", 2021: "伍六七之玄武国篇",
+                 2020: "凡人修仙传|肥志百科", 2018: "^伍六七$", 2016: "^一人之下$", 2011: "罗小黑战记"}
+        scores = {"牧神记": 9.6, "肥志百科": 9.7, "凡人修仙传": 9.7,
+                  "我是不白吃": 9.3, "雪王来了！": 9.6}
+    dated = {str(year): [x for x in items if re.search(pattern, x["title"])]
+             for year, pattern in years.items()}
+    rated = sorted((x for x in items if x["title"] in scores),
+                   key=lambda x: scores[x["title"]], reverse=True)
+    return {"首播时间": {k: v for k, v in dated.items() if v}, "评分": {"最高评分": rated}}

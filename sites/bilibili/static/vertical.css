@@ -1,0 +1,30 @@
+.v-page {background:white;color:#18191c}
+.v-page :where(main,section,nav,.comic-wall) button,.v-nav input,.v-heading input {font:inherit;border:0;background:none;color:inherit;padding:0}
+.v-page :where(main,section,nav,.comic-wall) button {cursor:pointer}
+.v-page h2,.v-page h3,.v-page p {margin:0}
+.v-page h2 {font-size:20px}
+.v-page a:hover,.v-page :where(main,section,nav,.comic-wall) button:hover {color:#00aeec}
+.v-wrap {width:min(var(--width,1320px),92%);margin:auto}
+.v-heading,.v-nav,.v-flex {display:flex;align-items:center;gap:20px}
+.v-heading {justify-content:space-between;margin:0 0 16px}
+.v-more,.v-heading form {border:1px solid #e3e5e7;padding:7px 11px;border-radius:6px;background:white;font-size:13px}
+.v-heading form {display:flex;gap:10px}
+.v-heading input {background:#f5f6f8;padding:3px 6px}
+.v-catalog {padding:60px 0}
+.v-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 20px}
+.v-grid img {display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;margin-bottom:8px}
+.v-grid strong,.v-grid small {display:block;overflow-wrap:anywhere}
+.v-grid small,.v-heading small {color:#777;font-weight:400}
+.v-grid a:hover img {box-shadow:0 6px 20px #0002}
+.v-page .v-pink {background:#ff6699;color:white;border-radius:6px;padding:5px 20px;font-weight:600}
+.v-page .v-pink:hover {color:white;background:#fb85ac}
+.v-nav {height:65px;position:relative;z-index:2;white-space:nowrap;font-weight:500}
+.v-nav a,.v-brand {display:flex;align-items:center;gap:5px}
+.v-nav form {display:flex;align-items:center;margin-left:auto;background:#ffffffcf;color:#19191c;border-radius:8px;width:275px;padding:0 16px;height:40px}
+.v-nav input {width:100%;min-width:0;outline:0}
+.v-nav button svg {display:block;width:18px;height:18px}
+.v-brand {font-weight:700;font-size:18px}
+.v-custom .bili-header {display:none}
+.v-truncate {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+@media(max-width:1150px){.v-nav{gap:12px;overflow-x:auto}.v-nav form{min-width:150px}.v-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.v-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v-heading{flex-wrap:wrap}}

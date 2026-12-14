@@ -1,6 +1,97 @@
-{% extends "_ogv.html" %}
-{% block browse %}
-  <a href="/anime" {% if catalog_vertical == 'anime' %}aria-current="page"{% endif %}>番剧</a>
-  <a href="/guochuang" {% if catalog_vertical == 'guochuang' %}aria-current="page"{% endif %}>国创</a>
-  <a href="/anime/index">追番索引</a>
+{% extends "base.html" %}
+{% set channel_portal = true %}
+{% block title %}{{ channel }} - 哔哩哔哩{% endblock %}
+{% block header_class %}portal-overlay-header{% endblock %}
+{% block body_class %}v-page animation-page {{ catalog_vertical }}{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="/static/vertical.css">
+<link rel="stylesheet" href="/static/animation.css">
+{% set cn = catalog_vertical == 'guochuang' %}
+{% set slides = [(0,'mu'),(3,'fan'),(4,'spirit'),(1,'festival'),(2,'award'),(5,'fei'),(6,'snow')] if cn else [(17,'assassin'),(15,''),(16,'shangri'),(18,'bear'),(14,'detective'),(12,'effects'),(13,'mouse')] %}
+{% macro link(x) %}/catalog/{{ catalog_vertical }}/{{ x.id }}{% endmacro %}
+<section id="focus" class="an-focus" data-carousel>
+  {% for idx,art in slides %}
+    {% set x = collection[idx] %}
+    <div data-slide style="background-image:url('{{ '/static/portals/'+art+'.avif' if art else x.cover }}')" {% if not loop.first %}hidden{% endif %}>
+      <div class="v-wrap">
+        <a class="an-title" href="{{ link(x) }}?from=focus">
+          {% if loop.first %}<img src="/static/portals/{{ art }}_logo.png" alt="{{ x.title }}">{% else %}{{ x.title }}{% endif %}
+        </a>
+        <div class="an-play">
+          <a href="{{ link(x) }}?from=focus"><b>▶</b>{{ x.title }}{% if art=='mu' %}<small>父与子</small>{% endif %}</a>
+          <button aria-label="追番 {{ x.title }}" data-save="follow-{{ x.id }}" data-on="♥" data-off="♡">♡</button>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+  <div class="an-strip v-wrap">
+    {% for idx,art in slides %}{% set x=collection[idx] %}
+      <button data-select title="{{ x.title }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" style="background-image:linear-gradient(transparent 45%,#000a),url('{{ x.cover }}')"><span class="v-truncate">{{ x.title }}</span></button>
+    {% endfor %}
+  </div>
+</section>
+<main class="v-wrap">
+  <nav class="an-filters">
+    {% for heading,icon,labels in [(channel+'索引','index',['追番人数','最高评分','热播榜','精选推荐']),('类型风格','style',(groups['风格']|list)[:6]),('首播时间','clock',groups['首播时间']|list),('热搜','search',['凡人修仙传','罗小黑战记','牧神记'])] if cn or icon!='search' %}
+    <section style="--symbol:url('/static/portals/{{ icon }}.png')">
+      <a href="{{ request.path }}#catalog"><h2>{{ heading }}{% if icon!='search' %} 〉{% endif %}</h2></a>
+      <div>{% for tag in labels %}<a href="{{ request.path }}?{{ 'catalog_q' if icon=='search' else 'filter' }}={{ tag|urlencode }}#catalog">{{ tag }}</a>{% endfor %}</div>
+    </section>
+    {% endfor %}
+  </nav>
+  {% if cn %}
+  <section id="featured">
+    <div class="v-flex an-days">
+      <h2><img src="/static/portals/alarm.png" alt="">新番时间表</h2>
+      {% for day in ['最近更新','周一','周二','周三','周四','周五','周六','周日'] %}<button aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ day }}</button>{% endfor %}
+    </div>
+    <div class="an-week">
+      {% for idx,day in [(0,'周日 11:00'),(5,'周日 10:00'),(37,'周三 19:00'),(3,'周六 11:00'),(34,'周三 10:00'),(38,'周五 11:00'),(6,'周四 11:00')] %}
+        {% set x=collection[idx] %}
+        <a href="{{ link(x) }}?from=featured" data-day="{{ day[:2] }}"><time>{{ day }}</time><img src="{{ x.cover }}" alt="">{{ x.title }}</a>
+      {% endfor %}
+      <p hidden>当天暂无更新</p>
+    </div>
+  </section>
+  {% endif %}
+  <section id="ranking">
+    <div class="v-heading"><h2><img src="/static/portals/fire.png" alt="">{{ channel }}热播榜</h2><a class="v-more" href="{{ request.path }}?filter=热播榜#catalog">查看全部 ›</a></div>
+    <div class="v-grid">
+      {% for idx in ([19,20,21,22,23,24] if cn else [14,12,none,29,30,34]) %}
+        {% if idx==none %}
+        <a href="/search?q=蜡笔小新"><img src="/static/portals/crayon.avif" alt="蜡笔小新"><strong>{{ loop.index }}　蜡笔小新</strong></a>
+        {% else %}
+        {% set x=collection[idx] %}
+        <a href="{{ link(x) }}?from=ranking"><img src="{{ '/static/portals/conan.avif' if not cn and loop.first else x.cover }}" alt="{{ x.title }}"><strong>{{ loop.index }}　{{ x.title }}</strong></a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  <nav class="v-flex an-browse"><a href="/anime/index">追番索引</a>
+    {% for label in groups['地区'] %}<a href="{{ request.path }}?filter={{ label|urlencode }}#catalog">{{ label }}</a>{% endfor %}
+    {% for label in (groups['风格']|list)[6:] %}<a href="{{ request.path }}?filter={{ label|urlencode }}#catalog">{{ label }}</a>{% endfor %}
+  </nav>
+  {% set label=channel %}{% include '_vertical_catalog.html' %}
+</main>
+<aside class="an-rail">
+  {% for path,name,icon in [('anime','番剧','tv_mini'),('guochuang','国创','dynamic'),('movie','电影','play_stat'),('tv','电视剧','tv_mini'),('documentary','纪录片','creator'),('variety','综艺','vip')] if path!=catalog_vertical %}
+  <a href="/{{ path }}">{{ ic[icon]() }}{{ name }}</a>{% endfor %}
+</aside>
+<script src="/static/vertical.js"></script>
+<script>
+const guest = document.querySelector('#guest-popover');
+if (guest) {
+  guest.parentElement.classList.add('open');
+  document.addEventListener('pointerdown', e => {
+    if (!guest.parentElement.contains(e.target)) guest.parentElement.classList.remove('open');
+  });
+}
+const days = document.querySelectorAll('.an-days button');
+days.forEach((button, index) => button.onclick = () => {
+  days.forEach(day => day.setAttribute('aria-pressed', String(button === day)));
+  const shows = [...document.querySelectorAll('[data-day]')];
+  shows.forEach(show => show.hidden = index > 0 && show.dataset.day !== button.textContent);
+  document.querySelector('.an-week p').hidden = shows.some(show => !show.hidden);
+});
+</script>
 {% endblock %}

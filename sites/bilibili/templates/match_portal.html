@@ -3,7 +3,9 @@
 {% block header_class %}compact{% endblock %}
 {% block title %}{% if active_match %}{{ active_match.team_a }} vs {{ active_match.team_b }} - {% endif %}哔哩哔哩赛事中心{% endblock %}
 
+{% block body_class %}{% if not active_match %}v-page v-custom esports{% endif %}{% endblock %}
 {% block body %}
+{% if active_match %}
 <!-- Dark Esports Navigation Bar matching real /v/game/match/ -->
 <div class="bmatch-nav-bar">
   <div class="bili-container bmatch-nav-inner">
@@ -25,7 +27,6 @@
   </div>
 </div>
 
-{% if active_match %}
 <!-- L5 Single-Match Live Data & Scoreboard Detail -->
 <section class="bmatch-detail-hero">
   <div class="bili-container bmatch-scoreboard">
@@ -43,7 +44,7 @@
 </section>
 
 <main class="bili-container bmatch-main">
-  <div class="bmatch-stats-card">
+  <div id="statistics" class="bmatch-stats-card">
     <h2>对局核心数据对比</h2><p><a href="/video/{{ active_match.bvid }}">查看比赛回放</a></p>
     {% for metric, va, vb in active_match.stats %}
     <div class="bmatch-stat-row">
@@ -54,72 +55,12 @@
     {% endfor %}
   </div>
 </main>
-{% else %}
-<!-- Dramatic Dark Esports Hero + 4 Tournament Selector Cards -->
-<section class="bmatch-hero">
-  <div class="bili-container bmatch-hero-grid">
-    <div class="bmatch-hero-stage" style="background-image: linear-gradient(90deg, rgba(12,14,22,0.92) 0%, rgba(12,14,22,0.45) 55%, rgba(12,14,22,0.85) 100%), url('/static/covers/BV1tBkezYELo.jpg');">
-      <span class="bmatch-live-pill">淘汰赛 · 直播中</span>
-      <h1>2026 PGL 新加坡 MAJOR 冬季锦标赛</h1>
-      <p>全球顶尖战队巅峰对决 · 1080P60 蓝光赛事直播 + 实时战绩数据</p>
-      <a class="bmatch-primary-btn" href="/match/detail/{{ matches[0].id }}">进入赛事专题 ›</a>
-    </div>
-    <aside class="bmatch-tour-list">
-      {% for t in tournaments %}
-      <a class="bmatch-tour-card {% if loop.first %}on{% endif %}" href="/match/competition?tour={{ t.slug }}">
-        <strong>{{ t.name }}</strong>
-        <span>{{ t.period }} · {{ t.status }}</span>
-      </a>
-      {% endfor %}
-    </aside>
-  </div>
-</section>
-
-<main class="bili-container bmatch-main">
-  <!-- Quick Game Filter Pills + 4 Action Shortcuts -->
-  <div class="bmatch-quick-bar">
-    <div class="bmatch-game-pills">
-      {% for g in ['英雄联盟','王者荣耀','CSGO','第五人格','无畏契约','DOTA2','守望先锋','综合赛事'] %}
-      <a class="bmatch-gpill" href="/match?game={{ g | urlencode }}">{{ g }}</a>
-      {% endfor %}
-    </div>
-    <div class="bmatch-shortcuts">
-      <a href="/match/competition">全部赛程</a>
-      <a href="/match/detail/{{ matches[0].id }}">查看赛事</a>
-      <a href="/match/detail/{{ matches[1].id }}">选手评分</a>
-      <a href="/mall">赛事购票</a>
-    </div>
-  </div>
-
-  <!-- Match Schedule Calendar Strip (4 cards) -->
-  <div class="bmatch-sec-head">
-    <h2>赛程日历</h2>
-    <a href="/match/competition">全部赛程 ›</a>
-  </div>
-  <div class="bmatch-cal-grid">
-    {% for m in matches %}
-    <div class="bmatch-cal-card">
-      <div class="bmatch-cal-title">{{ m.tournament }}</div>
-      <div class="bmatch-cal-sub">{{ m.stage }} · {{ m.time }}</div>
-      <div class="bmatch-cal-vs">
-        <span class="bmatch-tname">{{ m.team_a }}</span>
-        <strong class="bmatch-tscore">{{ m.score }}</strong>
-        <span class="bmatch-tname">{{ m.team_b }}</span>
-      </div>
-      <div class="bmatch-cal-btns">
-        <a href="/video/{{ m.bvid }}">回放</a>
-        <a href="/match/detail/{{ m.id }}">查看赛事</a>
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-</main>
-{% endif %}
-
 <style>
+.bmatch-primary-btn { width: fit-content; background: #00aeec; color: #fff; text-decoration: none; padding: 10px 22px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+.bmatch-ghost-btn { width: fit-content; background: rgba(255,255,255,0.12); color: #fff; text-decoration: none; padding: 10px 22px; border-radius: 8px; font-size: 14px; }
+.bmatch-main { padding-top: 24px; padding-bottom: 48px; }
 .bmatch-nav-bar { background: #14161e; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.08); }
 .bmatch-nav-inner { height: 52px; padding-bottom: 0 !important; display: flex; justify-content: space-between; align-items: center; }
-.bmatch-hero-grid { padding-bottom: 0 !important; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; }
 .bmatch-scoreboard { padding-bottom: 0 !important; text-align: center; }
 .bmatch-brand { display: flex; align-items: center; gap: 20px; }
 .bmatch-logo { font-size: 18px; font-weight: 700; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 6px; }
@@ -128,39 +69,6 @@
 .bmatch-link.on, .bmatch-link:hover { color: #00aeec; font-weight: 600; }
 .bmatch-right-links { display: flex; gap: 18px; font-size: 13px; }
 .bmatch-right-links a { color: #c7cdd8; text-decoration: none; }
-.bmatch-hero { background: #0c0e14; padding: 24px 0; color: #fff; }
-.bmatch-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; }
-.bmatch-hero-stage { border-radius: 12px; min-height: 290px; background-size: cover; background-position: center; padding: 36px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
-.bmatch-live-pill { width: fit-content; background: #d91c2b; color: #fff; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 4px; }
-.bmatch-hero-stage h1 { margin: 0; font-size: 32px; font-weight: 800; }
-.bmatch-hero-stage p { margin: 0; color: #d0d6e2; font-size: 14px; }
-.bmatch-primary-btn { width: fit-content; background: #00aeec; color: #fff; text-decoration: none; padding: 10px 22px; border-radius: 8px; font-size: 14px; font-weight: 600; }
-.bmatch-ghost-btn { width: fit-content; background: rgba(255,255,255,0.12); color: #fff; text-decoration: none; padding: 10px 22px; border-radius: 8px; font-size: 14px; }
-.bmatch-tour-list { display: flex; flex-direction: column; gap: 10px; }
-.bmatch-tour-card { background: #1a1f2c; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 14px; text-decoration: none; color: #fff; }
-.bmatch-tour-card.on, .bmatch-tour-card:hover { background: #0c5d88; border-color: #00aeec; }
-.bmatch-tour-card strong { display: block; font-size: 14px; margin-bottom: 4px; }
-.bmatch-tour-card span { font-size: 12px; color: #b8c2d0; }
-.bmatch-main { padding-top: 24px; padding-bottom: 48px; }
-.bmatch-quick-bar { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 26px; }
-.bmatch-game-pills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; flex: 1; }
-.bmatch-gpill { background: #fff; border: 1px solid #e3e5e7; border-radius: 8px; padding: 10px 14px; text-align: center; text-decoration: none; color: #18191c; font-size: 13px; font-weight: 500; }
-.bmatch-gpill:hover { border-color: #00aeec; color: #00aeec; }
-.bmatch-shortcuts { display: flex; gap: 10px; }
-.bmatch-shortcuts a { background: #f6f7f8; border-radius: 8px; padding: 14px 16px; text-decoration: none; color: #18191c; font-size: 13px; font-weight: 500; }
-.bmatch-sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-.bmatch-sec-head h2 { margin: 0; font-size: 20px; color: #18191c; }
-.bmatch-sec-head a { color: #61666d; text-decoration: none; font-size: 13px; border: 1px solid #e3e5e7; padding: 5px 12px; border-radius: 6px; }
-.bmatch-cal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.bmatch-cal-card { background: #fff; border: 1px solid #e3e5e7; border-radius: 10px; padding: 16px; text-align: center; }
-.bmatch-cal-title { font-size: 14px; font-weight: 600; color: #18191c; }
-.bmatch-cal-sub { font-size: 12px; color: #9499a0; margin: 4px 0 16px; }
-.bmatch-cal-vs { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 0 8px; }
-.bmatch-tname { font-size: 15px; font-weight: 700; color: #18191c; }
-.bmatch-tscore { font-size: 22px; font-weight: 800; color: #18191c; }
-.bmatch-cal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.bmatch-cal-btns a { border: 1px solid #00aeec; color: #00aeec; text-decoration: none; padding: 6px 0; border-radius: 6px; font-size: 13px; }
-.bmatch-cal-btns a:hover { background: #00aeec; color: #fff; }
 .bmatch-detail-hero { background: linear-gradient(135deg, #141824, #1e2a3f); color: #fff; padding: 36px 0; }
 .bmatch-scoreboard { text-align: center; }
 .bmatch-sb-top { font-size: 14px; color: #a7b4c9; margin-bottom: 18px; }
@@ -175,4 +83,89 @@
 .bmatch-stat-val { font-size: 16px; font-weight: 700; color: #18191c; }
 .bmatch-stat-lbl { font-size: 13px; color: #9499a0; }
 </style>
+{% else %}
+{% import '_vertical_nav.html' as nav %}
+<link rel="stylesheet" href="/static/vertical.css">
+<link rel="stylesheet" href="/static/esports.css">
+{% set games=['英雄联盟','王者荣耀','CSGO','第五人格','无畏契约','DOTA2','守望先锋','综合赛事'] %}
+{% set events=[('cup','2026英雄联盟解说主持杯'),('ivl','第五人格2026IVL秋季赛')] %}
+<section class="es-hero" data-carousel>
+  {% for art,title in events %}
+    <a data-slide href="#{{ art }}" aria-label="{{ title }}" style="background-image:url('/static/portals/{{ art }}.avif')" {% if not loop.first %}hidden{% endif %}>
+      {% if loop.first %}<div class="es-cup">2026英雄联盟<br>解说主持杯<small>✦　2026年12月5日 至 12月13日　✦</small></div>{% endif %}
+    </a>
+  {% endfor %}
+  <nav class="v-nav">
+    <a href="/match" class="v-brand">{{ ic.bili_logo('white',62,32) }}<b>赛事</b></a>
+    <a href="/">{{ ic.tv_mini() }}主站</a><a href="/match">赛事中心</a>
+    {% for g in games[:6] %}<a href="/match?game={{ g|urlencode }}#events">{{ g }}</a>{% endfor %}
+    <a href="#events">更多赛事 ﹀</a>{{ nav.search('全站搜索','/search','q') }}{{ nav.account(current_user) }}
+  </nav>
+  <aside>
+    {% for art,title in events %}<button data-select style="--image:url('/static/portals/{{ art }}.avif')" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ title }}</button>{% endfor %}
+  </aside>
+</section>
+<main class="v-wrap">
+  <section class="es-links">
+    {% for g in games[:2] %}<a href="/match?game={{ g|urlencode }}#events"><img src="/static/portals/{{ 'lol' if loop.first else 'kpl' }}.avif" alt="{{ g }}"></a>{% endfor %}
+    <div>{% for g in games[2:] %}<a href="/match?game={{ g|urlencode }}#events">{{ g }}</a>{% endfor %}</div>
+    <nav>
+      {% for title,href,icon in [('全部赛程','/match/competition#calendar','note'),('赛事预测','#predictions','dynamic'),('选手评分','/match/detail/37893#statistics','dm_stat'),('赛事购票','/mall','vip')] %}
+        <a href="{{ href }}"><span>{{ ic[icon]() }}</span>{{ title }}</a>
+      {% endfor %}
+    </nav>
+  </section>
+  <section id="calendar">
+    <div class="v-heading"><h2>赛程日历</h2><a class="v-more" href="/match/competition#calendar">全部赛程 ›</a></div>
+    <div class="es-calendar">
+      <button aria-label="上一场">‹</button>
+      <div class="es-cards">
+        {% set upcoming=[dict(id='weg-oig',tournament=events[0][1],stage='冒泡赛',time='12-14 16:00',team_a='WEG',team_b='OIG',score='VS'),dict(id='pig',tournament=events[0][1],stage='冒泡赛',time='12-15 16:00',team_a='PIG',team_b='待定',score='VS')] %}
+        {% for m in matches[:2]+upcoming+matches[2:] %}
+        <article>
+          <strong>{% if m.bvid %}<a href="/match/detail/{{ m.id }}">{{ m.tournament }}</a>{% else %}{{ m.tournament }}{% endif %}</strong>
+          <small>{{ m.stage }}　{{ m.time }}</small>
+          <div class="es-score">
+            {% for team in [m.team_a,m.team_b] %}
+              {% set logo={'WEG':'weg','OIG':'oig','PIG':'pig','待定':'unknown','NAVI':'navi','Wolves':'wolves'}.get(team) %}
+              <div>{% if logo %}<img src="/static/portals/{{ logo }}.avif" alt="">{% else %}<i>{{ team }}</i>{% endif %}{{ team }}</div>
+              {% if loop.first %}<b>{{ m.score }}</b>{% endif %}
+            {% endfor %}
+          </div>
+          {% if m.score=='VS' %}<button data-save="match-{{ m.id }}" data-on="已订阅" data-off="订阅">订阅</button>
+          {% else %}<a href="/video/{{ m.bvid }}">回放</a>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      <button aria-label="下一场">›</button>
+    </div>
+  </section>
+  <section id="events">
+    {% set game=request.args.get('game','') %}
+    {% if game in games %}
+    <div class="v-heading"><h2>{{ game }}</h2><a href="/search?q={{ game|urlencode }}赛事">更多比赛视频 ›</a></div>
+    {% endif %}
+    {% for art,title,period in [('ivl','2026IVL秋季赛','2026.10.01 – 2027.01.04'),('cup',events[0][1],'2026.12.05 – 2026.12.13')] %}
+      <section id="{{ art }}" style="order:{{ -1 if game=='英雄联盟' and art=='cup' else 0 }}">
+        <div class="v-heading"><h2>{{ title }} <small>{{ period }}</small></h2><a class="v-more" href="/search?q={{ title|urlencode }}">前往专区 ›</a></div>
+        <a href="{{ '/match/detail/37896' if art=='ivl' else '#calendar' }}"><img class="es-banner" src="/static/portals/{{ art }}.avif" alt="{{ title }}"></a>
+      </section>
+    {% endfor %}
+    <div class="es-videos">
+      {% for m in matches %}<a href="/match/detail/{{ m.id }}"><img src="/static/portals/{{ ['finals','edgmatch','cup','ivl'][loop.index0] }}.avif" alt="">{{ m.tournament }} · {{ m.team_a }} vs {{ m.team_b }}</a>{% endfor %}
+    </div>
+    <div class="v-flex">{% for t in tournaments %}<a href="/search?q={{ t.name|urlencode }}">{{ t.name }} · {{ t.period }}</a>{% endfor %}</div>
+    <section id="predictions"><h2>赛事预测</h2>
+      {% for m in matches[2:] %}<p>{{ m.tournament }}　{% for team in [m.team_a,m.team_b] %}<button data-save="predict-{{ m.id }}-{{ team }}" data-off="支持 {{ team }}" data-on="已支持 {{ team }}">支持 {{ team }}</button>　{% endfor %}</p>{% endfor %}
+    </section>
+  </section>
+</main>
+<script src="/static/vertical.js"></script>
+<script>
+const cards=document.querySelector('.es-cards');
+const [prev,next]=document.querySelectorAll('.es-calendar>button');
+prev.onclick=()=>cards.prepend(cards.lastElementChild);
+next.onclick=()=>cards.append(cards.firstElementChild);
+</script>
+{% endif %}
 {% endblock %}

@@ -1,5 +1,87 @@
-{% extends "base.html" %}{% set compact_header = True %}
-{% block header_class %}compact{% endblock %}
-{% block title %}哔哩哔哩游戏 - 哔哩哔哩{% endblock %}{% block body %}<main class="s2-shell"><div class="s2-hero"><h1>哔哩哔哩游戏</h1><p>发现游戏世界，查看作品介绍与热门主题。</p></div><nav class="s2-tabs"><a href="/game">首页</a><a href="/game/ranks">排行榜</a><a href="/game/discover">发现游戏</a><a href="/game/mine">我的游戏</a><a href="/game/kf">游戏帮助</a></nav>
-<form method="get" class="s2-tabs"><input name="catalog_q" value="{{ request.args.get('catalog_q','') }}" placeholder="搜索本栏目作品" aria-label="搜索本栏目作品"><button>筛选</button></form>
-{% if catalog_total %}<p class="s2-muted">共 {{ catalog_total }} 部作品 · 按目录顺序浏览，或输入作品名筛选。</p>{% else %}<p>没有找到匹配作品，请调整关键词。</p>{% endif %}</main>{% endblock %}
+{% extends "base.html" %}
+{% set compact_header=true %}
+{% set channel_portal=true %}
+{% block title %}哔哩哔哩游戏 - 哔哩哔哩{% endblock %}
+{% block body_class %}v-page v-custom games{% endblock %}
+{% block body %}
+{% import "_vertical_nav.html" as nav %}
+<link rel="stylesheet" href="/static/vertical.css">
+<link rel="stylesheet" href="/static/games.css">
+{% macro detail(idx,origin) %}/catalog/game/{{ collection[idx].id }}?from={{ origin }}{% endmacro %}
+<section id="spotlight" class="game-stage" data-carousel>
+  <nav class="v-nav v-wrap">
+    <span class="v-brand">{{ ic.bili_logo('white',50,24) }}游戏</span>
+    <a href="/">{{ ic.tv_mini() }} 主站</a><a href="/game">首页</a><a href="/game/ranks#catalog">排行榜</a>
+    <a href="/game/discover#catalog">发现</a><a href="/game/kf">游戏帮助</a><a href="/vip">大会员礼包</a>
+    <a href="/pay">充值中心</a><a href="/game/mine#my-games">我的</a>
+    {{ nav.search('搜索更多游戏','/game#catalog') }}
+    {{ nav.account(current_user) }}
+    <a href="/game/mine#my-games">已玩游戏</a><a href="#reserve">预约游戏</a><a href="/history">浏览历史</a>
+  </nav>
+  {% for idx,art,sub in [(10,'city','公测现已开启'),(0,'star','正式上线'),(2,'blue','公测现已开启')] %}
+  <div data-slide style="--art:url('/static/portals/{{ art }}.webp')" {% if not loop.first %}hidden{% endif %}>
+    <div class="v-wrap">
+      <a class="v-flex" href="{{ detail(idx,'spotlight') }}"><img src="{{ collection[idx].cover }}" alt=""><div><h2>{{ collection[idx].title }}{% if idx==10 %}（PC版）{% endif %}</h2><p>{{ sub }}</p></div></a>
+      <a class="v-pink" href="{{ detail(idx,'download') }}#download">下载</a>
+    </div>
+  </div>
+  {% endfor %}
+  <div class="v-wrap game-control">
+    {% for idx in [10,0,2] %}<button data-select aria-label="{{ collection[idx].title }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>{% endfor %}
+    <aside id="my-games">
+      {% if current_user %}<img src="{{ current_user.avatar }}" alt=""><a class="v-pink" href="/game/mine#catalog">我的游戏</a><p>{{ current_user.uname }}</p>
+      {% else %}<img src="/static/portals/defaultuser.gif" alt=""><button class="v-pink" data-open-login="password">登录</button><p>首次使用？<button data-open-login="register">点我注册</button></p>{% endif %}
+    </aside>
+  </div>
+</section>
+<main class="v-wrap">
+  <div class="v-heading"><h2>推荐游戏</h2><button id="refresh-games">换一换 ⟳</button></div>
+  <div class="game-list" id="recommended">
+    {% for idx,art,title,sub in [
+      (0,'star','哔哩哔哩游戏种星如愿活动','下载许心愿，领取多种好礼！'),
+      (10,'silver','《白银之城》公测福利','下载赢笔记本电脑、独家周边等'),
+      (2,'blue','下载赢显卡、独家鼠标垫等豪礼','《蓝色星原：旅谣》公测已开启'),
+      (9,'infinite','无限大试玩招募开启','预约赢PS5、试玩资格等好礼'),
+      (10,'city','白银之城（PC版）','★ 8.9　角色扮演 · 开放世界'),
+      (None,'guard','无尽保卫战','策略 · 肉鸽 · 塔防 · 弹幕 · 割草'),
+      (None,'king','镇魂街王者归来','★ 9.4　角色扮演 · 动作手游'),
+      (4,'ark','明日方舟：终末地（PC版）','★ 6.9　角色扮演 · 模拟经营'),
+      (None,'wild','饥困荒野','★ 8.5　沙盒 · 生存'),
+      (None,'night','哀鸿：城破十日记','★ 5.4　文字 · 国产 · 古风 · 剧情')] %}
+      <a href="{{ detail(idx,'campaign' if loop.index<=4 else 'recommended') if idx!=none else '/search?q='+title|urlencode }}">
+        <img class="game-cover" src="/static/portals/{{ art }}.webp" alt="">
+        {% if loop.index<=4 %}<b>活动</b>{% elif loop.index in [5,8] %}<b class="pc">PC</b>{% endif %}
+        <div class="v-flex">
+          <img src="{{ '/static/portals/'+art+'icon.webp' if idx==none or art in ['star','silver'] else collection[idx].cover }}" alt="">
+          <div><strong class="v-truncate" title="{{ title }}">{{ title }}</strong><small class="v-truncate">{% if sub.startswith('★') %}<em>{{ sub.split('　')[0] }}</em> {{ sub.split('　')[1] }}{% else %}{{ sub }}{% endif %}</small></div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+  <div class="game-ranks" id="charts">
+    {% for heading,ids,color in [('♛ 热门游戏榜',[14,20,18,26,21],'#ff6600'),('▣ PC端游榜',[10,4,0,2,6],'#2165bc'),('♜ 游戏预约榜',[9,12,13,15,17],'#3b990f')] %}
+    <section style="--tone:{{ color }}" {% if loop.last %}id="reserve"{% endif %}>
+      <header class="v-heading"><h2>{{ heading }}</h2><a href="/game/ranks#catalog">查看更多 ›</a></header>
+      {% for idx in ids %}{% set x=collection[idx] %}
+      <div class="v-flex">
+        <b>{{ loop.index }}</b>
+        <a href="{{ detail(idx,'charts') }}" class="v-flex"><img src="{{ x.cover }}" alt=""><div><strong>{{ x.title }}</strong><small>{{ x.subtitle or x.extra.developer_name }}</small></div></a>
+        {% if heading.endswith('预约榜') %}<button class="v-pink" data-save="game-{{ x.id }}" data-on="已预约" data-off="预约">预约</button>
+        {% else %}<a class="v-pink" href="{{ detail(idx,'download') }}#download">下载</a>{% endif %}
+      </div>
+      {% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+  {% set label='游戏' %}
+  {% set aliases={'banner':'游戏精选','game icon':'策略游戏','topic':'游戏专题','category icon':'游戏分类'} %}
+  {% include '_vertical_catalog.html' %}
+</main>
+<script src="/static/vertical.js"></script>
+<script>
+document.querySelector('#refresh-games').onclick = () => {
+  const games = document.querySelector('.game-list');
+  games.append(...Array.from(games.children).slice(0, 5));
+};
+</script>
+{% endblock %}

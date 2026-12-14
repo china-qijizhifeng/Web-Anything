@@ -1,0 +1,11 @@
+{% import "_icons.html" as ic %}
+{% macro search(label,action,field='catalog_q') %}
+<form action="{{ action }}" role="search">
+  <input type="search" aria-label="{{ label }}" name="{{ field }}" placeholder="{{ label }}" value="{{ request.args.get(field,'') }}">
+  <button aria-label="搜索">{{ ic.search() }}</button>
+</form>
+{% endmacro %}
+{% macro account(user) %}
+{% if user %}<a href="/space/{{ user.uid }}"><img width="34" height="34" style="border-radius:50%" src="{{ user.avatar }}" alt="{{ user.uname }}"></a>
+{% else %}<button data-open-login="password">登录</button>{% endif %}
+{% endmacro %}
