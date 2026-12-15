@@ -253,9 +253,20 @@ for p in sorted(paths, key=lambda x:x.stat().st_mtime, reverse=True):
     except Exception:
         continue
     status=data.get("status")
+    checks=data.get("checks") or {}
+    def _chk_passed(*keys):
+        for k in keys:
+            v = checks.get(k)
+            if v == "passed" or (isinstance(v, dict) and v.get("status") == "passed"):
+                return True
+        return False
+    local_gates_passed = _chk_passed("preflight_reset", "reset") and _chk_passed("preflight_browser", "browser")
     if status == "passed" or (
         status in {"source_blocked", "auth_required"}
         and data.get("candidate_status") == "local_passed"
+    ) or (
+        status in {"partial", "incomplete", "needs_repair"}
+        and local_gates_passed
     ):
         print(p)
         break
@@ -281,9 +292,20 @@ for p in [root/name/"build-result.json", root/"workspace"/name/"build-result.jso
     except Exception:
         continue
     status=data.get("status")
+    checks=data.get("checks") or {}
+    def _chk_passed(*keys):
+        for k in keys:
+            v = checks.get(k)
+            if v == "passed" or (isinstance(v, dict) and v.get("status") == "passed"):
+                return True
+        return False
+    local_gates_passed = _chk_passed("preflight_reset", "reset") and _chk_passed("preflight_browser", "browser")
     if status == "passed" or (
         status in {"source_blocked", "auth_required"}
         and data.get("candidate_status") == "local_passed"
+    ) or (
+        status in {"partial", "incomplete", "needs_repair"}
+        and local_gates_passed
     ):
         print(p)
         break

@@ -475,7 +475,10 @@ def _audit_inline_svgs(candidate_root: Path, captures: list[dict[str, Any]]) -> 
             data = json.loads(Path(sj).read_text(encoding="utf-8"))
         except Exception:
             continue
-        for item in data.get("svgs") or []:
+        svg_items = data if isinstance(data, list) else (data.get("svgs") or [] if isinstance(data, dict) else [])
+        for item in svg_items:
+            if not isinstance(item, dict):
+                continue
             svg_id = str(item.get("id") or "")
             prefixes = [str(p) for p in (item.get("path_prefixes") or []) if len(str(p)) >= 8]
             if svg_id and prefixes:

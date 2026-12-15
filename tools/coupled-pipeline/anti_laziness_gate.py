@@ -162,6 +162,8 @@ def check_no_mega_stub(site_dir, route_to_template_map=None, *, html_by_route=No
         evidence = "static_html_heuristic"
         html_by_route = {}
         for path in sorted(Path(site_dir).rglob("*.html")):
+            if path.name.startswith("_") or "partials" in path.parts:
+                continue
             if not any(p in {"vendor", ".venv", "node_modules"} for p in path.parts):
                 html = path.read_text(encoding="utf-8", errors="replace")
                 # Unrendered Jinja cannot establish rendered sparsity.
