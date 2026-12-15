@@ -1,0 +1,42 @@
+{% macro thumbnail(event, lazy=false) %}
+<picture>
+  <source type="image/webp" srcset="{{event.preview}}" {% if event.width == 640 %}media="(max-width: 704px), (min-width: 961px) and (max-resolution: 1.5dppx)"{% endif %}>
+  <img {% if lazy %}loading="lazy"{% endif %} src="{{event.cover}}" alt="{{event.title}}">
+</picture>
+{% endmacro %}
+<main class="webinar-page">
+{% if events %}
+ <section class="webinar-heading"><h1>网络研讨会</h1><p>每周都有 Notion 基础入门的直播课程。想加入吗？近期直播的时间如下：</p></section>
+ <section class="webinar-section"><h2>接下来</h2>
+ {% for event in events[:4] %}
+ <a class="live-session" href="/zh-cn/webinars/{{event.slug}}"><div><small>{{event.tag}}</small><h3>{{event.title}}</h3><p>{{event.description}}</p><span>注册</span></div>{{ thumbnail(event) }}</a>
+ {% endfor %}
+ </section>
+ <section class="webinar-section"><h2>精选</h2>
+ {% set first=events[4] %}
+ <a class="live-session" href="/zh-cn/webinars/{{first.slug}}"><div><h3>{{first.title}}</h3><p>{{first.description}}</p></div>{{ thumbnail(first) }}</a>
+ </section>
+ <section class="webinar-section"><h2>所需网络研讨会</h2><div class="on-demand">
+ {% for event in events[5:] %}<a href="/zh-cn/webinars/{{event.slug}}">{{ thumbnail(event, true) }}<h3>{{event.title}}</h3><p>{{event.description}}</p></a>{% endfor %}
+ </div></section>
+{% else %}
+ <section class="webinar-hero"><div><p>{{item.tag}}</p><h1>{{item.detail}}</h1></div><img src="{{item.hero}}" alt="{{item.detail}}"></section>
+ <section class="webinar-detail"><article>
+ {% for kind,content in item.body %}
+ {% if kind=='H2' %}<h2>{{content}}</h2>{% elif kind=='LI' %}<ul><li>{{content}}</li></ul>{% else %}<p>{{content}}</p>{% endif %}
+ {% endfor %}</article>
+ <form method="post" class="webinar-signup">
+ <h2>{{'报名参加网络研讨会' if item.times else '填写此表单以获得访问权限'}}</h2>
+ {% if enrolled %}<p role="status">{{'已报名' if item.times else '已提交'}} {{enrolled.session_time}}</p><a href="/zh-cn/webinars">网络研讨会</a>
+ {% else %}
+ {% if item.times %}<p>{{item.times|length}} 个后续时段</p><div class="webinar-times">
+ {% for t in item.times %}<label><input type="radio" name="time" value="{{t}}" {% if loop.first %}checked{% endif %}><span>{{t}}</span></label>{% endfor %}</div>{% endif %}
+ {% for label in item.fields %}
+ <label>{% if '可选' in label %}<input type="checkbox" name="news"> {{label}}{% else %}{{label}}<input name="field{{loop.index0}}" maxlength="140" required type="{{'email' if loop.first else 'text'}}" autocomplete="off">{% endif %}</label>
+ {% endfor %}
+ <button type="submit">{{'立即报名' if item.times else '获取访问权限'}}</button>
+ {% endif %}
+ </form></section>
+{% endif %}
+<section class="webinar-end"><h2>获取价格帮助、演示、用例等。</h2><a href="/zh-cn/contact-sales">申请演示</a></section>
+</main>

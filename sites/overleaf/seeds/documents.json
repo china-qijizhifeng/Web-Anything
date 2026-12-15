@@ -1,0 +1,64 @@
+{
+  "/latex/templates/a-quick-guide-to-latex/fghqpfgnxggz": {
+    "file": "fghqpfgnxggz.pdf",
+    "pages": 2
+  },
+  "/latex/templates/cog-template/prdyrftkczrj": {
+    "file": "prdyrftkczrj.pdf",
+    "pages": 8,
+    "cover": "/static/documents/prdyrftkczrj.jpg"
+  },
+  "/latex/templates/example-project/qzykddzqhkwk": {
+    "file": "qzykddzqhkwk.pdf",
+    "pages": 3
+  },
+  "/latex/templates/mdpi-article-template/fcpwsspfzsph": {
+    "file": "fcpwsspfzsph.pdf",
+    "pages": 6,
+    "cover": "/static/documents/fcpwsspfzsph.jpg"
+  },
+  "/latex/templates/modern-simple-cv/kwrxbwthgrwr": {
+    "file": "kwrxbwthgrwr.pdf",
+    "pages": 2,
+    "cover": "/static/documents/kwrxbwthgrwr.jpg"
+  },
+  "/latex/templates/ufcirj-metodologia-cientifica/kystktpsjpyz": {
+    "file": "kystktpsjpyz.pdf",
+    "pages": 5
+  },
+  "/latex/templates/ufcirj-pratica-de-pesquisa/gtyxjhpccsvm": {
+    "file": "gtyxjhpccsvm.pdf",
+    "pages": 4,
+    "cover": "/static/documents/gtyxjhpccsvm.jpg"
+  },
+  "/latex/templates/ufcirj-tcc/gsntrnjyqjzd": {
+    "file": "gsntrnjyqjzd.pdf",
+    "pages": 34
+  },
+  "/latex/templates/basic-academic-journal-article-template/hqyvzjmktytm": {
+    "file": "hqyvzjmktytm.pdf",
+    "pages": 2
+  },
+  "/latex/templates/henriqueslab-biorxiv-template/nyprsybwffws": {
+    "file": "nyprsybwffws.pdf",
+    "pages": 5,
+    "cover": "/static/documents/nyprsybwffws.jpg"
+  },
+  "/latex/templates/retired-university-of-california-irvine-thesis/bzsqmxszcpny": {
+    "file": "bzsqmxszcpny.pdf",
+    "pages": 15
+  },
+  "/latex/templates/sirnak-universitesi-lisansustu-egitim-enstitusu-tez-yazim-sablonu-latex/sdhjjpqddmnm": {
+    "file": "sdhjjpqddmnm.pdf",
+    "pages": 51,
+    "cover": "/static/documents/sdhjjpqddmnm.jpg"
+  },
+  "/latex/templates/tongjithesis-tongji-university-thesis-template/tfvdvyggqybn": {
+    "file": "tfvdvyggqybn.pdf",
+    "pages": 51
+  },
+  "/latex/templates/ufcirj-nortese/ymdkyfcqgxzs": {
+    "file": "ymdkyfcqgxzs.pdf",
+    "pages": 26
+  }
+}

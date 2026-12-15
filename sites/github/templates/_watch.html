@@ -1,0 +1,16 @@
+{% set key='watch-'~r.id %}
+{% set subscription=pref.get(key,'All Activity' if r.watching else 'Participating and @mentions') %}
+<details class="pop watch-menu">
+<summary class="btn small" aria-label="Watch: {{subscription}} in {{r.slug}}.">{{icon('eye')}} {{'Unwatch' if r.watching else 'Watch'}} <span class="badge">{{r.watchers+r.watching}}</span> {{icon('triangle-down')}}</summary>
+<div class="popup"><div class="line bold">Notifications</div>
+{% for mode,description in [('Participating and @mentions','Only receive notifications from this repository when participating or @mentioned.'),('All Activity','Notified of all notifications on this repository.'),('Ignore','Never be notified.'),('Custom','Select events you want to be notified of in addition to participating and @mentions.')] %}
+<form action="{{root}}/notifications/watch" method="post" class="line">
+<input type="hidden" name="return" value="{{here}}">
+<button class="plain" name="mode" value="{{mode}}" {% if mode=='Custom' %}type="button" data-open="watch-events"{% endif %}>
+{% if mode==subscription %}{{icon('check')}}{% endif %}<b>{{mode}}</b>{% if mode=='Custom' %} {{icon('chevron-right')}}{% endif %}<small class="block">{{description}}</small></button></form>
+{% endfor %}</div></details>
+<dialog id="watch-events"><div class="row"><h3 class="grow">Custom</h3><button class="quiet" data-close aria-label="Close">{{icon('x')}}</button></div>
+<form class="stack" action="{{root}}/notifications/watch" method="post">
+<input type="hidden" name="return" value="{{here}}"><input type="hidden" name="mode" value="Custom">
+{% for label in ['Issues','Pull requests','Releases','Discussions'] %}<label><input type="checkbox" name="event" value="{{label}}" {{'checked' if label in pref.get(key+'-events','').split(',')}}> {{label}}</label>{% endfor %}
+<button class="green">Apply</button></form></dialog>

@@ -1,0 +1,2317 @@
+{
+ "categories": {
+  "academic-journal": [
+   "Journal articles",
+   "Select from an array of journal templates and submit directly from Overleaf."
+  ],
+  "bibliography": [
+   "Bibliographies",
+   "Create bibliographies in LaTeX quickly and easily using packages like bibtex, natbib, and biblatex."
+  ],
+  "book": [
+   "Books",
+   "Book templates to write your next best seller—whether you're writing a short story or a textbook."
+  ],
+  "calendar": [
+   "Calendars",
+   "Keep organized with this handy collection of LaTeX calendar templates."
+  ],
+  "cv": [
+   "CVs and résumés",
+   "Make the right first impression with our popular range of CV templates."
+  ],
+  "formal-letter": [
+   "Formal letters",
+   "Format formal letters fast with our range of LaTeX letter templates."
+  ],
+  "homework": [
+   "Assignments",
+   "LaTeX templates for homework assignments to use at school, college, and university."
+  ],
+  "newsletter": [
+   "Newsletters",
+   "Keep colleagues or contacts informed in style with one of our LaTeX newsletter templates."
+  ],
+  "poster": [
+   "Posters",
+   "Showcase your work with these eye-catching LaTeX poster templates."
+  ],
+  "presentation": [
+   "Presentations",
+   "Communicate more effectively with our selection of engaging presentation templates."
+  ],
+  "thesis": [
+   "Theses",
+   "Templates to help you tackle the most important piece of work you'll produce as a student."
+  ]
+ },
+ "pages": {
+  "/about": [
+   [
+    "h1",
+    "{about us}The home of scientific and technical writing"
+   ],
+   [
+    "p",
+    "Overleaf was developed by researchers to make scientific and technical writing simpler and more collaborative. There are over 20 million Overleafers at research institutions and businesses around the world who love our platform because it helps them to write smarter and work together."
+   ],
+   [
+    "h2",
+    "30m+"
+   ],
+   [
+    "p",
+    "Overleaf users"
+   ],
+   [
+    "h2",
+    "100m+"
+   ],
+   [
+    "p",
+    "documents created"
+   ],
+   [
+    "h2",
+    "189"
+   ],
+   [
+    "p",
+    "countries"
+   ],
+   [
+    "p",
+    "Explore Overleaf for business and universities"
+   ],
+   [
+    "h2",
+    "{our story}Great ideas deserve to be as"
+   ],
+   [
+    "h2",
+    "polished as they are powerful"
+   ],
+   [
+    "h3",
+    "Powerful, precise, and perfectly formatted"
+   ],
+   [
+    "p",
+    "LaTeX has been the go-to tool for academics, researchers, and anyone passionate about perfectly formatted documents for ages. It’s powerful, precise… and, let’s be honest, a bit intimidating if you’re not a coding expert."
+   ],
+   [
+    "h3",
+    "Simpler, more collaborative LaTeX"
+   ],
+   [
+    "p",
+    "Enter John Hammersley and John Lees-Miller! In 2011, with a desire to make LaTeX easier and more collaborative for everyone (yes, everyone), they created Overleaf—an online platform where you can collaborate in LaTeX, compile, and perfect your documents."
+   ],
+   [
+    "h3",
+    "Creating the ultimate research writing tool"
+   ],
+   [
+    "p",
+    "In 2014, we became part of Digital Science. And in 2017, we merged with ShareLaTeX to create the most popular online LaTeX collaboration tool in the world."
+   ],
+   [
+    "h3",
+    "Trusted by millions for everything from CVs to scientific breakthroughs"
+   ],
+   [
+    "p",
+    "Today, tens of millions of users around the world use Overleaf for everything from their first research paper to groundbreaking discoveries. Whether you’re tweaking equations, crafting résumés, or pulling an all-nighter to format citations, we’ve got your back."
+   ],
+   [
+    "h2",
+    "{our values}We aim to be..."
+   ],
+   [
+    "p",
+    "diversity_1"
+   ],
+   [
+    "p",
+    "We want users to know that we understand their challenges and that we’re here to offer friendly support."
+   ],
+   [
+    "p",
+    "target"
+   ],
+   [
+    "p",
+    "We build our platform based on user needs and what will make life easier for them."
+   ],
+   [
+    "p",
+    "handshake"
+   ],
+   [
+    "p",
+    "Our users and customers can trust us with their most important work."
+   ],
+   [
+    "p",
+    "lab_research"
+   ],
+   [
+    "p",
+    "We love science and learning and want to work together with the research community to build what they need most from a writing tool."
+   ],
+   [
+    "p",
+    "psychiatry"
+   ],
+   [
+    "p",
+    "We’re committed to creating a product that users can rely on—and which does as little harm as possible to the planet."
+   ],
+   [
+    "p",
+    "globe"
+   ],
+   [
+    "p",
+    "We trust our people to get the work done while also living their lives."
+   ],
+   [
+    "h2",
+    "{life at overleaf}Behind the scenes and how to join us"
+   ],
+   [
+    "p",
+    "Overleaf is part of Digital Science, a company developing software that understands science. Their products include Altmetric, Writefull, ReadCube, Figshare, Dimensions, and many more."
+   ],
+   [
+    "p",
+    "Learn about Digital Sciencearrow_right_alt"
+   ],
+   [
+    "p",
+    "work"
+   ],
+   [
+    "p",
+    "Want to be part of the future of Overleaf? Digital Science hires for roles working on Overleaf and a range of other software products for science. Take a look at the careers page to get involved."
+   ],
+   [
+    "p",
+    "Join the teamarrow_right_alt"
+   ],
+   [
+    "p",
+    "campaign"
+   ],
+   [
+    "p",
+    "Want to find out the latest Overleaf news and feature releases? Head on over to our blog."
+   ],
+   [
+    "p",
+    "Visit the blogarrow_right_alt"
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Discover why over 30 million people worldwide trust Overleaf with their work."
+   ]
+  ],
+  "/about/ai-features": [
+   [
+    "h1",
+    "Write smarter, faster, and with confidence with ✨ Overleaf AI"
+   ],
+   [
+    "p",
+    "The ultimate research writing toolkit—combining AI LaTeX tools with language and editing assistance"
+   ],
+   [
+    "p",
+    "Explore plans"
+   ],
+   [
+    "h3",
+    "table_chart"
+   ],
+   [
+    "h2",
+    "Write smarter, right now"
+   ],
+   [
+    "p",
+    "Try our AI features for free. Increase your AI allowance when you buy an Overleaf plan."
+   ],
+   [
+    "p",
+    "Explore plans"
+   ],
+   [
+    "p",
+    "{features}"
+   ],
+   [
+    "h2",
+    "Bringing together LaTeX-tailored AI tools from Overleaf and Writefull"
+   ],
+   [
+    "h3",
+    "LaTeX table generator and equation generator"
+   ],
+   [
+    "p",
+    "Generate tables and equations in seconds, saving you hours of manual coding."
+   ],
+   [
+    "h3",
+    "LaTeX AI code and writing assistance from TeXGPT"
+   ],
+   [
+    "p",
+    "It won’t write your paper for you, but TeXGPT can help you create it faster."
+   ],
+   [
+    "h3",
+    "LaTeX error assistance"
+   ],
+   [
+    "p",
+    "Get your documents compiling smoothly with AI error support."
+   ],
+   [
+    "h3",
+    "Research-tailored AI language feedback"
+   ],
+   [
+    "p",
+    "Get context-aware suggestions to improve grammar, spelling, word choice, and sentence structure."
+   ],
+   [
+    "h3",
+    "AI paraphrase tool and contextual editing"
+   ],
+   [
+    "p",
+    "Expand your draft, elevate your writing style, and clarify your ideas with ease."
+   ],
+   [
+    "h2",
+    "{why overleaf ai?}"
+   ],
+   [
+    "h2",
+    "Responsible AI built for research writing"
+   ],
+   [
+    "p",
+    "bolt"
+   ],
+   [
+    "p",
+    "Spend less time wrestling with LaTeX code and perfecting your prose, and more time focusing on your groundbreaking research."
+   ],
+   [
+    "p",
+    "contract_edit"
+   ],
+   [
+    "p",
+    "Ensure your documents are error-free, polished, and ready for publication, thanks to Writefull’s language tools, all included within your Overleaf AI allowance."
+   ],
+   [
+    "p",
+    "automation"
+   ],
+   [
+    "p",
+    "Our LaTeX AI features are built by the TeXperts at Overleaf, while writing suggestions are specifically tailored to research and academic writing."
+   ],
+   [
+    "p",
+    "database"
+   ],
+   [
+    "p",
+    "Your project data and interactions are never used to train AI models."
+   ],
+   [
+    "p",
+    "lock"
+   ],
+   [
+    "p",
+    "You’ll be notified if a feature uses a third-party service (such as OpenAI’s GPT). And you can choose the level of AI support that feels right for you ."
+   ],
+   [
+    "p",
+    "workspace_premium"
+   ],
+   [
+    "p",
+    "As part of Digital Science, Overleaf is ISO/IEC 27001:2022 certified, showing our commitment to the highest requirements of information security."
+   ],
+   [
+    "p",
+    "This has greatly enhanced my productivity in paper writing. I’m very happy that it understands LaTeX, and I was able to use it to generate complex LaTeX tables and sub-figure plots."
+   ],
+   [
+    "p",
+    "{frequently asked questions}"
+   ],
+   [
+    "h3",
+    "Your questions answered"
+   ],
+   [
+    "p",
+    "You can start using AI tools in Overleaf by enabling AI features in your account settings. This gives you free limited access. For more information on how to use the tools, you can read our documentation."
+   ],
+   [
+    "p",
+    "Once AI features are enabled in your account settings, you can use them a limited number of times each day, for as long as you like. Buying an Overleaf plan will remove these limits and give you increased access to all the AI features."
+   ],
+   [
+    "p",
+    "Different institutions, organizations, and publishers have different policies around use of AI. The level of AI support you use with Overleaf AI is entirely up to you. For example, you could use it for language revision and fixing LaTeX errors without using the text rewriting/rephrasing features. Choose what feels right to you, and make sure to follow your institution’s or publisher’s policy."
+   ],
+   [
+    "p",
+    "The Error Assist tool simplifies the debugging process by providing explanations and suggested fixes for LaTeX coding errors, both simple and complex. It can only correct LaTeX coding errors, it doesn’t fix all errors within your project. For example, if you’re experiencing a compile timeout, there may be other problems you need to fix. It’s important to bear in mind that the more specialized your LaTeX code is, the greater the potential for inaccurate error suggestions. Error Assist is not always aware of your custom commands and may offer more general solutions."
+   ],
+   [
+    "p",
+    "Overleaf AI’s language suggestions (by Writefull) can support multiple languages. All you need to do is select the GPT model to start checking your text in Spanish, Dutch, German, Chinese, or any other language. Find out more about Writefull’s language support."
+   ],
+   [
+    "p",
+    "The Table and Equation Generator tools let you instantly generate the LaTeX code for tables and equations using just an image or a prompt, saving you time when writing in LaTeX. Find out how in our documentation."
+   ],
+   [
+    "p",
+    "Note that while you can use these features for free, you will be subject to a daily cap. Purchasing an Overleaf plan will let you use the Table Generator and Equation Generator tools with an increased allowance!"
+   ],
+   [
+    "p",
+    "The different AI features within Overleaf AI are designed to protect your data and comply with Overleaf's and Writefull's policies. Importantly, your projects and data are never used for training without your consent."
+   ],
+   [
+    "p",
+    "Some of Overleaf and Writefull’s AI features (such as Error Assist, or Writefull’s GPT language model) use third-party services like OpenAI. Before using these features, you'll be prompted to give consent the first time content is sent for external processing. If you choose to use these features, your text may be sent to and temporarily stored by this third-party service provider, but will not be used for training their models. Find out more in our documentation."
+   ],
+   [
+    "p",
+    "All eligible users can try Overleaf and Writefull AI features with a limited number of free uses each day. If you hit your daily quota for a particular feature, you'll need to either:"
+   ],
+   [
+    "p",
+    "You can use Overleaf and Writefull’s AI features a limited number of times each day, for as long as you like. Buying an Overleaf plan will give you an increased Overleaf AI allowance, as well as access to other premium features and increased limits on collaborators and compile time."
+   ],
+   [
+    "p",
+    "Writefull helps students and researchers around the world to write better, faster, and with confidence. Overleaf and Writefull are both part of Digital Science, a company that drives global research progress through innovative, AI-powered technology."
+   ],
+   [
+    "p",
+    "Writefull doesn’t just copy-edit research texts, it helps with a range of writing tasks, from choosing words and rephrasing sentences, to writing abstracts, and more. Using custom language models trained on published research, Writefull gives high-quality language support tailored to research writing. Even some of the world’s leading scholarly publishers use Writefull’s AI language edits."
+   ],
+   [
+    "p",
+    "Overleaf and Writefull are both part of Digital Science, an AI-driven research technology and data company. Because of this, we’re able to work together to bring Writefull’s AI language assistance, TeXGPT, and editing tools directly into Overleaf, offering our users a much more seamless experience."
+   ]
+  ],
+  "/about/customer-stories": [
+   [
+    "h1",
+    "{customer stories}Meet the organizations writing smarter with Overleaf"
+   ],
+   [
+    "p",
+    "From universities and research institutions, to businesses and government organizations."
+   ],
+   [
+    "p",
+    "Explore Overleaf for business and universities"
+   ],
+   [
+    "p",
+    "Ontario Tech’s Vialab group saves ‘significant’ time writing, editing, and collaborating."
+   ],
+   [
+    "p",
+    "The leading UK university more than quadrupled the number of institutions with which it collaborates and saw a 310% jump in new projects."
+   ],
+   [
+    "p",
+    "Discover how Overleaf is powering thousands of collaborations at one of the world’s foremost research organizations."
+   ],
+   [
+    "p",
+    "Find out how Symplectic’s flagship research information management system went from strength to strength with Overleaf’s ‘flexible, scaleable’ authoring platform."
+   ],
+   [
+    "p",
+    "Time spent on formatting and reviewing was dramatically reduced after Overleaf was adopted by the leading American public research university."
+   ],
+   [
+    "p",
+    "Customized LaTeX templates and a simplified submission process make it even easier to publish on the innovative open research platform."
+   ],
+   [
+    "p",
+    "Undergraduates at New York’s Cornell University collaborated easily and efficiently on a global competition entry after switching to Overleaf’s collaborative LaTeX editor."
+   ],
+   [
+    "h2",
+    "{plans}Plans to fit your needs"
+   ],
+   [
+    "p",
+    "From small teams to large enterprises"
+   ],
+   [
+    "h3",
+    "Pro group"
+   ],
+   [
+    "p",
+    "For teams and organizations who want to collaborate securely, with Overleaf premium features for all users, the max Overleaf AI allowance, and enterprise grade features like SSO, managed users, and audit logs."
+   ],
+   [
+    "h3",
+    "Commons AI"
+   ],
+   [
+    "p",
+    "Unlock premium Overleaf features and unlimited collaboration best suited for your entire department or campus. Get features like streamlined user enrollment and single sign on (SSO), max Overleaf AI allowance, enhanced support and onboarding, and detailed usage data."
+   ],
+   [
+    "h3",
+    "On-premises Server Pro"
+   ],
+   [
+    "p",
+    "For teams and organizations who want to host Overleaf in their own secure environment, with enhanced administrative control over projects and user access."
+   ],
+   [
+    "p",
+    "Don’t see the right fit for you?"
+   ],
+   [
+    "p",
+    "See all plans or contact Sales"
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Our friendly team will help you find the right solution for your organization."
+   ]
+  ],
+  "/about/features-overview": [
+   [
+    "h1",
+    "Write, collaborate, and create with Overleaf"
+   ],
+   [
+    "p",
+    "Overleaf is the collaborative LaTeX editor that anyone can use. Find out why we’re loved by beginners and TeXperts alike."
+   ],
+   [
+    "p",
+    "Try premium for free"
+   ],
+   [
+    "p",
+    "With Overleaf, working with large complex documents is no longer a daunting task."
+   ],
+   [
+    "h2",
+    "LaTeX, simplified"
+   ],
+   [
+    "h3",
+    "Visual Editor and Code Editor"
+   ],
+   [
+    "h3",
+    "Tables and figures with the click of a button"
+   ],
+   [
+    "h3",
+    "Templates for everything"
+   ],
+   [
+    "h3",
+    "No setup, installation, or package management"
+   ],
+   [
+    "h2",
+    "Seamless collaboration"
+   ],
+   [
+    "h3",
+    "Project sharing"
+   ],
+   [
+    "h3",
+    "Simultaneous editing, commenting, and chat"
+   ],
+   [
+    "h3",
+    "Real-time track changes Premium"
+   ],
+   [
+    "h3",
+    "Project history and version control Premium"
+   ],
+   [
+    "h2",
+    "Hassle-free scientific and technical writing"
+   ],
+   [
+    "h3",
+    "Powered by LaTeX for perfect formatting"
+   ],
+   [
+    "h3",
+    "Better bibliographies and citations"
+   ],
+   [
+    "h3",
+    "Symbol palette Premium"
+   ],
+   [
+    "h3",
+    "Advanced reference search Premium"
+   ],
+   [
+    "p",
+    "{integrations}"
+   ],
+   [
+    "h2",
+    "Connect your favorite tools Premium"
+   ],
+   [
+    "p",
+    "Whether you want to edit your project in GitHub, use your ReadCube bibliography, or sync with Dropbox, Overleaf integrates with tools you already use and love."
+   ],
+   [
+    "p",
+    "{templates}"
+   ],
+   [
+    "h2",
+    "Get started with a template"
+   ],
+   [
+    "p",
+    "From publisher-approved research article templates to business proposals, and so much more."
+   ],
+   [
+    "p",
+    "Explore all templates"
+   ],
+   [
+    "h3",
+    "Journal articlesarrow_outward"
+   ],
+   [
+    "p",
+    "Select from an array of journal templates and submit directly from Overleaf."
+   ],
+   [
+    "h3",
+    "Thesesarrow_outward"
+   ],
+   [
+    "p",
+    "Templates to help you tackle the most important piece of work you’ll produce as a student."
+   ],
+   [
+    "h3",
+    "CVs and résumésarrow_outward"
+   ],
+   [
+    "p",
+    "Make the right first impression with our popular range of CV templates."
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Discover why over 30 million people worldwide trust Overleaf with their work."
+   ],
+   [
+    "p",
+    "Try premium for free"
+   ]
+  ],
+  "/blog": [
+   [
+    "h1",
+    "Blog"
+   ],
+   [
+    "h2",
+    "Connect your AI agent to Overleaf"
+   ],
+   [
+    "p",
+    "If you write papers with an AI agent, you know the routine. Copy your LaTeX out of Overleaf. Paste it into your agent. Ask for a fix. Copy the answer back. Compile. Hit an error. Do it all again."
+   ],
+   [
+    "p",
+    "Today that routine ends. Overleaf now connects directly to the agent you already use, starting with Claude, ChatGPT, and Antigravity. Your agent works inside your actual project, compiles it, reads the result, and fixes what breaks. You stay in the tool you like, and your paper lands in Overleaf, compiled and ready to share."
+   ],
+   [
+    "h2",
+    "Twelve libraries teach LaTeX. Here's what they have in common: Overleaf"
+   ],
+   [
+    "p",
+    "If you've ever tried to teach someone LaTeX in a single one-hour session, you know the challenge. Local installations, package managers, compiler errors before anyone has typed a word of actual content. It's a lot to ask of a room full of curious but time-pressed researchers."
+   ],
+   [
+    "p",
+    "A newly published paper in the Journal of eScience Librarianship looks at how academic libraries are solving exactly this problem. \"LaTeX Instruction in Academic Libraries: Section 1\" gathers case studies from librarians at the University of Oklahoma, Princeton University, and King Abdullah University of Science and Technology (KAUST), among others, with more institutions to follow in later installments (del Junco et al. 2026). Here’s what stood out to us."
+   ],
+   [
+    "h2",
+    "Protect your group's projects with a shared workspace"
+   ],
+   [
+    "p",
+    "Team members move on. The projects they were working on shouldn't disappear with them. A shared workspace gives Pro groups a shared space where projects are accessible to everyone on the group subscription, not just to whomever created them."
+   ],
+   [
+    "h2",
+    "Bridging the accessibility gap: Why LaTeX's native PDF tagging matters now"
+   ],
+   [
+    "p",
+    "The pressure is imminent. The European Accessibility Act took effect in June 2025. The U.S. ADA Title II update requires initial compliance by April 2027. Publishers are tightening their own standards. And institutions everywhere face the same uncomfortable truth: they don't have a scalable path to meet these mandates."
+   ],
+   [
+    "p",
+    "Before TeX Live 2025, the workarounds were complex. Buying expensive proprietary software to retroactively tag PDFs. Or manually add tags after the fact — hundreds of hours per document. At Iowa State, graduate students were literally sitting in an administrator's office learning what a \"tag\" is for the first time after completing their dissertations."
+   ],
+   [
+    "p",
+    "Then TeX Live 2025 shipped with native support for automatically tagged PDFs. It changed everything."
+   ],
+   [
+    "h2",
+    "Overleaf Server Pro 6.3 is available"
+   ],
+   [
+    "p",
+    "We are pleased to announce Overleaf Server Pro 6.3! This release introduces improvements to document editing workflows, institutional theming capabilities, and updates to the LaTeX compilation environment and security infrastructure. You can read the full release notes here."
+   ],
+   [
+    "h2",
+    "Popular Tags"
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Discover why over 30 million people worldwide trust Overleaf with their work."
+   ],
+   [
+    "p",
+    "Explore all plans"
+   ]
+  ],
+  "/docs/getting-started/free-and-premium-plans/premium-features": [
+   [
+    "h1",
+    "Premium features"
+   ],
+   [
+    "p",
+    "Your Overleaf account can be upgraded to activate premium features; this is usually through joining or starting a subscription, either individually or as part or a group or institutional license. You can find details of our individual and group subscriptions on our Plans & Pricing page, and a list of subscribing institutions can be found here."
+   ],
+   [
+    "h2",
+    "Overleaf AI"
+   ],
+   [
+    "p",
+    "Overleaf offers a range of AI features that are available for free within daily limits. You can go beyond these limits by purchasing one of our premium plans."
+   ],
+   [
+    "p",
+    "AI Features: read more"
+   ],
+   [
+    "h2",
+    "Invite more collaborators"
+   ],
+   [
+    "p",
+    "Free"
+   ],
+   [
+    "p",
+    "Student"
+   ],
+   [
+    "p",
+    "Standard"
+   ],
+   [
+    "p",
+    "Pro"
+   ],
+   [
+    "p",
+    "Personal†"
+   ],
+   [
+    "p",
+    "Number of collaborators (Editors and Reviewers)"
+   ],
+   [
+    "p",
+    "1"
+   ],
+   [
+    "p",
+    "10"
+   ],
+   [
+    "p",
+    "10"
+   ],
+   [
+    "p",
+    "unlimited"
+   ],
+   [
+    "p",
+    "1"
+   ],
+   [
+    "p",
+    "Number of Viewers"
+   ],
+   [
+    "p",
+    "unlimited"
+   ],
+   [
+    "p",
+    "unlimited"
+   ],
+   [
+    "p",
+    "unlimited"
+   ],
+   [
+    "p",
+    "unlimited"
+   ],
+   [
+    "p",
+    "unlimited"
+   ],
+   [
+    "p",
+    "† The Personal plan is no longer available to new subscribers."
+   ],
+   [
+    "p",
+    "Inviting collaborators: read more"
+   ],
+   [
+    "h2",
+    "More compile time available"
+   ],
+   [
+    "p",
+    "You have more time for compilation (to generate a PDF of your document) before receiving a timeout error message."
+   ],
+   [
+    "p",
+    "Compile Timeout: read more"
+   ],
+   [
+    "h2",
+    "Real-time track changes"
+   ],
+   [
+    "p",
+    "The track changes mode lets you see exactly what has been changed by your collaborators, and allows you to accept or reject each individual change. The availability of the track changes on your project depends on your plan."
+   ],
+   [
+    "p",
+    "Free"
+   ],
+   [
+    "p",
+    "Student"
+   ],
+   [
+    "p",
+    "Standard"
+   ],
+   [
+    "p",
+    "Pro"
+   ],
+   [
+    "p",
+    "Personal†"
+   ],
+   [
+    "p",
+    "Is track changes available?"
+   ],
+   [
+    "p",
+    "No"
+   ],
+   [
+    "p",
+    "Yes"
+   ],
+   [
+    "p",
+    "Yes"
+   ],
+   [
+    "p",
+    "Yes"
+   ],
+   [
+    "p",
+    "No"
+   ],
+   [
+    "p",
+    "† The Personal plan is no longer available to new subscribers."
+   ],
+   [
+    "p",
+    "Track changes: read more"
+   ],
+   [
+    "h2",
+    "Full document history and versioning"
+   ],
+   [
+    "p",
+    "View the entire history of your project with the ability to revert to previous versions of your document from your project history (versus only 24 hours of history availability on a free Overleaf account). No more fear of losing work or making changes you can’t undo."
+   ],
+   [
+    "p",
+    "History and versioning: read more"
+   ],
+   [
+    "h2",
+    "Advanced reference search"
+   ],
+   [
+    "p",
+    "You can search for references directly inline as you type, based on citation key, author, or title."
+   ],
+   [
+    "p",
+    "Advanced reference search: read more"
+   ],
+   [
+    "h2",
+    "Reference manager integration"
+   ],
+   [
+    "p",
+    "You can link your ReadCube, Mendeley and Zotero accounts to your Overleaf account, allowing you to keep your Overleaf document in sync with the references stored in your external reference manager."
+   ],
+   [
+    "p",
+    "Once you’ve set up an integration, you can pull individual references directly from linked external reference managers straight into your project using advanced reference search. Any matching results from your reference manager and your selected .bib file will be displayed together inline, as you type your LaTeX citation commands."
+   ],
+   [
+    "p",
+    "Learn how to link ReadCube, Zotero and Mendeley to your Overleaf account."
+   ],
+   [
+    "h2",
+    "Dropbox synchronization"
+   ],
+   [
+    "p",
+    "You can link your Dropbox account to your Overleaf account, allowing 2-way integration with Dropbox."
+   ],
+   [
+    "p",
+    "Dropbox synchronization: read more"
+   ],
+   [
+    "h2",
+    "Git and GitHub integration"
+   ],
+   [
+    "p",
+    "You can configure your Overleaf project to synchronize directly with a repository on GitHub, or you can use raw git access. This allows you to work offline and synchronize your files whenever you come back online. You can also use our Overleaf Git integration, which lets you git clone, push and pull changes between the online Overleaf editor, and your local offline git repository."
+   ],
+   [
+    "p",
+    "Git integration: read more"
+   ],
+   [
+    "p",
+    "GitHub Sync: read more"
+   ]
+  ],
+  "/docs/getting-started/latex-tutorials": [
+   [
+    "h1",
+    "LaTeX tutorials"
+   ],
+   [
+    "p",
+    "Some resources to help you learn, including various tutorials, web sites and articles."
+   ],
+   [
+    "h2",
+    "How do I get started with LaTeX?"
+   ],
+   [
+    "p",
+    "If you are wondering where to start your Overleaf and LaTeX journey, you could start by checking out these resources:"
+   ],
+   [
+    "p",
+    "Overleaf LaTeX tutorials"
+   ],
+   [
+    "p",
+    "Overleaf webinars"
+   ],
+   [
+    "p",
+    "Community video tutorials"
+   ],
+   [
+    "p",
+    "After you have gained confidence/awareness of LaTeX we recommend the Overleaf article What’s in a Name: A Guide to the Many Flavours of TeX because its explanation of TeX-related terminology might assist your onward LaTeX-learning journey."
+   ],
+   [
+    "h2",
+    "Overleaf LaTeX tutorials"
+   ],
+   [
+    "h3",
+    "Learn LaTeX in 30 minutes"
+   ],
+   [
+    "p",
+    "Overleaf’s Learn LaTeX in 30 minutes is an introductory tutorial that does not assume any prior experience with LaTeX and guides you through creating your first LaTeX document. It contains numerous LaTeX examples, almost all of which have links to open the LaTeX directly in Overleaf—enabling you to gain confidence and experience by editing and exploring the code."
+   ],
+   [
+    "h3",
+    "Dr. John Lees-Miller’s 3-part LaTeX tutorial series"
+   ],
+   [
+    "p",
+    "Dr. Lees-Miller, a co-founder of Overleaf, wrote a free 3-part tutorial to help new users get started using LaTeX. Use the following links to jump to topics of interest:"
+   ],
+   [
+    "p",
+    "Part 1: The Basics"
+   ],
+   [
+    "p",
+    "Part 2: Structured Documents & More"
+   ],
+   [
+    "p",
+    "Part 3: Not Just Papers: Presentations & More"
+   ],
+   [
+    "h3",
+    "Overleaf webinars"
+   ],
+   [
+    "p",
+    "Our archive of recorded webinars not only shows how to make the most of your Overleaf account but also contains an introduction to LaTeX and Overleaf with further recordings for intermediate and more experienced users."
+   ],
+   [
+    "h2",
+    "Community video tutorials"
+   ],
+   [
+    "p",
+    "In addition to content produced by Overleaf, we are delighted to see video tutorials being created by members of the LaTeX community. Here is a selection of some you may wish to view."
+   ],
+   [
+    "h3",
+    "Dr. Trefor Bazett"
+   ],
+   [
+    "p",
+    "Readers may be interested in Dr. Bazett’s Introduction to LaTeX (Part I) and other videos in his LaTeX tutorials playlist, including videos sponsored by Overleaf, such as Introduction to LaTeX (Part II):"
+   ],
+   [
+    "h3",
+    "Dr. Vincent Knight"
+   ],
+   [
+    "p",
+    "Dr. Vincent Knight, Senior Lecturer in the School of Mathematics, Cardiff University, has prepared a series of short videos which introduce Overleaf and help you get started with producing your first LaTeX document."
+   ],
+   [
+    "h3",
+    "Additional YouTube videos"
+   ],
+   [
+    "p",
+    "Naturally, searching YouTube using LaTeX tutorial for beginners yields numerous videos to be filtered according to your requirements."
+   ],
+   [
+    "h2",
+    "Other resources"
+   ],
+   [
+    "h3",
+    "Overleaf templates"
+   ],
+   [
+    "p",
+    "Another good place to start is opening and exploring one of Overleaf’s pre-loaded templates and examples—ideal for helping you create your first project. Choose from one of the following suggestions:"
+   ],
+   [
+    "p",
+    "“I’m writing a project report/homework assignment”: then we recommend taking a look at our project and report templates or homework templates."
+   ],
+   [
+    "p",
+    "“I’ve heard LaTeX can produce great presentations—I want to give that a try”: take a look at our presentation templates."
+   ],
+   [
+    "p",
+    "“I’ve used LaTeX before but can’t remember the commands”: we’ve preloaded a Quick Guide to LaTeX which contains lots of commands to get you going!"
+   ],
+   [
+    "h3",
+    "Tutorials on CTAN (Comprehensive TeX Archive Network)"
+   ],
+   [
+    "p",
+    "A search on CTAN yields a list of tutorials including the popular and long-established (Not So) Short Introduction to LaTeX, which is available in many languages."
+   ],
+   [
+    "h3",
+    "Websites"
+   ],
+   [
+    "p",
+    "learnlatex.org: after landing on the home page, select your preferred language to access free tutorials covering a wide range of topics."
+   ],
+   [
+    "p",
+    "tug.org: the web site of the TeX Users Group (TUG). Contains a vast amount of information on TeX, LaTeX, and related software."
+   ],
+   [
+    "p",
+    "learnlatex.org provides a page listing various sources of documentation for LaTeX (and related) software and where you can turn to for help with LaTeX questions or problems typesetting your documents. If you encounter LaTeX problems whilst using Overleaf, feel free to contact us with details of the Overleaf project you need help with."
+   ],
+   [
+    "p",
+    "tug.org also has a page with links to sources of help and documentation."
+   ],
+   [
+    "p",
+    "Last updated 7 months ago"
+   ],
+   [
+    "p",
+    "Was this helpful?"
+   ],
+   [
+    "p",
+    "© Overleaf"
+   ]
+  ],
+  "/docs/writing-and-editing/generating-and-inserting-tables": [
+   [
+    "h1",
+    "Generating and inserting tables"
+   ],
+   [
+    "p",
+    "This page explains how to generate, edit, and insert LaTeX tables in Overleaf. In practice, there are four options to create tables:"
+   ],
+   [
+    "p",
+    "Using the Insert Table button in the Visual Editor (or Code Editor) toolbar"
+   ],
+   [
+    "p",
+    "Pasting tables into your project from another document while using Visual Editor"
+   ],
+   [
+    "p",
+    "Writing the LaTeX code for the table in Code Editor"
+   ],
+   [
+    "p",
+    "Using Overleaf’s LaTeX table generator"
+   ],
+   [
+    "p",
+    "If you’re a confident LaTeX user you'll likely use option 3, which offers the most flexibility for generating tables. In that case, our detailed guidance on how to create tables using LaTeX will serve you well."
+   ],
+   [
+    "p",
+    "If you’re new to LaTeX, both the AI-powered LaTeX table generator and the toolbar in Visual Editor (option 1) provide excellent starting points. This page will focus on using the Visual Editor toolbar, from which you can switch between Visual Editor and Code Editor to observe the underlying table code."
+   ],
+   [
+    "p",
+    "You may also want to enroll in the free, self-paced course Structuring and Formatting Essentials to learn more about creating tables with Overleaf."
+   ],
+   [
+    "h2",
+    "Using Insert Table to generate a table"
+   ],
+   [
+    "p",
+    "Switch to Visual Editor using the toggle above the editor pane (or remain in Code Editor if you are comfortable editing LaTeX code)."
+   ],
+   [
+    "p",
+    "Select the Insert table button on the toolbar:"
+   ],
+   [
+    "p",
+    "Click on Select size (see AI Table Generator to learn how to Insert from a text prompt or image)."
+   ],
+   [
+    "p",
+    "Using the pop-up selector, highlight the required number of rows and columns, then click the bottom-right selected cell to insert an empty table. Here, we insert a blank 3 x 3 table:"
+   ],
+   [
+    "p",
+    "The empty table is now ready for you to edit. You can do this in Code Editor if you’re comfortable with LaTeX table code, or continue with Visual Editor, which provides additional table formatting functionality that’s currently unavailable in Code Editor."
+   ],
+   [
+    "p",
+    "To learn more about how to incorporate the AI Table Generator in your writing, enroll in our free, self-paced course Leveraging Overleaf AI."
+   ],
+   [
+    "h2",
+    "FAQs about tables"
+   ],
+   [
+    "p",
+    "It depends on the table and its code, but the Visual Editor will try to preview as much as possible. Complex tables, such as those created using LaTeX packages, journal article templates, or custom user commands (macros), may be partially, or entirely displayed as LaTeX code when viewed in the Visual Editor."
+   ],
+   [
+    "p",
+    "If the table cannot be previewed, e.g., it contains LaTeX markup errors, you will see the following message:"
+   ],
+   [
+    "p",
+    "Borders created within the tabular environment using | in the table’s specification, or \\hline in the table body will be previewed in Visual Editor, as demonstrated by the next example."
+   ],
+   [
+    "p",
+    "Open this example in Overleaf and switch to Visual Editor."
+   ],
+   [
+    "p",
+    "Open the code above, then switch to Visual Editor to see the following preview:"
+   ],
+   [
+    "p",
+    "Visual Editor has some support for horizontal rules provided by the booktabs package. The following example uses the booktabs package commands \\toprule, \\midrule, and \\bottomrule."
+   ],
+   [
+    "p",
+    "Open this example in Overleaf and switch to Visual Editor."
+   ],
+   [
+    "p",
+    "Open the code above, then switch to Visual Editor to see the following preview:"
+   ],
+   [
+    "p",
+    "There are many ways to configure tables that aren’t yet possible using Visual Editor generated tables. For more complex formatting you’ll need to use LaTeX code. Read our detailed guidance on how to create tables using LaTeX."
+   ],
+   [
+    "h2",
+    "Learn More"
+   ],
+   [
+    "p",
+    "Tables"
+   ],
+   [
+    "p",
+    "Positioning images and tables"
+   ],
+   [
+    "p",
+    "Last updated 5 months ago"
+   ],
+   [
+    "p",
+    "Was this helpful?"
+   ],
+   [
+    "p",
+    "© Overleaf"
+   ]
+  ],
+  "/docs/writing-and-editing/inserting-images": [
+   [
+    "h1",
+    "Inserting images"
+   ],
+   [
+    "h2",
+    "Inserting images"
+   ],
+   [
+    "p",
+    "Generally there are a few steps to inserting images and figures in Overleaf:"
+   ],
+   [
+    "p",
+    "Provide the image file."
+   ],
+   [
+    "p",
+    "Provide the LaTeX code for including the image in the document."
+   ],
+   [
+    "p",
+    "Provide additional code or options for treating the image as a figure that can be captioned and referenced."
+   ],
+   [
+    "h2",
+    "Uploading images and writing LaTeX code"
+   ],
+   [
+    "p",
+    "You can add images or figures by uploading the required files and then writing the LaTeX code to display them."
+   ],
+   [
+    "h2",
+    "Simpler ways to add images"
+   ],
+   [
+    "p",
+    "You can use the Insert Figure button, copy and paste an image, or drag and drop an image from your local device to add a figure to your document."
+   ],
+   [
+    "p",
+    "Last updated 10 months ago"
+   ],
+   [
+    "p",
+    "Was this helpful?"
+   ],
+   [
+    "p",
+    "© Overleaf"
+   ]
+  ],
+  "/for/contact-sales-4": [],
+  "/for/enterprises": [
+   [
+    "h1",
+    "{overleaf for business}Enable smarter, faster scientific and technical writing"
+   ],
+   [
+    "p",
+    "Overleaf is the collaborative LaTeX editor loved by research and technical teams. Choose from secure cloud or on-premises options."
+   ],
+   [
+    "p",
+    "Talk to SalesExplore plans"
+   ],
+   [
+    "p",
+    "Over 25 million users at businesses and research organizations worldwide love Overleaf"
+   ],
+   [
+    "h2",
+    "{benefits}The essential writing platform for research and technical teams"
+   ],
+   [
+    "p",
+    "Talk to SalesExplore plans"
+   ],
+   [
+    "p",
+    "biotech"
+   ],
+   [
+    "h3",
+    "Researchers"
+   ],
+   [
+    "p",
+    "Designed by scientists, Overleaf helps researchers communicate their ideas faster—from writing notes, to publishing articles, and giving presentations."
+   ],
+   [
+    "p",
+    "function"
+   ],
+   [
+    "h3",
+    "Mathematicians and economists"
+   ],
+   [
+    "p",
+    "Powerful math packages and a built-in symbol palette mean mathematicians and economists can write more efficiently in Overleaf."
+   ],
+   [
+    "p",
+    "lock"
+   ],
+   [
+    "h3",
+    "Technical writers"
+   ],
+   [
+    "p",
+    "Long, complex documentation is easy with Overleaf, thanks to clever bibliographies and referencing, built-in templates, and flawless formatting."
+   ],
+   [
+    "h3",
+    "Discover hassle-free scientific and technical writing"
+   ],
+   [
+    "p",
+    "Empower your teams to write scientific and technical content efficiently. Use templates to enhance consistency and quality."
+   ],
+   [
+    "p",
+    "Discover LaTeXarrow_right_alt"
+   ],
+   [
+    "h3",
+    "Collaborate without compromise"
+   ],
+   [
+    "p",
+    "LaTeX novices and TeXperts alike can collaborate easily, without losing any of the LaTeX features your teams want and need."
+   ],
+   [
+    "h3",
+    "Write faster with AI assistance built for research"
+   ],
+   [
+    "h3",
+    "Let us do the support"
+   ],
+   [
+    "p",
+    "We’ll get your teams up and running in no time."
+   ],
+   [
+    "p",
+    "{security}"
+   ],
+   [
+    "h2",
+    "Security you can count on"
+   ],
+   [
+    "p",
+    "Protect your projects and proprietary information with enterprise-grade security for both our cloud and on-premises solutions."
+   ],
+   [
+    "p",
+    "security"
+   ],
+   [
+    "h3",
+    "Enterprise-grade security"
+   ],
+   [
+    "p",
+    "Trust our enterprise-grade security in all the ways your team collaborates, shares, and stores their work."
+   ],
+   [
+    "p",
+    "lock"
+   ],
+   [
+    "h3",
+    "On-premises option"
+   ],
+   [
+    "p",
+    "Server Pro is Overleaf hosted in your own secure environment, with enhanced administrative control over projects and user access."
+   ],
+   [
+    "p",
+    "groups"
+   ],
+   [
+    "h3",
+    "Managed user accounts and SSO"
+   ],
+   [
+    "p",
+    "With managed user accounts and single sign-on options, you stay in control of your projects and user access."
+   ],
+   [
+    "p",
+    "verified_user"
+   ],
+   [
+    "h3",
+    "Regulatory compliance"
+   ],
+   [
+    "p",
+    "We comply with leading global regulations such as GDPR and UKGDPR."
+   ],
+   [
+    "p",
+    "assured_workload"
+   ],
+   [
+    "h3",
+    "Global privacy standards"
+   ],
+   [
+    "p",
+    "Our policies and procedures protect your data by meeting global privacy standards and obligations."
+   ],
+   [
+    "p",
+    "workspace_premium"
+   ],
+   [
+    "h3",
+    "ISO certified"
+   ],
+   [
+    "p",
+    "Overleaf, as part of Digital Science, is certified in compliance with ISO/IEC 27001:2022."
+   ],
+   [
+    "p",
+    "With Overleaf, we now have a process for developing technical documentation which has virtually eliminated the time required to properly format and layout documents."
+   ],
+   [
+    "h2",
+    "{integrations}Streamline workflows with clever integrations Premium"
+   ],
+   [
+    "h2",
+    "{plans}Plans to fit your needs"
+   ],
+   [
+    "p",
+    "From small teams to large enterprises"
+   ],
+   [
+    "h3",
+    "Standard"
+   ],
+   [
+    "p",
+    "For teams who want to collaborate securely. Premium features for all members, including:"
+   ],
+   [
+    "p",
+    "Talk to Sales"
+   ],
+   [
+    "p",
+    "Buy now"
+   ],
+   [
+    "h3",
+    "Pro"
+   ],
+   [
+    "p",
+    "For groups of researchers that need the maximum editor feature set. Pro has all the benefits of Standard, plus:"
+   ],
+   [
+    "p",
+    "Talk to Sales"
+   ],
+   [
+    "p",
+    "Buy now"
+   ],
+   [
+    "h3",
+    "On-premises Server Pro"
+   ],
+   [
+    "p",
+    "For teams and organizations who want to host Overleaf in their own secure environment, with enhanced administrative control over projects and user access."
+   ],
+   [
+    "p",
+    "Talk to Sales"
+   ],
+   [
+    "p",
+    "Don’t see the right fit for you?"
+   ]
+  ],
+  "/for/government": [
+   [
+    "h1",
+    "{overleaf for government}Fast, simple, secure scientific and technical writing"
+   ],
+   [
+    "p",
+    "Overleaf is the collaborative LaTeX editor trusted by government agencies and world-class research institutions. Choose from secure cloud or on-premises options."
+   ],
+   [
+    "p",
+    "Talk to Sales"
+   ],
+   [
+    "h2",
+    "FedRAMP® authorized"
+   ],
+   [
+    "p",
+    "Overleaf is Federal Risk and Authorization Management Program authorized."
+   ],
+   [
+    "p",
+    "Learn morearrow_right_alt"
+   ],
+   [
+    "p",
+    "Over 30 million users in the public sector, businesses, and research organizations worldwide"
+   ],
+   [
+    "h2",
+    "{plans}Plans to fit your needs"
+   ],
+   [
+    "p",
+    "From small departments to entire agencies"
+   ],
+   [
+    "h3",
+    "On-premises Server Pro"
+   ],
+   [
+    "p",
+    "For teams and organizations that want to host Overleaf in their own secure environment. With enhanced administrative control over projects and user access. It includes:"
+   ],
+   [
+    "p",
+    "Talk to Sales"
+   ],
+   [
+    "h3",
+    "Pro"
+   ],
+   [
+    "p",
+    "The FedRAMP authorized, secure cloud option for teams and organizations. Reach out for compliance verification. It includes:"
+   ],
+   [
+    "p",
+    "Talk to Sales"
+   ],
+   [
+    "p",
+    "Don’t see the right fit for you?"
+   ],
+   [
+    "p",
+    "See all plans or contact Sales"
+   ],
+   [
+    "h2",
+    "{security}Security you can count on"
+   ],
+   [
+    "p",
+    "Protect your projects and proprietary information with enterprise-grade security for both our cloud and on-premises solutions."
+   ],
+   [
+    "p",
+    "security"
+   ],
+   [
+    "h3",
+    "Enterprise-grade security"
+   ],
+   [
+    "p",
+    "Trust our enterprise-grade security in all the ways your team collaborates, shares, and stores their work."
+   ],
+   [
+    "p",
+    "lock"
+   ],
+   [
+    "h3",
+    "On-premises option"
+   ],
+   [
+    "p",
+    "Server Pro is Overleaf hosted in your own secure environment, with enhanced administrative control over projects and user access."
+   ],
+   [
+    "p",
+    "groups"
+   ],
+   [
+    "h3",
+    "Managed user accounts and SSO"
+   ],
+   [
+    "p",
+    "With managed user accounts and single sign-on options, you stay in control of your projects and user access."
+   ],
+   [
+    "p",
+    "verified_user"
+   ],
+   [
+    "h3",
+    "FedRAMP authorized"
+   ],
+   [
+    "p",
+    "Overleaf Pro groups are Federal Risk and Authorization Management Program (FedRAMP) authorized."
+   ],
+   [
+    "p",
+    "assured_workload"
+   ],
+   [
+    "h3",
+    "Global privacy standards"
+   ],
+   [
+    "p",
+    "Our policies and procedures protect your data. We comply with leading global regulations such as GDPR and UKGDPR."
+   ],
+   [
+    "p",
+    "workspace_premium"
+   ],
+   [
+    "h3",
+    "ISO certified"
+   ],
+   [
+    "p",
+    "Overleaf, as part of Digital Science, is certified in compliance with ISO/IEC 27001:2022."
+   ],
+   [
+    "h2",
+    "{procurement}Streamlined procurement"
+   ],
+   [
+    "p",
+    "Move quickly through the government purchasing process."
+   ],
+   [
+    "h3",
+    "FedRAMP authorized"
+   ],
+   [
+    "h3",
+    "Procurement options"
+   ],
+   [
+    "h3",
+    "NASA SEWP and other contract vehicles"
+   ],
+   [
+    "p",
+    "With Overleaf, we now have a process for developing technical documentation which has virtually eliminated the time required to properly format and layout documents."
+   ],
+   [
+    "h2",
+    "{customer stories}Join the organizations writing smarter in Overleaf"
+   ],
+   [
+    "p",
+    "Explore customer stories"
+   ],
+   [
+    "p",
+    "A lasting solution: technical documentation simplified with Overleafarrow_outward"
+   ],
+   [
+    "p",
+    "Find out how Symplectic’s flagship research information management system went from strength to strength with Overleaf’s ‘flexible, scaleable’ authoring platform."
+   ],
+   [
+    "p",
+    "Overleaf solves authoring challenges at Canadian computer science labarrow_outward"
+   ],
+   [
+    "p",
+    "Ontario Tech’s Vialab group saves ‘significant’ time writing, editing, and collaborating."
+   ],
+   [
+    "p",
+    "CERN accelerates global collaboration with Overleafarrow_outward"
+   ],
+   [
+    "p",
+    "Discover how Overleaf is powering thousands of collaborations at one of the world’s foremost research organizations."
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Our friendly team will help you find the right solution for your organization."
+   ],
+   [
+    "p",
+    "Talk to Sales"
+   ]
+  ],
+  "/for/overleaf-mcp": [
+   [
+    "h1",
+    "{overleaf mcp connection}Overleaf, now inside your AI agent."
+   ],
+   [
+    "p",
+    "The Overleaf MCP lets you ask Claude, ChatGPT, or Antigravity for a change. It edits your real project, compiles the PDF, and fixes its own errors."
+   ],
+   [
+    "p",
+    "Connect your agent See what to ask"
+   ],
+   [
+    "h2",
+    "{try asking}Three things to ask your agent."
+   ],
+   [
+    "p",
+    "Fixing, formatting, and creating are where an agent earns its keep. Pick one to see how it goes."
+   ],
+   [
+    "h2",
+    "{agents}Connect Overleaf MCP in three steps."
+   ],
+   [
+    "h3",
+    "Add Overleaf MCP to your agent"
+   ],
+   [
+    "p",
+    "In your agent's settings, add a custom connector, plugin, or MCP server. Name it Overleaf MCP and paste in this address."
+   ],
+   [
+    "p",
+    "Works with Claude, ChatGPT, and Antigravity. Want step-by-step instructions? See the setup guide."
+   ],
+   [
+    "p",
+    "Your AI agent wants to use your Overleaf account"
+   ],
+   [
+    "h3",
+    "Ask for a change"
+   ],
+   [
+    "p",
+    "Start a new chat, name Overleaf MCP in your prompt, and describe what you want."
+   ],
+   [
+    "h2",
+    "You stay in charge."
+   ],
+   [
+    "p",
+    "Here's exactly what the Overleaf MCP connection can and can't do."
+   ],
+   [
+    "h3",
+    "It only works on projects you own. Projects you collaborate on stay out of its reach."
+   ],
+   [
+    "h2",
+    "{plans}Overleaf MCP is included in Student, Standard, and Pro, and in free trials."
+   ],
+   [
+    "p",
+    "Comes with your individual plan or a free trial. No add-on needed."
+   ],
+   [
+    "h3",
+    "Free trial"
+   ],
+   [
+    "p",
+    "For the length of your trial, on projects you own."
+   ],
+   [
+    "p",
+    "Start a free trial"
+   ],
+   [
+    "h3",
+    "Student"
+   ],
+   [
+    "p",
+    "On projects you own."
+   ],
+   [
+    "p",
+    "Connect your agent"
+   ],
+   [
+    "h3",
+    "Standard"
+   ],
+   [
+    "p",
+    "On projects you own."
+   ],
+   [
+    "p",
+    "Connect your agent"
+   ],
+   [
+    "h3",
+    "Pro"
+   ],
+   [
+    "p",
+    "On projects you own."
+   ],
+   [
+    "p",
+    "Connect your agent"
+   ],
+   [
+    "h2",
+    "{faq}Questions, answered."
+   ],
+   [
+    "p",
+    "Claude, ChatGPT, and Antigravity. More agents are on the way in 2027."
+   ],
+   [
+    "p",
+    "Not to try it. Free trials include it. After your trial, it comes with Student, Standard, and Pro individual plans."
+   ],
+   [
+    "p",
+    "No. It only works on projects you own. Projects where you're a collaborator on someone else's work stay out of its reach."
+   ],
+   [
+    "p",
+    "We're planning for 2027. Agent access is included in individual Student, Standard, and Pro plans for now, and group plans and Commons AI follow."
+   ],
+   [
+    "p",
+    "\\begin{journey}"
+   ],
+   [
+    "p",
+    "Overleaf MCP is included in Student, Standard, and Pro individual plans, and in free trials."
+   ],
+   [
+    "p",
+    "Connect your agent"
+   ]
+  ],
+  "/for/publishers": [
+   [
+    "h1",
+    "{overleaf for publishers} Simplified research publishing for authors and editors"
+   ],
+   [
+    "p",
+    "With Overleaf, authors and editors can work seamlessly in the same platform to get an article from first draft to final publication."
+   ],
+   [
+    "p",
+    "Talk to Sales"
+   ],
+   [
+    "p",
+    "Over 30 million users at research institutions and businesses worldwide love Overleaf"
+   ],
+   [
+    "p",
+    "{services}"
+   ],
+   [
+    "h2",
+    "Overleaf Link: streamline the LaTeX submission process"
+   ],
+   [
+    "p",
+    "With Overleaf Link, we can integrate your own LaTeX templates into our platform and then provide custom submission links from the template directly to your own submission web portal."
+   ],
+   [
+    "h3",
+    "One seamless process"
+   ],
+   [
+    "p",
+    "An author can write, edit, and submit all in one place. And if you choose an Overleaf subscription for editorial staff, editorial feedback and revisions can be carried out in Overleaf too."
+   ],
+   [
+    "h3",
+    "Higher quality submissions"
+   ],
+   [
+    "p",
+    "Official publisher templates give authors the guidance they need to deliver LaTeX submissions in the correct format with publisher requirements followed."
+   ],
+   [
+    "h3",
+    "Increase author satisfaction"
+   ],
+   [
+    "p",
+    "Over 25 million researchers around the world use Overleaf. Make their experience with you that bit easier by smoothing and speeding up the submission process."
+   ],
+   [
+    "h2",
+    "{services}LaTeX Validation Service"
+   ],
+   [
+    "p",
+    "Your LaTeX compilations handled on Overleaf technology and servers through a managed API."
+   ],
+   [
+    "h3",
+    "Standard"
+   ],
+   [
+    "p",
+    "For small teams. Premium features for all group members, including real-time track changes, project history, third-party integrations, our standard Overleaf AI allowance, and much more."
+   ],
+   [
+    "p",
+    "Talk to Sales"
+   ],
+   [
+    "p",
+    "Buy now"
+   ],
+   [
+    "h3",
+    "Pro"
+   ],
+   [
+    "p",
+    "All the benefits of Standard, plus single sign-on, enterprise-grade security and compliance features, unlimited collaborators per project, and our max Overleaf AI allowance."
+   ],
+   [
+    "p",
+    "Talk to Sales"
+   ],
+   [
+    "p",
+    "Buy now"
+   ],
+   [
+    "p",
+    "Don’t see the right fit for you?"
+   ],
+   [
+    "p",
+    "See all plans or contact Sales"
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Our friendly team will help you find the right solution for your organization."
+   ],
+   [
+    "p",
+    "Talk to Sales"
+   ]
+  ],
+  "/for/universities": [
+   [
+    "h1",
+    "{overleaf for universities}Collaborative LaTeX for labs and institutions"
+   ],
+   [
+    "p",
+    "From research groups to departments to the entire campus: reduce friction in your research infrastructure with Overleaf, and centralize subscriptions."
+   ],
+   [
+    "p",
+    "Unlock faster compilations, in-editor AI assistance, powerful integrations, and more."
+   ],
+   [
+    "p",
+    "Talk to Sales"
+   ],
+   [
+    "p",
+    "View institutions using Overleaf"
+   ],
+   [
+    "h2",
+    "{plans}Save up to 35% with volume-based discounts"
+   ],
+   [
+    "p",
+    "From research groups and departments to campus-wide access, we have plans that help you consolidate and centralize spending, and simplify user entitlement."
+   ],
+   [
+    "h3",
+    "Standard"
+   ],
+   [
+    "p",
+    "For research groups, or small departments. Premium features for all members, including:"
+   ],
+   [
+    "p",
+    "Contact us"
+   ],
+   [
+    "h3",
+    "Pro"
+   ],
+   [
+    "p",
+    "For groups of researchers that need the maximum editor feature set. Pro has all the benefits of Standard, plus:"
+   ],
+   [
+    "p",
+    "Contact us"
+   ],
+   [
+    "h3",
+    "Commons AI"
+   ],
+   [
+    "p",
+    "Unlock premium Overleaf features and unlimited collaboration best suited for your entire department or campus."
+   ],
+   [
+    "p",
+    "Contact us"
+   ],
+   [
+    "p",
+    "Individual plans, including an option for students, can be purchased online."
+   ],
+   [
+    "p",
+    "Buy now"
+   ],
+   [
+    "h2",
+    "{supporting research collaboration}Universities subscribing to Overleaf see expanded collaboration and time savings"
+   ],
+   [
+    "p",
+    "globe"
+   ],
+   [
+    "p",
+    "Average collaborating countries"
+   ],
+   [
+    "p",
+    "in collaborating organizations"
+   ],
+   [
+    "p",
+    "average time saved per project, as reported by users"
+   ],
+   [
+    "h2",
+    "{security and compliance}Built to meet university requirements"
+   ],
+   [
+    "p",
+    "Overleaf is designed for how universities need to comply with security, accessibility, and data requirements."
+   ],
+   [
+    "p",
+    "security"
+   ],
+   [
+    "h3",
+    "Enterprise-grade security"
+   ],
+   [
+    "p",
+    "Trust our enterprise-grade security in all the ways your team collaborates, shares, and stores their work."
+   ],
+   [
+    "p",
+    "groups"
+   ],
+   [
+    "h3",
+    "SAML SSO"
+   ],
+   [
+    "p",
+    "SAML single sign-on (SSO) helps you stay in control of user access and enjoy the benefit of hands-off entitlement."
+   ],
+   [
+    "p",
+    "globe"
+   ],
+   [
+    "h3",
+    "Accessibility"
+   ],
+   [
+    "p",
+    "Overleaf can produce PDFs that contain the tags required by PDF/UA-2 to make an accessible PDF. The product conforms with Web Content Accessibility Guidelines (WCAG) 2.2 Level AA."
+   ],
+   [
+    "p",
+    "workspace_premium"
+   ],
+   [
+    "h3",
+    "ISO certified"
+   ],
+   [
+    "p",
+    "Overleaf, as part of Digital Science, is certified in compliance with ISO/IEC 27001:2022."
+   ],
+   [
+    "p",
+    "verified_user"
+   ],
+   [
+    "h3",
+    "Regulatory compliance"
+   ],
+   [
+    "p",
+    "We comply with leading global regulations such as GDPR and UKGDPR."
+   ],
+   [
+    "h3",
+    "Personalized support and onboarding"
+   ],
+   [
+    "p",
+    "Commons AI customers receive personalized support and onboarding from our team of experts."
+   ],
+   [
+    "p",
+    "Talk to Sales"
+   ],
+   [
+    "h2",
+    "{features}The essential writing platform for academics and students"
+   ],
+   [
+    "h3",
+    "Let us do the support"
+   ],
+   [
+    "p",
+    "We’ll get you up and running in no time."
+   ],
+   [
+    "h3",
+    "Gain powerful data insights"
+   ],
+   [
+    "p",
+    "Get the full picture of how your researchers and students are collaborating."
+   ],
+   [
+    "h3",
+    "Enable collaboration without bounds"
+   ],
+   [
+    "p",
+    "Make global, interdisciplinary research easier for everyone."
+   ],
+   [
+    "p",
+    "Explore premium featuresarrow_right_alt"
+   ],
+   [
+    "h3",
+    "Discover low-friction academic writing"
+   ],
+   [
+    "p",
+    "Give your researchers the ability to write journal manuscripts, conference presentations, theses, and other documents more easily and efficiently."
+   ],
+   [
+    "p",
+    "Discover LaTeXarrow_right_alt"
+   ],
+   [
+    "h3",
+    "No context- or window-switching with Overleaf AI built in"
+   ],
+   [
+    "p",
+    "Review Overleaf AI capabilitiesarrow_right_alt"
+   ],
+   [
+    "p",
+    "It’s easy to use, very intuitive, with nothing to install—just open and write. And the ability to have our template loaded and ready for students to use made it a perfect fit."
+   ],
+   [
+    "h2",
+    "{customer stories}Join the organizations writing smarter in Overleaf"
+   ],
+   [
+    "p",
+    "Explore customer stories"
+   ],
+   [
+    "p",
+    "The leading UK university more than quadrupled the number of institutions with which it collaborates and saw a 310% jump in new projects."
+   ]
+  ],
+  "/learn/calendar": [],
+  "/legal": []
+ },
+ "templates": {
+  "/latex/templates/a-quick-guide-to-latex/fghqpfgnxggz": "A quick guide to LaTeX",
+  "/latex/templates/basic-academic-journal-article-template/hqyvzjmktytm": "Basic Academic Journal Article Template",
+  "/latex/templates/cog-template/prdyrftkczrj": "Cog Template",
+  "/latex/templates/example-project/qzykddzqhkwk": "Example Project",
+  "/latex/templates/henriqueslab-biorxiv-template/nyprsybwffws": "HenriquesLab bioRxiv template",
+  "/latex/templates/mdpi-article-template/fcpwsspfzsph": "MDPI Article Template",
+  "/latex/templates/modern-simple-cv/kwrxbwthgrwr": "Modern Simple CV",
+  "/latex/templates/retired-university-of-california-irvine-thesis/bzsqmxszcpny": "[Retired] University of California Irvine Thesis",
+  "/latex/templates/sirnak-universitesi-lisansustu-egitim-enstitusu-tez-yazim-sablonu-latex/sdhjjpqddmnm": "Şırnak Üniversitesi Lisansüstü Eğitim Enstitüsü – Tez Yazım Şablonu (LaTeX)",
+  "/latex/templates/tongjithesis-tongji-university-thesis-template/tfvdvyggqybn": "TongjiThesis: Tongji University Thesis Template",
+  "/latex/templates/ufcirj-metodologia-cientifica/kystktpsjpyz": "UFCIRJ - Metodologia Cientifica",
+  "/latex/templates/ufcirj-nortese/ymdkyfcqgxzs": "UFCIRJ - Nortese",
+  "/latex/templates/ufcirj-pratica-de-pesquisa/gtyxjhpccsvm": "UFCIRJ - Pratica de Pesquisa",
+  "/latex/templates/ufcirj-tcc/gsntrnjyqjzd": "UFCIRJ - TCC"
+ }
+}

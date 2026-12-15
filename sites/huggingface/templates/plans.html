@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block main %}
+<div class="narrow create stack"><a href="/pricing">Pricing</a><h1>{{'Contact sales' if contact else 'Hugging Face PRO'}}</h1>
+{% if submitted %}<p>{{'Message sent' if contact else 'PRO selected'}}</p><p>{{submitted.detail}}</p><a href="/settings/billing">Billing</a>{% else %}
+<form class="stack" method="post">{% if contact %}<label>Message<textarea name="detail" required></textarea></label>{% else %}
+<a href="/pro">Explore PRO features</a>{% endif %}<button class="black">{{'Send message' if contact else 'Get PRO'}}</button></form>{% endif %}</div>
+{% endblock %}

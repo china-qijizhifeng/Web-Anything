@@ -1,0 +1,13 @@
+{% from "_icons.html" import icons %}
+<!doctype html><html lang="{{'en' if page.family=='developers' else 'zh-cn'}}" class="{{page.theme}}" style="{{page.style}}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{page.title}}</title><link rel="icon" href="/static/captured/notion.svg">
+{% for file in css %}<link rel="stylesheet" href="{{file}}">{% endfor %}
+<style>{{rules}}</style><link rel="stylesheet" href="/static/surface.css"></head>
+<body data-family="{{page.family}}" class="{% block shell %}{% endblock %}">{{icons(icons_used)}}
+{%- for kind,fragment in parts -%}
+{% if kind in ['sidebar','header','footer','entry'] %}{% include '_'+kind+'.html' %}{% else %}{{fragment}}{% endif %}
+{%- endfor -%}
+<dialog id="panel"><button type="button" id="dismiss" aria-label="关闭">×</button><div id="panelBody"></div></dialog>
+<script id="context" type="application/json">{{data|tojson}}</script><script src="/static/surface.js" defer></script>
+</body></html>

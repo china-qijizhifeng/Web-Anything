@@ -1,0 +1,49 @@
+{% from '_icons.html' import ico,kernel_pattern,containers_icon,kernel_icon with context %}
+{% if page=='account' %}
+<h1 class="mb-6 text-xl font-bold">Account Settings</h1>
+<form method="post" class="mb-8 flex flex-col space-y-5">
+  <label class="md:pr-36">Username
+    <input type="text" class="form-input" name="username" required maxlength="39" pattern="[A-Za-z0-9][A-Za-z0-9\-]{0,38}" placeholder="Username" value="{{prefs.get('username','')}}">
+  </label>
+  <div><button class="btn btn-lg" name="action" value="username">Save changes</button></div>
+</form>
+<section class="mb-8 max-w-lg">
+  <h2 class="mb-3 text-lg font-semibold">Emails</h2>
+  <p class="mb-4 text-gray-600">Your primary email is used to communicate with you and authenticate on Hub. Additional emails help your organizations and identify git commits you make.</p>
+  <div class="flex flex-wrap items-center gap-2 rounded border border-gray-100 px-3 py-2 text-sm">
+    <span class="mr-auto font-mono">{{me.handle}}@example.invalid</span>
+    <span class="text-xs text-blue-500">PRIMARY</span><span class="text-xs text-green-500">VERIFIED</span>
+  </div>
+  {% if prefs.get('alias') %}
+  <form class="mt-2 flex items-center justify-between gap-2 text-sm" method="post">
+    <span class="break-all">{{prefs.alias}}@example.invalid</span>
+    <button class="btn" name="action" value="alias">Remove</button>
+  </form>
+  {% else %}
+  <details class="mt-4"><summary class="btn cursor-pointer">Add an email</summary>
+    <form class="mt-3 flex flex-wrap items-center gap-2" method="post">
+      <input class="form-input max-w-xs" name="alias" aria-label="Email alias" maxlength="64" required pattern="[A-Za-z0-9._+\-]+">
+      <span>@example.invalid</span><button name="action" value="alias" class="btn">Add an email</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% set box='from-gray-50-to-white bg-linear-to-r shadow-xs relative mb-8 flex max-w-lg flex-col gap-4 overflow-hidden rounded-lg border border-gray-100 via-white p-4 text-sm dark:border-gray-850 dark:via-gray-950 dark:to-gray-950' %}
+<section class="{{box}}">
+  <div class="absolute inset-y-0 left-1/2 w-full opacity-12" style="background-image:url('{{topography}}');background-size:600px 600px;mask-image:linear-gradient(to top right,transparent 0% 20%,black 100%)"></div>
+  <h2 class="z-0 flex items-center gap-1.5 font-semibold">{{containers_icon()}} Container Repos</h2>
+  <p class="z-0 text-gray-700">Publish and host <a href="/docs/hub/containers" class="underline">Container Repos</a> on the Hub.</p>
+  <form class="z-0" method="post"><button class="flex items-center gap-2" role="switch" aria-checked="{{'true' if prefs.publishing=='1' else 'false'}}" name="action" value="publishing"><span class="publish-switch"></span> Enable Container publishing</button></form>
+</section>
+<section class="{{box}}">
+  {{kernel_pattern()}}
+  <h2 class="z-0 flex items-center gap-1.5 font-semibold">{{kernel_icon()}} Kernel Publishing</h2>
+  <p class="z-0 text-gray-700">Request access to start publishing <a href="/kernels" class="underline">kernel repositories</a>.</p>
+  <p class="z-0 text-gray-500">We recommend requesting access from your organization's settings for better visibility and trust.</p>
+  <form class="z-0" method="post"><button class="btn text-sm" name="action" value="kernels">{{'Cancel request' if prefs.kernels=='1' else 'Request access'}}</button></form>
+</section>
+<details class="mb-8 max-w-lg">
+  <summary class="cursor-pointer select-none text-gray-500">Delete my account</summary>
+  <form method="post" class="mt-4"><button class="btn hover:text-red-500" name="action" value="delete">Delete my account</button></form>
+</details>
+{% else %}{% include '_billing.html' %}{% endif %}

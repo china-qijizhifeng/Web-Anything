@@ -1,0 +1,17 @@
+<aside class="side">
+<a class="brand" href="/about"><img width="130" src="/static/captured/brand.svg" alt="Overleaf"></a>
+{% for key,ico,text,url in [('all','files','All projects','/project'),('owned','user','Your workspace','/project/owned'),('shared','users','Shared with you','/project/shared'),('archived','archive','Archive','/project/archived')] %}
+<a class="item {{'active' if view==key and not tag}}" href="{{url}}">{{icon(ico)}}{{text}}</a>{% if loop.first %}<hr>{% endif %}
+{% endfor %}<hr>
+<div class="item">{{icon('tag')}}Project tags <span class="push"></span>{{tool('plus','New tag','newTag()')}}</div>
+<div class="tags">
+{% for t in tags %}<div class="item {{'active' if tag==t.id}}"><a href="/project/tag/{{t.id}}">{{t.name}}</a><span class="push"></span>{{tool('dots-three-vertical','Manage tag','tagMenu(this,'~t.id~')')}}</div>
+{% else %}<div class="tip">Add tags to your projects to organize your work.</div>{% endfor %}
+</div>
+{% if view!="library" %}<div class="institution">{% if user.affiliation %}{{user.affiliation}}{% else %}Are you at an institution?<br><a class="link" href="/user/settings#affiliation">Add affiliation</a>{% endif %}</div>{% endif %}<hr>
+<a class="item {{'active' if view=='library'}}" href="/library">{{icon('book-bookmark')}}Library <small class="push blue">New</small></a>
+<a class="item {{'active' if view=='trashed'}}" href="/project/trashed">{{icon('trash')}}Trash</a>
+<div class="push"></div><hr><button class="item" onclick="menu(this,accountLinks)">{{icon('user-circle')}}{{user.name}}<span class="push"></span>{{icon('dots-three-vertical',14)}}</button><hr>
+<div class="row">{{tool('question','Help','menu(this,helpLinks)')}}<div class="switch">{% for key,ico in [('light','sun'),('system','desktop'),('dark','moon')] %}<button title="{{key|title}} theme" class="{{'active' if user.theme==key}}" onclick="post('/api/account/theme',{theme:'{{key}}'}).then(reload)">{{icon(ico)}}</button>{% endfor %}</div></div>
+<strong class="ds">DIGITAL SCIENCE</strong>
+</aside>

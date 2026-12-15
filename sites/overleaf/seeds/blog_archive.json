@@ -1,0 +1,2300 @@
+[
+ [
+  "/blog/tex-live-2026-is-now-available",
+  "TeX Live 2026 is now available",
+  "August 18, 2026",
+  [
+   "Here's what's changed, what to check before switching, and how to fix the most common new errors. The most notable update in this release is that the features that produce accessible PDFs are ready to use in production workflows, and have graduated from the prototype phase. This update also gives you access to new and updated TeX-related programs, fonts, and macro packages. This blog post covers all the key information and important changes you need to know about.",
+   "Overleaf releases an official update once a year after rigorous testing to ensure everything works as expected. We do this in order to ensure a consistent and stable experience for the millions of Overleaf users, and ensure our support team is able to assist you with any issues or questions."
+  ],
+  [
+   "tex",
+   "tex live",
+   "feature"
+  ],
+  [
+   [
+    "h1",
+    "TeX Live 2026 is now available"
+   ],
+   [
+    "p",
+    "Here's what's changed, what to check before switching, and how to fix the most common new errors. The most notable update in this release is that the features that produce accessible PDFs are ready to use in production workflows, and have graduated from the prototype phase. This update also gives you access to new and updated TeX-related programs, fonts, and macro packages. This blog post covers all the key information and important changes you need to know about."
+   ],
+   [
+    "p",
+    "Overleaf releases an official update once a year after rigorous testing to ensure everything works as expected. We do this in order to ensure a consistent and stable experience for the millions of Overleaf users, and ensure our support team is able to assist you with any issues or questions."
+   ],
+   [
+    "h2",
+    "What is TeX Live?"
+   ],
+   [
+    "p",
+    "TeX Live is a free distribution of the TeX typesetting system that includes many TeX-related programs, fonts, and macro packages, including LaTeX, maintained by a core group of TeX users and the TeX User Group. Overleaf uses TeX Live on its compile servers to power the preview and produce your project PDF."
+   ],
+   [
+    "p",
+    "With the introduction of TeX Live 2026, users can expect the ability to create fully accessible, tagged PDFs, including readable mathematics."
+   ],
+   [
+    "h2",
+    "Will my existing projects work as usual?"
+   ],
+   [
+    "p",
+    "Yes, your existing projects will still work as they will continue to use the TeX Live version from when they were created. We advise against changing TeX Live versions on an existing project unless necessary; changing may result in new errors or warnings."
+   ],
+   [
+    "p",
+    "Note: There may be templates in the Overleaf gallery that don’t work or compile with the accessibility options enabled. Most templates are not created or maintained by Overleaf; please reach out to the creator regarding any issues."
+   ],
+   [
+    "h2",
+    "Can I switch to TeX Live 2026 for existing projects?"
+   ],
+   [
+    "p",
+    "Yes, you can easily switch to TeX Live 2026 for existing projects; the transition is simple and hassle-free. In the project you want to change, open Settings, then click Compiler in the sidebar, you’ll see a dropdown to select the TeX Live version. This allows you to quickly update your project to fit the requirements of publishers, preprint servers, and other platforms that use a specific TeX Live version to compile submissions."
+   ],
+   [
+    "p",
+    "If your project compiled without problems in TeX Live 2025 (or earlier versions), but is now throwing errors in TeX Live 2026, this can be due to changes in the kernel or in some packages. Some packages are known to produce new errors or warnings under TeX Live 2026; we've collected the most common ones, along with fixes, in a separate section below."
+   ],
+   [
+    "h2",
+    "Key changes in TeX Live 2026"
+   ],
+   [
+    "h3",
+    "Tagged, accessible PDF has left the prototype stage"
+   ],
+   [
+    "p",
+    "Since the LaTeX Project’s November 2025 update, tagging is no longer described as a prototype, it’s considered usable in production workflows, provided your document sticks to packages and classes that already support tagging."
+   ],
+   [
+    "p",
+    "Enabling tagged PDF output takes a single command placed before \\documentclass:"
+   ],
+   [
+    "p",
+    "Using \\DocumentMetadata also switches on a few defaults: T1 font encoding, and, since June 2025, PDF 2.0 output rather than the older 1.7. PDF 2.0 matters here because it’s what allows MathML tagging (the piece that makes mathematics readable to screen readers rather than an unlabelled wall of symbols)."
+   ],
+   [
+    "p",
+    "A few practical notes:"
+   ],
+   [
+    "li",
+    "While drafting, you can set tagging = draft to keep the accessibility warnings but skip writing the structure tree (useful for speeding up compiles on long documents)."
+   ],
+   [
+    "li",
+    "A check-tagging-status key reports at the end of your log whether the packages you’re using are known to be tagging-compatible. There’s also a live status database you can check before you start."
+   ],
+   [
+    "li",
+    "If you only want the PDF-management side of things without the tagging code, there’s now a separate pdfmanagement package for that."
+   ],
+   [
+    "p",
+    "One change worth flagging in particular: \\DocumentMetadata can now only be called once in a document. A second call results in a compile error, the same way a second \\documentclass would."
+   ],
+   [
+    "h3",
+    "Accessible math, with meaning"
+   ],
+   [
+    "p",
+    "New since November 2025, \\MathMLintent and \\MathMLarg let authors tell assistive technology what a piece of notation means, not just how it’s built. For example, |y| can now be read aloud as “the absolute value of y” instead of “bar y bar”."
+   ],
+   [
+    "p",
+    "Accessible math tagging requires compiling with LuaLaTeX, as it's the engine that generates the MathML, and either the unicode-math or lua-unicode-math package."
+   ],
+   [
+    "h3",
+    "Graphics and figures now carry meaning too"
+   ],
+   [
+    "p",
+    "Accessibility isn’t limited to text and math. \\includegraphics, picture, and tikzpicture now accept accessibility keys, so each graphic can be marked up appropriately:"
+   ],
+   [
+    "p",
+    "Graphics can be classified four ways: as a genuine illustrative figure, as a decorative artifact to be ignored by assistive tools, as a stand-in for a symbol, or as ordinary text (handy for things like todonotes). TikZ output is supported out of the box."
+   ],
+   [
+    "h3",
+    "A new class for creating tagged, accessible presentations"
+   ],
+   [
+    "p",
+    "The beamer document class is very popular for creating presentation slides in LaTeX. Unfortunately, it’s not compatible with LaTeX tagging code. Instead, a new document class, ltx-talk, has been created from scratch. Its syntax is largely similar to beamer's, though not all of beamer's functionalities have been implemented in ltx-talk."
+   ],
+   [
+    "h3",
+    "New templating mechanisms for styling sectional headings"
+   ],
+   [
+    "p",
+    "Sectional heading commands have been re-implemented in the LaTeX kernel with a new templating mechanism, solving the issue that packages like titlesec aren't fully compatible with the LaTeX tagging code. Here's a quick example:"
+   ],
+   [
+    "p",
+    "Detailed information is available in the documentation."
+   ],
+   [
+    "h3",
+    "A kernel rebuilt underneath"
+   ],
+   [
+    "p",
+    "In this year's kernel, some limitations have been removed:"
+   ],
+   [
+    "li",
+    "The output routine is now configurable: For nearly 40 years, LaTeX’s page-assembly machinery was effectively hardwired, forcing packages that needed to change it to overwrite internal code. It now exposes hooks and sockets to make changes instead. Packages become more stable and less likely to conflict with each other."
+   ],
+   [
+    "li",
+    "A modern mark mechanism: The old \\markboth / \\leftmark / \\rightmark system, which only ever supported two intertwined marks, has been rebuilt on a flexible system supporting any number of independent marks, while the familiar commands keep working exactly as before."
+   ],
+   [
+    "li",
+    "Block environments and section headings now run on templates: Lists, quotes, theorem-like environments, and now heading commands share a consistent underlying system. One practical payoff: LaTeX is starting to natively emulate popular packages like enumitem and amsthm’s \\newtheoremstyle, and titlesec emulation is in progress. Now there’s less need to install packages just to restyle a list or a theorem box."
+   ],
+   [
+    "li",
+    "Better cross-references for theorem-like environments: A new \\newcounteralias command means a lemma sharing a counter with theorems will correctly show up as “lemma 1”, not “theorem 1”, when referenced with cleveref, zref-clever, or hyperref."
+   ],
+   [
+    "p",
+    "If you maintain packages rather than just documents, two changes are worth your attention: the kernel now formally requires expl3 dated 2023-11-27 or newer, and “fake math” (using math mode purely to position boxes) has been removed from constructs like \\textsuperscript, \\parbox/minipage, and around tabular structures. This improves tagging and right-to-left text support, but you’ll notice it if you compare \\showoutput results against older TeX Live versions."
+   ],
+   [
+    "h3",
+    "New reach: more languages"
+   ],
+   [
+    "li",
+    "Indexing for Brahmic scripts, including Bengali, Gujarati, Kannada, Malayalam, Sinhala, Tamil, and Telugu, has arrived experimentally in upmendex."
+   ],
+   [
+    "li",
+    "New BCP 47 language metadata keys (language, other-languages) let you declare a document’s language precisely, down to regional variants, which also feeds into the PDF’s own language metadata."
+   ],
+   [
+    "h3",
+    "Other things to be aware of"
+   ],
+   [
+    "li",
+    "The enumerate, theorem, and verbatim packages are now considered legacy; for new documents, prefer enumitem, amsthm, and fancyvrb respectively."
+   ],
+   [
+    "li",
+    "If you're on a printing workflow or platform that expects an older PDF version, you can still set the PDF version yourself (for example, \\DocumentMetadata{pdfversion=1.7}) and the TeX Live 2026 documentation covers how to compile documents targeting earlier defaults."
+   ],
+   [
+    "li",
+    "You can find the official release notes for TeX Live 2026 on the TeX Users Group (TUG) website, as well as release notes for all TeX Live versions."
+   ],
+   [
+    "h2",
+    "Common packages affected by TeX Live 2026"
+   ],
+   [
+    "p",
+    "In the following sections, we highlight some changes that would cause projects that compiled successfully in Tex Live 2025, but would now have compile errors in TeX Live 2026."
+   ],
+   [
+    "h3",
+    "Unsupported tabular-related packages"
+   ],
+   [
+    "p",
+    "With new changes to tabular structures in the LaTeX kernel, the tabu and tabls packages are no longer supported in TL2026 — they will cause compile errors now. The arydshln package may also be incompatible with other packages, e.g. tabularx and tabular* environments. Similarly, packages or templates that re-define \\@array and \\tabular would also cause compile errors around tabular-like structures."
+   ],
+   [
+    "h3",
+    "babel obsolete language options"
+   ],
+   [
+    "p",
+    "The frenchb and francais language options are now obsolete. These should now be replaced with french."
+   ],
+   [
+    "h3",
+    "varioref bug"
+   ],
+   [
+    "p",
+    "Due to a bug in the varioref package, loading it in KOMA-Script document classes will cause a TeX capacity exceeded error, and no PDF would be generated."
+   ],
+   [
+    "p",
+    "The workaround is to add"
+   ],
+   [
+    "p",
+    "in the preamble."
+   ],
+   [
+    "h3",
+    "KOMA-script classes and capt-of"
+   ],
+   [
+    "p",
+    "The KOMA-script document classes (scrbook, scrartcl, scrreport, scrletter) now define \\captionof, so the capt-of package should no longer be loaded. (On the other hand the caption package is still safe to load with these document classes.)"
+   ],
+   [
+    "h3",
+    "thmtools: sibling/numberlike/sharenumber errors"
+   ],
+   [
+    "p",
+    "When declaring new theorem-like environments with the thmtools option sibling (or numberlike, or sharenumber), errors about counters being already defined e.g. Command \\editor@local.invalid already defined would arise."
+   ],
+   [
+    "p",
+    "The workaround is to add the following lines in the preamble, after loading thmtools but before the \\declaretheorem:"
+   ],
+   [
+    "h3",
+    "polyglossia, xepersian, and array"
+   ],
+   [
+    "p",
+    "If you're using the polyglossia or xepersian packages for typesetting the Arabic script, and you have loaded the array package or other tabular-related packages that load array, then you would get an error about \\UseMathForPositioningText not being defined when Arabic text is placed within a tabular-like structure."
+   ],
+   [
+    "p",
+    "This can be solved by adding \\DocumentMetadata{} before the \\documentclass declaration; or consider switching to the babel package for typesetting Arabic scripts."
+   ],
+   [
+    "h3",
+    "babel-spanish and biblatex-apa"
+   ],
+   [
+    "p",
+    "Loading babel-spanish while using the biblatex style apa would cause a compile error about hooks and \\@makecaption:"
+   ],
+   [
+    "p",
+    "But the error can be avoided by adding the option shorthands=off to babel."
+   ],
+   [
+    "h3",
+    "xgreek, hyperref, and \\appendix"
+   ],
+   [
+    "p",
+    "When the xgreek (for XeLaTeX and LuaLaTeX only) and hyperref packages are loaded, a compile error would be thrown for sectional headings that appear after \\appendix:"
+   ],
+   [
+    "p",
+    "The fix is to add the option hypertexnames=false to hyperref."
+   ],
+   [
+    "h3",
+    "flowfram and titlesec"
+   ],
+   [
+    "p",
+    "For now the flowfram and titlesec packages are incompatible with each other. But authors might consider styling sectional headings using the new \\EditInstance interface, e.g."
+   ],
+   [
+    "p",
+    "See this link for more details."
+   ],
+   [
+    "h2",
+    "Renamed fonts"
+   ],
+   [
+    "p",
+    "The Source Pro and New Computer Modern fonts have been renamed in TL2026. If you had been using these fonts via fontspec's commands like \\setmainfont, \\setsansfont, \\setmonofont, you would need to update the font names in your projects to continue using them in TL2026."
+   ],
+   [
+    "h2",
+    "TeX Live 2026 in Server Pro"
+   ],
+   [
+    "p",
+    "Server Pro admins will be able to install TeX Live 2026 by updating their config in the usual way: pointing TEX_LIVE_DOCKER_IMAGE (and ALL_TEX_LIVE_DOCKER_IMAGES) at the new TeX Live 2026 image. No other upgrade is required."
+   ],
+   [
+    "h2",
+    "Getting help"
+   ],
+   [
+    "p",
+    "As always, if you need help at any time with your Overleaf project, then please reach out to our support team at editor@local.invalid, providing the link to your project. We’re here to help!"
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Discover why over 30 million people worldwide trust Overleaf with their work."
+   ],
+   [
+    "p",
+    "Explore all plans"
+   ]
+  ]
+ ],
+ [
+  "/blog/governance-is-your-next-competitive-advantage-what-we-learned-at-ai-uncorked",
+  "Governance is your next competitive advantage: What we learned at AI Uncorked",
+  "August 4, 2026",
+  [
+   "A recap of our virtual fireside chat, \"AI Uncorked: Guardrails, Compliance & IP Protection for the Enterprise,\" held July 23, 2026.",
+   "When we polled the audience at the start of AI Uncorked, the results told a familiar story: 32% of organizations are just getting started with AI, another 32% are piloting in select teams, and only 21% say AI is established in how they work. Most enterprises, in other words, are somewhere in the messy middle — past curiosity, short of confidence. And the thing standing between the two, the panel argued, isn't the technology. It's governance.",
+   "That was the thread running through the entire conversation. Hosted by John Lees-Miller, co-founder of Overleaf, the fireside chat brought together Dr. Mark Bloomfield, Fellow at Cambridge Judge Business School, who spends most of his week advising boards on AI transformation, and Maximilian Freier, economist and Secretary of the Monetary Policy Committee at the European Central Bank, where he also coordinates the ECB's own AI rollout.",
+   "Here's what stood out from an hour of genuinely unscripted discussion."
+  ],
+  [
+   "webinar"
+  ],
+  [
+   [
+    "h1",
+    "Governance is your next competitive advantage: What we learned at AI Uncorked"
+   ],
+   [
+    "p",
+    "A recap of our virtual fireside chat, \"AI Uncorked: Guardrails, Compliance & IP Protection for the Enterprise,\" held July 23, 2026."
+   ],
+   [
+    "p",
+    "When we polled the audience at the start of AI Uncorked, the results told a familiar story: 32% of organizations are just getting started with AI, another 32% are piloting in select teams, and only 21% say AI is established in how they work. Most enterprises, in other words, are somewhere in the messy middle — past curiosity, short of confidence. And the thing standing between the two, the panel argued, isn't the technology. It's governance."
+   ],
+   [
+    "p",
+    "That was the thread running through the entire conversation. Hosted by John Lees-Miller, co-founder of Overleaf, the fireside chat brought together Dr. Mark Bloomfield, Fellow at Cambridge Judge Business School, who spends most of his week advising boards on AI transformation, and Maximilian Freier ★, economist and Secretary of the Monetary Policy Committee at the European Central Bank, where he also coordinates the ECB's own AI rollout."
+   ],
+   [
+    "p",
+    "Here's what stood out from an hour of genuinely unscripted discussion."
+   ],
+   [
+    "h2",
+    "Two camps, one honest answer: Nobody knows where AI is taking us"
+   ],
+   [
+    "p",
+    "Max opened with the economist's view: The profession has split into an enthusiast camp, which sees AI as a steam-engine-scale transformation that will carry humanity into a new age, and a realist camp that compares it to the internet, the PC, or electricity — significant, but familiar in shape."
+   ],
+   [
+    "p",
+    "His own position? Both are right, depending on two variables: Whether technological capabilities keep compounding, and how fast diffusion actually happens. In the near term, he expects productivity effects rather than upheaval. But as adoption deepens and capabilities grow, \"I do see scope for really transformational effects to our societies,\" which is exactly why policymakers and researchers need to be investigating the implications now."
+   ],
+   [
+    "p",
+    "Mark framed the uncertainty differently, around two axes: An organization's ambition — whether it uses AI merely to become more efficient or to genuinely rewire what it does — and trust, which he argued won't simply arrive but must be built through understanding how these tools work and where their limits lie. Plot those two axes and you get four possible futures. The organizations that combine high ambition with deliberately built, high-trust infrastructure are the ones likely to succeed."
+   ],
+   [
+    "h2",
+    "Everyone says they've adopted AI. Only 7% actually have."
+   ],
+   [
+    "p",
+    "\"Almost all firms say they've adopted AI. But that probably means they've bought a couple of licenses.\" – Maximilian Freier"
+   ],
+   [
+    "p",
+    "The panel found the opening poll refreshingly honest. Max noted that in surveys of Euro-area firms, nearly everyone claims to have \"adopted AI\", but dig deeper and only around 7% report significant adoption.¹ Buying a few licenses isn't transformation, which is why so many CFOs are underwhelmed by the returns: \"Without deep adoption, we don't see productivity gains.\""
+   ],
+   [
+    "p",
+    "John added a view from the technology side of the business, where the transformation has been faster and deeper than anywhere else: \"The way that we build software today really looks nothing like it did 18 months ago.\" A useful reminder that adoption curves vary widely not just between organizations, but within them."
+   ],
+   [
+    "p",
+    "Mark shared a candid admission from a large California client: \"I genuinely thought once we rolled out Copilot, we would all be transformed.\" He called this technological solutionism — the seductive belief that you can plug in the tech and the organization transforms in parallel."
+   ],
+   [
+    "p",
+    "In his experience, organizations move from curiosity to confidence, i.e., the point where they give themselves permission to redesign workflows or stop doing things entirely. And that transition is where the real friction lives: AI policy, governance, data quality, and internal dissent."
+   ],
+   [
+    "h2",
+    "Rethinking the business case: Be problem-first, not AI-first"
+   ],
+   [
+    "p",
+    "When John asked whether ROI is even the right frame for AI investment, Mark identified a structural lag: Give someone a tool that makes them 20% more productive, and nothing guarantees the organization coordinates that freed capacity into net gains. His bigger warning was about narrative traps and chasing \"AI-first\" or \"agentic-first\" labels instead of being problem-first, starting from clearly defined organizational problems, and letting AI be part of the solution."
+   ],
+   [
+    "p",
+    "Max agreed the value has two dimensions — expanding the analytical toolkit and classic efficiency — and highlighted use cases where returns can be quick to arrive. His flagship example: The ECB's Corporate Telephone Survey tool, which automates transcription, summarization, and sentiment extraction for a quarterly survey of firms across Europe. Within three quarters, he could demonstrate the FTE savings precisely, achieving break-even in months, not years."
+   ],
+   [
+    "p",
+    "Mark matched it with a case from a New York investment bank suffering 33% attrition. Exit interviews showed people were leaving for lack of coaching and development, while analysis revealed 92% of the HR team's time was consumed by transactional questions. A modest AI agent built on the employee handbooks freed that capacity, and within 18 months attrition fell to 4%."
+   ],
+   [
+    "p",
+    "The takeaway for your own business case: Start from the problem, not the technology. You'll know what to measure, and you'll know when it's working."
+   ],
+   [
+    "h2",
+    "Change management with no point B"
+   ],
+   [
+    "p",
+    "Why does AI transformation feel harder than previous technology rollouts? Mark's answer: Traditional change management moves an organization from A to B, but with AI \"there probably is no point B\" because the capability shifts too fast. He described redesigning an entire Cambridge executive program mid-week because of what shipped between the Tuesday and Thursday sessions. The goal isn't reaching a fixed end state, but building the muscle of continuous adaptation."
+   ],
+   [
+    "p",
+    "\"Traditional change management goes from an A to a B. With AI, there probably is no point B — the capability is shifting too fast.\" – Mark Bloomfield"
+   ],
+   [
+    "p",
+    "Max's favorite change-management story made the human side vivid: A colleague of 15 years' standing who insisted no machine could summarize a text faster than him and who, months after being pushed through a resisted rollout, spontaneously talked a different skeptical team through their doubts and highlighted his positive experience."
+   ],
+   [
+    "p",
+    "The lesson: Take people along and don't dismiss shallow adoption. Sometimes fixing the spelling mistakes is the gateway that builds trust for deeper change."
+   ],
+   [
+    "p",
+    "Both panelists warned against the \"wait and see\" posture. The capability gap a competitor builds while you wait, Mark noted, may become impossible to close. And the risks of mishandling the people side are real: He described one organization where employees, incentivized to document their skills so agents could use them, deliberately fed false information into the system as a form of protest."
+   ],
+   [
+    "h2",
+    "Governance as an enabler — And shadow AI as the price of getting it wrong"
+   ],
+   [
+    "p",
+    "\"Governance could be our next source of competitive advantage.\" – Mark Bloomfield"
+   ],
+   [
+    "p",
+    "The heart of the discussion challenged the reflex that governance equals \"no.\" Mark is currently working with three clients whose explicit position is exactly that: Governance as their next source of competitive advantage. He distinguishes between responsible AI, i.e., what an organization believes — fair, accessible, inclusive AI, and governance, i.e., the operation of those beliefs: policies, actions, accountability."
+   ],
+   [
+    "p",
+    "Done well, governance answers the questions that actually unlock adoption: Where can people experiment, what needs risk review, and what's the recourse when the answer is no. Get it wrong in either direction and you pay. Default to \"governance equals no\", which is common in data-rich, regulated firms, and adoption stalls while shadow AI flourishes and talent leaves. Lift all the barriers, and with today's agentic capabilities the reputational risk is immense."
+   ],
+   [
+    "p",
+    "Shadow AI came up repeatedly, and the examples were sobering. Mark described a trading floor where someone built a personal agent that works from photos of the trading screen — mixing business and personal data in an entirely unmanaged tool. Max's observation was blunter still: talk to staff at any institution that doesn't offer the latest AI tools, and \"every single person I talk to uses shadow AI of some sort.\" If sending a document to a private account saves someone two hours and gets them home to their children earlier, they will do it. As Mark put it: water always finds a way."
+   ],
+   [
+    "p",
+    "\"Every single person I talk to uses shadow AI of some sort\" – Maximilian Freier"
+   ],
+   [
+    "p",
+    "If your teams aren't using the tools you gave them, it's worth asking what they're using instead."
+   ],
+   [
+    "p",
+    "The second audience poll underlined the point. Asked what would most help them move forward with AI adoption, 64% chose better tooling with built-in compliance controls — far ahead of peer examples (43%), executive sponsorship (36%), policy frameworks (21%), or external guidance (21%). People don't want permission slips; they want tools they're allowed to use."
+   ],
+   [
+    "h2",
+    "What you can do on Monday morning"
+   ],
+   [
+    "p",
+    "The session closed at the individual level, with each panelist offering three takeaways."
+   ],
+   [
+    "p",
+    "From Max:"
+   ],
+   [
+    "li",
+    "Push on transparency and explainability. Opening the black box is the research frontier, and the answer to policymakers who distrust ML-based analysis."
+   ],
+   [
+    "li",
+    "Use AI openly and without fear, but stay accountable: He'd have no problem with a paper drafted by AI, as long as the researcher fully understands, owns, and can defend every result."
+   ],
+   [
+    "li",
+    "Protect your skills. It's dangerously easy to let the tool's capabilities quietly replace your own."
+   ],
+   [
+    "p",
+    "From Mark:"
+   ],
+   [
+    "li",
+    "Always ask how the sausage is made: Don't be blinded by impressive demos; stay curious about what's underneath."
+   ],
+   [
+    "li",
+    "Treat AI as a contact sport: You only learn what it can and can't do by building with it."
+   ],
+   [
+    "li",
+    "Guard against what he calls AI obesity: Don't gorge indiscriminately on the AI buffet. He takes a weekly 45-minute \"AI amnesty\" walk to ask whether he's using AI in ways that reinforce the person he wants to be. Knowing when not to use AI, he argued, may be the most important judgment call of all."
+   ],
+   [
+    "h2",
+    "Watch the full conversation"
+   ],
+   [
+    "p",
+    "If you missed the live session or want to revisit it, the full recording is available here: Watch the recording →"
+   ],
+   [
+    "p",
+    "Governance and IP protection weren't just what we talked about at AI Uncorked, but they're at the heart of how Overleaf is built. If you'd like to explore how Overleaf supports secure, governed collaboration for your research and technical teams, reach out to us at editor@local.invalid"
+   ],
+   [
+    "p",
+    "AI Uncorked is brought to you by Overleaf, the collaborative technical writing platform trusted by enterprise teams in financial services, engineering, and R&D."
+   ],
+   [
+    "h3",
+    "Disclaimer"
+   ],
+   [
+    "p",
+    "★ The views expressed by Maximilian Freier should not be reported as representing the views of the European Central Bank (ECB). The views expressed are those of the speaker and do not necessarily reflect those of the ECB or the Eurosystem."
+   ],
+   [
+    "h3",
+    "References"
+   ],
+   [
+    "p",
+    "[1] https://www.ecb.europa.eu/press/key/date/2026/html/ecb.sp260323_1~1e06784a89.en.html"
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Discover why over 30 million people worldwide trust Overleaf with their work."
+   ],
+   [
+    "p",
+    "Explore all plans"
+   ]
+  ]
+ ],
+ [
+  "/blog/overleaf-server-pro-6-2-1-is-available",
+  "Overleaf Server Pro 6.2.1 is available",
+  "July 6, 2026",
+  [
+   "We are pleased to announce Overleaf Server Pro 6.2.1! This release includes new features, bug fixes, and updates to the base image and installed packages, as well as internal dependencies. You can read the full release notes here."
+  ],
+  [
+   "Server Pro",
+   "product update",
+   "enterprise"
+  ],
+  [
+   [
+    "h1",
+    "Overleaf Server Pro 6.2.1 is available"
+   ],
+   [
+    "p",
+    "We are pleased to announce Overleaf Server Pro 6.2.1! This release includes new features, bug fixes, and updates to the base image and installed packages, as well as internal dependencies. You can read the full release notes here."
+   ],
+   [
+    "p",
+    "Action required: This release introduces a new required environment variable, OVERLEAF_INVITE_TOKEN_SECRET, which adds an extra layer of security for shared tokens. The application will refuse to start if this variable is missing, so please set it before upgrading. You can generate a new secret with, for example, openssl rand -base64 32."
+   ],
+   [
+    "p",
+    "Important note: As previously announced in the 6.1.0 release, this release (6.2.1) completes the transition to the new and improved design of the Overleaf editor. The new editor is now the only available option, and it is no longer possible to revert to the legacy editor. We recommend that users familiarize themselves with the new editor to ensure a smooth transition."
+   ],
+   [
+    "p",
+    "We advise all customers to upgrade to Server Pro 6.2.0 at their earliest convenience."
+   ],
+   [
+    "h2",
+    "What’s new?"
+   ],
+   [
+    "p",
+    "Server Pro 6.2.1 introduces the following features:"
+   ],
+   [
+    "li",
+    "The redesigned editor introduced in version 6.1.0 is now the only available option. It is no longer possible to revert to the legacy editor."
+   ],
+   [
+    "li",
+    "Added a new DEFAULT_LATEX_COMPILER environment variable to set the default compiler used by new projects (either pdflatex, latex, xelatex or lualatex)."
+   ],
+   [
+    "li",
+    "A new required OVERLEAF_INVITE_TOKEN_SECRET environment variable has been introduced to add an extra layer of security for shared tokens. The application will refuse to start if the variable is missing."
+   ],
+   [
+    "h2",
+    "What’s changed?"
+   ],
+   [
+    "li",
+    "Removed the options for inserting an image from another project or by downloading an external URL when the feature is disabled."
+   ],
+   [
+    "li",
+    "Updated email styling to a more consistent design."
+   ],
+   [
+    "li",
+    "Updated base image, installed packages, and internal dependencies."
+   ],
+   [
+    "h2",
+    "How do I update Server Pro?"
+   ],
+   [
+    "p",
+    "If you’re an existing Overleaf Server Pro customer you can learn how to update Overleaf Server Pro here."
+   ],
+   [
+    "h2",
+    "Interested in purchasing Server Pro?"
+   ],
+   [
+    "p",
+    "Start with our open-source, on-premises Community Edition solution, which can be freely self-installed. It will allow your organization to test the installation process and setup prior to purchasing Server Pro."
+   ],
+   [
+    "p",
+    "We’d be happy to provide more information and demos on Overleaf Server Pro, our on-premises solution, please contact us to start the conversation."
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Discover why over 30 million people worldwide trust Overleaf with their work."
+   ],
+   [
+    "p",
+    "Explore all plans"
+   ]
+  ]
+ ],
+ [
+  "/blog/overleaf-ai-now-a-part-of-overleaf-plans",
+  "Overleaf AI now a part of Overleaf plans",
+  "July 2, 2026",
+  [
+   "Overleaf AI is now included in all Overleaf plans at no extra cost, with usage allowances and features varying by plan type. We’re also introducing Commons AI as a new option to increase the Overleaf AI allowance for campus-wide subscriptions.",
+   "This is because our most recent product survey indicates that 81.6% of you use AI in your research work or studies, and 60% use AI for LaTeX support. So now that assistance is available inside Overleaf: no context or window switching and with custom prompts tailored to research and technical writing.",
+   "This post breaks down exactly what's available on each plan, what the daily allowances mean in practice, and what's different for universities with the introduction of Commons AI."
+  ],
+  [
+   "product update"
+  ],
+  [
+   [
+    "h1",
+    "Overleaf AI now a part of Overleaf plans"
+   ],
+   [
+    "p",
+    "Overleaf AI is now included in all Overleaf plans at no extra cost, with usage allowances and features varying by plan type. We’re also introducing Commons AI as a new option to increase the Overleaf AI allowance for campus-wide subscriptions."
+   ],
+   [
+    "p",
+    "This is because our most recent product survey indicates that 81.6% of you use AI in your research work or studies, and 60% use AI for LaTeX support. So now that assistance is available inside Overleaf: no context or window switching and with custom prompts tailored to research and technical writing."
+   ],
+   [
+    "p",
+    "This post breaks down exactly what's available on each plan, what the daily allowances mean in practice, and what's different for universities with the introduction of Commons AI."
+   ],
+   [
+    "h2",
+    "How Overleaf AI works"
+   ],
+   [
+    "p",
+    "Overleaf AI is the umbrella name for all of Overleaf's built-in AI tools. These include:"
+   ],
+   [
+    "li",
+    "Error Assist: Explains LaTeX compile errors in plain language and suggests fixes, directly in the editor"
+   ],
+   [
+    "li",
+    "AI Assistant: A chat-based tool for getting help with LaTeX, improving your writing, generating code for tables and equations, paraphrasing, and more"
+   ],
+   [
+    "li",
+    "Citation Reviewer: Scans your document for unsupported claims and suggests relevant papers, sourced from Dimensions to prevent hallucinated references (Note: This applies only to the “Scan for unsupported statements” tool. Prompts written in the chat will be generated by an LLM.)"
+   ],
+   [
+    "li",
+    "Language tools: Including Paraphrase and Make scientific, for refining academic English without changing your meaning"
+   ],
+   [
+    "p",
+    "More details are in our documentation or check out our Overleaf Learning course: Leveraging Overleaf AI."
+   ],
+   [
+    "h2",
+    "What each plan includes"
+   ],
+   [
+    "h3",
+    "Free"
+   ],
+   [
+    "p",
+    "Basic without AI Assistant: Enough for the occasional assist: fix an error, check a formula, or get unstuck when you need it most. For most users who are occasionally writing in Overleaf, the Basic allowance covers the moments where you hit a wall and need a hand."
+   ],
+   [
+    "h3",
+    "Student"
+   ],
+   [
+    "p",
+    "Basic allowance with AI Assistant: The Student plan has the same daily allowance as Free, but it includes the AI Assistant. That matters if you're writing a thesis or a journal submission and you need more than error fixes. The AI Assistant handles LaTeX questions in plain language, generates code for complex tables and equations, reviews your citations, and helps polish academic prose."
+   ],
+   [
+    "h3",
+    "Standard"
+   ],
+   [
+    "p",
+    "Standard allowance: Enough for most researchers and writers. Use it to catch errors, tidy formatting, and sharpen your writing throughout the day."
+   ],
+   [
+    "p",
+    "Standard includes the AI Assistant with a higher allowance relative to Student. If you’re working through a paper across several days, running Citation Reviewer before submission, cleaning up language between drafts — it covers a typical writing session comfortably."
+   ],
+   [
+    "h3",
+    "Pro"
+   ],
+   [
+    "p",
+    "Max AI allowance: Use AI as much as you like. Just write, and let Overleaf handle the rest. Fair usage applies. Pro is for researchers who write in Overleaf heavily and often: grant applications, multiple concurrent papers, or long documents with lots of LaTeX."
+   ],
+   [
+    "h2",
+    "What's new: Commons AI for institutions"
+   ],
+   [
+    "p",
+    "Overleaf Commons subscriptions have the Basic allowance with no AI Assistant. Overleaf Commons AI is a new institutional subscription tier that gives everyone at a university the Max allowance — unlimited AI usage within fair use — plus the AI Assistant. This is the same capability as a Pro subscription, covered by one institutional subscription."
+   ],
+   [
+    "p",
+    "In practice, that means:"
+   ],
+   [
+    "li",
+    "Every researcher at the institution gets Error Assist, the AI Assistant, Citation Reviewer, and all language tools, without needing a personal paid plan"
+   ],
+   [
+    "li",
+    "No daily limit on AI usage: researchers can use Overleaf AI throughout their writing sessions without rationing"
+   ],
+   [
+    "li",
+    "Billing and user management stay centralized: there’s no patchwork of subscriptions to administer"
+   ],
+   [
+    "li",
+    "User data is never used to train AI models without explicit consent, as with all Overleaf plans"
+   ],
+   [
+    "h2",
+    "A note on data and AI principles"
+   ],
+   [
+    "p",
+    "Across all plans, Overleaf AI is built on three principles: supporting humans rather than replacing them, supporting academic integrity rather than undermining it, and respecting user privacy and confidentiality."
+   ],
+   [
+    "p",
+    "User content is never used to train AI models without explicit consent. Citation recommendations are sourced from Dimensions, the world's largest database of interconnected research, which means suggestions are grounded in real, published papers rather than generated by the model."
+   ],
+   [
+    "h2",
+    "Where to go from here"
+   ],
+   [
+    "p",
+    "If you're on a Free plan and hitting the daily limit, there are multiple plan options to increase your daily AI allowance that fit your needs."
+   ],
+   [
+    "p",
+    "If you're at a university or research institution on a standard Overleaf Commons subscription, talk to your library or IT team about Commons AI, or contact Overleaf directly to find out what an upgrade would look like for your institution."
+   ],
+   [
+    "p",
+    "See Overleaf plans and pricing →"
+   ],
+   [
+    "p",
+    "Talk to us about Commons AI →"
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Discover why over 30 million people worldwide trust Overleaf with their work."
+   ],
+   [
+    "p",
+    "Explore all plans"
+   ]
+  ]
+ ],
+ [
+  "/blog/accessible-pdfs-with-latex",
+  "Accessible PDFs with LaTeX",
+  "January 29, 2026",
+  [
+   "With the release of TeX Live 2025 from the LaTeX Tagging Project team, you can use LaTeX to generate tagged PDFs that are accessible. This is important if you’re at a university or government agency, where you may be required to create accessible documents. This is because two pieces of legislation—the European Accessibility Act (EAA), which became effective in June 2025, and the ADA Title II Update, which goes into effect April 2026—are making this a legal requirement. This requirement includes a lot of the content that is produced in Overleaf.",
+   "The LaTeX Tagging Project is specifically designed to produce the structural tags required by PDF/UA-1 (and the upcoming PDF/UA-2). If a user follows the LaTeX Project's current tagging recommendations, they are effectively building a document that is \"PDF/UA-ready,\" which is the strongest way to meet the WCAG 2.1 AA legal mandate required by US and European legislation. You can stay up to date with the Project’s work here."
+  ],
+  [
+   "accessibility"
+  ],
+  [
+   [
+    "h1",
+    "Accessible PDFs with LaTeX"
+   ],
+   [
+    "p",
+    "With the release of TeX Live 2025 from the LaTeX Tagging Project team, you can use LaTeX to generate tagged PDFs that are accessible. This is important if you’re at a university or government agency, where you may be required to create accessible documents. This is because two pieces of legislation—the European Accessibility Act (EAA), which became effective in June 2025, and the ADA Title II Update, which goes into effect April 2026—are making this a legal requirement. This requirement includes a lot of the content that is produced in Overleaf."
+   ],
+   [
+    "p",
+    "The LaTeX Tagging Project is specifically designed to produce the structural tags required by PDF/UA-1 (and the upcoming PDF/UA-2). If a user follows the LaTeX Project's current tagging recommendations, they are effectively building a document that is \"PDF/UA-ready,\" which is the strongest way to meet the WCAG 2.1 AA legal mandate required by US and European legislation. You can stay up to date with the Project’s work here."
+   ],
+   [
+    "h2",
+    "What is accessibility and how might this affect me?"
+   ],
+   [
+    "p",
+    "The US Department of Education defines accessibility as “a person with a disability is afforded the opportunity to acquire the same information, engage in the same interactions, and enjoy the same services as a person without a disability in an equally effective and equally integrated manner, with substantially equivalent ease of use.”"
+   ],
+   [
+    "p",
+    "Legislation in the United States and Europe is attempting to make accessibility a requirement for documents that are produced by governments and educational institutions. Even if you’re not in the US or Europe, you may still encounter these requirements if you’re submitting a manuscript to a journal for publication. Publishers are rolling out new submission guidelines that may require you to ensure the PDF you compile in Overleaf meets accessibility standards."
+   ],
+   [
+    "p",
+    "For PDFs, being accessible means:"
+   ],
+   [
+    "li",
+    "Content structure is well defined, e.g. differentiation between headers, body text, etc."
+   ],
+   [
+    "li",
+    "Non-text elements are described, e.g. description of what trends are in a figure vs. a caption that describes what the figure is about"
+   ],
+   [
+    "li",
+    "Contains tagging that helps assistive technology, like screen readers, understand the layout of the PDF, e.g. multiple columns are read in the correct order"
+   ],
+   [
+    "p",
+    "For LaTeX, providing accessibility support means that authors can easily produce accessible texts (PDF or HTML) from LaTeX source."
+   ],
+   [
+    "h2",
+    "Why is accessibility important?"
+   ],
+   [
+    "p",
+    "Aside from legal requirements, making documents accessible allows individuals with various disabilities (visual, auditory, motor, cognitive) to perceive, understand, navigate, and interact with content. It also improves search engine optimization (SEO) and answer engine optimization (AEO) to make your content more findable, and can provide additional context/analysis for those without disabilities."
+   ],
+   [
+    "h2",
+    "What steps can I take to make a PDF accessible?"
+   ],
+   [
+    "p",
+    "We’ve provided documentation here on recommendations for writing your LaTeX code to make the output accessible. LaTeX is particularly well suited to creating accessible documents because the structured content formatting translates easily to auto tagging. It performs especially well for long, complex documents and math content."
+   ],
+   [
+    "p",
+    "Accessibility standards and requirements can vary, such as PDF/UA-1 and WCAG 2.2. If you are submitting a manuscript to a journal, you’ll also want to review any submission guidelines that may include recommendations on how to handle specific elements or using accessible colors. Your university may provide access to other tools, such as accessibility checkers, that can help you."
+   ],
+   [
+    "h2",
+    "What else has Overleaf done to improve accessibility?"
+   ],
+   [
+    "p",
+    "As a web application, Overleaf leverages the accessibility features and functionality of modern web browsers, which are regularly assessed by accessibility experts. The product itself conforms with Web Content Accessibility Guidelines (WCAG) 2.2 Level AA, and has been tested thoroughly with screen reading technology."
+   ],
+   [
+    "p",
+    "In the editor, you can set the editor font to OpenDyslexic Mono, which changes the appearance of the typeface in the Code Editor as well as switch to dark mode. For some dyslexic users, it improves readability and reduces visual stress."
+   ],
+   [
+    "h2",
+    "We’d love to hear from you!"
+   ],
+   [
+    "p",
+    "We’re working on additional documentation to help with a variety of document types and use cases. We’d love to hear from you about any specific topics you’d like to see more documentation on, such as presentations. Share your thoughts with editor@local.invalid"
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Discover why over 30 million people worldwide trust Overleaf with their work."
+   ],
+   [
+    "p",
+    "Explore all plans"
+   ]
+  ]
+ ],
+ [
+  "/blog/summer-research-program-with-professor-iddo-ben-ari-using-overleaf",
+  "Summer Research Program with Professor Iddo Ben-Ari using Overleaf",
+  "Natalie · August 31, 2018",
+  [
+   "Professor Iddo Ben-Ari is an Overleaf Advisor who is based at the University of Connecticut. This year, Iddo decided to run a summer research program with eight students and wanted a platform that enabled them to collaborate and give feedback easily. Being an Overleaf Advisor he benefited from the Overleaf premium account, we also upgraded two graduate students participating in the running of the program to premium during the course of the program. The premium accounts helped organize group work enabled the organisers to share comments with students."
+  ],
+  [
+   "workshops",
+   "advisors"
+  ],
+  [
+   [
+    "h1",
+    "Summer Research Program with Professor Iddo Ben-Ari using Overleaf"
+   ],
+   [
+    "p",
+    "Professor Iddo Ben-Ari is an Overleaf Advisor who is based at the University of Connecticut. This year, Iddo decided to run a summer research program with eight students and wanted a platform that enabled them to collaborate and give feedback easily. Being an Overleaf Advisor he benefited from the Overleaf premium account, we also upgraded two graduate students participating in the running of the program to premium during the course of the program. The premium accounts helped organize group work enabled the organisers to share comments with students."
+   ],
+   [
+    "p",
+    "Overleaf is an excellent solution for anyone running a workshop or research program where collaborative writing using LaTeX is beneficial. As Overleaf is a cloud-based LaTeX platform, it minimizes support requirements helping summer research camps like this get off to a flying start. We asked Iddo a few questions about his background and how the summer camp went…"
+   ],
+   [
+    "h3",
+    "What's your background and how did you find out about Overleaf?"
+   ],
+   [
+    "p",
+    "I am a mathematician working in probability theory. I found out about Overleaf after looking for a solution for installation-free LaTeX. I’ve used it on and off for some time now. All my students knew about it prior to the research camp and some were already using it."
+   ],
+   [
+    "h3",
+    "What made you think of Overleaf as a useful tool for your summer research program?"
+   ],
+   [
+    "p",
+    "I knew it is was a very efficient, reliable and convenient tool for collaborating and working with students. We could start to work collaboratively right away, without having to install any software, use any cloud storage services, or send files (not even templates!)."
+   ],
+   [
+    "h3",
+    "What was the focus of the research camp and who were the attendees?"
+   ],
+   [
+    "p",
+    "The focus was on research problems in the general area of Markov chains and their applications, allowing students to experience research on different facets of this immense area, both applied and theoretical. In one project we studied the notion of memory in random sequences. Another project, studied a theoretical model for biological evolution with some interesting asymptotic structure. A third project studied a mathematical concept of coupling of Markov chains."
+   ],
+   [
+    "p",
+    "The attendees were eight undergraduate students selected after a national search, looking for students whose interests and mathematical or more general scientific backgrounds match the program goals, and which will benefit the most from participation. We also looked to form a group of students with diversified skills (like computer languages) and backgrounds (physics, biology, computer science), to enrich the research experience, their peers and their mentors."
+   ],
+   [
+    "h3",
+    "Did Overleaf live up to the expectations?"
+   ],
+   [
+    "p",
+    "Absolutely. We loved it. I will probably move most of my work to Overleaf based on the experience. Overleaf made the collaboration with the students easier than ever, and eliminated the problems involving file transfers and conflicted copies. We could edit and present anything on the fly from any computer."
+   ],
+   [
+    "p",
+    "I have used both v1 and v2 and look forward to v2 coming out of beta as there were a few features that are not yet implemented in v2 that I’m used to such as syncing with dropbox. Another challenge we experienced related to the attendees being on the free accounts as to view history users need to be on the paid plan. Other areas that could be improved are in more intuitive user interface, and more functionality and control for team leaders. I’d also suggest short-term team accounts with full functionality."
+   ],
+   [
+    "h3",
+    "What features did the group find most useful?"
+   ],
+   [
+    "p",
+    "Ability to easily collaborate on the fly."
+   ],
+   [
+    "h3",
+    "Is there anything Overleaf could have helped with such as providing certain teaching materials?"
+   ],
+   [
+    "p",
+    "Students quickly found templates for their work with no difficulty (even different templates for different groups). I was not aware of any LaTeX-related issues they were not able to find answers to on their own."
+   ],
+   [
+    "h3",
+    "What feedback did you get from the attendees on Overleaf?"
+   ],
+   [
+    "p",
+    "“I found Overleaf to be very useful for collaboration but would have liked the automatic environment closure that is present in ShareLatex; when collaborating the environment needs to be kept closed so that other users can continue to compile and check their own input.” (Emily)"
+   ],
+   [
+    "p",
+    "“Overleaf was good. The only thing I would say is bad is the history feature. It's confusing and needs a revert button or something. “ (Mason)"
+   ],
+   [
+    "p",
+    "Overleaf Comment: It’s great to hear feedback on Overleaf features, we’re delighted that the collaboration features from ShareLaTeX are now integrated into v2, which also has history features available for premium account holders."
+   ],
+   [
+    "h3",
+    "Do you plan to run future workshops?"
+   ],
+   [
+    "p",
+    "YES!"
+   ],
+   [
+    "h3",
+    "Aside from work in the classroom what did the group do outside of the classroom?"
+   ],
+   [
+    "p",
+    "We hiked around the campus, had buckets of ice-cream, painted the rock, and - so I’ve heard - the students had some culinary adventures in the dorms."
+   ],
+   [
+    "h3",
+    "Any tips or challenges that you would like to share that may be helpful for other users thinking about running a workshop/summer research program?"
+   ],
+   [
+    "p",
+    "Wow. Running a research camp is a serious undertaking, from preparing a proposal to getting funding, then recruiting students and staff, arranging all logistics, running the camp, and also finishing up after camp is over. Then starting all over again, I guess. In between, I had an opportunity to help, if just a little, in shaping a group of talented students as future scientists through joint work in a stress-free environment."
+   ],
+   [
+    "h3",
+    "If you are interested in running an overleaf workshop or have already and would like to share your experience through our blog please email editor@local.invalid"
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Discover why over 30 million people worldwide trust Overleaf with their work."
+   ],
+   [
+    "p",
+    "Explore all plans"
+   ]
+  ]
+ ],
+ [
+  "/blog/case-study-improving-latex-accessibility-and-ease-of-use-for-the-research",
+  "Case Study: Improving LaTeX Accessibility and Ease-of-Use for the Research Community with The University of Manchester",
+  "Jamie · June 17, 2022",
+  [
+   "The University of Manchester's Research Lifecycle Programme was involved in a long-term project that involved finding multiple ways of enhancing researchers' ways of working. With the aim of enhancing the tools that were available for the research community and better facilitating external collaborations (a substantial amount of collaborations at The University of Manchester are with external universities), Overleaf became the clear solution of choice considering the number of post graduate researchers already using the software and the University's long-term goals.",
+   "",
+   "Growth in the number of external institutions whose members are collaborating with The University of Manchester users via Overleaf."
+  ],
+  [
+   "Manchester",
+   "case study",
+   "case studies",
+   "institutions"
+  ],
+  [
+   [
+    "h1",
+    "Case Study: Improving LaTeX Accessibility and Ease-of-Use for the Research Community with The University of Manchester"
+   ],
+   [
+    "p",
+    "On June 26, 2020, The University of Manchester launched Overleaf Commons, an institution-wide Overleaf subscription that provides a range of services and solutions, including upgrades to Overleaf Professional for the university's postgraduate research students (PGRs), faculty and staff."
+   ],
+   [
+    "p",
+    "Prior to the University's adoption of the subscription, the majority of PGRs and researchers writing in LaTeX used Overleaf's free version, with another minority using a number of other LaTeX authoring tools."
+   ],
+   [
+    "p",
+    "The University's Research Lifecycle Programme was involved in a long-term project that involved finding multiple ways of enhancing researchers' ways of working. With the aim of enhancing the tools that were available for the research community and better facilitating external collaborations (a substantial amount of collaborations at The University of Manchester are with external universities), Overleaf became the clear solution of choice considering the number of PGRs already using the software and the University's long-term goals."
+   ],
+   [
+    "p",
+    "This case study details The University of Manchester's adoption of Overleaf Commons and the results that can be seen in the 17 months after the subscription package went into effect."
+   ],
+   [
+    "h2",
+    "Key Statistics"
+   ],
+   [
+    "p",
+    "Here are some key statistics arising from an analysis of the first 17 months of The University of Manchester's Overleaf Commons subscription:"
+   ],
+   [
+    "li",
+    "420% increase in the number of institutions with members working with Overleaf users at The University of Manchester, increasing from 143 institutions to 743."
+   ],
+   [
+    "li",
+    "194% increase in registration: rising from 1538 to 4537."
+   ],
+   [
+    "li",
+    "310% increase in new projects, jumping from 633 to 2597."
+   ],
+   [
+    "li",
+    "467% increase in the monthly number of new Overleaf registrations compared to pre-subscription period, from an average of 31 registrations per month to 176."
+   ],
+   [
+    "li",
+    "404% increase in the number of new projects per month compared to pre-subscription period, from 23 projects per month to 116."
+   ],
+   [
+    "h2",
+    "Challenges"
+   ],
+   [
+    "p",
+    "Prior to the adoption of an Overleaf Commons institution-wide subscription, most PGRs and faculty involved in writing and collaborating on scientific documents, particularly PhD students and researchers, were familiar with and using LaTeX. Some of them were already using Overleaf, but most of these individual accounts were running on the free version with limited functionality. The others were using various setups of LaTeX software that involved individual installation and version control systems."
+   ],
+   [
+    "p",
+    "With PGRs and faculty using different LaTeX setups, a number of challenges were apparent"
+   ],
+   [
+    "h3",
+    "Collaboration"
+   ],
+   [
+    "p",
+    "Challenges: When working on projects with multiple authors using different LaTeX setups across different computers, collaboration becomes tedious and often susceptible to error. The most common way collaborators shared their documents was via email, leading to endless amounts of email threads and confusion around the renaming of documents in their various versions. Collaborators would also run into LaTeX compilation issues due to the various types of LaTeX installations in use by the collaborators. Different 'flavors' of LaTeX don’t always work well together, which caused difficulties in collaboration. This way of working was time-consuming, error-prone and inefficient overall."
+   ],
+   [
+    "p",
+    "How Overleaf helped: Overleaf acts as an entry point to file editing and works in the browser, being system-agnostic. There's no immediate risk with file encoding issues and users don’t need to worry about their local setup. With Overleaf's collaborative interface users can invite named collaborators to their project via the 'share' menu (with read-only or edit access). Users simply add their email address and an email invitation will be sent to them. These named collaborators can be removed at any time via the same ‘share’ menu."
+   ],
+   [
+    "h3",
+    "Templates"
+   ],
+   [
+    "p",
+    "Challenges: A lack of easily accessible templates for researchers to work from made the task of authoring an onerous one. While the types of documentation have guidelines themselves, writing in LaTeX using varying setups posed several complications, especially for those new to LaTeX itself. Writing a LaTeX document from scratch might be challenging when certain layout and formatting requirements have to be addressed."
+   ],
+   [
+    "p",
+    "How Overleaf helped: Overleaf has a gallery in which users can preview and select a template matching their requirements. The template search feature is intuitive and users can easily start a document by simply clicking on a template. Overleaf automatically creates a project and deploys the template. It's worth mentioning that templates sent by verified groups also get an \"official\" badge, so there's a visual hint at the quality of these templates."
+   ],
+   [
+    "p",
+    "A template can be seen as a \"fill in the blanks\" type of document, so users can focus on the actual content instead of spending time and effort to adjust layout and formatting. Overleaf can create a project based on a template, so the deployment procedure is pretty much transparent, which means users can start working as soon as they choose the template to their liking."
+   ],
+   [
+    "h3",
+    "Maintenance"
+   ],
+   [
+    "p",
+    "Challenges: Prior to The University of Manchester's Overleaf Commons subscription, LaTeX users worked from varying LaTeX installations and versions, which involved different maintenance systems and requirements. Installing and maintaining a local TeX distribution might be challenging for a significant portion of users. Certain installs require privileged access (in which certain cases are bound by the IT department) or do not cover all packages needed to compile specific documents."
+   ],
+   [
+    "p",
+    "How Overleaf helped: Overleaf provides a zero-install approach where the user gets a working LaTeX environment + editor in the browser (no privileged access is required), with a range of full TeX distributions (featuring all packages) available."
+   ],
+   [
+    "h3",
+    "Onboarding"
+   ],
+   [
+    "p",
+    "Challenges: Collaborating with those new to LaTeX was no easy task, starting from the install procedure itself and the need to choose a TeX editor. Error messages might also be difficult to understand. These things often involve a steep, technically-daunting learning curve. With authors at the University each using their own setups and varying flavors of LaTeX, onboarding new users and facilitating collaboration proved difficult and sometimes overwhelming for LaTeX novices."
+   ],
+   [
+    "p",
+    "How Overleaf helped: Overleaf provides a complete LaTeX environment in the browser with a clean and task-oriented interface. When a blank project is created, the basic document structure is already provided, so the user already gets a working code. The interface provides a rich text mode in which some commands are presented in a visual manner, so users can pick up the workflow that's more comfortable for them (and even alternate them). Overleaf makes it easy to upload files, as well as organizing them into folders."
+   ],
+   [
+    "h2",
+    "What Is Overleaf Commons?"
+   ],
+   [
+    "p",
+    "Overleaf Commons is a comprehensive subscription package for institutions, providing:"
+   ],
+   [
+    "li",
+    "Overleaf Premium subscriptions for students, faculty, researchers and staff;"
+   ],
+   [
+    "li",
+    "a branded institutional web portal providing individuals with simple sign-up to the Overleaf institutional subscription - no institutional administration required;"
+   ],
+   [
+    "li",
+    "administrative data hub containing analytics/metrics on institutional Overleaf use and growth;"
+   ],
+   [
+    "li",
+    "dedicated Overleaf Client Services Manager;"
+   ],
+   [
+    "li",
+    "user training and support for students, faculty and staff;"
+   ],
+   [
+    "li",
+    "marketing and promotional support to help spread the word about Overleaf to the institutional community"
+   ],
+   [
+    "h2",
+    "The University of Manchester Portal"
+   ],
+   [
+    "p",
+    "As part of the Overleaf Commons package, institutions are provided with a branded point-of-presence web portal, which acts as an access point for university members to sign-in to, or sign-up for, an Overleaf premium subscription or to find further information. It also provides easy access to the university’s LaTeX templates hosted on Overleaf."
+   ],
+   [
+    "p",
+    "Figure 1: The University of Manchester Portal, providing a fully branded point-of-presence for distribution of information and LaTeX templates plus a convenient way to sign-in to, or sign-up for, Overleaf."
+   ],
+   [
+    "p",
+    "Through the dedicated Overleaf portal, members of The University of Manchester can quickly register to access an Overleaf premium subscription, which provides a range of services not available through free accounts, including:"
+   ],
+   [
+    "li",
+    "Unlimited collaboration: Authors can invite an unlimited number of collaborators into their projects (free users can invite 1)."
+   ],
+   [
+    "li",
+    "Increased compile timeout: Authors are given more time for compilation before receiving a timeout error message."
+   ],
+   [
+    "li",
+    "Real-time track changes: With real-time track changes, commenting and integrated chat, users can keep track of changes made to their project and discuss their work without having to switch to email, printed versions or any other tool."
+   ],
+   [
+    "li",
+    "Reference tool linking: Multiple reference tool linking options — the user can link popular reference management systems directly to their Overleaf account — allowing fast, simple and correct in-document referencing."
+   ],
+   [
+    "li",
+    "Advanced reference search: Users can search by citation key, and our premium feature allows the added ability to search by author, title, year, or journal."
+   ],
+   [
+    "li",
+    "Dropbox and GitHub integration: Two way syncing to a user's Dropbox and GitHub accounts."
+   ],
+   [
+    "li",
+    "Full document history and versioning: The full history service automatically tracks all changes made to an Overleaf project — authors can compare changes between versions, and restore previous versions of their work for the life of the project."
+   ],
+   [
+    "li",
+    "Priority support: Overleaf supports all its users, even those with free accounts, but premium subscribers are prioritized to ensure they receive the quickest possible response — from initial contact through to resolution of the issue. Our support team can help with questions on the platform, templates or LaTeX itself!"
+   ],
+   [
+    "h2",
+    "The University of Manchester Admin Hub"
+   ],
+   [
+    "p",
+    "Also part of The University of Manchester's Overleaf Commons subscription, and separate to the public-facing portal, is a dedicated Administrator Hub, which provides administrative staff with statistics, exportable data, and graphics on the use of Overleaf at their institution. It provides analytics on platform use, users, projects, internal and external collaborations and submissions."
+   ],
+   [
+    "p",
+    "Figure 2: The University of Manchester’s Administrator Hub: Providing university administrators with Overleaf usage statistics and metrics."
+   ],
+   [
+    "h3",
+    "Use of Overleaf at The University of Manchester"
+   ],
+   [
+    "p",
+    "When users register for their Overleaf account they are asked if they would like to provide the department in which they are based. As of December 1, 2021, and based on users who chose to provide their department or school during sign-up, here is a graphic from The University of Manchester's Administrator Hub that provides a breakdown of registered users by department."
+   ],
+   [
+    "p",
+    "Figure 3: Breakdown, by department, of registered Overleaf users at The University of Manchester (as of 1 December 2021)."
+   ],
+   [
+    "h3",
+    "Departments Using Overleaf at The University of Manchester"
+   ],
+   [
+    "p",
+    "In terms of most registered users, the top 8 departments using Overleaf are:"
+   ],
+   [
+    "p",
+    "School/Department/Number of Overleaf Users"
+   ],
+   [
+    "li",
+    "Computer Science: 88"
+   ],
+   [
+    "li",
+    "Physics: 60"
+   ],
+   [
+    "li",
+    "School of Engineering: 57"
+   ],
+   [
+    "li",
+    "School of Natural Sciences: 55"
+   ],
+   [
+    "li",
+    "Mathematics: 33"
+   ],
+   [
+    "li",
+    "Physics and Astronomy: 14"
+   ],
+   [
+    "li",
+    "School of Computer Science: 11"
+   ],
+   [
+    "li",
+    "Alliance Manchester Business School: 10"
+   ],
+   [
+    "h3",
+    "Supporting Collaborations & Fostering Partnerships at The University of Manchester"
+   ],
+   [
+    "p",
+    "Overleaf provides PGRs, faculty and staff at The University of Manchester a platform through which multiple authors can work together to produce sophisticated publications — by leveraging the power of LaTeX and taking advantage of powerful features provided by Overleaf's partnerships with leading vendors of researcher workflow tools and services."
+   ],
+   [
+    "p",
+    "Results from The University of Manchester's trial clearly demonstrate that users across a wide range of departments and schools have registered to use Overleaf — building a communal workspace that provides an infrastructure capable of supporting teams engaged in multidisciplinary research projects. Those teams can work together seamlessly and collaborate on the preparation and publication of research, reports, journal papers, conference proceedings and books."
+   ],
+   [
+    "p",
+    "The University of Manchester: Collaborations with external institutions via Overleaf"
+   ],
+   [
+    "p",
+    "A vital part of research collaborations is the preparation and publication of scholarly articles, so we analyzed Overleaf's data for The University of Manchester. We are delighted to share those results that show strong growth in the number of external institutions whose members are collaborating with The University of Manchester users via Overleaf. Since the introduction of Overleaf Commons in June 2020, the number of external institutions with members working with Overleaf users at The University of Manchester has increased from 221 institutions to over 837, or a 278% increase."
+   ],
+   [
+    "p",
+    "Figure 4: Significant growth in the number of external institutions whose members are collaborating with The University of Manchester users via Overleaf."
+   ],
+   [
+    "h2",
+    "Overleaf Integrations"
+   ],
+   [
+    "p",
+    "Any new service whose aim is to assist researchers needs to be highly connected in the digital ecosystem in which they work — isolated islands of functionality are no longer sufficient. Overleaf has integrations with a range of tools and services that form part of many researchers' everyday workflow — including simplified submission into repository services such as figshare and arXiv, integrations with version control systems such as Git, through to direct submission into many scholarly publishers such as IEEE and PNAS. Overleaf also integrates with bibliography management services including Mendeley and Zotero."
+   ],
+   [
+    "h2",
+    "Growth in Overleaf registrations at The University of Manchester"
+   ],
+   [
+    "p",
+    "The following graphic, taken from The University of Manchester's Administrator Hub, shows a quite spectacular growth in the number of registered users (titled \"Affiliations\" in this graph)."
+   ],
+   [
+    "p",
+    "Before acquiring an Overleaf Commons subscription, from January 1, 2020 to June 1, 2020, the number of registered users increased from 1146 to 1302, an increase of 156 (13.6%), giving a monthly average increase in registrations of 31 during that 5-month period."
+   ],
+   [
+    "p",
+    "Figure 5: Growth in the number of new Overleaf registrations prior to the launch of Overleaf Commons at The University of Manchester."
+   ],
+   [
+    "p",
+    "After acquiring an Overleaf Commons subscription, from June 26, 2020 to December 1, 2021, the number of registered users grew from 1538 to 4537, an increase of 2999 (194%), giving a monthly average increase of 176 registrations per month in that 17 month period."
+   ],
+   [
+    "p",
+    "Figure 6: Significant growth in the number of new Overleaf registrations following the launch of Overleaf Commons at The University of Manchester."
+   ],
+   [
+    "p",
+    "During the first 17 months of the University’s subscription period there has been:"
+   ],
+   [
+    "li",
+    "194% increase in affiliations, jumping from 1538 to 4537;"
+   ],
+   [
+    "li",
+    "467% increase in the monthly number of new affiliations per month compared to pre-subscription period, from an average of 31 registrations per month to 176."
+   ],
+   [
+    "h3",
+    "Growth in new Overleaf projects at The University of Manchester"
+   ],
+   [
+    "p",
+    "From January 1, 2020 to June 1, 2020 the number of projects grew from 523 to 636: an increase of 113 projects (21.6%) in 5 months, or approximately 23 projects per month."
+   ],
+   [
+    "p",
+    "Figure 7: Growth in the number of new Overleaf projects prior to the launch of Overleaf Commons at The University of Manchester."
+   ],
+   [
+    "p",
+    "From the launch of Overleaf Commons subscription on June 26, 2020 to December 1, 2021 the number of projects grew from 633 to 2597: an increase of 1964 projects (310%) in 17 months, or approximately 116 projects per month."
+   ],
+   [
+    "p",
+    "Figure 8: Significant growth in the number of new Overleaf projects following the launch of Overleaf Commons at The University of Manchester."
+   ],
+   [
+    "p",
+    "During the first 17 months of the University's subscription period there has been:"
+   ],
+   [
+    "li",
+    "310% increase in new projects, jumping from 633 to 2597;"
+   ],
+   [
+    "li",
+    "404% increase in the number of new projects per month compared to pre-subscription period, from 23 projects per month to 116."
+   ],
+   [
+    "h2",
+    "Priority Support to Encourage Growth & LaTeX Adoption at The University of Manchester"
+   ],
+   [
+    "p",
+    "As an Overleaf Commons subscriber, The University of Manchester receives priority support from the Overleaf Account Management, Onboarding and Customer Service teams."
+   ],
+   [
+    "p",
+    "During the Overleaf Commons onboarding process, University administrators received full support for setup, including Single Sign-On (SSO) configuration, developing the University's custom online portal - including setting up the streamlined enrollment process for new users, the upgrading of existing Overleaf users to a premium Overleaf subscription, and training on The University of Manchester's Admin and Metrics Hub."
+   ],
+   [
+    "p",
+    "Overleaf has also prepared a number of useful video tutorials and online guides meant for all user levels to promote quicker adoption and ease-of-use. The University of Manchester and Overleaf webinars were also scheduled to train University of Manchester PGRs, faculty and staff on how to use Overleaf — these webinars were coordinated and presented by Overleaf."
+   ],
+   [
+    "p",
+    "Fiona Treacy, Research Community Engagement Officer at The University of Manchester, recounts working with the Overleaf team to launch the webinar:"
+   ],
+   [
+    "p",
+    "\"Ryan [Overleaf Customer Services Director] has been fantastic in hosting UoM specific webinars. We designed one called \"Using Overleaf for Literature Reviews\" because that's what incoming PGRs (postgraduate researchers) would be focusing on straight away so it has made it more accessible in a way that they can actually see how they can use Overleaf not just for their lit review but going forward and using it as a tool to collaborate on their thesis or research papers as well.\""
+   ],
+   [
+    "p",
+    "Overleaf's helpful articles and tutorials are also highly visited in The University of Manchester’s Research Lifecycle Programme website. ¨We have a lot of different projects that deliver different services and items, but when I look at our Research Lifecycle Programme website… people seem to engage most with the articles that come out about Overleaf. With webinars we definitely have the highest uptake. That tells me people like it.\""
+   ],
+   [
+    "h2",
+    "What The University of Manchester Users Say"
+   ],
+   [
+    "p",
+    "In a survey conducted in May 2021, the Research Lifecycle Programme administrators at The University of Manchester conducted a survey to ask users who were actively using Overleaf Premium subscriptions what they thought worked exceptionally well. Below are just a few of the responses:"
+   ],
+   [
+    "p",
+    "\"Collaboration – simultaneous editing of multiple authors. Good and simple repository for collaborative work.\""
+   ],
+   [
+    "p",
+    "\"Fast compilation times and good with very large documents. Web interface means [you] can use it anywhere without any compromise in performance. Plus it is as good as any standalone LaTeX system.\""
+   ],
+   [
+    "p",
+    "\"I like to be able to easily share papers with my co-authors, edit them and have the papers in a place that is easy to access by everybody. I also like the integration with Github.\""
+   ],
+   [
+    "p",
+    "\"My favourite part of Overleaf is the LaTeX editor. The compiling errors are readable and actually useful.\""
+   ],
+   [
+    "p",
+    "\"Everything – it's a very easy way to prepare manuscripts for publication. It is the gold standard in scientific publishing at the moment and essential for distributed collaborations in which there are many authors from many different countries/institutes.\""
+   ],
+   [
+    "p",
+    "\"I have been using Overleaf Pro to write a grant application collaboratively with colleagues in Germany. The ability to work on one document and assure version control has been a real advantage, without mailing documents back and forth.\""
+   ],
+   [
+    "h2",
+    "Overleaf: for LaTeX and non-LaTeX users"
+   ],
+   [
+    "p",
+    "To use Overleaf you only need internet access and a device equipped with a modern browser, that's it — whether you use Windows, Linux or Mac OS. No longer do individuals or institutions need to install or manage complex LaTeX setups. In addition to an extremely convenient collaborative authoring and editing environment, researchers can take full advantage of the suite of services integrated into Overleaf. However, one question remains: to use LaTeX, or not?"
+   ],
+   [
+    "p",
+    "But my colleagues won’t use LaTeX!"
+   ],
+   [
+    "p",
+    "It’s true that LaTeX isn’t for everyone — most people prefer to use word processors and the choice of authorship/collaboration tools can be an important consideration for co-authors. To address that challenge, Overleaf’s text editor can be switched to Rich Text mode that provides a \"word processor\"-like editing environment, which can enable LaTeX and non-LaTeX users to easily collaborate on the same paper—facilitating cooperation between authors from very different backgrounds. Additionally, non-LaTeX authors can use Overleaf to upload text files (and graphics etc.), which can then be suitably marked-up into LaTeX by colleagues or co-authors who are comfortable with LaTeX."
+   ],
+   [
+    "h2",
+    "Concluding remarks"
+   ],
+   [
+    "p",
+    "Universities have a complex matrix of challenges, aims and objectives: the need to attract investment and funding; delivering an environment conducive to study, teaching and research excellence; building national and international collaborations and partnerships; participating in mandatory governmental reviews and assessments (such as the Research Excellence Framework in the UK) right through to making vital contributions for the benefit of society as a whole. Individual researchers need to achieve recognition of their scholarship, usually through some form of publication which, increasingly, has to include compliance with funder mandates on open access."
+   ],
+   [
+    "p",
+    "For any institution to invest in new services for its community there needs to be tangible, and often measurable, benefits: at the institutional and departmental level, and for individual students, staff and researchers. The rapid growth in Overleaf's adoption and use at The University of Manchester suggests that it can contribute to institutional objectives by supporting the needs of staff, PGRs and researchers."
+   ],
+   [
+    "h2",
+    "About The University of Manchester"
+   ],
+   [
+    "p",
+    "The University of Manchester is a place where research has a global impact, where students experience outstanding teaching and learning, helping them to develop into tomorrow's leaders, and where all activity is enriched by a commitment to social responsibility. Manchester was the first and most eminent of England's civic universities. Today, the University forms part of the prestigious Russell Group of UK universities, with an international reputation for the highest level of research and teaching. It is our vision to be one of the world's leading universities and to be recognised for our global impact, our revolutionary spirit and our role in one of the UK's most progressive cities."
+   ],
+   [
+    "h2",
+    "Get in Touch"
+   ],
+   [
+    "p",
+    "If you’re interested in how you can use Overleaf for collaborative projects you can sign-up for a free account today. Alternatively if you’re interested in learning about an Overleaf Commons account for your organization, please get in touch."
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Discover why over 30 million people worldwide trust Overleaf with their work."
+   ],
+   [
+    "p",
+    "Explore all plans"
+   ]
+  ]
+ ],
+ [
+  "/blog/our-tips-for-running-a-remote-hackathon",
+  "Our Tips for Running a Remote Hackathon",
+  "Simon · April 6, 2021",
+  [
+   "As a fully remote company, we have always looked for ways to keep people working together. One thing that works well for us is to run remote hackathons, where our engineers get together to work on something unusual. These have been successful enough that we have made them a quarterly event.",
+   "",
+   "We have posted previously about our process on our first blog post about how we got this started and our one in October 2020. We’ve refined our process over this time, and I’d like to share some advice on what we’ve learned from running them successfully over a year and a half."
+  ],
+  [
+   "engineering",
+   "hackathon",
+   "remote working",
+   "product development",
+   "events"
+  ],
+  [
+   [
+    "h1",
+    "Our Tips for Running a Remote Hackathon"
+   ],
+   [
+    "p",
+    "As a fully remote company, we have always looked for ways to keep people working together. One thing that works well for us is to run remote hackathons, where our engineers get together to work on something unusual. These have been successful enough that we have made them a quarterly event."
+   ],
+   [
+    "p",
+    "We have posted previously about our process on our first blog post about how we got this started and our one in October 2020. We’ve refined our process over this time, and I’d like to share some advice on what we’ve learned from running them successfully over a year and a half."
+   ],
+   [
+    "h3",
+    "Planning"
+   ],
+   [
+    "p",
+    "We use a Miro board for planning, which works well. We use Miro a lot, so it’s a tool with which our engineers are familiar. When we started, people would write up their ideas on post-it notes, post them on the board, and then have a pitch session where people would vote on which projects should go ahead."
+   ],
+   [
+    "p",
+    "Since our first session, we have learned that it’s better to write more fleshed-out proposals so that people can read them in advance. Doing so helps people make decisions during the pitch session and helps give people other project ideas."
+   ],
+   [
+    "p",
+    "One problem with the voting mechanism was that people had three votes to use. We could end up with projects receiving votes as a second preference that nobody wanted to do. We have since switched to a system where people move their avatar to their preferred project and then move it to a different place if there are too many/few people in a team. This system lets us start the day knowing who is going to be working on what."
+   ],
+   [
+    "h3",
+    "Running the Day"
+   ],
+   [
+    "p",
+    "Although we usually use Slack for most of our work-based communication, we’ve used Discord for hackathons. It provides a couple of advantages:"
+   ],
+   [
+    "li",
+    "You can set up permanent meeting rooms so that people can drop in and out or just keep a connection open."
+   ],
+   [
+    "li",
+    "It seems to put less of a strain on your system when screen sharing"
+   ],
+   [
+    "li",
+    "You can have multiple people sharing their screen simultaneously, which helps collaborate on different parts of the stack simultaneously. For example: when splitting between frontend and backend."
+   ],
+   [
+    "h3",
+    "Presenting"
+   ],
+   [
+    "p",
+    "The format of this meeting hasn’t changed much since we started. The teams show their discoveries in a whole-company presentation. We’ve learned that we need to be stricter in timekeeping during these meetings, as there are sometimes quite a few questions."
+   ],
+   [
+    "h3",
+    "Setting Expectations"
+   ],
+   [
+    "p",
+    "We’ve found that it helps to be clear about what the expected outcomes are for the projects in advance. It can be disappointing to work on something expecting it to end up in the product, only to find that it doesn’t get picked up."
+   ],
+   [
+    "p",
+    "It’s essential to be clear that hackathons are for learning, picking up new skills, or seeing if an idea works in a proof of concept. It’s OK for the project to fail because we still learn valuable information along the way."
+   ],
+   [
+    "h2",
+    "Projects From Our Latest Event"
+   ],
+   [
+    "p",
+    "We ran a hackathon at the end of March. These are some of the projects we worked on."
+   ],
+   [
+    "h3",
+    "Go-Git (Round 3)"
+   ],
+   [
+    "p",
+    "We’ve been looking at using the go-git library to see if we could create an improved Git Bridge implementation. We are still a long way from this being possible, but we have learned some valuable things."
+   ],
+   [
+    "p",
+    "We have revisited this project twice before. The first time, we managed to get a barebones implementation of the git-over-ssh protocol working, using Overleaf to manage a user’s public keys. On our second iteration, we looked at converting Overleaf Project History into Git Commits with reproducible hashes."
+   ],
+   [
+    "p",
+    "We looked at receiving commits within the git server, converting them to Operational Transformation updates, and pushing them into the Overleaf history service. We got a proof of concept working when making updates to existing text files."
+   ],
+   [
+    "h3",
+    "Looking into OpenAPI"
+   ],
+   [
+    "p",
+    "We designed some existing Overleaf services using an OpenAPI v2 (also known as Swagger) specification, which defines a language-agnostic and machine-readable interface for RESTful APIs. Development on a library we used (swagger-tools) has halted, prompting us to explore alternatives. At the end of the Hackathon, we had upgraded an existing service to an OpenAPI v3 specification and replaced the swagger-tools library with oas-tools."
+   ],
+   [
+    "p",
+    "Alongside this, we explored integrating Express OpenAPI into a different service that did not have an API specification as such. We utilised this middleware to decorate existing code with additional information and schemas. The library then uses the extra context to validate incoming requests and produce a full OpenAPI specification - optionally exposing handlers for ReDoc/SwaggerUI."
+   ],
+   [
+    "h3",
+    "Top-Down vs Bottom-Up"
+   ],
+   [
+    "p",
+    "This project was an ambitious attempt to rebuild as much as possible of the Overleaf UI using React in one day, with a bit of experimentation along the way."
+   ],
+   [
+    "p",
+    "We learned some valuable lessons and discovered a new approach to developing a frontend user interface alongside a mocked backend API, using Mock Service Worker and PouchDB."
+   ],
+   [
+    "h3",
+    "Running Server-Pro on AWS Fargate"
+   ],
+   [
+    "p",
+    "While we currently run most of our infrastructure on Google Cloud Platform, several reasons make exploring setting up Overleaf in different cloud environments worth a look. I’ll highlight 3 of them:"
+   ],
+   [
+    "li",
+    "To understand some of our OSS users trying to set up Overleaf Community Edition in AWS and other alternative environments."
+   ],
+   [
+    "li",
+    "To keep an eye on the different offerings of other cloud providers to prevent vendor lock-in."
+   ],
+   [
+    "li",
+    "It’s fun to try out new toys!"
+   ],
+   [
+    "p",
+    "AWS Fargate is a managed service that runs containers without the complexity of Kubernetes, which is the framework we use to run all of our microservices on overleaf.com."
+   ],
+   [
+    "p",
+    "We conducted several tests throughout the day. The main takeaway is that Fargate would be most suitable for bridging the gap between our SaaS architecture and the monolithic architecture we use for Overleaf CE and Server Pro. We discovered that running a Kubernetes-like stack would be a more natural way to migrate our services if we migrated overleaf.com from Google Cloud Platform to AWS."
+   ],
+   [
+    "p",
+    "Running a container-based infrastructure has plenty of benefits but is challenging. ECS and Fargate could offer a good layer of abstraction to run Server Pro in a hybrid environment."
+   ],
+   [
+    "p",
+    "However, we did run into several technical challenges during the day that meant we struggled to get this working in the allocated time. Most notably, we manage compiles within their own Docker containers, which the main app can’t control when running on Fargate."
+   ],
+   [
+    "h3",
+    "Trying out Deno"
+   ],
+   [
+    "p",
+    "We took the day to explore what Deno currently has to offer as a NodeJS alternative. We first liked that Deno provides complete control over what the app has access to in a very granular way. For example, you can control its access to the file system, network access, and so on."
+   ],
+   [
+    "p",
+    "Also, TypeScript is a first-class citizen in Deno and is supported right out of the box with no required configuration. However, Deno’s module ecosystem is still very young. While a few popular NodeJS libraries are available, the choice is still pretty scarce."
+   ],
+   [
+    "p",
+    "It was still possible to quickly create a fully working REST API with Alosaur and TypeORM, leveraging the power of TypeScript’s annotations."
+   ],
+   [
+    "p",
+    "The conclusion seemed to be that while Deno is not suited for a production application yet, it can be a powerful prototyping tool for TypeScript applications."
+   ],
+   [
+    "h3",
+    "Collaborative Editing with Codemirror 6"
+   ],
+   [
+    "p",
+    "Overleaf is sponsoring the new version of the CodeMirror editor, CodeMirror 6, which promises better accessibility and mobile / tablet support. We did some learning about CM6’s new APIs, and we built a demo of collaborative editing in CM6. We are still a long way from bringing it up to parity with the current editor, but it looks very promising!"
+   ],
+   [
+    "h3",
+    "Speeding up Compiles with Fast PNG Copy"
+   ],
+   [
+    "p",
+    "We wanted to try replacing images in users' projects with optimised versions to make their compiles faster. TeX can spend a long time converting images from the original format into one embeddable in the PDF. It does this on every compile, which is wasteful."
+   ],
+   [
+    "p",
+    "We modified our compilation environment to convert and cache the images up-front -- on a project with 60MB of PNGs containing a colour profile, which prevents TeX from embedding the image directly. We were able to reduce the compile-time from 34s to 6s."
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Discover why over 30 million people worldwide trust Overleaf with their work."
+   ],
+   [
+    "p",
+    "Explore all plans"
+   ]
+  ]
+ ],
+ [
+  "/blog/futurepub-london-returned-to-a-full-house",
+  "#FuturePub London returned to a full house!",
+  "John · April 10, 2019",
+  [
+   "It had been a while, but #FuturePub London returned at the end of March!",
+   ""
+  ],
+  [
+   "#futurepub",
+   "events",
+   "publishing",
+   "scholarly publishing",
+   "tech",
+   "open science",
+   "publishers"
+  ],
+  [
+   [
+    "h1",
+    "#FuturePub London returned to a full house!"
+   ],
+   [
+    "p",
+    "It had been a while, but #FuturePub London returned at the end of March!"
+   ],
+   [
+    "p",
+    "We'd like to send out a huge thank you to everyone who attended; it was great to see such a large turnout, and such a lively interaction with the speakers, with lots of questions which helped expand the discussions. It was also great to see such a large group stay after the talks, and at the pub afterwards, as #FuturePub became #ScholarlySocial for the end of the evening."
+   ],
+   [
+    "p",
+    "We've now hosted over a dozen #FuturePub events, since our first back in January 2014, and have somehow become known as \"a staple of the London science tech/publishing scene\" (thanks Eva!)."
+   ],
+   [
+    "p",
+    "This time around we hosted the event in the 'Classroom' at our WeWork offices near Kings Cross...and only just had enough seats!"
+   ],
+   [
+    "h2",
+    "How it works"
+   ],
+   [
+    "p",
+    "If you've never been to #FuturePub before, this is how it works:"
+   ],
+   [
+    "li",
+    "Five or six quick-fire talks cover a range of new and exciting developments in science & publishing tech."
+   ],
+   [
+    "li",
+    "These all fit into a one hour slot to keep the evening fast-paced and fun! People arrive early for pre-talk pizza and drinks :)"
+   ],
+   [
+    "li",
+    "The rest of the evening is then open for discussions and conversations over the remainder of the drinks and/or pizza! We get a great mixture of attendees from the research, publishing and start-up communities, and we usually head to a nearby pub to continue on into the small hours."
+   ],
+   [
+    "p",
+    "For this #FuturePub we once again teamed up with Scholarly Social for the trip to the pub afterwards. The next #FuturePub will be in Sept/Oct 2019 (date TBC)."
+   ],
+   [
+    "h2",
+    "Speakers & Talks"
+   ],
+   [
+    "p",
+    "Here's a recap of the talks from the event, along with a link to the projects / slides that were covered by the speakers:"
+   ],
+   [
+    "h3",
+    "First, a celebration!"
+   ],
+   [
+    "p",
+    "Not only was it the first #FuturePub for a while, we were also celebrating that Overleaf now has over 4 million users worldwide! Here's the thank you note I wrote on behalf of our team, including a little look ahead at what's to come :)"
+   ],
+   [
+    "h3",
+    "The story of Pint of Science"
+   ],
+   [
+    "p",
+    "Download Praveen's slides"
+   ],
+   [
+    "p",
+    "Summary: Pint of Science is an annual science festival which mainly takes place in pubs and cafes. It began as an idea between two slightly naive, bored, and soon-to-be unemployed postdocs. We wanted people to know about the cool science happening behind closed lab doors (and also find out ourselves!) as well as giving scientists a platform to share what they do. By holding all our events over three days of the year we wanted people to be spoilt for choice and choose what interested them."
+   ],
+   [
+    "p",
+    "What started as a somewhat bonkers idea, a bit of a laugh and a one-off project to pass the time, in just a few years Pint of Science grew from events in three UK cities to a global phenomenon; during May 20-22, the festival will see 24 countries and over 300 cities taking part, bringing thousands of people together across thousands of events. I'll talk about how a community of passionate and motivated volunteers created something incredible, and where we plan to go next."
+   ],
+   [
+    "p",
+    "Speaker: Dr Praveen Paul has a PhD in molecular neurobiology and used to be a postdoc at Imperial College London. She co-founded Pint of Science and helped it grow from a fun project between a handful of friends to a worldwide festival that has been recognised by the national media in multiple countries in just a matter of a few years. She now runs Pint of Science full time."
+   ],
+   [
+    "h3",
+    "Heron - the first accessible map of science"
+   ],
+   [
+    "p",
+    "Download Mihaly's slides"
+   ],
+   [
+    "p",
+    "Summary: Heron’s AI-first approach enables unprecedented literature-scale examination of information, promoting experimental standardisation and initiate progress on biomedical reproducibility issues particularly afflicting interdisciplinary fields such as neuroscience."
+   ],
+   [
+    "p",
+    "Speaker: Mihaly Kollo is a Neuroscience PhD with 15 years of experimental biology research and data science. As a researcher he runs interdisciplinary projects, on the border of molecular biology, neurophysiology, engineering and machine learning."
+   ],
+   [
+    "h3",
+    "Research Square - a new model of publishing"
+   ],
+   [
+    "p",
+    "Download Damian's slides"
+   ],
+   [
+    "p",
+    "Summary: Research Square is a new pre-publication platform designed to work alongside journal workflows. As a preprint server, the platform features full HTML renderings of text and figures, commenting and annotation features, and a unique system of badges to demonstrate high standards of integrity, reproducibility and statistics. But what makes the platform really unique is the way it provides journals with a way of opening up their review process, offering more transparency and control to authors. This service, called In Review, allows authors to post their work online as a preprint at submission to a participating journal, and then see detailed updates of the paper’s journey through peer review. Authors can see reviews as soon as they are submitted, and can even suggest reviewers if their paper gets stuck. This increased control has been a big hit with authors, and has led to very high uptake in the BMC Series journals we have piloted with. As a result of this success, we are rolling out to more Springer Nature journals over the course of this year."
+   ],
+   [
+    "p",
+    "Speaker: Damian Pattinson is VP of Publishing Innovation at Research Square - a US-based company which aims to make publishing faster, fairer and more useful. He is a journal editor by training, first at the BMJ where he worked on the clinical titles, BMJ Clinical Evidence and BMJ Best Practice, and then at PLOS where he was Editorial Director of PLOS ONE. He has a PhD in neuroscience from UCL."
+   ],
+   [
+    "h3",
+    "Scholarcy: using AI to make research more accessible for everyone"
+   ],
+   [
+    "p",
+    "Download Scholarcy's slides"
+   ],
+   [
+    "p",
+    "Summary: Scholarcy uses an ensemble of machine learning and AI techniques to turn research papers into summary flashcards which you can annotate and share, with the key learning points highlighted for you. When I was back in full-time study some years before, I'd been frustrated by the number of discovery tools that would recommend what to read, but not why or how I should read them. My problem was absorbing and understanding the information in front of me. Squinting at 100s of PDFs on screen, or printing them off and going over them with a highlighter pen was not really working. I saw a need for something that would help me master the core concepts, give me the main learning points and get me up to speed on a new subject."
+   ],
+   [
+    "p",
+    "Around this time last year I was between jobs and was tinkering with a few project ideas in Python. Revisiting that study problem I had years before, I put together a processing pipeline that did some automated linguistic analysis on top of some machine learning libraries I was familiar with, wrapped it up into an API using Flask, and had a simple tool that would parse research PDFs, highlight what looked like important statements, and find key terms and map them to the right Wikipedia articles. Once I wrapped this in a Chrome Extension and built a simple website to promote it, interest started to grow. One year later, I'm working on it full time, I have a wonderful cofounder, and we have publishers using our API and researchers around the world using the app. Emma and I will talk about how we got there and what's coming next."
+   ],
+   [
+    "p",
+    "Speakers: Before founding Scholarcy, Phil Gooch and Emma Warren-Jones previously worked together at RefME, a popular reference management tool. Phil has a PhD in clinical NLP and many years’ experience developing text mining solutions for the publishing, EdTech, and healthcare sectors."
+   ],
+   [
+    "p",
+    "Emma has many years commercial experience in the Edtech, academic publishing and information industries, launching content & discovery platforms and analytics tools to the global research community."
+   ],
+   [
+    "h3",
+    "RosettaHUB, harnessing the compute clouds for collaborative science"
+   ],
+   [
+    "p",
+    "Summary: RosettaHUB aims at connecting the dots between clouds, research software and the DevOps tools and paradigm to provide a \"universal\" platform for collaborative science. RosettaHUB makes it easy for scientists to assemble the compute infrastructure, the tools and the data they need, access it as a service in the browser and work in collaboration with peers. The RosettaHUB virtual research environments are built on top of a new cloud-native data science and technical computing platform which itself leverages the RosettaHUB multi-cloud governance platform. The latter allows every scientist, student and educator to seamlessly gain access to a dedicated AWS account which is federated, managed and monitored in real time in terms of resources and budget. Besides mass on-boarding, it enables multi-tenant governance, hierarchical customization and compliance enforcement, easy sharing of portfolios of scientific cloud artifacts, etc . The RosettaHUB Virtual Labs leverage Infrastructure-as-Code and the scientist's \"personal data center\" to make seamless the creation of and control of remote collaborative Workspaces, IDEs, big data and HPC clusters and machine learning environments. The presentation will provide an overview of RosettaHUB and will share the experience gained from deploying it at scale to deliver AWS and collaborative Virtual Labs access to over 20,000 scientists, educators and students."
+   ],
+   [
+    "p",
+    "Speaker: Karim Chine is a software architect and technology expert specializing in research e-infrastructure, cloud computing and e-science. He has over 18 years of experience in large scale distributed systems design and he has been a regular contributor to the EU research and innovation programs as evaluator and expert reviewer of European flagship projects in the areas of HPC, cloud computing, science gateways, future and emerging technologies, Open Science, etc. Karim is the co-founder of RosettaHUB."
+   ],
+   [
+    "h3",
+    "Researcher - never miss an important paper"
+   ],
+   [
+    "p",
+    "Download Ramiz's slides"
+   ],
+   [
+    "p",
+    "Summary: Researcher is an app and web platform for scientists and academics to help them keep up to date with the latest literature. We currently have over 700,000 registered users, 10 million abstracts are browsed every month on the platform and we are currently indexing over 15,000 journals. We are backed by Blenheim Chalcot, a venture builder based in Hammersmith, London."
+   ],
+   [
+    "p",
+    "Speaker: Ramiz Nathani studied Pharmaceutical Chemistry in University of Mumbai, before moving to the UK to study MSc in Chemical Research in 2008. He went on to do a PhD in Organic Chemistry at UCL, followed by a Post-doc also at UCL. He spent a few years in industry (biotech start up in Oxford - Oxford Nanopore) before deciding to build Researcher with his co-founder Olly Cooper in 2017. They were trying to solve a well known problem - having no efficient way of tracking academic literature."
+   ],
+   [
+    "h2",
+    "Get in touch if you'd like to speak at our next event!"
+   ],
+   [
+    "p",
+    "If you'd like to put yourself forward to speak at a future #FuturePub, please let us know and we'll add you to the early shortlist! Our next event will be in Sept/Oct 2019 (date TBC)."
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Discover why over 30 million people worldwide trust Overleaf with their work."
+   ],
+   [
+    "p",
+    "Explore all plans"
+   ]
+  ]
+ ],
+ [
+  "/blog/starting-a-new-era-with-11-million-users-and-100-million-projects",
+  "Starting a New Era with 11 Million Users and 100 Million Projects",
+  "November 23, 2022",
+  [
+   "Overleaf starts off its new era of leadership with a celebration of 11 million users and 100 million projects.",
+   ""
+  ],
+  [
+   "press",
+   "latex",
+   "open science"
+  ],
+  [
+   [
+    "h1",
+    "Starting a New Era with 11 Million Users and 100 Million Projects"
+   ],
+   [
+    "h3",
+    "Our community keeps getting bigger!"
+   ],
+   [
+    "p",
+    "Wow! 🤯 Overleaf now has more users than the population of Paris or the Dominican Republic, with 11 million registered users, and now hosts more than 100 million projects 🎉🎉🎉🎉🎉. It was only 5 months ago that we hit the 10 million user mark. The entire team at Overleaf is so excited and grateful. Thank you so much to the Overleaf community!"
+   ],
+   [
+    "p",
+    "We know we would not have reached these milestones without your trust in Overleaf. With the recent changes in leadership at Overleaf, we want to reiterate our commitment to the important responsibility we have for supporting our worldwide community of users from a wide variety of disciplines and industries and ensuring that they are able to do their work more quickly and easily. This commitment includes continuing to improve Overleaf and enhancing our processes to bring you highly requested improvements and valuable new features even faster."
+   ],
+   [
+    "p",
+    "We are proud that we are able to offer so much value to so many users as part of our free product, and that we also are able to provide added value to users on our paid plans."
+   ],
+   [
+    "p",
+    "Since our last milestone we have released a few popular enhancements and features, and we have more on the way."
+   ],
+   [
+    "p",
+    "PDF Detach"
+   ],
+   [
+    "p",
+    "We were surprised by just how excited everyone was about PDF detach. The announcement tweet was one of our most liked ever. Sometimes the simplest things are the most meaningful."
+   ],
+   [
+    "p",
+    "Stop on First Error"
+   ],
+   [
+    "p",
+    "We also introduced a new Stop on First Error compilation mode to make it easier to find the problematic errors in your project as soon as they appear."
+   ],
+   [
+    "p",
+    "These improvements and features are just a start, and we can’t wait for you to see what else we have planned. We also want to remind you that in just a few months Overleaf will be celebrating its 10th anniversary 🎉. We have some fun things planned, so stay tuned!"
+   ],
+   [
+    "p",
+    "Lee, Mary Anne, and John"
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Discover why over 30 million people worldwide trust Overleaf with their work."
+   ],
+   [
+    "p",
+    "Explore all plans"
+   ]
+  ]
+ ],
+ [
+  "/blog/looking-back-on-10-years-with-overleaf-founders",
+  "Looking Back on 10 Years with Overleaf Founders John Hammersley and John Lees-Miller",
+  "April 27, 2023",
+  [
+   "As part of our 10th Anniversary celebration 🎉🎊, we sat down with Overleaf's founders John Hammersley and John Lees-Miller to take a brief look back at its history.",
+   ""
+  ],
+  [
+   "latex",
+   "founders",
+   "open science",
+   "tech",
+   "features",
+   "milestone"
+  ],
+  [
+   [
+    "h1",
+    "Looking Back on 10 Years with Overleaf Founders John Hammersley and John Lees-Miller"
+   ],
+   [
+    "p",
+    "As part of our 10th Anniversary, we sat down with Overleaf's founders John Hammersley and John Lees-Miller to take a brief look back at its history. In a future blog post, we will take a look at Overleaf’s future with them and our new CEO Lee Shalit."
+   ],
+   [
+    "h3",
+    "What was it like when you first met? What were your first impressions of each other?"
+   ],
+   [
+    "p",
+    "John Lees-Miller (JLM): I think I interviewed John. He came to visit Ultra PRT, where I was working on driverless taxis. That was a long time ago. But I remember that everyone was positive about John joining. I believe he impressed us with his Mathematica skills on his first day there."
+   ],
+   [
+    "p",
+    "John Hammersley (JH): As John says, the first time we met would have been my interview for Ultra PRT -- I seem to recall we mainly just chatted, but I think we got on pretty well. John's very easy to talk to! I think it helped that we're both quite mathematical and logical in a way that we could usually see where the other one was coming from."
+   ],
+   [
+    "h3",
+    "With any start up, there is always a little bit of uncertainty at the start. Was there a moment that you thought, alright, we really have something here?"
+   ],
+   [
+    "p",
+    "JLM: In the early days, we were doing it part-time. There were a few times when things got picked up on social media. The first time it really got picked up was when a friend of mine posed a math question on Facebook, and I wrote up a little over the notebook to solve that math problem and I shared it. Nathan, who was one of our other colleagues at Ultra, thought it was pretty good and posted it on Hacker News and that was when we got our first significant amount of traffic. And we can see on the analytics that there was a big spike and then this spike mostly went away, but it didn't completely go away. That was the pattern that repeated as the site was featured on various social media."
+   ],
+   [
+    "p",
+    "Slashdot post"
+   ],
+   [
+    "p",
+    "The biggest one was on Valentine's Day 2013, when it was featured on Slashdot."
+   ],
+   [
+    "p",
+    "With the previous social media posts it was someone we knew, but Slashdot was a total surprise. After that things really never subsided again, Slashdot kind of gave it a kick. Users kept coming back, and started referring other users."
+   ],
+   [
+    "p",
+    "JH: I think John has covered the early days pretty well; getting slashdotted on Valentine's Day was certainly memorable! One challenge with this question though is that, because you're so close to it all the time, you don't necessarily think that any particular thing is a big thing. So even though we had users, had early traction, we were always focused on what was coming up next! Even when we raised investment from Digital Science in 2014, in many ways that added to the pressure, rather than relieving it (as you have more resource to do more stuff, more quickly!)."
+   ],
+   [
+    "p",
+    "If I look back now, I would probably say the point at which we joined forces with ShareLaTeX was one of the few times it really felt monumental. Not the exact day everything got signed, but once we brought the team together in London and were immediately working out how to bring the two products together; that was definitely a point at which it felt like we were really in a strong position because we had this amazing joint team working together."
+   ],
+   [
+    "h3",
+    "Were there any Overleaf user stories or projects that stick out or made you say to yourself, “this is why we do this”?"
+   ],
+   [
+    "p",
+    "JH: I think in the early days one of the first collaborations we heard about was Artem, Jacob and David, who worked on this evolutionary game theory approach to modeling cancer growth. They had done this weekend hackathon where they basically wrote up a paper on writeLaTeX, and submitted it to the arXiv. They were able to focus on the work of writing this preprint and get it done, whilst they were thinking about it, and whilst it was fresh and it didn't just go on the pile of things to do."
+   ],
+   [
+    "p",
+    "We've all got things that we start with good intentions. And then life gets in the way and then it just gets stuck on a pile and maybe never gets done. And so I think the fact that they were able to get this paper out very quickly as a preprint based on this weekend's worth of work in Overleaf felt really important to me."
+   ],
+   [
+    "p",
+    "Nano Ninjas"
+   ],
+   [
+    "p",
+    "Through the years a lot of the stuff for me has been where it's unusual or unexpected uses of Overleaf. Another one that stands out is Nano Ninjas, which was a group of middle school robotics students in the US entering a robotics competition, and they used Overleaf to write up their engineering notebook notes. I was amazed and inspired by the enthusiasm of these middle school students, and it really showed in the events they took part in."
+   ],
+   [
+    "p",
+    "JLM: I remember one of the early stories we focused on. There was a pair of high school students, Hannah and Kat, who made a nice poster on Overleaf for their high school project. We thought that was really nice. The other thing I like to point to is a big paper written near the start of the COVID pandemic, which was one of the big reviews of mask wearing and its effectiveness. There was a big collaborative effort, and one of the tools they used was Overleaf. So, I felt like that was a good thing that we were doing to help out when everything was looking pretty dark there at the start of the pandemic."
+   ],
+   [
+    "h3",
+    "In your 10 years have you come across any well-known users of Overleaf?"
+   ],
+   [
+    "p",
+    "JH: Sir Tim Gowers [Fields Medalist] reached out to us via JLM’s old university email address very early on, but unfortunately the email was caught by a spam filter and not forwarded on! So we didn't reply for a month, until John happened to check his old university email directly, and I don't think we ever got a reply back. That was in our first few months, and we'd just missed out on the chance of talking with Tim Gowers!! That would have been amazing all by itself, but the fact that he was using Overleaf at the time…we would have loved to get his feedback on it. I have no idea if he still uses Overleaf, this tenth anniversary is a good time to ask him!"
+   ],
+   [
+    "h3",
+    "What advice would you give to John of 10 years ago about Overleaf?"
+   ],
+   [
+    "p",
+    "JH: It's funny because it's the advice that someone actually gave to us about 10 years ago, which is make sure you take photos. Take photos of stuff, keep a little log, and stick them all in a folder because one day you’ll have them all there. I feel like we didn't take enough photos when it was me, John, and Tim (Employee #3), and then as new people joined. I don't think we took enough photos or videos while we were doing the day-to-day stuff. At the time you don't think things are going to change; you think things are going to be this way forever."
+   ],
+   [
+    "p",
+    "JLM: So, I have a policy of not giving advice. I feel like when we were getting started, so many people gave us advice. But the reality is that businesses are all very different. So, my advice to other people is usually that there's very little I can tell you that will be useful. You need to go figure it out. But I guess that doesn't preclude giving advice to myself. So that's a slightly awkward exception to that policy. At the end of the day, it's very easy to say I could have done something different, should have done something different, but you also have to keep in mind that 99% of businesses fail. So the fact that we have succeeded suggests that we actually picked out a very narrow path through a lot of obstacles and challenges."
+   ],
+   [
+    "p",
+    "So, I think maybe my answer would be, I would not interfere with the timeline because I suspect that any interference would probably have resulted in failure at some point along that journey."
+   ],
+   [
+    "h3",
+    "What advice would you give to other people who are trying to launch a great new idea to the world?"
+   ],
+   [
+    "p",
+    "JH: I learned a couple of really helpful things from our time on the Bethnal Green Ventures (BGV) programme. One is to be honest with yourself about the things you are and aren’t doing -- often this is easier if you have someone else to chat to (either a co-founder, or on a regular call with a mentor). And those chats often help you to spot if something is getting stuck on your list and not getting done, so you can try to figure out why that is. Usually we don’t do things not because they’re intrinsically hard, but because we don’t really want to do them, and spotting this early can be really helpful!"
+   ],
+   [
+    "p",
+    "The other massively important thing we learned from BGV was to start practicing your pitch in front of people as early as possible! In this case, they set up Friday pitch practice from about halfway through the programme, and it was mandatory for every team! Even if you didn’t have any slides, you had to stand up as if it were demo day and give your pitch."
+   ],
+   [
+    "p",
+    "I think every team said, “Oh no, we're not ready yet!”, but it made everyone get their draft decks together sooner… and that was important because the reactions to these first drafts made us realize we needed to change them, but not how we’d expected! We thought they lacked polish/detail, but in almost every case we’d jumped too far ahead too quickly, and not set the scene properly for the audience who weren’t as close to our fields/niches as we were."
+   ],
+   [
+    "p",
+    "For example, we would talk about the problems people faced in scientific writing, but we hadn't even said why science and research was important, and the advancements that science has brought to the world. And whilst it sounds like you're saying really obvious things, it’s important to say them to set the scene; to give a good pitch you need to start off with things that people know and understand. BGV’s Friday pitch practice helped us learn that ahead of the real pitch!"
+   ],
+   [
+    "p",
+    "But probably the main piece of advice I’d give is to find a co-founder, if you don’t already have one. It's a lot harder for single founders to keep things moving because they're not necessarily having the conversations that you have when there's two of you. You bounce ideas off each other, and you correct each other. Finding a really good person to start with is important."
+   ],
+   [
+    "h2",
+    "Additional interviews"
+   ],
+   [
+    "p",
+    "Over the years, there have been a number of interviews with John and John. You can read/watch them for more about the history of Overleaf and how they got started."
+   ],
+   [
+    "li",
+    "The Overleaf Founder story"
+   ],
+   [
+    "li",
+    "Interview with John Hammersley at TUG 2021"
+   ],
+   [
+    "li",
+    "Interview with John Lees-Miller at TUG 2022"
+   ],
+   [
+    "li",
+    "Editage interview series with John Hammersley"
+   ],
+   [
+    "li",
+    "Digital Science #FoundersFriday interview"
+   ],
+   [
+    "li",
+    "Reddit AMA with John Hammersley"
+   ],
+   [
+    "li",
+    "University of Warwick interview with John Hammersley"
+   ],
+   [
+    "li",
+    "Developer Week profile with John Lees-Miller"
+   ],
+   [
+    "li",
+    "Errant Science - Reflecting on the founding, growth and success of Overleaf – Part II by John Hammersley"
+   ],
+   [
+    "p",
+    "\\begin{now}"
+   ],
+   [
+    "p",
+    "Discover why over 30 million people worldwide trust Overleaf with their work."
+   ],
+   [
+    "p",
+    "Explore all plans"
+   ]
+  ]
+ ]
+]

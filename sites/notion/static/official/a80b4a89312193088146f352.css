@@ -1,0 +1,3 @@
+.AgBwhW_section{padding:var(--tatami-dimension-spacing-32) 0}.AgBwhW_content{margin-top:var(--tatami-dimension-spacing-24)}
+.HHEFjG_section{padding:var(--tatami-dimension-spacing-32) 0}.HHEFjG_videoContainer{margin-top:var(--tatami-dimension-spacing-24);border-radius:var(--tatami-border-radius-500);overflow:hidden}
+.auDP4G_section{padding:var(--tatami-dimension-spacing-32) 0}.auDP4G_header{margin-bottom:var(--tatami-dimension-spacing-24);justify-content:space-between;align-items:center;display:flex}.auDP4G_grid{gap:var(--tatami-dimension-spacing-24);grid-template-columns:1fr;display:grid}@media (min-width:600px){.auDP4G_grid{grid-template-columns:repeat(2,1fr)}}@media (min-width:840px){.auDP4G_grid{grid-template-columns:repeat(3,1fr)}}

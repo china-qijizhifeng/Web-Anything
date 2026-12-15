@@ -1,0 +1,17 @@
+{% extends 'surface.html' %}{% set family='history' %}{% set title='Google - My Activity' %}
+{% block content %}
+<main class="history-main"><h1>Gemini History</h1>
+<section><h2>History</h2><p>Keeping your Gemini App history lets you pick up chats where you left off and helps improve Google services. When this setting is off, Google still uses your chats to respond to you and help keep Gemini safe.</p>
+<button data-op="history">{{icon('status-on',16) if opts.history=='1'}}{{'On' if opts.history=='1' else 'Off'}}{{icon('menu-drop',18)}}</button>
+<small>{{'On since January 21, 2026' if opts.history=='1' else 'Off'}}</small>
+<button data-op="retention">{{icon('auto-delete')}}{{'Deleting activity older than '+opts.retention+' months' if opts.retention!='0' else 'Auto-delete off'}}{{icon('forward')}}</button>
+<b>Help train generative AI models with</b>
+{% for k,label in [('chat','Chat content including text & attachments'),('audio','Audio and Gemini Live videos & screenshares')] %}<label>{{label}}<input type="checkbox" data-pref="{{k}}" {{'checked' if opts[k]=='1'}}></label>{% endfor %}
+<a href="/support/gemini/answer/13278668">Learn more</a> about these settings</section>
+<div class="protect"><img src="/static/captured/safer.png" width="24" height="24" alt="">Google protects your privacy and security. <button data-op="verification">Manage My Activity verification</button></div>
+<button class="delete-action" data-delete="all">Delete {{icon('menu-drop',18)}}</button>
+{% for item in prompts %}
+{% if loop.changed(item.day) %}<h3>{{item.day}}<button data-day="{{item.day}}" aria-label="Delete activity for {{item.day}}">{{icon('dismiss')}}</button></h3>{% endif %}
+<article><button data-delete="{{item.id}}" aria-label="Delete activity item">{{icon('dismiss')}}</button><img width="18" height="18" alt="" src="/static/captured/gemini.png">Gemini Apps<h4>Prompted {{item.prompt}}</h4><small>{{item.stamp}} · <button data-op="activity">Details</button></small></article>
+{% else %}<p>No activity</p>{% endfor %}</main>
+{% endblock %}

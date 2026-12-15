@@ -1,0 +1,4 @@
+{% extends 'public_base.html' %}
+{% block title %}Contact Sales{% endblock %}
+{% block main %}{% include 'pages/for_contact_sales_4.html' %}
+{% if requests %}<section class="container" id="messages">{% for r in requests %}<h3>{{r.organization}}</h3><p>{{r.message}}</p>{% endfor %}</section>{% endif %}{% endblock %}

@@ -1,0 +1,1 @@
+{"schema_version":1,"mode":"default_authenticated","persona_id":"demo-owner","handle":"demo-user","display_name":"Alex Morgan","roles":["authenticated","owner"],"permissions":["repository:write","discussion:write","profile:write"],"disclosure":"Deterministic local test identity"}

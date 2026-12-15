@@ -1,0 +1,30 @@
+{# Render a separate typeset document when a public preview contains contact information. #}
+{% set page %}
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8">
+{% if 'class="formula' in item.thumbnail %}<link rel="stylesheet" href="/static/katex/katex.min.css">{% endif %}
+<style>
+html{overflow:{{'auto' if expanded else 'hidden'}};background:#fff;color:#161616}
+body{margin:10% 11%;font:1.72vw/1.25 "Times New Roman",serif;text-align:justify;overflow-wrap:anywhere}
+h1{font-size:1.85em;text-align:center;line-height:1.12}
+h2,h3,h4{font-size:1.18em;margin:1em 0 .4em;break-after:avoid}
+ul,ol{padding-inline-start:1.6em}
+p{margin:.55em 0}table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #777}
+aside{margin:1.6em 4%}center{margin:.8em 0}
+.katex-display{overflow:hidden}.katex{font-size:1em}
+{% if item.category=='cv' %}body{font:2vw/1.5 Arial,sans-serif}h2{color:#265878;border-bottom:1px solid currentColor}
+{% elif item.category=='academic-journal' and item.width and item.width/item.height > 0.74 %}body{column-count:2;column-gap:4vw;margin:9% 8%}h1,body>center:first-of-type,aside{column-span:all}
+{% endif %}
+</style></head><body>
+{{item.thumbnail|safe}}
+{% if 'class="formula' in item.thumbnail %}
+<script>
+for(const el of document.querySelectorAll('.formula')){
+ const html=parent.katex.renderToString(el.textContent,{throwOnError:false,displayMode:el.classList.contains('display')});
+ el.innerHTML=html;
+}
+</script>
+{% endif %}
+</body></html>
+{% endset %}
+<iframe class="paper-page{{' full-paper' if expanded}}" title="{{item.name}}" {% if not expanded %}tabindex="-1" loading="lazy"{% endif %} style="aspect-ratio:{{item.width or 794}}/{{item.height or 1123}}" srcdoc="{{page|forceescape}}"></iframe>

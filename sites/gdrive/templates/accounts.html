@@ -1,0 +1,15 @@
+{% extends 'surface.html' %}{% set family='accounts' %}{% set title="Sign in - Google Accounts" %}
+{% block content %}
+{% set zh=state.locale=='zh-CN' %}
+<main class="chooser"><a href="/"><img src="{{marks.large}}" alt="Google"></a>
+<h1>{{'选择账号' if zh else 'Choose an account'}}</h1>
+<section>
+{% if state.signed_in %}
+<a class="identity" href="/drive/my-drive"><span class="person-link">a</span><div><b>{{profile.display_name}}</b><br>{{profile.email}}</div></a>
+<button data-op="manage">{{'管理您的 Google 账号' if zh else 'Manage your Google Account'}}</button>
+{% endif %}
+<button data-op="add"><img src="{{marks.add}}" alt="">{{'添加账号' if zh else 'Add account'}}</button>
+{% if state.signed_in %}<form method="post" action="/accounts/signout"><button>{{'退出登录' if zh else 'Sign out'}}</button></form>{% endif %}
+</section></main>
+<footer class="account-footer"><a href="/about">About Google</a><a href="/policies/privacy">Privacy</a><a href="/policies/terms">Terms</a><a href="/support/accounts">Help</a>
+{% include '_languages.html' %}</footer>{% endblock %}

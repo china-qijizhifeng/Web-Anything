@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block main %}
+{% if kind=='collection' %}
+<section class="frame pad"><div class="line mt-4"><span class="portrait"></span><a class="strong" href="/demo-user">{{me.handle}}'s Collections</a><a class="pill" href="/collections/new">{{ico('New')}}New</a></div>
+<form method="post" class="collection-new stack"><input class="field" placeholder="Collection Name" aria-label="Collection Name" name="name" required><textarea name="description" placeholder="Description of this collection"></textarea>
+<div class="box empty">{{ico('Collections')}}<h2>Empty collection</h2><p>To add items to this collection, use <b>+ Add to collection</b> or the context menu on models, datasets, Spaces, papers or buckets pages.</p></div>
+{% if error %}<p class="error">{{error}}</p>{% endif %}<div class="line save-collection"><label><input type="checkbox" name="visibility" value="private"> Private</label><button class="black push">Create collection</button></div></form></section>
+{% else %}<div class="narrow stack create"><h1>Submit a paper</h1><form method="post" class="stack"><label>ArXiv ID<input class="field" name="name" required></label>
+<label>Abstract<textarea name="description"></textarea></label><p>{{error}}</p><button class="black">Submit paper</button></form></div>{% endif %}
+{% endblock %}

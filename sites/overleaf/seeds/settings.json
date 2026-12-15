@@ -1,0 +1,82 @@
+[
+ [
+  3,
+  "Overleaf AI",
+  "This setting controls Overleaf AI, including AI assistant and Error Assist. Learn more about AI"
+ ],
+ [
+  3,
+  "Project synchronisation",
+  ""
+ ],
+ [
+  4,
+  "Dropbox Sync",
+  "Keep your Overleaf projects in sync with your Dropbox account. Changes in Overleaf are automatically sent to your Dropbox account, and the other way around. Learn more about Dropbox Sync"
+ ],
+ [
+  4,
+  "GitHub Sync",
+  "With GitHub Sync you can link your Overleaf projects to GitHub repositories, create new commits from Overleaf, and merge commits from GitHub. Learn more about GitHub Sync"
+ ],
+ [
+  4,
+  "Git integration",
+  "With Git integration, you can clone your Overleaf projects with Git. For full instructions on how to do this, read our Git Integration help page ."
+ ],
+ [
+  3,
+  "Reference managers",
+  ""
+ ],
+ [
+  4,
+  "ReadCube integration",
+  "With the ReadCube integration, you can import your references into Overleaf. You can either import all your references at once or dynamically search your ReadCube library directly from Overleaf. Learn more about ReadCube integration"
+ ],
+ [
+  4,
+  "Zotero integration",
+  "With the Zotero integration, you can import your references into Overleaf. You can either import all your references at once or dynamically search your Zotero library directly from Overleaf. Learn more about Zotero integration"
+ ],
+ [
+  4,
+  "Mendeley integration",
+  "With the Mendeley integration, you can import your references into Overleaf. You can either import all your references at once or dynamically search your Mendeley library directly from Overleaf. Learn more about Mendeley integration"
+ ],
+ [
+  3,
+  "Linked accounts",
+  ""
+ ],
+ [
+  4,
+  "Google",
+  "Log in with Google."
+ ],
+ [
+  4,
+  "ORCID",
+  "Securely establish your identity by linking your ORCID iD to your Overleaf account. Submissions to participating publishers will automatically include your ORCID iD for improved workflow and visibility. Learn more about ORCID"
+ ],
+ [
+  3,
+  "Overleaf beta program",
+  "We’re always improving Overleaf. By joining this program you can have early access to new features and help us understand your needs better."
+ ],
+ [
+  3,
+  "Overleaf Labs",
+  "Get exclusive access to early-stage experiments when you join Overleaf Labs. All we ask in return is your honest feedback to help us develop and improve."
+ ],
+ [
+  3,
+  "Sessions",
+  ""
+ ],
+ [
+  3,
+  "Email preferences",
+  ""
+ ]
+]

@@ -1,0 +1,30 @@
+{% set fork=all_repos|selectattr('parent','equalto',r.id)|selectattr('owner','equalto',me.login)|first %}
+<div class="row split-action">
+{% if quick %}<button class="small" title="An empty repository cannot be forked" disabled>{{icon('repo-forked')}} Fork <span class="badge">0</span></button>
+{% else %}
+{% if fork %}<a class="btn small" href="/{{fork.slug}}">{{icon('repo-forked')}} View fork</a>{% else %}{{toggle(r,'fork','Fork','repo-forked',r.forks+r.forked)}}{% endif %}
+<details class="pop"><summary class="btn small" aria-label="See your forks of this repository">{{icon('triangle-down')}}</summary>
+<div class="popup"><div class="line bold">Your forks</div>
+{% if fork %}<a href="/{{fork.slug}}">{{icon('repo-forked')}} {{fork.slug}}</a>{% else %}<form action="{{root}}/manage/fork" method="post"><button class="quiet">Create a new fork</button></form>{% endif %}
+<a href="{{root}}/forks">View all forks</a></div></details>
+{% endif %}
+</div>
+<div class="row split-action">{{star(r)}}
+<button class="small" data-open="star-lists" aria-label="Add to list">{{icon('triangle-down')}}</button></div>
+<dialog id="star-lists" {% if request.args.get('lists')=='1' %}data-auto-open{% endif %}>
+<div class="row"><h3 class="grow">Lists</h3><button class="quiet" data-close aria-label="Close">{{icon('x')}}</button></div>
+{% for item in star_lists %}
+<form class="row line" action="{{root}}/setup/unlist" method="post"><input type="hidden" name="title" value="{{item.title}}"><b class="grow">{{item.title}}</b><button class="small">Remove</button></form>
+{% endfor %}
+<form class="stack" action="{{root}}/setup/list" method="post"><label>Create list<input required maxlength="64" name="title" placeholder="List name"></label><button class="green">Create</button></form>
+</dialog>
+{% if project.can_admin %}
+<dialog id="access-panel" {% if request.args.get('access')=='1' %}data-auto-open{% endif %}>
+<div class="row"><h3 class="grow">Manage access</h3><button class="quiet" data-close aria-label="Close">{{icon('x')}}</button></div>
+{% for entry in collaborators %}<form method="post" action="{{root}}/setup/cancel" class="row line">
+<input type="hidden" name="login" value="{{entry.login}}">{{avatar(entry.login,20)}} <b class="grow">{{entry.login}}</b><small>Pending invite</small><button class="small">Cancel invitation</button></form>{% endfor %}
+<h3>Invite a collaborator</h3><input class="invite-search" data-filter=".invite-user" placeholder="Find people" autofocus>
+<div class="invite-options">{% for login in users if login!=me.login and login not in collaborators|map(attribute='login')|list %}
+<form method="post" action="{{root}}/setup/invite" class="row line invite-user">{{avatar(login,24)}}<b class="grow">{{login}}</b><button class="small" name="login" value="{{login}}">Invite</button></form>
+{% endfor %}</div></dialog>
+{% endif %}

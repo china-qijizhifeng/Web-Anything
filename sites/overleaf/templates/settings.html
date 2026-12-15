@@ -1,0 +1,76 @@
+{% extends "public_base.html" %}{% from "_icons.html" import integration_logo %}
+{% block title %}Account settings{% endblock %}
+{% block theme %}website-redesign application-page{% endblock %}
+{% block main %}
+<main class="content content-alt" id="main-content"><div><div class="container"><div class="row"><div class="col-xl-10 offset-xl-1">
+<div class="page-content-card card"><div class="card-body">
+<div class="page-header"><h1>Account settings</h1></div>
+<div><h2 class="h3">Emails and affiliations</h2>
+<p class="small">Add additional email addresses to your account to access any upgrades your university or institution has, to make it easier for collaborators to find you, and to make sure you can recover your account.</p>
+<p class="small">To change your primary email, please add your new primary email address first (by clicking <b>Add another email</b>) and confirm it. Then click the <b>Make primary</b> button. <a class="link" href="/user/settings#affiliation">Learn more about managing your Overleaf emails</a>.</p>
+<div class="row"><div class="d-none d-sm-block col-lg-4"><div class="affiliations-table-cell"><strong>Email</strong></div></div>
+<div class="d-none d-sm-block col-lg-8"><div class="affiliations-table-cell"><strong>Institution and role</strong></div></div></div>
+<div class="d-none d-sm-block horizontal-divider"></div><div class="d-none d-sm-block horizontal-divider"></div>
+{% for m in emails %}<div class="row">
+<div class="col-lg-4"><div class="affiliations-table-cell">{{m.email}}<div>
+{% if m.preferred %}<span class="badge bg-info"><span class="badge-content">Primary</span></span>
+{% else %}<button class="btn btn-inline-link btn-link" onclick='accountAction("primary",{email:{{m.email|tojson}}})'>Make primary</button>{% endif %}
+</div></div></div><div class="col-lg-5">{% if user.affiliation %}<a href="#affiliation">{{user.affiliation}}</a>{% endif %}</div>
+<div class="col-lg-3"><div class="affiliations-table-cell text-lg-end"><button title="Delete email" aria-label="Delete email" class="d-inline-grid icon-button-small btn btn-danger" {{'disabled' if m.preferred}} onclick='accountAction("remove",{email:{{m.email|tojson}}})'><span class="button-content"><span class="material-symbols icon-small">delete</span></span></button></div></div></div><div class="horizontal-divider"></div>{% endfor %}
+<div class="affiliations-table-row-highlighted"><div class="row"><div class="col-lg-12"><div class="affiliations-table-cell"><button class="d-inline-grid btn-inline-link btn btn-link" onclick="modal('Add another email',field('Email','email','','email'),'Add',d=>accountAction('add',d))"><span class="button-content">Add another email</span></button></div></div></div></div>
+<form id="affiliation"><h3>Institution and role</h3><label class="form-label" for="institution">Affiliation</label><input id="institution" class="form-control" name="affiliation" value="{{user.affiliation}}" required><button type="submit" class="btn btn-primary">Save affiliation</button></form>
+<div class="row">
+{% for name,heading,fields,button in [('profile','Update account info',[('first','First name'),('last','Last name')],'Update'),('password','Change password',[('current','Current password'),('password','New password'),('confirm','Confirm new password')],'Change')] %}
+<div class="col-lg-5 {{'offset-lg-1' if name=='password'}}"><h3>{{heading}}</h3><form id="{{name}}">
+{% for k,label in fields %}<div class="form-group"><label class="form-label" for="{{k}}-input">{{label}}</label>
+<input class="form-control" id="{{k}}-input" name="{{k}}" {% if name=='profile' %}type="text" value="{{user[k]}}" required{% else %}type="password" autocomplete="{{'current-password' if k=='current' else 'new-password'}}" placeholder="*********" {% if k!='current' %}minlength="8" required{% endif %}{% endif %}></div>{% endfor %}
+<div class="form-group"><button class="d-inline-grid btn btn-primary" type="submit" {{'disabled' if name=='password'}}><span class="button-content">{{button}}</span></button></div></form></div>{% endfor %}
+</div>
+{% set premium='/docs/getting-started/free-and-premium-plans/premium-features' %}
+{% for item in integrations %}
+{% set title=item.title %}
+{% if title=='Overleaf AI' %}
+<hr><div class="unboxed-setting-row"><div class="unboxed-setting-description"><h3>{{title}}</h3><p class="mb-0">{{item.description.removesuffix('Learn more about AI')}}<a href="/about/ai-features">Learn more about AI</a></p></div><div class="flex-shrink-0"><button class="d-inline-grid btn btn-danger-ghost" onclick="accountAction('ai',{})"><span class="button-content">{{'Disable' if user.ai else 'Enable'}} AI features</span></button></div></div>
+{% elif item.level==3 and loop.nextitem and loop.nextitem.level==4 %}
+<h3>{{title}}</h3><div class="settings-widgets-container">
+{% elif item.level==4 %}
+{% set provider=title in ('Google','ORCID') %}
+{% set git=title=='Git integration' %}
+{% set anchor='dropbox-synchronization' if 'Dropbox' in title else 'git-and-github-integration' if git or 'GitHub' in title else 'reference-manager-integration' %}
+<div class="settings-widget-container"><div>{{integration_logo(title)}}</div><div class="description-container{{' small' if git}}">
+<div class="title-row"><h4>{{title}}</h4>{% if not provider and not git %}<span class="badge bg-info"><span class="badge-content">Premium feature</span></span>{% endif %}</div>
+<p class="small">{{item.description.split('Learn more about')[0].split('read our Git Integration')[0]}}
+{% if git %}<a href="{{premium}}#{{anchor}}">read our Git Integration help page</a>.
+{% elif not provider %}<a href="{{premium}}#{{anchor}}">Learn more about {{title}}</a>{% endif %}</p>
+{% if git %}
+<h4 class="ui-heading">Your Git authentication tokens</h4><p>Your Git authentication tokens should be entered whenever you’re prompted for a password.</p><ul><li>You can generate a token using the Generate token button.</li><li>You won’t be able to view the full token after the first time you generate it. Please copy it and keep it safe</li><li>Previously generated tokens will be shown here.</li></ul>
+{% for key in git_keys %}<p><code>…{{key.suffix}}</code> <button class="btn btn-inline-link btn-danger" onclick="revokeKey({{key.id}})">Revoke</button></p>{% endfor %}
+{% endif %}
+</div><div>{% if provider %}<button class="btn btn-secondary" onclick="showProvider('{{title}}')">Link</button>
+{% elif git %}<button class="btn btn-secondary" onclick="generateKey()">Generate token</button>
+{% else %}<a class="btn btn-primary" href="/user/subscription/plans">Upgrade</a>{% endif %}</div></div><hr>
+{% if not loop.nextitem or loop.nextitem.level==3 %}</div>{% endif %}
+{% else %}
+<hr><h3>{{title}}</h3>{% if item.description %}<p class="small">{{item.description}}</p>{% endif %}
+{% if title in ('Overleaf beta program','Overleaf Labs','Email preferences') %}<button class="btn btn-inline-link btn-link" onclick='accountAction("preference",{key:{{title|tojson}}})'>{{('Leave ' if preferences.get(title)=='on' else 'Join ')~title if title!='Email preferences' else ('Unsubscribe' if preferences.get(title)=='on' else 'Subscribe')}}</button>
+{% elif title=='Sessions' %}<button class="btn btn-inline-link btn-link" onclick="modal('Sessions','<p>Current session</p>','Log out',accountLinks['Log out'])">Manage sessions</button>{% endif %}
+{% endif %}
+{% endfor %}
+</div></div></div></div></div></div></div></main>
+<script>
+async function generateKey(){
+ const result=await post('/api/account/git-add',{});
+ modal("Your Git authentication token",'<input readonly id="generated-key" aria-label="Git authentication token"><p>You won’t be able to view the full token after the first time you generate it.</p>');
+ $('#generated-key').value=result.value;
+ $('#generated-key').select();
+ $('#modal').addEventListener('close',reload,{once:true});
+}
+function revokeKey(id){modal('Revoke token','Revoke this Git authentication token?','Revoke',()=>accountAction('git-remove',{id}))}
+function showProvider(name){modal(name,'<p>Sign in with '+name+' to link your account.</p>','Close',()=>{})}
+const accountAction=(a,d)=>post('/api/account/'+a,d).then(reload)
+bindForm('#profile','/api/account/profile',()=>toast('Account updated'))
+bindForm('#affiliation','/api/account/affiliation',reload)
+$('#password').oninput=()=>$('#password button').disabled=!$('#password').checkValidity()
+bindForm('#password','/api/account/password',()=>{$('#password').reset();toast('Password changed')})
+if(location.hash==='#affiliation')$('#affiliation input').focus()
+</script>{% endblock %}

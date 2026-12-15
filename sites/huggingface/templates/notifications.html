@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% block main %}
+<div class="frame inbox">
+<aside class="stack"><h2 class="line">{{ico('Alerts')}} Notifications</h2>
+<div class="stack"><b>Papers</b>
+{% for paper in papers %}<a class="line" href="{{change(paper=paper.path,group=None,filter=None)}}">{{ico('Daily Papers')}} {{paper.path.split('/')[-1]}}<span class="push">1</span></a>{% endfor %}</div>
+<div class="stack"><b>Resources</b>
+<a href="/settings/notifications">{{ico('Settings')}} Notifications settings</a>
+<a href="/docs/hub/notifications">{{ico('Documentation')}} Notifications doc</a>
+<a href="/support">{{ico('Forum')}} Leave a feedback</a></div></aside>
+<section class="stack">
+<form method="post" class="notice-form">
+<div class="line wrap">
+<label class="line"><input type="checkbox" id="check-all">Select All</label>
+<div class="line wrap push">
+{% for k,label in [('all','All'),('unread','Unread ('~unread~')')] %}<a class="{{'active' if mode==k}}" href="{{change(filter=k,paper=None)}}">{{label}}</a>{% endfor %}
+<span class="border-l border-gray-100 h-5 mx-2"></span>
+{% for k,label in [('all','All'),('mentions','Mentioned'),('participating','Participating')] %}<a class="{{'active' if group==k}}" href="{{change(group=k,paper=None)}}">{{label}}</a>{% endfor %}</div>
+{% if unread %}<button class="pill">Mark all as read</button>{% endif %}</div>
+<div class="line bulk-notices" hidden><button name="bulk" value="1" class="pill">Mark as read</button>
+<button class="pill" name="mark" value="unread">Mark as unread</button></div>
+<div class="notice-list">
+{% for e in events %}<div class="line notice"><input aria-label="Select event" name="event" type="checkbox" value="{{e.id}}"><a class="grow" href="{{e.item or '/'}}"><b>{{e.actor}}</b> {{e.verb}} {{e.title or ''}} <small>{{e.created}}</small><p>{{e.detail}}</p></a></div>{% endfor %}
+{% for r in history %}<div class="line notice {{'unseen' if not r.seen}}"><input type="checkbox" name="paper" value="{{r.path}}" aria-label="Select {{r.path.split('/')[-1]}}">{{ico('Alerts')}}
+<a class="grow" href="{{r.path}}"><small>{{r.path.split('/')[-1]}}</small><br><b>{{r.title}}</b></a><small>{{r.posted}}</small></div>{% endfor %}
+{% if not events and not history %}<p class="empty">You’re all caught up.</p>{% endif %}</div></form></section></div>
+{% endblock %}

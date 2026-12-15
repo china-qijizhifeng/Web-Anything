@@ -1,0 +1,17 @@
+<header>
+{% if page=='settings' %}
+<nav class="access-menu" aria-label="Accessibility">
+<button data-do="skipMain">Skip to main content</button>
+<button data-do="shortcuts">Keyboard shortcuts</button>
+<button data-do="accessFeedback">Accessibility feedback</button>
+</nav>
+{{btn('return','Back','back',24)}}<span class="settings-title">Settings</span>
+<div class="top-actions">
+{% else %}
+<button class="mobile round" data-do="nav" aria-label="Main menu">{{ic('list')}}</button>
+<a href="/" class="brand"><img src="/static/captured/drive.png" alt="" width="40" height="40">Drive</a>
+{% if not home %}{{search()}}{% endif %}
+<div class="top-actions">{{btn('help','Support','help',24)}}{{btn('settings','Settings','gear',24)}}
+<a class="upgrade" href="/one/plans">Upgrade</a>{% endif %}{{btn('apps','Google apps','apps',24)}}
+<button data-do="account" class="avatar big" aria-label="Google Account" title="{{profile.display_name}}">a</button></div>
+</header>

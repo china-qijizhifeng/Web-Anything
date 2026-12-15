@@ -1,0 +1,34 @@
+<main class="ll-container">
+<section class="ll-panel">
+<div aria-hidden="true" class="ll-bg-orbits">
+<div class="ll-orbit-wrap"> </div>
+<div class="ll-orbit-wrap"> </div>
+</div>
+
+<div class="ll-hero">
+<p class="ll-kicker">👋 Welcome</p>
+<h1>Your go-to resource for learning Overleaf</h1>
+<p class="ll-lead">Explore tailored learning content based on your role or experience and start working in Overleaf with confidence.</p>
+<div class="ll-hero-actions"><a class="ll-hero-btn ll-hero-btn--primary" href="#courses">Browse all courses</a> <a class="ll-hero-btn ll-hero-btn--secondary" href="/docs/getting-started/latex-tutorials#learn-latex-in-30-minutes">LaTeX quick start</a></div>
+
+<div class="ll-announcement"><span class="ll-announcement-text">Creating accessible pdfs course now live!</span> <a href="#featured">Learn More</a></div>
+</div>
+
+<section class="ll-block ll-block-training" id="courses">
+<h2>Training built around what you do</h2>
+<div class="ll-card-grid js-ll-training">{% with course=courses[0] %}{% include "_course.html" %}{% endwith %}{% with course=courses[1] %}{% include "_course.html" %}{% endwith %}</div>
+</section>
+<section class="ll-block ll-block-comfort">
+<h2>Match your LaTeX comfort levels</h2>
+<div class="ll-card-grid js-ll-comfort">{% with course=courses[2] %}{% include "_course.html" %}{% endwith %}{% with course=courses[3] %}{% include "_course.html" %}{% endwith %}{% with course=courses[4] %}{% include "_course.html" %}{% endwith %}</div>
+</section>
+</section>
+<section class="ll-block ll-block-featured" id="featured">
+<h2>Featured courses</h2>
+<div class="ll-featured-list js-ll-featured">{% with course=courses[5] %}{% include "_course.html" %}{% endwith %}{% with course=courses[6] %}{% include "_course.html" %}{% endwith %}{% with course=courses[7] %}{% include "_course.html" %}{% endwith %}{% with course=courses[8] %}{% include "_course.html" %}{% endwith %}</div>
+</section>
+<section class="ll-block ll-block-unlock" style="display: none;">
+<h2>Unlock more features in Overleaf</h2>
+<div class="ll-unlock-grid js-ll-unlock"></div>
+</section>
+</main>

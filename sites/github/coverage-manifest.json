@@ -1,0 +1,460 @@
+{
+  "schema_version": 1,
+  "site_id": "github",
+  "profile": "immersive",
+  "families": [
+    {
+      "family": "home",
+      "shard": "wave1_base",
+      "depth_tier": "stateful_closed_loop",
+      "repair_scope": false,
+      "source_routes": [
+        "/"
+      ],
+      "local_routes": [
+        "/"
+      ],
+      "source_in_page_states": 8
+    },
+    {
+      "family": "notifications",
+      "shard": "wave1_base",
+      "depth_tier": "stateful_closed_loop",
+      "repair_scope": false,
+      "source_routes": [
+        "/notifications"
+      ],
+      "local_routes": [
+        "/notifications"
+      ],
+      "source_in_page_states": 5
+    },
+    {
+      "family": "china_qijizhifeng",
+      "shard": "wave2_a",
+      "depth_tier": "stateful_closed_loop",
+      "repair_scope": true,
+      "source_routes": [
+        "/china-qijizhifeng",
+        "/china-qijizhifeng/ic-skills",
+        "/china-qijizhifeng/NexGarden",
+        "/china-qijizhifeng/NexGarden/forks",
+        "/china-qijizhifeng/NexGarden/network/dependencies",
+        "/china-qijizhifeng/NexGarden/issues",
+        "/china-qijizhifeng/NexGarden/pulls",
+        "/china-qijizhifeng/NexGarden/settings",
+        "/china-qijizhifeng/NexGarden/stargazers",
+        "/china-qijizhifeng/NexSight",
+        "/china-qijizhifeng/Web-Anything",
+        "/china-qijizhifeng/Web-Anything/forks",
+        "/china-qijizhifeng/Web-Anything/graphs/commit-activity",
+        "/china-qijizhifeng/Web-Anything/issues",
+        "/china-qijizhifeng/Web-Anything/pulls",
+        "/china-qijizhifeng/Web-Anything/settings",
+        "/china-qijizhifeng/Web-Anything/stargazers",
+        "/china-qijizhifeng/yicloud-skill"
+      ],
+      "local_routes": [
+        "/china-qijizhifeng",
+        "/china-qijizhifeng/ic-skills",
+        "/china-qijizhifeng/NexGarden",
+        "/china-qijizhifeng/NexGarden/forks",
+        "/china-qijizhifeng/NexGarden/network/dependencies",
+        "/china-qijizhifeng/NexGarden/issues",
+        "/china-qijizhifeng/NexGarden/pulls",
+        "/china-qijizhifeng/NexGarden/settings",
+        "/china-qijizhifeng/NexGarden/stargazers",
+        "/china-qijizhifeng/NexSight",
+        "/china-qijizhifeng/Web-Anything",
+        "/china-qijizhifeng/Web-Anything/forks",
+        "/china-qijizhifeng/Web-Anything/graphs/commit-activity",
+        "/china-qijizhifeng/Web-Anything/issues",
+        "/china-qijizhifeng/Web-Anything/pulls",
+        "/china-qijizhifeng/Web-Anything/settings",
+        "/china-qijizhifeng/Web-Anything/stargazers",
+        "/china-qijizhifeng/yicloud-skill"
+      ],
+      "source_in_page_states": 75
+    },
+    {
+      "family": "marketplace",
+      "shard": "wave2_a",
+      "depth_tier": "interactive_read",
+      "repair_scope": false,
+      "source_routes": [
+        "/marketplace"
+      ],
+      "local_routes": [
+        "/marketplace"
+      ],
+      "source_in_page_states": 7
+    },
+    {
+      "family": "repos",
+      "shard": "wave2_a",
+      "depth_tier": "interactive_read",
+      "repair_scope": false,
+      "source_routes": [
+        "/repos"
+      ],
+      "local_routes": [
+        "/repos"
+      ],
+      "source_in_page_states": 5
+    },
+    {
+      "family": "features",
+      "shard": "wave2_a",
+      "depth_tier": "interactive_read",
+      "repair_scope": false,
+      "source_routes": [
+        "/features/copilot/plans"
+      ],
+      "local_routes": [
+        "/features/copilot/plans"
+      ],
+      "source_in_page_states": 4
+    },
+    {
+      "family": "projects",
+      "shard": "wave2_a",
+      "depth_tier": "interactive_read",
+      "repair_scope": false,
+      "source_routes": [
+        "/projects"
+      ],
+      "local_routes": [
+        "/projects"
+      ],
+      "source_in_page_states": 4
+    },
+    {
+      "family": "discussions",
+      "shard": "wave2_a",
+      "depth_tier": "interactive_read",
+      "repair_scope": false,
+      "source_routes": [
+        "/discussions"
+      ],
+      "local_routes": [
+        "/discussions"
+      ],
+      "source_in_page_states": 2
+    },
+    {
+      "family": "thanksmumu",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "repair_scope": true,
+      "source_routes": [
+        "/thanksmumu/CCTV-Pipe-Harness",
+        "/thanksmumu/homepage",
+        "/thanksmumu/lmms-eval",
+        "/thanksmumu/NexSight-paper",
+        "/thanksmumu/paper-reading-companion",
+        "/thanksmumu/road-crack-inspection",
+        "/thanksmumu/VAA-LLM",
+        "/thanksmumu/Web-Anything"
+      ],
+      "local_routes": [
+        "/octomori/CCTV-Pipe-Harness",
+        "/octomori/homepage",
+        "/octomori/lmms-eval-fork",
+        "/octomori/NexSight-paper",
+        "/octomori/paper-reading-companion",
+        "/octomori/road-crack-inspection",
+        "/octomori/VAA-LLM",
+        "/octomori/Web-Anything"
+      ],
+      "source_in_page_states": 45
+    },
+    {
+      "family": "docs",
+      "shard": "wave2_b",
+      "depth_tier": "interactive_read",
+      "repair_scope": true,
+      "source_routes": [
+        "/docs/en",
+        "/docs/en/issues/tracking-your-work-with-issues/using-issues/filtering-and-searching-issues-and-pull-requests",
+        "/docs/en/search-github/github-code-search/understanding-github-code-search-syntax",
+        "/docs/en/site-policy/privacy-policies/github-general-privacy-statement"
+      ],
+      "local_routes": [
+        "/docs/en",
+        "/docs/en/issues/tracking-your-work-with-issues/using-issues/filtering-and-searching-issues-and-pull-requests",
+        "/docs/en/search-github/github-code-search/understanding-github-code-search-syntax",
+        "/docs/en/site-policy/privacy-policies/github-general-privacy-statement"
+      ],
+      "source_in_page_states": 19
+    },
+    {
+      "family": "settings",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "repair_scope": true,
+      "source_routes": [
+        "/settings/copilot/features",
+        "/settings/education/benefits"
+      ],
+      "local_routes": [
+        "/settings/copilot/features",
+        "/settings/education/benefits"
+      ],
+      "source_in_page_states": 9
+    },
+    {
+      "family": "evolvinglmms_lab",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "repair_scope": false,
+      "source_routes": [
+        "/EvolvingLMMs-Lab/lmms-eval"
+      ],
+      "local_routes": [
+        "/EvolvingLMMs-Lab/lmms-eval"
+      ],
+      "source_in_page_states": 6
+    },
+    {
+      "family": "dashboard",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "repair_scope": true,
+      "source_routes": [
+        "/dashboard"
+      ],
+      "local_routes": [
+        "/dashboard"
+      ],
+      "source_in_page_states": 4
+    },
+    {
+      "family": "help",
+      "shard": "wave2_b",
+      "depth_tier": "interactive_read",
+      "repair_scope": false,
+      "source_routes": [
+        "/help?tags=dotcom-footer"
+      ],
+      "local_routes": [
+        "/help?tags=dotcom-footer"
+      ],
+      "source_in_page_states": 4
+    },
+    {
+      "family": "mcp",
+      "shard": "wave2_b",
+      "depth_tier": "interactive_read",
+      "repair_scope": false,
+      "source_routes": [
+        "/mcp"
+      ],
+      "local_routes": [
+        "/mcp"
+      ],
+      "source_in_page_states": 3
+    },
+    {
+      "family": "explore",
+      "shard": "wave2_b",
+      "depth_tier": "interactive_read",
+      "repair_scope": false,
+      "source_routes": [
+        "/explore"
+      ],
+      "local_routes": [
+        "/explore"
+      ],
+      "source_in_page_states": 1
+    },
+    {
+      "family": "pulls",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "repair_scope": true,
+      "source_routes": [
+        "/pulls",
+        "/pulls/inbox",
+        "/pulls/assigned",
+        "/pulls/authored",
+        "/pulls/involves",
+        "/pulls/reviews"
+      ],
+      "local_routes": [
+        "/pulls",
+        "/pulls/inbox",
+        "/pulls/assigned",
+        "/pulls/authored",
+        "/pulls/involves",
+        "/pulls/reviews"
+      ],
+      "source_in_page_states": 21
+    },
+    {
+      "family": "copilot",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "repair_scope": true,
+      "source_routes": [
+        "/copilot",
+        "/copilot/automations",
+        "/copilot/customize",
+        "/copilot/spaces"
+      ],
+      "local_routes": [
+        "/copilot",
+        "/copilot/automations",
+        "/copilot/customize",
+        "/copilot/spaces"
+      ],
+      "source_in_page_states": 20
+    },
+    {
+      "family": "issues",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "repair_scope": true,
+      "source_routes": [
+        "/issues",
+        "/issues/assigned",
+        "/issues/created",
+        "/issues/mentioned"
+      ],
+      "local_routes": [
+        "/issues",
+        "/issues/assigned",
+        "/issues/created",
+        "/issues/mentioned"
+      ],
+      "source_in_page_states": 11
+    },
+    {
+      "family": "sxy1499894281",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "repair_scope": true,
+      "source_routes": [
+        "/sxy1499894281/Digital-Society-World",
+        "/sxy1499894281/dsw-hub"
+      ],
+      "local_routes": [
+        "/sxy1499894281/Digital-Society-World",
+        "/sxy1499894281/dsw-hub"
+      ],
+      "source_in_page_states": 10
+    },
+    {
+      "family": "new",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "repair_scope": false,
+      "source_routes": [
+        "/new"
+      ],
+      "local_routes": [
+        "/new"
+      ],
+      "source_in_page_states": 7
+    },
+    {
+      "family": "zrui239",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "repair_scope": false,
+      "source_routes": [
+        "/zrui239/FORA"
+      ],
+      "local_routes": [
+        "/zrui239/FORA"
+      ],
+      "source_in_page_states": 5
+    },
+    {
+      "family": "feed",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "repair_scope": false,
+      "source_routes": [
+        "/feed"
+      ],
+      "local_routes": [
+        "/feed"
+      ],
+      "source_in_page_states": 4
+    },
+    {
+      "family": "security",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "repair_scope": false,
+      "source_routes": [
+        "/security"
+      ],
+      "local_routes": [
+        "/security"
+      ],
+      "source_in_page_states": 4
+    },
+    {
+      "family": "codespaces",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "repair_scope": true,
+      "source_routes": [
+        "/codespaces"
+      ],
+      "local_routes": [
+        "/codespaces"
+      ],
+      "source_in_page_states": 1
+    },
+    {
+      "family": "trending",
+      "shard": "existing",
+      "depth_tier": "interactive_read",
+      "repair_scope": false,
+      "source_routes": [],
+      "local_routes": [
+        "/trending"
+      ]
+    },
+    {
+      "family": "topics",
+      "shard": "existing",
+      "depth_tier": "interactive_read",
+      "repair_scope": false,
+      "source_routes": [],
+      "local_routes": [
+        "/topics"
+      ]
+    },
+    {
+      "family": "search",
+      "shard": "existing",
+      "depth_tier": "interactive_read",
+      "repair_scope": false,
+      "source_routes": [],
+      "local_routes": [
+        "/search"
+      ]
+    }
+  ],
+  "route_map": "route_map.json",
+  "entry_aliases": {
+    "/issues": "/issues/assigned",
+    "/pulls": "/pulls/inbox"
+  },
+  "frozen_verified_routes": [
+    "/discussions",
+    "/features/copilot/plans",
+    "/help",
+    "/marketplace",
+    "/new",
+    "/notifications"
+  ],
+  "notes": [
+    "Depth describes local capability, not visual equivalence or complete control coverage.",
+    "Source-only private file bodies excluded. Public directory entries without captured file bodies show revision metadata.",
+    "Account and remote compute are virtual. No remote writes, authentication, web search or executor access."
+  ]
+}

@@ -1,0 +1,20 @@
+{% from "_icons.html" import icon, tool %}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}{{label|default('Projects')}}{% endblock %} - Overleaf, Online LaTeX Editor</title>
+<link rel="icon" href="/static/captured/mark.svg">{% block styles %}<link rel="stylesheet" href="/static/style.css">{% endblock %}
+<script src="/static/ui.js"></script>{% block head %}{% endblock %}</head>
+<body class="{% block theme %}public{% endblock %}">
+{% block header %}<header class="nav">
+{% if view is defined %}<button class="compact" onclick="document.querySelector('.side').classList.toggle('expanded')">{{icon('list',24)}} Projects</button>{% else %}<a href="/" class="logo"><img src="/static/captured/green.svg" alt="Overleaf"></a>{% endif %}
+<button class="compact" onclick="this.parentElement.classList.toggle('open')">{{icon('list',24)}} Menu</button>
+<div class="navlinks">
+<button onclick="menu(this,product)">Product {{icon('caret-down',14)}}</button>
+<button onclick="menu(this,solutions)">Solutions {{icon('caret-down',14)}}</button>
+<a href="/latex/templates">Templates</a><a href="/user/subscription/plans">Pricing</a>
+{% if view is not defined %}<button onclick="menu(this,helpLinks)">Help &amp; resources {{icon('caret-down',14)}}</button><a class="outline" href="/project">Projects</a><button class="outline" onclick="menu(this,accountLinks)">Account {{icon('caret-down',14)}}</button>{% endif %}
+</div></header>{% endblock %}
+{% block main %}{% endblock %}
+{% block bottom %}<footer><a href="/about">About</a><a href="/about/customer-stories">Customer stories</a><a href="/blog">Blog</a><a href="/gallery">Gallery</a><a href="/learn">Learning Center</a><a href="/legal">Privacy and Terms</a></footer>{% endblock %}
+{% if not user.consent and path in ['/','/project','/latex/templates'] %}<div class="consent"><span>We use cookies to improve your experience on our site, for analytics, and to support marketing, which may involve the sharing of data. You can find out more in our <a href="/legal#Cookies">cookie policy</a>.</span><button class="link" onclick="consent('essential')">Essential cookies only</button><button class="green small" onclick="consent('all')">Accept all cookies</button></div>{% endif %}
+<dialog id="modal"></dialog><div id="popup" class="popup" hidden></div><div id="toast" hidden></div>
+</body></html>

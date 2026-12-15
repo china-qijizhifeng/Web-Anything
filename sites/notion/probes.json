@@ -1,0 +1,5 @@
+[
+ {"name":"intro checklist","route":"/p/2","actions":[{"action":"check","selector":"[data-todo='4']"}],"expect":{"selector":"[data-todo='4']","checked":true}},
+ {"name":"notification state","route":"/inbox","actions":[{"action":"click","selector":"[data-do='read:1']"}],"expect":{"selector":"[data-do='read:1']","text":"标为未读"}},
+ {"name":"kanban to table","route":"/p/3","actions":[{"action":"click","selector":"[data-do='view:0,table']"}],"expect":{"selector":".dbTools .selected","text":"表格"}}
+]

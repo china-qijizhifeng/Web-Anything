@@ -1,0 +1,4 @@
+<div id="rail" class="{{'collapsed' if p.rail=='closed'}}">
+{% for id in ['calendar','keep','tasks','contacts'] %}<button data-do="{{id}}" class="round" title="{{id.title()}}"><img src="/static/captured/{{id}}.png" width="20" height="20" alt="{{id.title()}}"></button>{% endfor %}
+{% if page=='settings' %}{{btn('manageApps','Get Add-ons','add',24)}}{% endif %}
+{{btn('rail','Show side panel' if p.rail=='closed' else 'Hide side panel','right')}}</div>

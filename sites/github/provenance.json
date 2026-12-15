@@ -1,0 +1,56 @@
+{
+  "site_id": "github",
+  "capture": "github_auth_capture/authorized-browser-export",
+  "assets": {
+    "axolotl.png": {
+      "sha256": "f3275053af2b06be481719ec7737e79348985f5178837f88a5b77bfe3d942497",
+      "source": "f3275053af2b06be481719ec.png"
+    },
+    "blue.png": {
+      "sha256": "f943634be9e709318dedc94c42aec50a1e097ffda4072d12ba1158d70d6bd8e9",
+      "source": "f943634be9e709318dedc94c.png"
+    },
+    "cat.png": {
+      "sha256": "e86d0e352eedb15debb1679e1cbd642210619106086539953cb07cf10b402f62",
+      "source": "e86d0e352eedb15debb1679e.png"
+    },
+    "duck.png": {
+      "sha256": "20b873c21e871548a455b12610b816f597385197b91c697c175785812400bfa5",
+      "source": "20b873c21e871548a455b126.png"
+    },
+    "education.png": {
+      "sha256": "900fb085813a82d0ce31bea931ab49a1e06e9a17e2f74ead8a1facc2c59bdfc7",
+      "source": "900fb085813a82d0ce31bea9.png"
+    },
+    "hero.avif": {
+      "sha256": "1b5e69b9e87b88c930d353217fafe9fd2e6f51aa1ec7091f68836425ae871b41",
+      "source": "1b5e69b9e87b88c930d35321.avif"
+    },
+    "icons.json": {
+      "sha256": "5f504d6ca49269f16a0e5295afcecf02129c06bfe6c3c73e38fcabb221009154",
+      "source": "routes/*.svgs.json, Octicon viewBox and path data only"
+    },
+    "lmms.png": {
+      "sha256": "5678ca8ae6b087eadd6eb32fba51e11488cd472368c213b24f7ba13473c95dac",
+      "source": "5678ca8ae6b087eadd6eb32f.png"
+    },
+    "mono.woff2": {
+      "sha256": "b49dced1a077d4e997ad19d3bb0b3a7d136db1316d83ded3dbf6ec4252b4e666",
+      "source": "b49dced1a077d4e997ad19d3.woff2"
+    },
+    "sans.woff2": {
+      "sha256": "1ab1b6a248cab8ba937f10ddd4b6cd983c88752d97371ff6c9eae613a7e21a2e",
+      "source": "1ab1b6a248cab8ba937f10dd.woff2"
+    }
+  },
+  "reference_views": [
+    "home",
+    "evolvinglmms_lab_lmms_eval",
+    "explore",
+    "issues",
+    "pulls",
+    "notifications",
+    "new"
+  ],
+  "content": "Fictional maintainer and synthetic project histories. Public project names and visual hierarchy adapted from the supplied references. No imported sessions or private repositories."
+}

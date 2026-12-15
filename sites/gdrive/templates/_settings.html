@@ -1,0 +1,42 @@
+{% set tab=request.args.get('tab','1') %}
+{% macro radios(key,title,pairs) %}
+<section><h2>{{title}}</h2>{% for val,label in pairs %}
+<label><input type="radio" data-setting="{{key}}" name="{{key}}" value="{{val}}" {{'checked' if p[key]==val}}>{{label}}</label>
+{% endfor %}</section>
+{% endmacro %}
+{% macro check(key,title,description) %}<section><h2>{{title}}</h2><label><input type="checkbox" data-setting="{{key}}" {{'checked' if p[key]=='open'}}>{{description}}</label></section>{% endmacro %}
+<div class="settings-scroll"><div>
+{% if tab=='2' %}
+<section class="data-privacy">
+<h2>Data Privacy</h2>
+<button data-do="smart">Manage Workspace smart feature settings</button>
+<a href="/myactivity/product/workspace" target="_blank" rel="noopener">Manage search history</a>
+<p>Search history includes things you searched for in Google Workspace. The searches stored by Google Workspace are used to give you more personalized experiences, including faster searches and more helpful content recommendations</p>
+</section>
+{% include "_smart.html" %}
+{% elif tab=='3' %}
+<section class="notify-email"><h2>Email</h2>
+<label><input type="checkbox" data-setting="notifications" {{'checked' if p.notifications=='open'}}>Get all updates about Google Drive items via email</label>
+<p>You’ll still receive messages related to your Google account</p></section>
+{% elif tab=='4' %}
+<section class="manage-apps">
+<h2>Manage apps connected to Drive</h2>
+<button data-do="connectApps">Connect more apps</button>
+<button class="learn" data-do="desktopHelp">Learn more</button>
+</section>
+<p class="app-status">There are currently no connected apps</p>
+{% else %}
+<section class="settings-storage"><h2>Storage</h2><div class="bar"><i style="width:{{100*used/capacity}}%"></i></div><p role="marquee" tabindex="0" aria-label="Storage Summary: {{used|size}} of 15 GB used">{{used|size}} of 15 GB used</p><a href="/one/dynamic-plans">Buy storage</a> <a href="/drive/quota">View items taking up storage</a></section>
+{{radios('start','Start page',[('home','Home'),('my-drive','My Drive')])}}
+{{radios('theme','Appearance',[('Light','Light'),('Dark','Dark'),('System default','Device default')])}}
+{{radios('density','Density',[('Comfortable','Comfortable'),('Cozy','Cozy'),('Compact','Compact')])}}
+{{radios('pdf','Open PDFs',[('New tab','New tab'),('Preview','Preview')])}}
+{{check('uploads','Uploads','Convert uploads to Google Docs editor format')}}
+{{check('offline','Offline','Create, open and edit your recent Google Docs, Sheets, and Slides files on this device while offline')}}
+{{check('cards','Preview cards','Show details card when hovering on a file or folder icon')}}
+{{check('sounds','Sounds','Allow sounds for first-letters navigation actions, like loading, file not found, and list restart')}}
+{{check('restart','List Restart','After going through all files starting with a specified letter, the list of that letter will restart')}}
+<section><h2>Language</h2><a href="/accounts/SignOutOptions">Change language settings</a></section>
+{{radios('view','File layout',[('list','List'),('grid','Grid')])}}
+{% endif %}
+</div></div>

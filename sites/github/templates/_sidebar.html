@@ -1,0 +1,10 @@
+{% macro rail(key,width,labels) %}
+{% set collapsed=pref.get(key+'rail')=='hide' %}
+<aside class="rail apprail {{'collapsed' if collapsed}}" style="--rail:{{width}}px">
+{% if not collapsed %}
+{% for sym,label,url in labels %}<a class="sideitem {{'active' if request.full_path.rstrip('?')==url or (request.path==url and not request.args.tab)}}" href="{{url}}">{{icon(sym)}} {{label}}{% if key=='codespaces' and loop.first %}<span class="grow"></span><span class="badge">{{spaces|length}}</span>{% endif %}</a>{% endfor %}
+{{caller()}}
+{% endif %}
+<div class="railend">{{preference(key+'rail','show' if collapsed else 'hide',icon('sidebar-expand') if collapsed else icon('sidebar-collapse')+' Collapse sidebar','quiet','Expand sidebar' if collapsed else 'Collapse sidebar')}}</div>
+</aside>
+{% endmacro %}

@@ -1,0 +1,36 @@
+{% extends 'public.html' %}
+{% from '_icons.html' import academy_icon %}
+{% set language='en' %}
+{% block title %}{{title}}{% if title!='Notion Academy' %} | Notion Academy{% endif %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="/static/academy.css"><script src="/static/academy.js" defer></script>
+{% endblock %}
+{% block header %}
+<header class="acad">
+  <a href="/academy"><img src="/static/captured/academy.png" width="178" alt="Notion Academy"></a>
+  <a href="/academy/page/all-learning">All Learning</a><a href="/academy/page/earn-credentials">Earn Credentials</a>
+  <i></i>
+  {% if request.path=='/academy' %}
+  <form action="/academy/page/all-learning" class="academic-search" role="search">
+    <input id="courseSearch" type="search" name="q" placeholder="Search" aria-label="Search" autocomplete="off"><button aria-label="Search"></button>
+  </form>
+  {% endif %}
+  <a class="pale" href="/settings">Sign In</a>
+</header>
+{% endblock %}
+{% block content %}
+<main class="academy">{% block learning %}{% endblock %}</main>
+{% if not lesson %}
+<footer class="academy-footer">
+  <div><a href="/zh-cn" aria-label="Notion">{{academy_icon('wordmark')}}</a>
+    <div class="networks">{% for icon in ['shareInstagram','shareX','shareLinkedIn','shareFacebook','shareYouTube'] %}{{academy_icon(icon)}}{% endfor %}</div>
+    <button id="academyCookies">Cookie settings</button><p>© 2026 Notion Labs, Inc.</p>
+  </div>
+  <div><strong>Company</strong><span>About us</span><span>Careers</span><span>Security</span><span>Status</span><span>Terms &amp; privacy</span><span>Your privacy rights</span></div>
+  <div><strong>Download</strong><a href="/zh-cn/download">iOS &amp; Android</a><a href="/zh-cn/download#desktop">Mac &amp; Windows</a><span>Calendar</span><span>Web Clipper</span></div>
+  <div><strong>Resources</strong><a href="/zh-cn/help">Help center</a><a href="/zh-cn/pricing">Pricing</a><span>Blog</span><a href="/p/notion/Notion-Community-04f306fbf59a413fae15f42e2a1ab029">Community</a><span>Integrations</span><a href="/zh-cn/explore-templates">Templates</a><span>Affiliates</span></div>
+  <div><strong>Notion for</strong><a href="/zh-cn/enterprise">Enterprise</a><span>Small business</span><span>Personal</span><a href="/zh-cn/product">Explore more →</a></div>
+</footer>
+<dialog id="academicPrivacy"><form method="dialog"><h2>Cookie settings</h2><p>We do not sell or share your personal information.</p><button class="primary">Close</button></form></dialog>
+{% endif %}
+{% endblock %}

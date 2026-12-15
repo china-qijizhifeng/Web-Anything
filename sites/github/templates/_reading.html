@@ -1,0 +1,12 @@
+{% macro render(nodes) -%}
+{% for n in nodes -%}
+{% if n is string %}{% if n.strip()=='>' %}{{icon('chevron-right',12)}}{% else %}{{n}}{% endif %}
+{%- elif n.type=='img' %}<img src="/static/captured/{{n.asset}}" alt="{{n.alt}}" {% if n.width %}width="{{n.width}}"{% endif %}>
+{%- elif n.type=='a' %}<a href="{{n.target}}">{{render(n.children)}}</a>
+{%- elif n.type=='pre' %}<pre>{{n.text}}<button class="quiet copy-example" data-clipboard="{{n.text}}" aria-label="Copy code">{{icon('copy')}}</button></pre>
+{%- elif n.type in ['br','hr'] %}<{{n.type}}>
+{%- elif n.type in ['p','h1','h2','h3','h4','code','ol','ul','li','blockquote','table','thead','tbody','tr','th','td','em','strong','del','kbd','sub','sup','details','summary','aside'] -%}
+<{{n.type}}{% if n.anchor %} id="{{n.anchor}}"{% endif %}{% if n.center %} class="centered"{% elif n.alert %} class="alert-title"{% endif %}>{% if n.alert %}{{icon('light-bulb')}} {% endif %}{{render(n.children)}}{% if n.type=='code' and '>' in n.children|join('') %}<button class="quiet copy-inline" data-clipboard="{{n.children|join('')}}" aria-label="Copy code">{{icon('copy',12)}}</button>{% endif %}{% if n.anchor %} <a class="permalink" href="#{{n.anchor}}" aria-label="Link to this heading">{{icon('link')}}</a>{% endif %}</{{n.type}}>
+{%- endif -%}
+{% endfor -%}
+{%- endmacro %}

@@ -1,0 +1,36 @@
+{% set tab=request.args.get('tab','overview') %}
+{% set month=request.args.get('month','December') %}
+<div class="billing-panel stack">
+<h1 class="text-xl font-bold">Billing</h1>
+<nav class="bill-tabs line">
+{% for key,label in [('overview','Overview'),('payment','Payment information'),('subscriptions','Subscriptions'),('invoices','Invoices')] %}
+<a href="{{change(tab=key)}}" class="{{'current' if tab==key}}">{{label}}</a>{% endfor %}
+</nav>
+{% if tab=='overview' %}
+<div class="bill-grid">
+<aside class="box stack">
+<div>Credits<h2 class="text-lg font-semibold">${{'%.2f'|format(credits)}}</h2></div>
+<button class="pill" data-open="credits">{{ico('New')}} Add Credits</button>
+<details open class="credit-info"><summary>Getting started with HF Credits</summary>
+<p>Credits let you use HF pay-as-you-go services:</p>
+<ul>{% for path,label in [('/settings/jobs','Jobs: run any workload on GPUs'),('/inference/models','Inference Providers: call 275+ models via API'),('/endpoints','Inference Endpoints: dedicated deployments'),('/spaces','GPU Spaces: host own apps per hour'),('/spaces','ZeroGPU: extra quota beyond daily allowance'),('/storage','Private Storage: extra storage for private repos')] %}<li>{{label}}</li>{% endfor %}</ul>
+<button class="pill" data-open="credits">{{ico('New')}} Add Credits</button></details>
+</aside>
+<section class="stack">
+<div class="line wrap upgrade"><a href="/pro" class="pill">{{ico('Get PRO')}} Get PRO</a> to get up to ~10x more storage, compute and Hub rate limits.</div>
+<div class="bill-grid usage-grid">
+<div class="stack">
+<div class="box stack"><h3>Storage</h3>
+{% for label,link,value in [('Private storage','/storage',usage|string+' Bytes'),('Public storage','/models?search=demo-user','0 Bytes'),('Buckets','/storage','0 Bytes'),('Transfer','/settings/jobs','$0.00')] %}
+<div><div class="line wrap">{{label}} <a href="{{link}}" class="meta">View usage</a><small class="push">{{value}}</small></div><progress max="100000000000" value="{{usage if loop.first else 0}}"></progress></div>{% endfor %}
+</div>
+<div class="box stack"><h3>Bandwidth</h3><div class="line">Egress <a class="meta" href="/storage">View usage</a><small class="push">0 Bytes last 30 days</small></div><progress max="1" value="0"></progress></div>
+</div>
+<div class="box stack"><h3>Hub Rate Limits</h3>{% for name in ['Hub APIs','Resolvers','Pages'] %}<div class="border-l-2 border-emerald-100 pl-2">{{name}}<p class="meta">0 requests</p></div>{% endfor %}
+<p class="meta mt-auto">Rate limits are applied over 5-minute intervals.</p></div></div></section></div>
+<nav class="line wrap bill-tabs">{% for m in ['December','November','October'] %}<a class="{{'current' if month==m}}" href="{{change(month=m)}}">{{m}} 2026 {{'Current' if loop.first}}</a>{% endfor %}<a class="push" href="?tab=invoices">All invoices</a></nav>
+<div class="line"><b>{{month|upper}} 1 – {{month|upper}} {{30 if month=='November' else 31}}, 2026</b><span class="push">Total to date　$0.00</span></div><a href="/inference/models">Inference Usage</a>
+{% elif tab=='invoices' %}<h2>Invoices</h2><p>No invoices</p>
+{% elif tab=='payment' %}<h2>Payment information</h2><p>Credits　${{'%.2f'|format(credits)}}</p><button class="pill" data-open="credits">Add Credits</button>
+{% else %}<h2>Current plan</h2><b>Free</b><a class="pill" href="/pro">Upgrade to PRO</a>{% endif %}
+<dialog id="credits"><form class="stack" method="post" action="/settings/billing"><h2>Add Credits</h2><label>Credits<select class="field" name="credits">{% for v in [5,10,25,50,100] %}<option value="{{v}}">${{v}}</option>{% endfor %}</select></label><button class="black">Add Credits</button></form></dialog></div>

@@ -1,0 +1,38 @@
+{% set https=request.url_root.rstrip('/')~root~'.git' %}
+{% set ssh='git@'~request.host.split(':')[0]~':'~r.slug~'.git' %}
+{% set origin=ssh if request.args.protocol=='ssh' else https %}
+<div class="setup-prompts">
+<section class="box">{{icon('codespaces')}}<h3>Start coding with Codespaces</h3>
+<p>Add a README file and start coding in a secure, configurable, and dedicated development environment.</p>
+<form action="{{root}}/setup/codespace" method="post"><button>Create a codespace</button></form></section>
+<section class="box">{{icon('person-add')}}<h3>Add collaborators to this repository</h3>
+<p>Search for people using their GitHub username or email address.</p>
+<div><button data-open="access-panel">Invite collaborators</button></div></section>
+</div>
+<div class="box repo-setup">
+<section>
+<h3>Quick setup — if you’ve done this kind of thing before</h3>
+<div class="row remote-line"><button class="small" data-open="desktop-setup">{{icon('desktop-download')}} Set up in GitHub Desktop</button> or
+<form class="row" action="{{root}}"><button class="small" name="protocol" value="https" aria-pressed="{{'true' if origin==https else 'false'}}">HTTPS</button><button class="small" name="protocol" value="ssh" aria-pressed="{{'true' if origin==ssh else 'false'}}">SSH</button></form>
+<input class="grow" readonly aria-label="Repository URL" value="{{origin}}">
+<button class="small" data-clipboard="{{origin}}" aria-label="Copy URL">{{icon('copy')}}</button>
+</div>
+<dialog id="desktop-setup"><div class="row"><h3 class="grow">Set up in GitHub Desktop</h3><button class="quiet" aria-label="Close" data-close>{{icon('x')}}</button></div>
+<p>In GitHub Desktop, choose File → Clone repository → URL.</p>
+<code>{{origin}}</code> <button class="small" data-clipboard="{{origin}}">Copy URL</button></dialog>
+<p>Get started by <a href="{{root}}/new/main">creating a new file</a> or <a href="{{root}}/new/main?upload=1">uploading an existing file</a>. We recommend every repository include a <a href="{{root}}/new/main?filename=README.md">README</a>, <a href="{{root}}/new/main?filename=LICENSE">LICENSE</a>, and <a href="{{root}}/new/main?filename=.gitignore">.gitignore</a>.</p>
+</section>
+{% set push %}git remote add origin {{origin}}
+git branch -M main
+git push -u origin main{% endset %}
+{% set create %}echo &quot;# {{r.name}}&quot; &gt;&gt; README.md
+git init
+git add README.md
+git commit -m &quot;first commit&quot;
+{{push}}{% endset %}
+<div class="repo-commands">
+{% for label,commands in [('create a new repository',create),('push an existing repository',push)] %}
+<h3>…or {{label}} from the command line</h3>
+<div><pre>{{commands}}<button class="small" aria-label="Copy commands to {{label}}" data-clipboard="{{commands}}">{{icon('copy')}}</button></pre></div>
+{% endfor %}</div></div>
+<p class="setup-hint">{{icon('light-bulb')}} <b>ProTip!</b> Use the URL for this page when adding GitHub as a remote.</p>

@@ -1,0 +1,6 @@
+<footer class="legal row"><a href="/" aria-label="Homepage">{{icon('mark-github',24)}}</a> © 2026 GitHub, Inc.
+<a href="{{help_articles[2].route}}#github-privacy-statement">Privacy</a><a href="/security">Security</a>{% if not docs_shell %}<a href="/discussions">Community</a><a href="/docs/en">Docs</a><a href="/help">Contact</a>{% else %}<a href="/features/copilot/plans">Pricing</a>{% endif %}
+<button class="plain" data-open="cookieprefs">Manage cookies</button></footer>
+<dialog id="cookieprefs"><div class="row"><h3 class="grow">Manage cookies</h3><button class="quiet" data-close aria-label="Close">{{icon('x')}}</button></div><p>Optional cookies</p>
+{{preference('cookies','reject','Reject all','btn')}} {{preference('cookies','accept','Accept all','green')}}
+{% if pref.cookies %}<p>{{'Accepted' if pref.cookies=='accept' else 'Rejected'}}</p>{% endif %}</dialog>

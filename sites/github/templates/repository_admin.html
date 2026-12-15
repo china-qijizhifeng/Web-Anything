@@ -1,0 +1,68 @@
+{% extends 'base.html' %}{% block main %}
+{% from '_sidebar.html' import rail with context %}
+{% set key='repo-' ~ r.id %}
+{% if tab=='settings' %}
+<main class="wrap space columns adminsettings"><aside>
+<a class="sideitem active" href="{{root}}/settings">{{icon('gear')}} General</a><hr>
+<small>Access</small><a class="sideitem" href="{{root}}/stargazers">{{icon('people')}} Collaborators and teams</a>
+{% if r.visibility=='Public' %}<details><summary class="sideitem">{{icon('shield')}} Moderation {{icon('chevron-down')}}</summary><a class="sideitem" href="{{root}}/labels">Labels</a></details>{% endif %}<hr><small>Code, planning, and automation</small>
+<details><summary class="sideitem">{{icon('law')}} Rulesets {{icon('chevron-down')}}</summary><a class="sideitem" href="#branches">Default branch</a></details>
+{{side([('git-branch','Branches',root+'/branches'),('tag','Tags',root+'/tags')],'')}}
+<details><summary class="sideitem">{{icon('play')}} Actions {{icon('chevron-down')}}</summary><a href="{{root}}/actions" class="sideitem">All workflows</a></details>
+{{side([('copilot','Copilot','/settings/copilot/features'),('project','Planning',root+'/projects'),('desktop-download','Environments','/codespaces')],'')}}<hr><small>Security and quality</small>
+{{side([('shield','Advanced Security',root+'/security'),('package-dependencies','Dependency graph',root+'/network/dependencies')],'')}}</aside>
+<section><h2>General</h2><hr><form method="post" action="{{root}}/rename"><label>Repository name</label><div class="row"><input name="name" required pattern="[A-Za-z0-9_.\-]+" value="{{r.name}}" style="width:240px"><button>Rename</button></div></form>
+<div class="gap">{{preference(key+'template','no' if pref[key+'template']=='yes' else 'yes',icon('check-circle-fill' if pref[key+'template']=='yes' else 'dot-fill')+' Template repository')}}<small class="block">Template repositories let users generate new repositories with the same directory structure and files. <a href="/docs/en?q=template+repositories">Learn more about template repositories.</a></small></div>
+<h2 id="branches">Default branch</h2><hr><p>The default branch is considered the “base” branch in your repository, against which all pull requests and code commits are automatically made, unless you specify a different branch.</p>
+<div class="row"><a href="{{root}}/tree/main" class="btn" style="width:240px;justify-content:start">main</a><a href="{{root}}/branches" title="Edit default branch">{{icon('pencil')}}</a></div>
+<h2>Releases</h2><hr>{{preference(key+'immutable','no' if pref[key+'immutable']=='yes' else 'yes',icon('check' if pref[key+'immutable']=='yes' else 'dot-fill')+' Enable release immutability')}}<br><small>Disallow assets and tags from being modified once a release is published.</small>
+{% if r.visibility=='Public' %}<h2>Social preview</h2><hr><p>Upload an image to customize your repository’s social media preview.</p><p>Images should be at least 640×320px (1280×640px for best display).<br><a href="/docs/en?q=social+preview">Learn more about social previews</a></p>
+{% if pref[key+'image'] %}<img width="200" src="{{root}}/preview" alt="Social preview">{% endif %}
+<details><summary class="btn">{{icon('pencil')}} Edit {{icon('triangle-down')}}</summary><form class="row" action="{{root}}/preview" method="post" enctype="multipart/form-data"><input type="file" name="image" accept="image/png,image/jpeg" required><button>Upload</button></form></details>{% endif %}
+{% set namespaceid=key %}{% include '_options.html' %}<h2>Danger Zone</h2><div class="box danger">
+<div class="line row"><div class="grow"><b>Change repository visibility</b><br>This repository is currently {{r.visibility|lower}}.</div><button data-open="visibility-dialog">Change visibility</button></div>
+<dialog id="visibility-dialog"><div class="row"><h3 class="grow">Change repository visibility</h3><button class="quiet" data-close aria-label="Close">{{icon('x')}}</button></div><form action="{{root}}/manage/settings" method="post" class="stack"><b>Change repository visibility</b><label>Description<textarea name="description">{{r.description}}</textarea></label><label>Visibility <select name="visibility"><option>{{r.visibility}}</option><option>{{'Public' if r.visibility=='Private' else 'Private'}}</option></select></label><button class="green">Save changes</button></form></dialog>
+{% for action,title,text,button in [
+ ('protection','Disable branch protection rules','Disable branch protection rules enforcement and APIs','Disable branch protection rules'),
+ ('transfer','Transfer ownership','Transfer this repository to another user or to an organization where you have the ability to create repositories.','Transfer'),
+ ('archive','Archive this repository','Mark this repository as archived and read-only.','Archive this repository'),
+ ('delete','Delete this repository','Once you delete a repository, there is no going back. Please be certain.','Delete this repository')] %}
+{% set active=pref.get(key+action)=='1' %}
+{% set caption=('Unarchive this repository' if action=='archive' else 'Enable branch protection rules') if active else button %}
+<div class="line row"><div class="grow"><b>{{caption if active else title}}</b><br>{{'This repository is archived.' if active and action=='archive' else 'Branch protection rules are disabled.' if active else text}}</div><button data-open="confirm-{{action}}">{{caption}}</button></div>
+<dialog id="confirm-{{action}}"><div class="row"><h3 class="grow">{{caption}}</h3><button class="quiet" data-close aria-label="Close">{{icon('x')}}</button></div>
+<form action="{{root}}/settings/{{action}}" class="stack" method="post">
+{% if action=='transfer' %}<label>New owner<input name="owner" value="{{me.login}}" required></label>{% endif %}
+<label>Type <b>{{r.slug}}</b> to confirm<input name="confirm" required autocomplete="off"></label><button>{{caption}}</button></form></dialog>
+{% endfor %}</div>{% if request.args.saved %}<p role="status">Changes saved.</p>{% endif %}</section></main>{% include '_footer.html' %}
+{% elif tab=='stargazers' %}
+<main class="wrap space"><h2>Stargazers</h2>
+<nav class="tabs gap"><a href="{{root}}/stargazers" class="{{'chosen' if not request.args.known}}">All <span class="badge">{{community|length+members|length}}</span></a><a class="{{'chosen' if request.args.known}}" href="?known=1">You know <span class="badge">{{following|length}}</span></a></nav>
+<div class="board3">
+{% for m in community+members if not request.args.known or m.login in following %}<div class="staruser row"><a href="/{{m.login}}">{{avatar(m.login,44)}}</a><div><a class="bold" href="/{{m.login}}">{{m.login}}</a><p><small>{{icon('location' if m.info and not m.info.startswith('Joined') else 'clock')}} {{m.info}}</small></p>
+{% if m.login!=me.login %}<form method="post" action="/people/{{m.login}}/follow"><input type="hidden" name="return" value="{{here}}"><button class="small">{{'Unfollow' if m.login in following else 'Follow'}}</button></form>{% endif %}</div></div>{% else %}<div class="empty"><h3>No one has starred this repository yet</h3><p>Star this repository to keep track of it in your stars.</p>{{star(r)}}</div>{% endfor %}</div>
+{% include '_footer.html' %}</main>
+{% else %}
+{% if tab=='network' and not pref[key+'dependencies'] %}<div class="pad" style="background:#fff8c5;color:#24292f">Contact the owner of the repository to enable all insights.</div>{% endif %}
+<div class="workbench insights">{% call rail('insights',320,[]) %}
+<div class="sideitem bold">{{icon('graph')}} Repository insights</div>{{side([('pulse','Pulse',root+'/commits'),('people','Contributors',root+'/stargazers'),('comment-discussion','Community',root+'/discussions'),('shield','Community standards',root+'/security'),('git-commit','Commits',root+'/graphs/commit-activity'),('code','Code frequency',root+'/commits?sort=path'),('package-dependencies','Dependency graph',root+'/network/dependencies'),('repo-forked','Network',root+'/forks?tree=1'),('repo-forked','Forks',root+'/forks'),('play','Actions usage metrics',root+'/actions'),('stopwatch','Actions performance metrics',root+'/actions?status=success')],{'graphs':'Commits','forks':'Forks','network':'Dependency graph'}[tab])}}
+{% endcall %}<main class="grow work">
+{% if tab=='network' %}<h2>Dependency graph</h2><nav class="tabs space gap"><a class="{{'chosen' if not request.args.tab}}" href="{{root}}/network/dependencies">Dependencies</a><a class="{{'chosen' if request.args.tab}}" href="?tab=dependents">Dependents</a></nav>
+<div class="empty">{{icon('package',24)}}{% if request.args.tab %}<h3>Dependents</h3>{% for f in forks %}<a href="/{{f.slug}}">{{f.slug}}</a>{% else %}No dependents found.{% endfor %}
+{% elif not pref[key+'dependencies'] %}<h3>Dependency graph is disabled</h3><p>Track this repository's dependencies and sub-dependencies.</p>{{preference(key+'dependencies','yes','Enable the dependency graph','green')}}
+{% else %}<h3>Dependency manifests</h3>{% for c in commits if c.path.endswith(('toml','requirements.txt','package.json')) %}<a class="line block" href="{{root}}/commit/{{c.id}}">{{c.path}}</a><pre>{{c.body}}</pre>{% else %}No dependency manifests found.{% endfor %}{% endif %}</div>
+{% elif tab=='graphs' %}
+<h2 id="commits">Commits</h2>Commits over the last year of {{r.slug}}
+<div class="box pad"><div class="row"><b class="medium grow">Commits</b><details class="pop"><summary class="btn" aria-label="Chart options">{{icon('ellipsis')}}</summary><div class="popup">{% if request.args.table %}<a href="{{root}}/graphs/commit-activity#commits">View as chart</a>{% else %}<a href="?table=1">View as table</a>{% endif %}</div></details><a href="{{root}}/settings">{{icon('gear')}}</a></div>
+<small>Number of commits per week</small>
+{% if request.args.table %}<table><tr><th>Week</th><th>Commits</th></tr>{% for w in weekly %}<tr id="week{{w.week}}"><td>{{w.week}}</td><td>{{w.total}}</td></tr>{% endfor %}</table>
+{% elif weekly %}<div class="weekly">{% for w in weekly %}<a href="?table=1#week{{w.week}}" title="Week {{w.week}} · {{w.total}} commits" style="grid-column:{{w.week}};height:{{w.total/12*100}}%"></a>{% endfor %}</div><div class="row months">{% for m in 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split() %}<small>{{m}}</small>{% endfor %}</div>
+{% else %}{% for c in commits %}<a class="line block" href="{{root}}/commit/{{c.id}}">{{c.message}}</a>{% endfor %}{% endif %}</div>
+{% else %}
+<h2>Forks</h2><div style="text-align:right"><a href="?tree={{'' if request.args.tree else 1}}" class="muted smalltext">Switch to {{'list' if request.args.tree else 'tree'}} view</a></div>
+{% if forks %}
+<form class="row gap">{% for key,label,values in [('period','Period',['2 years','1 year','6 months']),('type','Repository type',['Active','Public','Private']),('sort','Sort',['Most starred','Name','Newest'])] %}<select name="{{key}}" data-submit>{% for v in values %}<option value="{{v}}" {{'selected' if request.args[key]==v}}>{{label}}: {{v}}</option>{% endfor %}</select>{% endfor %}</form>
+{% if request.args.tree %}<h3>{{r.slug}}</h3>{% endif %}
+{% for f in forks|sort(attribute={'Name':'name','Newest':'id'}.get(request.args.sort,'stars'),reverse=request.args.sort!='Name') if request.args.get('type','Active') in ['Active',f.visibility] %}<article class="box pad" data-card="/{{f.slug}}" style="margin-left:{{32 if request.args.tree else 0}}px">{{avatar(f.owner,18)}} <a class="bold" href="/{{f.slug}}">{{f.owner}} / {{f.name}}</a><p>{{icon('star')}} {{f.stars}}　{{icon('repo-forked')}} {{f.forks}}　{{icon('issue-opened')}} {{f.watchers}}</p></article>{% else %}No matching forks.{% endfor %}
+{% else %}<div class="empty space">{{icon('repo-forked',24)}}<h3>No one has forked this repository yet</h3><p>Forks are a great way to contribute to a repository. After forking a repository, you can send the original author a <a href="{{root}}/compare">pull request</a>.</p>{{toggle(r,'fork','Create a fork','repo-forked')}}</div>{% endif %}
+{% endif %}</main></div>{% endif %}{% endblock %}

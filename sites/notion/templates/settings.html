@@ -1,0 +1,11 @@
+{% extends "workspace.html" %}
+{% block section %}
+<form id="personal"><h3>我的账户</h3><p>{{config.ACCOUNT}}</p><label>显示名称<input name="name" class="field" required value="{{state.settings.name}}"></label>
+<label>外观<select class="field" name="theme">{% for theme in ['浅色','深色','跟随系统'] %}<option {{'selected' if theme==state.settings.theme}}>{{theme}}</option>{% endfor %}</select></label>
+<label>侧边栏<select class="field" name="collapsed"><option value="0">展开</option><option value="1" {{'selected' if state.settings.collapsed=='1'}}>收起</option></select></label>
+<label>主页选项卡<select class="field" name="tabStyle">{% for style in ['完整','仅图标','隐藏'] %}<option {{'selected' if state.settings.tabStyle==style}}>{{style}}</option>{% endfor %}</select></label>
+<button class="blue">保存设置</button></form>
+<hr><h3>工作空间</h3>
+{% for w in state.spaces if w.id==state.space %}{{w.name}}{% endfor %}
+<button data-do="spaceName">更改名称</button><button data-do="createSpace">创建工作空间</button>
+{% endblock %}

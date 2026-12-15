@@ -1,0 +1,13 @@
+<div class="flex max-w-screen-xl mx-auto">
+ <aside class="w-72 shrink-0 p-6 bg-tint-subtle hidden lg:block">
+ {% for url,name in docs.items() %}<a class="block p-2 text-sm hover:underline" href="{{url}}">{{name}}</a>{% endfor %}
+ </aside>
+ <main id="gitbook-main-content" class="min-w-0 grow max-w-3xl mx-auto py-8">
+   <h1 class="text-4xl font-bold mb-6">{{title}}</h1>
+   {% if page_name=='index' %}
+     {% for url,name in docs.items() %}<p class="my-4"><a class="underline" href="{{url}}">{{name}}</a></p>{% endfor %}
+   {% else %}
+     {% for element,text in guide_blocks if element in ('p','li','h2','h3','pre') %}<{{element}} class="my-4 {{'font-semibold text-2xl' if element.startswith('h')}}">{{text}}</{{element}}>{% endfor %}
+   {% endif %}
+ </main>
+</div>

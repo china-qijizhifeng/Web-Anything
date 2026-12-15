@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block main %}
+ {% set scoped=r.owner in ['china-qijizhifeng','octomori','sxy1499894281'] %}
+{% set quick=project and not files and ref=='main' %}
+<main class="wrap {{'source-code' if overview or project}} {{'private-code' if project}} {{'quick-repo' if quick}}">
+{% if pref.get('repo-'~r.id~'archive')=='1' %}<div class="box pad">This repository has been archived by the owner. It is now read-only.</div>{% endif %}
+{% set original=parent or upstream %}{% if original and not overview %}<div class="row smalltext forkhead">Forked from <a href="/{{original.slug}}">{{original.slug}}</a> {% if parent and r.owner==me.login %}<button class="small" data-open="detach">Detach fork</button><dialog id="detach"><h2>Leave fork network?</h2><p>This will keep your files and make {{r.slug}} an independent repository.</p><form action="{{root}}/manage/detach" method="post"><button>Detach repository</button> <button type="button" data-close>Cancel</button></form></dialog>{% endif %}</div>{% endif %}
+<div class="row repoheading">{{avatar(r.owner,24)}}<div class="grow"><span class="lead bold ink">{{r.name}}</span> <span class="outline">{{r.visibility}}</span>
+{% if original and overview %}<div class="smalltext">Forked from <a href="/{{original.slug}}">{{original.slug}}</a></div>{% endif %}</div>
+{% if overview and r.owner==me.login %}{% set key='pinrepo-'~r.id %}{% set pinned=pref.get(key,overview.pin|string)=='1' %}{{preference(key,'0' if pinned else '1',icon('pin')+(' Unpin' if pinned else ' Pin'),'small')}}{% endif %}
+{% if scoped and mode=='tree' and not path and (overview or r.visibility=='Private') %}{% include '_watch.html' %}{% else %}{{toggle(r,'watch','Unwatch' if r.watching else 'Watch','eye',r.watchers+r.watching)}}{% endif %}
+{% if project %}{% include '_project_actions.html' %}{% else %}
+{% set fork=all_repos|selectattr('parent','equalto',r.id)|selectattr('owner','equalto',me.login)|first %}{% if fork %}<a class="btn small" href="/{{fork.slug}}">{{icon('repo-forked')}} View fork <span class="badge">{{r.forks+r.forked}}</span></a>{% else %}{{toggle(r,'fork','Fork','repo-forked',r.forks+r.forked)}}{% endif %}{{star(r)}}{% endif %}</div>
+{% if quick %}{% include '_quick_setup.html' %}{% else %}
+<div class="{{'repo-layout' if mode=='tree' and not path}}">
+<section>
+<div class="row controls">
+<details class="pop left"><summary class="btn">{{icon('git-branch')}} {{ref}} {{icon('triangle-down')}}</summary><div class="popup"><b>Switch branches</b><input data-filter=".branch-choice" placeholder="Find a branch…">{% for b in branches %}<a class="branch-choice" href="{{root}}/{{'blob' if mode in ['blob','edit'] and b.name in branch_paths else 'tree'}}/{{b.name}}{{'/'+path if mode in ['tree','blob','edit'] and path and b.name in branch_paths else ''}}">{{icon('check' if ref==b.name else 'git-branch')}} {{b.name}}</a>{% endfor %}<form action="{{root}}/manage/branch" method="post"><input name="ref" type="hidden" value="{{ref}}"><input name="branch" required placeholder="New branch name"><button>Create branch</button></form></div></details>
+{% if mode=='tree' and not path %}<a class="muted bold" href="{{root}}/branches">{{icon('git-branch')}} {% set count=overview.branch_count if overview else (project.branches + branches|length - project.branch_base if project and project.branches else branches|length) %}{{count}} Branch{{'es' if count!=1}}</a><a class="muted bold" href="{{root}}/tags">{{icon('tag')}} {% set count=overview.tag_count if overview else (releases|selectattr("id","gt",project.release_base)|list|length if project else releases|length) %}{{count}} Tag{{'s' if count!=1}}</a>{% else %}
+<a class="bold" href="{{root}}/tree/{{ref}}">{{r.name}}</a> /
+{% for piece in path.split('/') if piece %}{% if not loop.last %}<a href="{{root}}/tree/{{ref}}/{{path.split('/')[:loop.index]|join('/')}}">{{piece}}</a> /{% else %}<b>{{piece}}</b>{% endif %}{% endfor %}
+{% endif %}<span class="grow"></span>
+{% if mode=='tree' %}
+<button class="filefind" data-open="find">{{icon('search')}} Go to file <kbd>T</kbd></button>
+{% if project %}<details class="pop"><summary class="btn">Add file {{icon('triangle-down')}}</summary>
+<div class="popup"><a href="{{root}}/new/{{ref}}">{{icon('file')}} Create new file</a><a href="{{root}}/new/{{ref}}?upload=1">{{icon('repo-push')}} Upload files</a></div></details>
+{% else %}<a href="{{root}}/new/{{ref}}?dir={{path}}" class="btn">Add file {{icon('triangle-down')}}</a>{% endif %}
+<details class="pop"><summary class="btn green">{{icon('code')}} Code {{icon('triangle-down')}}</summary><div class="popup">{% if project %}<b>Clone</b><div class="row"><input readonly aria-label="Clone URL" value="{{request.url_root.rstrip('/')}}{{root}}.git"><button data-copy="{{root}}.git" class="small" aria-label="Copy URL">{{icon('copy')}}</button></div><hr>{% endif %}<b>Download</b><a href="{{root}}/archive/{{ref}}.zip">{{icon('file')}} Download ZIP</a><button class="quiet" data-copy="{{root}}/tree/{{ref}}">{{icon('copy')}} Copy branch URL</button></div></details>
+{% endif %}</div>
+{% if (parent or upstream) and mode=='tree' and not path %}
+<div class="box tint forksync {{'wrapfork' if upstream}}"><div class="row"><span class="grow">This branch is {% if parent %}up to date with{% else %}1 commit ahead of and 274 commits behind{% endif %} <a href="/{{original.slug}}"><code>{{original.slug}}:main</code></a>.</span>{% if overview and parent %}<button class="small" data-open="detach">Detach fork</button><dialog id="detach"><h2>Leave fork network?</h2><form action="{{root}}/manage/detach" method="post"><button>Detach repository</button><button type="button" data-close>Cancel</button></form></dialog>{% endif %}{% if parent %}<a class="btn small" href="{{root}}/compare">Contribute {{icon('triangle-down')}}</a>{% endif %}</div>
+{% if upstream %}<a class="btn small" href="/{{original.slug}}/compare">Contribute {{icon('triangle-down')}}</a>{% endif %}</div>
+{% endif %}<dialog id="find"><input data-filter="#find a" placeholder="Go to file" autofocus>{% for f in files %}<a class="sideitem" href="{{root}}/blob/{{ref}}/{{f.path}}">{{f.path}}</a>{% endfor %}</dialog>
+{% if mode in ['edit','new'] %}
+<form method="post" action="{{root}}/manage/commit" class="stack">
+<input type="hidden" name="ref" value="{{ref}}">
+{% if mode=='new' %}<input type="hidden" name="new" value="1"><input name="path" required placeholder="Name your file…" value="{{request.args.dir+'/' if request.args.dir else ''}}{{request.args.filename or ''}}">{% else %}<input type="hidden" name="path" value="{{path}}">{% endif %}
+<div class="box"><div class="line tint row"><b class="grow">{{'Upload files' if request.args.upload else 'Edit'}}</b><label class="btn small">Upload file<input id="upload" type="file" hidden></label></div>
+<textarea class="editor" name="body" spellcheck="false" aria-label="File contents">{{file.body if mode=='edit' else ''}}</textarea></div>
+<label>Commit message<input name="message" placeholder="Update {{path or 'file'}}"></label>
+<div class="row"><button class="green">Commit changes</button><a class="btn" href="{{root}}/tree/{{ref}}">Cancel</a></div></form>
+{% else %}
+{% if latest %}<div class="box">
+{% set baseline=overview and latest.rev<=overview.baseline_rev %}
+<div class="row line tint lastcommit">{{avatar(latest.author,20)}} <a class="ink bold" href="/{{latest.author}}">{{latest.author}}</a><span class="grow truncate">{{overview.latest_message if baseline else latest.message}}</span>{{icon('check')}}<a class="muted smalltext" href="{{root}}/commit/{{latest.rev}}">{{overview.short_rev if baseline else latest.rev|sha}} · {{overview.age if baseline else (latest.created|project_age if project else latest.created)}}</a><a class="ink bold smalltext" href="{{root}}/commits">{{icon('history')}} {{"{:,}".format(overview.commit_count) if baseline else (project.history + fresh_commits if project else commit_count)}} Commits</a></div>
+{% if mode=='tree' %}
+{% if path %}<a class="line block" href="{{root}}/tree/{{ref}}{{'/'+path.rsplit('/',1)[0] if '/' in path else ''}}">..</a>{% endif %}
+{% for e in directory_index %}
+{% set f=dict(entries).get(e.path) %}
+<div class="fileline"><a class="ink truncate" href="{{root}}/{% if f %}{{'tree' if f.folder else 'blob'}}/{{ref}}/{{f.link}}{% else %}entry/{{e.id}}{% endif %}">{{icon('file-directory-fill' if e.is_dir else 'file')}} {{e.path}}</a><a class="muted truncate" href="{{root}}/entry/{{e.id}}">{{e.message}}</a><span class="muted">{{e.modified|relative_age}}</span></div>
+{% endfor %}
+{% for name,f in entries if name not in directory_index|map(attribute='path')|list and (not overview or f.rev>overview.baseline_rev) %}
+<div class="fileline"><a class="ink truncate" href="{{root}}/{{'tree' if f.folder else 'blob'}}/{{ref}}/{{f.link}}">{{icon('file-directory-fill' if f.folder else 'file')}} {{name}}</a><a class="muted truncate" href="{{root}}/commit/{{f.rev}}">{{f.message}}</a><span class="muted">{{f.created|project_age if project else f.created}}</span></div>
+{% endfor %}
+{% else %}
+<div class="line row"><b class="grow">{{file.message}}</b>{{file.body.splitlines()|length}} lines
+{% if mode=='blob' %}<a class="btn" title="Edit this file" aria-label="Edit this file" href="{{root}}/edit/{{ref}}/{{path}}">{{icon('pencil')}} Edit</a>{% endif %}</div>
+{% if not path.endswith('.md') %}<pre class="source">{{file.body|syntax(path)}}</pre>{% endif %}
+{% endif %}</div>
+{% else %}<div class="box pad"><h2>Quick setup</h2><p>Get started by <a href="{{root}}/new/{{ref}}">creating a new file</a> or uploading an existing file.</p></div>{% endif %}
+{% if file and file.path.endswith('.md') %}<article id="readme" class="box gap"><div class="line row">{{icon('book')}}<a class="ink bold grow" href="{{root}}/blob/{{ref}}/{{file.path}}">{{'README' if overview or project else file.path}}</a><a href="{{root}}/edit/{{ref}}/{{file.path}}" aria-label="Edit README">{{icon('pencil')}}</a></div>{% set rich=reading_blocks(root) if file.path=="README.md" and file.message=="README.md" and ref=="main" and mode=="tree" and not path else [] %}
+<div class="markdown {{'reading' if rich}}">{% if rich %}{% from '_reading.html' import render with context %}{{render(rich)}}{% else %}{{file.body|md(media if file.path=="README.md" and file.message=="README.md" else [])}}{% endif %}</div></article>{% endif %}
+{% endif %}
+</section>
+{% if mode=='tree' and not path %}
+{% if project %}{% include '_project_about.html' %}{% else %}
+<aside class="about"><b class="medium">About</b>{% if overview or (scoped and r.visibility=='Private') %}<a class="settings-gear" href="{{root}}/settings" aria-label="Repository settings">{{icon('gear')}}</a>{% endif %}<p>{{r.description or 'No description, website, or topics provided.'}}</p>
+{% if r.name=='lmms-eval' %}<a class="bold" href="/{{r.owner}}">{{icon('link')}} www.lmms-lab.com</a>{% endif %}
+<div class="topics">{% for t in (public_topics if overview else topics) %}<a class="tag" href="/topics/{{t.topic}}">{{t.topic}}</a>{% endfor %}</div>
+{% for sym,label,filename in [('book','Readme','README.md'),('law','License','LICENSE'),('code-of-conduct','Code of conduct','CODE_OF_CONDUCT.md'),('people','Contributing','CONTRIBUTING.md')] %}{% if filename in files|map(attribute='path')|list and (not overview or filename in directory_index|map(attribute='path')|list) %}<a href="{{'#readme' if filename=='README.md' and file and file.path=='README.md' else root+'/blob/'+ref+'/'+filename}}">{{icon(sym)}} {{label}}</a>{% endif %}{% endfor %}
+{% for sym,label,url in [('shield','Security policy','security'),('pulse','Activity','graphs/commit-activity'),('star',((r.stars+r.starred)|short)+' stars','stargazers'),('eye',(r.watchers+r.watching)|string+' watching','watchers'),('repo-forked',(r.forks+r.forked)|string+' forks','forks')] %}<a href="{{root}}/{{url}}">{{icon(sym)}} {{label}}</a>{% endfor %}
+{% if overview %}<hr><a class="ink medium bold" href="{{root}}/releases">Releases</a>{% if overview.tag_count %}<a href="{{root}}/tags">{{icon('tag')}} {{overview.tag_count}} Tag</a>{% else %}<small>No releases published</small>{% endif %}
+<hr><b class="medium">Packages</b><p class="muted smalltext">No packages published</p>
+{% if r.owner==me.login %}<hr><b class="medium">Contributors</b>{% if not original %}<a href="/{{me.login}}?tab=repositories">{{avatar(me.login,32)}} <b>{{me.login}}</b> {{me.name}}</a>{% else %}<p class="muted smalltext">No contributors</p>{% endif %}{% endif %}
+{% else %}<hr><a class="ink medium bold" href="{{root}}/releases">Releases <span class="badge">{{releases|length}}</span></a>{% if releases %}<a href="{{root}}/releases/tag/{{releases[0].tag}}">{{icon('tag')}} {{releases[0].tag}} <span class="outline success">Latest</span></a>{% endif %}
+{% endif %}<hr><b>Languages</b>{% for lang in languages %}<p><span class="langdot" style="background:{{lang.color}}"></span> {{lang.name}} {{lang.percentage}}%</p>{% else %}<p><span class="langdot"></span> {{r.language}}</p>{% endfor %}</aside>{% endif %}
+{% endif %}</div>
+{% endif %}</main>{% if project %}{% include '_footer.html' %}{% endif %}{% endblock %}

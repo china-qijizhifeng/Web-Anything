@@ -1,0 +1,23 @@
+{% extends 'surface.html' %}
+{% set family=page.family %}{% set title=page.title %}
+{% block content %}
+{% if family=='one' %}
+{% set wide=page.sheet in ('settings_storage','one_offer_specialoffer') %}
+{% if not wide %}{% include '_one_nav.html' %}{% endif %}
+<div class="one-pane {{'wide' if wide}}">{{body|safe}}</div>
+{% elif family=='support' %}
+{% if guide %}
+{% if opts.recovery=='1' %}{% include '_recovery.html' %}{% endif %}
+<main class="guide" aria-label="Help Guide">{{icon("info")}}<p>Try opening the help guide again</p>
+<a href="/support/accounts/answer/1350409" class="guide-retry"><i class="g-material">refresh</i>Try again</a></main>
+{% else %}
+{% if page.sheet=='support_meet_answer_14925782' %}
+<nav class="meet-menu">{% for label in ['Get started with Google Meet','Start or join a video meeting','Gemini in Meet','During the meeting','After the meeting','Feature availability','Settings in Google Meet','Calling in Google Meet','Troubleshooting'] %}<button data-lookup="{{label}}" data-meet="{{loop.index0}}">{{label}}</button>{% endfor %}<button class="topic-next" aria-label="Next" data-op="nextTopic">{{icon("hc-next",24)}}</button></nav>
+{% elif 'product-documentation' in request.path %}
+<nav class="meet-menu crumbs"><a href="/support/product-documentation">Fitbit device documentation</a>{{icon('right',16)}} Google Health app setup requirements</nav>
+{% endif %}
+<div id="article" class="hcfe render"><div class="hcfe-content">{{body|safe}}</div></div>
+{% include '_footer.html' %}{% endif %}
+{% elif family=='research' %}{{body|safe}}<div class="faq-footer"><a href="/about">Google</a><a href="/about">About Google</a><a href="/policies/privacy">Privacy</a><a href="/policies/terms">Terms</a>{% include '_languages.html' %}</div>
+{% else %}{{body|safe}}{% endif %}
+{% endblock %}

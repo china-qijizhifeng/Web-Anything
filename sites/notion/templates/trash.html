@@ -1,0 +1,7 @@
+{% extends "workspace.html" %}
+{% block section %}
+{% for p in state.pages if p.trash==p.id %}<div class="notice flex">
+{{p.icon or '📄'}} {{p.title or '无标题'}}<i></i>
+<button data-do="restore:{{p.id}}">恢复</button></div>
+{% else %}垃圾箱为空{% endfor %}
+{% endblock %}

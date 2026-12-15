@@ -1,0 +1,1 @@
+{"schema_version":1,"mode":"default_authenticated","persona_id":"alex","handle":"alex","display_name":"Alex Morgan","email":"alex@local.invalid","roles":["authenticated","owner"],"permissions":["project:write","project:share"],"disclosure":"Deterministic fictional workspace"}

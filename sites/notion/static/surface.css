@@ -1,0 +1,47 @@
+#panel{margin:auto;border:1px solid #e6e6e6;box-shadow:0 12px 58px #0002,0 2px 6px #0001;border-radius:14px;padding:24px;max-height:80dvh;width:min(570px,92vw);color:#272725;background:white;font:14px/1.5 NotionInter,sans-serif;overflow:auto;overflow-wrap:anywhere}
+#panel::backdrop{background:#10101038}
+#panel h2{font:bold 20px/1.35 NotionInter,sans-serif;margin:0 25px 18px 0}
+#panel a,#panel button:not(#dismiss){display:block;text-decoration:none;padding:9px 12px;color:inherit;cursor:pointer;text-align:left;width:100%;border-radius:6px}
+#panel button:hover,#panel a:hover{background:#f4f4f4}
+#panel button[type=submit]{color:white;background:#0075de;width:auto}
+#panel input:not([type=checkbox]),#panel textarea{border:1px solid #ddd;border-radius:8px;width:100%;padding:10px;margin-bottom:10px}
+#panel p{white-space:pre-wrap;margin:10px 0}
+#dismiss{position:absolute;top:12px;right:12px;width:28px;height:28px;font:22px/1 Arial;cursor:pointer;border-radius:50%}
+#panel.photo{width:fit-content;max-width:96vw;max-height:95dvh;padding:34px 15px 15px}
+#panel.photo img{max-width:90vw;max-height:86dvh;object-fit:contain}
+#panel.quick{width:min(310px,94vw);padding:12px;font-size:13px}
+#panel.quick::backdrop{background:transparent}
+#panel small{display:block;color:#777}
+[data-topic],[data-entry]{cursor:pointer}
+._3epD9G_sidebarCollapsed ._3epD9G_sidebarInner{visibility:hidden}
+._3epD9G_sidebar:not(._3epD9G_sidebarCollapsed) ._3epD9G_sidebarInner{visibility:visible}
+.Z_q1ma_tooltipTarget:focus .Z_q1ma_tooltip{display:block;visibility:visible;opacity:1}
+[data-pressed=true],button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #0075de}
+[role=tabpanel][hidden],.FradIG_toggleNestedList[data-toggled=false],.TKVUZq_slides>[hidden],.is-filtered{display:none!important}
+#panelBody pre{white-space:pre-wrap;font:13px/1.6 monospace}
+#panelBody .question{background:#f1f1f0;border-radius:15px;padding:10px 15px;margin-left:25%}
+#panelBody .reply{padding:12px}
+.rdykIW_videoDialog{max-inline-size:min(94vw,936px);max-block-size:94vh}
+.rdykIW_videoContainer{max-width:100%}
+.ZFVVSq_videoContainer{isolation:isolate;overflow:hidden}
+.ZFVVSq_videoPoster img{object-fit:cover}
+.ZFVVSq_playbackButton{min-width:32px;min-height:32px}
+#panel :focus-visible{outline:2px solid #0075de}
+img[data-frames]{cursor:zoom-in;object-fit:contain;height:auto;max-width:100%}
+#panel.photo #panelBody{position:relative}
+#panel.photo img{display:block}
+#panel .mediaTrack{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:10px;background:linear-gradient(transparent,#000b);padding:18px 12px 6px;color:white}
+#panel .mediaTrack button:not(#dismiss){width:60px;min-height:32px;white-space:nowrap;background:transparent}
+.mediaTrack [role=slider]{flex:1;cursor:pointer;touch-action:none;background:#fff6;border-radius:6px;height:6px}
+.mediaTrack span{display:block;height:100%;border-radius:6px;background:white}
+body[data-family="zh_cn_download"] [data-endcap]{width:100%;max-width:100vw;margin-inline:calc((100% - 100vw)/2)}
+.requiredText{font-size:12px;font-weight:400;color:#787774}
+@media (min-width:1280px) and (max-width:1360px){.LOjeVW_collapsible .LOjeVW_panel{inset-inline-start:auto;inset-inline-end:0}}
+
+/* The Figma story uses shallow inline previews. Expanded media stays full-size. */
+body[data-family="customers_figma"] .UO8Rxq_media img.D671CW_video[data-frames] {
+  width: 100%;
+  height: 150px;
+  aspect-ratio: auto;
+  object-fit: contain;
+}

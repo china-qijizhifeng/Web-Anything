@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% block main %}
+{% set a=request.args %}{% set model=name=='models' %}{% set tab=a.get('tab','Tasks' if model and a.pipeline_tag else 'Main') %}
+<div id="directory" class="frame directory">
+<aside class="filters">
+<div class="tabs">
+{% for t in ['Main','Tasks','Libraries','Languages','Licenses','Other'] %}<a href="{{change(tab=t)}}" class="{{'active' if tab==t}}">{{t}}</a>{% endfor %}</div>
+{% if model and tab=='Tasks' %}
+<div class="line task-filter"><input class="field" type="search" placeholder="Filter Tasks by name" aria-label="Filter Tasks by name"><a class="pill" href="{{change(pipeline_tag=None,p=None,tab="Tasks")}}">Reset Tasks</a></div>
+<div class="task-menu">
+
+{% for task in taxonomy %}
+{% if loop.changed(task.category) %}{% if not loop.first %}</div></section>{% endif %}<section><h4>{{task.category}}</h4><div class="flex flex-wrap -mb-1.5">{% endif %}
+<a class="mb-1.5 mr-1.5 rounded-lg" href="{{change(pipeline_tag=None if a.pipeline_tag==task.slug else task.slug,p=None)}}"><span class="tag {{'tag-selected' if task.slug==a.pipeline_tag else 'inactive tag-white' if a.pipeline_tag else 'tag-white'}}">{{task.icon|safe}}{{task.label}}</span></a>
+{% endfor %}</div></section>
+</div>
+<h4>Libraries</h4><div class="line wrap chips">{% for v,label,svg in groups.get('library',[])[:6] %}<a class="chip {{'selected' if a.library==v}}" href="{{change(library=None if a.library==v else v,p=None)}}">{{svg|safe}}{{label}}</a>{% endfor %}</div>
+{% else %}
+{% set sections=[('pipeline_tag','Tasks',8),('size','Parameters',0),('library','Libraries',6),('other','Apps',7),('inference_provider','Inference Providers',7)] if model else [('modality','Modalities',9),('size','Size (rows)',0),('format','Format',9),('benchmark','Type',3)] %}
+{% if tab!='Main' %}{% set sections=[({'Tasks':('pipeline_tag' if model else 'task_categories'),'Libraries':'library','Languages':'language','Licenses':'license','Other':'other'}[tab],tab,200)] %}{% endif %}
+{% for k,l,limit in sections %}<h4>{{l}}</h4>{% if k=='size' %}<div class="ranges">
+<div class="line"><a href="{{change(max=9 if model else 3,min=None,billions=None)}}">&lt; {{'1B' if model else '1K'}}</a>{% if model %}{% for size in [6,12,32,128] %}<a href="{{change(billions=size,min=None,max=None)}}">{{size}}B</a>{% endfor %}{% endif %}<a href="{{change(min=11.699 if model else 12,max=None,billions=None)}}">&gt; {{'500B' if model else '1T'}}</a></div>
+<div><input aria-label="Minimum size" step="0.01" data-range="min" type="range" min="{{9 if model else 3}}" max="12" value="{{a.get('min',9 if model else 3)}}"><input aria-label="Maximum size" step="0.01" data-range="max" type="range" min="{{9 if model else 3}}" max="12" value="{{a.get('max',12)}}"></div></div>
+{% else %}<div class="line wrap chips">{% set options=groups.get(k,[]) %}{% if k=='benchmark' %}{% set options=options+groups['format'][9:10]+groups['other'][:1] %}{% endif %}
+{% for v,label,svg in options[:(200 if a.expand==k else limit)] %}{% set field=('format' if v=='agent-traces' else 'other' if v=='rl-environment' else k) %}<a href="{{change(**{field:None if a.get(field)==v else v})}}" class="chip {{'selected' if a.get(field)==v}}">{{svg|safe}}{{label}}</a>{% else %}<span class="meta">No matching tags</span>{% endfor %}{% if options|length>limit and a.expand!=k and k!='format' %}<a class="chip" href="{{change(expand=k)}}">+ {{options|length-limit}}</a>{% endif %}</div>{% endif %}{% endfor %}
+{% endif %}{% if model and tab=='Main' %}<h4>Hardware</h4><a href="/settings/hardware" class="chip">⚙ &nbsp;Add your hardware</a>{% endif %}</aside>
+<section class="results">
+<div class="line wrap controls">
+<h2>{{name.title()}} &nbsp; <span>{{results|length if filtered else ('3,329,853' if model else '1,183,602')}}</span></h2>{{filterbox()}}<div class="line wrap push">{% if model %}<a href="{{change(base=None if a.base else 1)}}" class="meta"><i class="switch {{'on' if a.base}}"></i> Base only</a><a class="pill {{'selected' if a.inference}}" href="{{change(inference=None if a.inference else 1)}}">⚡ Inference Available</a>{% else %}<a class="pill" href="/search/full-text?kind=dataset">Full-text search</a>{% endif %}{{sort()}}</div></div>
+{% if filtered and not (model and tab=='Tasks' and a.pipeline_tag and a|length==1) %}<div class="line wrap applied">
+{% for k,v in a.items() if k not in ('tab','sort','expand') %}<a class="chip selected" href="{{change(**{k:None})}}">{{v}} ×</a>{% endfor %}<a href="/{{name}}#directory">Clear filters</a></div>{% endif %}
+<div class="gridlist {{name}}">{{tiles(results)}}</div>
+{% if total>30 %}<div class="line pad">{% if page>1 %}<a class="pill" href="{{change(p=page-1)}}">Previous</a>{% endif %}
+{% for n in range(1,(total+29)//30+1) %}<a class="chip {{'selected' if n==page}}" href="{{change(p=n)}}">{{n}}</a>{% endfor %}
+{% if page*30<total %}<a class="pill" href="{{change(p=page+1)}}">Next</a>{% endif %}</div>{% endif %}</section></div>
+{% endblock %}

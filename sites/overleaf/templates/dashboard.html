@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block theme %}dash {{user.theme}}{% endblock %}
+{% block header %}{% if view not in ("trashed","library") %}{{super()}}{% else %}<button class="compact" onclick="document.querySelector('.side').classList.toggle('expanded')">{{icon("list")}} Projects</button>{% endif %}{% endblock %}
+{% block bottom %}{% endblock %}
+{% block main %}
+{% include "_sidebar.html" %}
+<main class="workspace {{view}}">
+{% if user.promo and view!='library' %}<div class="promo">{{icon('info',20)}}<span>{% if view=='all' %}Overleaf On-Premises: Does your company want to keep its data within its firewall? Overleaf offers Server Pro, an on-premises solution for companies. Get in touch to learn more.{% else %}Why do Fortune 500 companies and top research institutions trust Overleaf to streamline their collaboration? Get in touch to learn more.{% endif %}</span><a class="outline push" href="/for/contact-sales-4">Contact sales</a>{{tool('x','Dismiss','dismissPromo()')}}</div>{% endif %}
+<div class="row"><h1>{{label}}</h1>{% if view=='library' %}<a href="/docs/getting-started/free-and-premium-plans/premium-features#reference-manager-integration" title="Reference manager integration">{{icon('info')}} Zotero</a><span class="push">Library is new. <a class="link" href="/for/contact-sales-4">Give feedback</a></span>{% endif %}{% if view not in ('trashed','library') %}<span class="plan">You’re on the <b>free plan</b> <a href="/docs/getting-started/free-and-premium-plans/premium-features">{{icon('info')}}</a> <a class="upgrade" href="/user/subscription/plans?plan=individual">Upgrade</a></span>{% endif %}</div>
+{% if view=='trashed' %}<div class="tabs"><button class="chosen" onclick="showRefs(false)">Projects ({{projects|length}})</button><button onclick="showRefs(true)">References ({{refs|length}})</button></div>{% endif %}
+<div class="row searchline"><label class="search">{{icon('magnifying-glass')}}<input type="search" placeholder="Search in {{ {'all':'all projects','owned':'your projects','shared':'projects shared with you','archived':'archived projects','trashed':'trashed projects','library':'your library'}[view] }}..." aria-label="Search" oninput="filterRows()"></label>
+{% if view in ('all','owned') %}<button class="green" onclick="menu(this,{'Blank project':()=>createProject(),'From template':'/gallery','Example project':()=>createProject('/latex/templates/example-project/qzykddzqhkwk','Example Project')})">New project</button>
+{% elif view=='library' %}<button class="outline" aria-label="Add reference" onclick="newRef()">{{icon('plus')}} Add</button>{% endif %}</div>
+<div id="batch" hidden></div>
+<section id="projects" {{'hidden' if view=='library'}}>
+<div class="listing"><table><thead><tr><th><input type="checkbox" aria-label="Select all" id="checkall" onchange="bulkSelect(this.checked)"></th>
+{% for key,name in [('name','Title'),('owner','Owner'),('modified','Last modified')] %}<th><button onclick="sortRows('{{key}}',this)">{{name}}{% if loop.last %}{{icon('arrow-down',16)}}{% endif %}</button></th>{% endfor %}</tr></thead>
+<tbody>{% for p in projects %}<tr data-id="{{p.id}}"><td><input type="checkbox" aria-label="Select {{p.name}}" {{'checked' if p.selected}} onchange="selectOne('{{p.id}}',this.checked)"></td><td><a href="/project/{{p.id}}">{{p.name}}</a>{% for t in tags if t.id in p.tags %} <small class="blue">{{t.name}}</small>{% endfor %}
+<div class="rowtools">
+{% for ico,act in [('pencil-simple','Rename'),('copy','Make a copy'),('download-simple','Download source'),('tag','Tags'),('archive','Unarchive' if view=='archived' else 'Archive'),('trash','Trash')] if view!='trashed' %}{{tool(ico,act,"projectAction(this,'"+act+"')")}}{% endfor %}
+{% if view=='trashed' %}{{tool('arrow-counter-clockwise','Restore',"projectAction(this,'Restore')")}}{{tool('trash','Delete forever',"projectAction(this,'Delete forever')")}}{% endif %}
+</div></td><td>{{p.owner}}</td><td>{{p.modified|age}} by You</td></tr>{% endfor %}</tbody></table></div>
+<p class="count"></p></section>
+{% if view in ('trashed','library') %}<section id="refs" {{'hidden' if view=='trashed'}}><div class="listing">{% for r in refs if r.id>2 or view=='trashed' %}<div class="reference row" data-ref="{{r.id}}"><div><b>{{r.title}}</b><br>{{r.author}} · {{r.year}} · {{r.citekey}}</div>
+{% if view=='trashed' %}<button onclick="refAction({{r.id}},'restore')">Restore</button><button onclick="refAction({{r.id}},'delete')">Delete forever</button>{% else %}<button onclick="refAction({{r.id}},'trash')">Move to trash</button>{% endif %}</div>{% else %}{% if view=='library' %}<div class="empty-library"><img src="/static/captured/library.svg" alt=""><h1>Your references, ready to use anywhere.</h1><p>Add references to Library and insert them into any project.</p><button class="green" onclick="newRef()">Add references</button></div>{% else %}<p>No references</p>{% endif %}{% endfor %}</div></section>{% endif %}
+</main>
+<script>const projects={{projects|tojson}},tags={{tags|tojson}},view={{view|tojson}}</script><script src="/static/dashboard.js"></script>
+{% endblock %}

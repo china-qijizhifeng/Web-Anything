@@ -1,0 +1,306 @@
+[
+  [
+    "repository",
+    "Features",
+    "Wikis",
+    "Wikis host documentation for your repository.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Features",
+    "Restrict editing to users in teams with push access only",
+    "Public wikis will still be readable by everyone.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Features",
+    "Issues",
+    "Issues integrate lightweight task tracking into your repository. Keep projects on track with issue labels and milestones, and reference them in commit messages.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Features",
+    "Sponsorships",
+    "Sponsorships help your community know how to financially support this repository.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Features",
+    "Preserve this repository",
+    "Include this code in the GitHub Archive Program.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Features",
+    "Discussions",
+    "Discussions is the space for your community to have conversations, ask questions and post answers without opening issues.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Features",
+    "Projects",
+    "Projects on GitHub are created at the repository owner's level (organization or user) and can be linked to a repository's Projects tab. Projects are suitable for cross-repository development efforts such as feature work, complex product roadmaps or even Issue triage.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Features",
+    "Pull requests",
+    "Pull requests allow others to suggest changes to your repository.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Pull Requests",
+    "Allow merge commits",
+    "Add all commits from the head branch to the base branch with a merge commit.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Pull Requests",
+    "Allow squash merging",
+    "Combine all commits from the head branch into a single commit in the base branch.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Pull Requests",
+    "Allow rebase merging",
+    "Add all commits from the head branch onto the base branch individually.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Pull Requests",
+    "Always suggest updating pull request branches",
+    "Whenever there are new changes available in the base branch, present an “update branch” option in the pull request.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Pull Requests",
+    "Allow auto-merge",
+    "Waits for merge requirements to be met and then merges automatically. Learn more",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Pull Requests",
+    "Automatically delete head branches",
+    "Deleted branches will still be able to be restored.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Commits",
+    "Require contributors to sign off on web-based commits",
+    "Enabling this setting will require contributors to sign off on commits made through GitHub’s web interface. Signing off is a way for contributors to affirm that their commit complies with the repository's terms, commonly the Developer Certificate of Origin (DCO). Learn more about signing off on commits.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Commits",
+    "Allow comments on individual commits",
+    "Enabling this setting will allow anyone who can view this repository to add commit comments. Existing commit comments are not affected by this setting and will remain viewable, editable, and deletable.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Archives",
+    "Include Git LFS objects in archives",
+    "Git LFS usage in archives is billed at the same rate as usage with the client.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Pushes",
+    "Limit how many branches and tags can be updated in a single push",
+    "Pushes will be rejected if they attempt to update more than this. Learn more about this setting, and send us your feedback.",
+    0,
+    1
+  ],
+  [
+    "repository",
+    "Issues",
+    "Auto-close issues with merged linked pull requests",
+    "Whenever linked pull requests have merged, auto-close the issue.",
+    0,
+    1
+  ],
+  [
+    "copilot",
+    "Billing",
+    "Cloud Sandbox paid usage",
+    "",
+    0,
+    1
+  ],
+  [
+    "copilot",
+    "Usage",
+    "Inline suggestions",
+    "",
+    0,
+    0
+  ],
+  [
+    "copilot",
+    "Usage",
+    "Included credits",
+    "",
+    0,
+    0
+  ],
+  [
+    "copilot",
+    "Features",
+    "Copilot in the cloud",
+    "Use Copilot on GitHub.com and GitHub Mobile. Start and continue secure cloud sessions across supported Copilot surfaces. This policy replaces the previous Copilot Chat in GitHub, Copilot Chat in GitHub Mobile, and Cloud Agent policies. Learn more.",
+    1,
+    0
+  ],
+  [
+    "copilot",
+    "Features",
+    "Semantic indexing for Non-GitHub Repositories",
+    "If enabled you can use Semantic indexing for Non-GitHub Repositories to index your non-GitHub repositories in VSCode.",
+    1,
+    1
+  ],
+  [
+    "copilot",
+    "Features",
+    "Copilot CLI",
+    "You can use GitHub Copilot for assistance in terminal.",
+    1,
+    0
+  ],
+  [
+    "copilot",
+    "Features",
+    "Copilot in GitHub Desktop",
+    "You can use GitHub Copilot for assistance in GitHub Desktop.",
+    1,
+    1
+  ],
+  [
+    "copilot",
+    "Features",
+    "GitHub Copilot app",
+    "You can use the GitHub Copilot app. Enforcement begins July 27th, 2026 in version 1.1 of the GitHub Copilot app. The Copilot CLI policy continues to govern the GitHub Copilot App until version 1.1",
+    1,
+    0
+  ],
+  [
+    "copilot",
+    "Features",
+    "Built-in Office plugins for the GitHub Copilot app Preview",
+    "You can use the built-in Word, Excel, and PowerPoint plugins in the GitHub Copilot app to read and edit Microsoft 365 documents.",
+    1,
+    1
+  ],
+  [
+    "copilot",
+    "Features",
+    "Copilot can search the web",
+    "Copilot can answer questions about new trends and give improved answers, via Bing. See Microsoft Privacy Statement",
+    1,
+    1
+  ],
+  [
+    "copilot",
+    "Features",
+    "Evaluation models in Copilot auto model selection Preview",
+    "If enabled, you may be served evaluation models through Copilot Auto model selection .",
+    1,
+    1
+  ],
+  [
+    "copilot",
+    "Features",
+    "Dashboard Entry Point",
+    "Allows instant chatting when landing on GitHub.com",
+    1,
+    1
+  ],
+  [
+    "copilot",
+    "Features",
+    "MCP servers in Copilot",
+    "Connect MCP servers to Copilot in all Copilot editors and Copilot cloud agent.",
+    1,
+    0
+  ],
+  [
+    "copilot",
+    "Features",
+    "Copilot-generated commit messages",
+    "Allow Copilot to suggest commit messages when you make changes on GitHub.com. Learn more about Copilot-generated commit messages.",
+    1,
+    1
+  ],
+  [
+    "copilot",
+    "Features",
+    "Copilot Spaces",
+    "If enabled, you can view and create Copilot Spaces. When disabled, you cannot view or create any Copilot Spaces.",
+    1,
+    0
+  ],
+  [
+    "copilot",
+    "Features",
+    "Copilot Spaces Individual Access",
+    "If enabled, you can create individually owned Copilot Spaces. When disabled, you cannot create individual spaces.",
+    1,
+    0
+  ],
+  [
+    "copilot",
+    "Features",
+    "Copilot Spaces Individual Sharing",
+    "If enabled, you can share individually owned Copilot Spaces. When disabled, you cannot share individual spaces.",
+    1,
+    0
+  ],
+  [
+    "copilot",
+    "Privacy",
+    "Suggestions matching public code",
+    "Copilot can allow or block suggestions matching public code. Learn more about code suggestions.",
+    0,
+    1
+  ],
+  [
+    "copilot",
+    "Privacy",
+    "Allow GitHub to use my data for AI model training",
+    "Allow GitHub to collect and use my Inputs, Outputs, and associated context to train and improve AI models. Read more in the Privacy Statement.",
+    1,
+    1
+  ]
+]

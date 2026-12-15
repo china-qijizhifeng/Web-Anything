@@ -1,0 +1,5 @@
+[
+ {"name":"Edit public profile","route":"/settings/profile","actions":[{"action":"fill","selector":"input[name=name]","value":"Morgan Atlas"},{"action":"click","selector":"main button.green"}],"expect":{"selector":"input[name=name]","value":"Morgan Atlas"}},
+ {"name":"Watch repository","route":"/EvolvingLMMs-Lab/lmms-eval","actions":[{"action":"click","selector":"form[action$='/manage/watch'] button"}],"expect":{"selector":"form[action$='/manage/watch'] button","text":"Unwatch 12"}},
+ {"name":"Star repository","route":"/china-qijizhifeng/Web-Anything","actions":[{"action":"click","selector":"form[action$='/manage/star'] button"}],"expect":{"selector":"form[action$='/manage/star'] button","text":"Starred 847"}}
+]

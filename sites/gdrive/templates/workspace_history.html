@@ -1,0 +1,29 @@
+{% extends 'surface.html' %}{% set family='history' %}{% set title='Google - My Activity' %}
+{% block content %}
+{% set enabled = opts.workspace_history == 'open' %}
+<main class="history-main workspace-history">
+<h1>Google Workspace search history</h1>
+<div class="history-faq">
+<button class="faq-intro" aria-expanded="true" aria-controls="workspace-questions" data-op="faqToggle">
+<span class="spiral"><img width="32" height="32" alt="" src="/static/official/workspace-logo-1.png"></span>
+<span>How Google Workspace search history works<span class="faq-label"><span>Hide FAQs</span>{{icon('faq-up')}}</span></span>
+</button>
+<div id="workspace-questions">{% for question, answer in faq %}
+<details><summary>{{question}}{{icon('faq-up')}}</summary><p>{{answer.strip()}}</p></details>
+{% endfor %}</div></div>
+<div class="personalization">Your personalization settings</div>
+<button class="history-card" data-op="workspaceHistory">
+<strong>Google Workspace search history</strong>
+<span>Choose whether Google Workspace stores searches you make within products such as Gmail and Google Drive</span>
+<span class="history-status">{{icon('status-on' if enabled else 'history-off')}}{{'On' if enabled else 'Off'}}{{icon('history-open')}}</span>
+</button>
+<button class="history-card history-retention" data-op="workspaceRetention" {{'disabled' if not enabled}}>
+{{icon('history-timer',20)}}Auto-delete ({{'Not applicable' if not enabled else 'Off' if opts.workspace_months=='0' else opts.workspace_months+' months'}}){{icon('history-open',20)}}
+</button>
+<div class="protect"><img src="/static/captured/safer.png" width="24" height="24" alt="">Google protects your privacy and security. <button data-op="verification">Manage My Activity verification</button></div>
+<button class="delete-action" data-op="workspaceDelete">Delete {{icon('menu-drop',18)}}</button>
+{% for item in entries %}
+<article><button data-op="workspaceDelete" data-id="{{item.id}}" aria-label="Delete search">{{icon('dismiss')}}</button>Google Drive<h4><a href="/drive/search?q={{item.text|urlencode}}">{{item.text}}</a></h4><small>{{item.due[:16]}}</small></article>
+{% else %}<img class="empty-history" width="360" height="150" src="/static/official/workspace-empty-0.png" alt=""><p class="no-activity">No activity</p>{% endfor %}
+</main>
+{% endblock %}

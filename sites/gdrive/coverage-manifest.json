@@ -1,0 +1,492 @@
+{
+  "schema_version": 1,
+  "site_id": "gdrive",
+  "families": [
+    {
+      "source_route": "/accounts/SignOutOptions?hl=en&continue=https%3A%2F%2Fdrive.google.com%2Fdrive%2Fmy-drive%3Fpli%3D1&service=writely&ec=GBRAMQ",
+      "local_route": "/accounts/SignOutOptions?hl=en&continue=https%3A%2F%2Fdrive.google.com%2Fdrive%2Fmy-drive%3Fpli%3D1&service=writely&ec=GBRAMQ",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "accounts",
+      "capture": "accounts_signoutoptions",
+      "template_id": "tpl_001"
+    },
+    {
+      "source_route": "/accounts/SignOutOptions?hl=en&continue=https%3A%2F%2Fdrive.google.com%2Fdrive%2Fmy-drive&service=writely&ec=GBRAMQ",
+      "local_route": "/accounts/SignOutOptions?hl=en&continue=https%3A%2F%2Fdrive.google.com%2Fdrive%2Fmy-drive&service=writely&ec=GBRAMQ",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "accounts",
+      "capture": "accounts_signoutoptions_2",
+      "template_id": "tpl_001",
+      "variant": "alternate return URL"
+    },
+    {
+      "source_route": "/drive/computers",
+      "local_route": "/drive/computers",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a",
+      "capture": "drive_computers",
+      "template_id": "tpl_002"
+    },
+    {
+      "source_route": "/drive/home",
+      "local_route": "/drive/home",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a",
+      "capture": "drive_home",
+      "template_id": "tpl_003"
+    },
+    {
+      "source_route": "/drive/my-drive",
+      "local_route": "/drive/my-drive",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a",
+      "capture": "drive_my_drive",
+      "template_id": "tpl_004"
+    },
+    {
+      "source_route": "/drive/quota",
+      "local_route": "/drive/quota",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a",
+      "capture": "drive_quota",
+      "template_id": "tpl_005"
+    },
+    {
+      "source_route": "/drive/recent",
+      "local_route": "/drive/recent",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a",
+      "capture": "drive_recent",
+      "template_id": "tpl_006"
+    },
+    {
+      "source_route": "/drive/settings",
+      "local_route": "/drive/settings",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a",
+      "capture": "drive_settings",
+      "template_id": "tpl_007"
+    },
+    {
+      "source_route": "/drive/shared-with-me",
+      "local_route": "/drive/shared-with-me",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a",
+      "capture": "drive_shared_with_me",
+      "template_id": "tpl_008"
+    },
+    {
+      "source_route": "/drive/spam",
+      "local_route": "/drive/spam",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a",
+      "capture": "drive_spam",
+      "template_id": "tpl_009"
+    },
+    {
+      "source_route": "/drive/starred",
+      "local_route": "/drive/starred",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a",
+      "capture": "drive_starred",
+      "template_id": "tpl_010"
+    },
+    {
+      "source_route": "/drive/trash",
+      "local_route": "/drive/trash",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a",
+      "capture": "drive_trash",
+      "template_id": "tpl_011"
+    },
+    {
+      "source_route": "/myactivity/product/gemini?pli=1&color_scheme=light",
+      "local_route": "/myactivity/product/gemini?pli=1&color_scheme=light",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_c",
+      "capture": "myactivity_product_gemini",
+      "template_id": "tpl_012"
+    },
+    {
+      "source_route": "/one/benefits?g1_landing_page=3",
+      "local_route": "/one/benefits?g1_landing_page=3",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_c",
+      "capture": "one_benefits",
+      "template_id": "tpl_013"
+    },
+    {
+      "source_route": "/one/home?g1_landing_page=1",
+      "local_route": "/one/home?g1_landing_page=1",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_c",
+      "capture": "one_home",
+      "template_id": "tpl_014"
+    },
+    {
+      "source_route": "/one/offer/specialoffer?g1_landing_page=0",
+      "local_route": "/one/offer/specialoffer?g1_landing_page=0",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_c",
+      "capture": "one_offer_specialoffer",
+      "template_id": "tpl_015"
+    },
+    {
+      "source_route": "/one/plans?g1_last_touchpoint=53&g1_landing_page=7",
+      "local_route": "/one/plans?g1_last_touchpoint=53&g1_landing_page=7",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_c",
+      "capture": "one_plans",
+      "template_id": "tpl_016"
+    },
+    {
+      "source_route": "/one/settings?g1_landing_page=75&utm_source=drive&utm_medium=web&utm_campaign=g1_widget_normal",
+      "local_route": "/one/settings?g1_landing_page=75&utm_source=drive&utm_medium=web&utm_campaign=g1_widget_normal",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_c",
+      "capture": "one_settings",
+      "template_id": "tpl_017"
+    },
+    {
+      "source_route": "/policies/privacy",
+      "local_route": "/policies/privacy",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_c",
+      "capture": "policies_privacy_2",
+      "template_id": "tpl_018"
+    },
+    {
+      "source_route": "/research/colaboratory/faq.html",
+      "local_route": "/research/colaboratory/faq.html",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b",
+      "capture": "research_colaboratory_faq_html",
+      "template_id": "tpl_019"
+    },
+    {
+      "source_route": "/one/dynamic-plans?i=m&utm_source=drive&utm_medium=web&utm_campaign=g1_widget_normal&g1_landing_page=75",
+      "local_route": "/one/dynamic-plans?i=m&utm_source=drive&utm_medium=web&utm_campaign=g1_widget_normal&g1_landing_page=75",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_c",
+      "capture": "settings_storage",
+      "template_id": "tpl_020"
+    },
+    {
+      "source_route": "/support/accounts/answer/1350409?ai1hc=1",
+      "local_route": "/support/accounts/answer/1350409?ai1hc=1",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_b",
+      "capture": "support_accounts_answer_1350409",
+      "template_id": "tpl_021"
+    },
+    {
+      "source_route": "/support/gemini/answer/13278668",
+      "local_route": "/support/gemini/answer/13278668",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_b",
+      "capture": "support_gemini_answer_13278668",
+      "template_id": "tpl_022"
+    },
+    {
+      "source_route": "/support/gemini/answer/13575153",
+      "local_route": "/support/gemini/answer/13575153",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_b",
+      "capture": "support_gemini_answer_13575153",
+      "template_id": "tpl_023"
+    },
+    {
+      "source_route": "/support/googleone",
+      "local_route": "/support/googleone",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_b",
+      "capture": "support_googleone",
+      "template_id": "tpl_024"
+    },
+    {
+      "source_route": "/support/googleone/answer/16105039",
+      "local_route": "/support/googleone/answer/16105039",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_b",
+      "capture": "support_googleone_answer_16105039",
+      "template_id": "tpl_025"
+    },
+    {
+      "source_route": "/support/flow/answer/16353544?visit_id=639329036754603321-2693652309&rd=1",
+      "local_route": "/support/flow/answer/16353544?visit_id=639329036754603321-2693652309&rd=1",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_b",
+      "capture": "support_labs_answer_16353544",
+      "template_id": "tpl_026"
+    },
+    {
+      "source_route": "/support/meet/answer/14925782",
+      "local_route": "/support/meet/answer/14925782",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_b",
+      "capture": "support_meet_answer_14925782",
+      "template_id": "tpl_027"
+    },
+    {
+      "source_route": "/support/product-documentation/answer/14226283",
+      "local_route": "/support/product-documentation/answer/14226283",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_b",
+      "capture": "support_product_documentation_answer_14226",
+      "template_id": "tpl_028"
+    }
+  ],
+  "additional_routes": [
+    {
+      "local_route": "/",
+      "depth_tier": "stateful_closed_loop"
+    },
+    {
+      "local_route": "/drive/search",
+      "depth_tier": "stateful_closed_loop"
+    },
+    {
+      "local_route": "/drive/backups",
+      "depth_tier": "stateful_closed_loop"
+    },
+    {
+      "local_route": "/drive/plans",
+      "depth_tier": "interactive_read"
+    },
+    {
+      "local_route": "/drive/folders/<id>",
+      "depth_tier": "stateful_closed_loop"
+    },
+    {
+      "local_route": "/drive/file/<id>",
+      "depth_tier": "stateful_closed_loop"
+    },
+    {
+      "local_route": "/one/benefits/<slug>",
+      "depth_tier": "interactive_read"
+    }
+  ],
+  "graph_families": 28,
+  "graph_edges": 116,
+  "supplemental_routes": [
+    {
+      "source_route": "/myactivity/product/workspace",
+      "local_route": "/myactivity/product/workspace",
+      "origin": "myactivity.google.com",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_c",
+      "capture": "workspace-ready",
+      "entry": "/drive/settings?tab=2"
+    },
+    {
+      "source_route": "/about",
+      "local_route": "/about",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/accounts/ManageAccount",
+      "local_route": "/accounts/ManageAccount",
+      "depth_tier": "boundary_shell",
+      "shard": "accounts"
+    },
+    {
+      "source_route": "/colab/signup",
+      "local_route": "/colab/signup",
+      "depth_tier": "boundary_shell",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/gemini",
+      "local_route": "/gemini",
+      "depth_tier": "boundary_shell",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/one/ai",
+      "local_route": "/one/ai",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_c"
+    },
+    {
+      "source_route": "/one/terms-of-service",
+      "local_route": "/one/terms-of-service",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_c"
+    },
+    {
+      "source_route": "/policies/faq",
+      "local_route": "/policies/faq",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_c"
+    },
+    {
+      "source_route": "/policies/technologies",
+      "local_route": "/policies/technologies",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_c"
+    },
+    {
+      "source_route": "/policies/terms",
+      "local_route": "/policies/terms",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_c"
+    },
+    {
+      "source_route": "/research/colaboratory/local-runtimes.html",
+      "local_route": "/research/colaboratory/local-runtimes.html",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/accounts",
+      "local_route": "/support/accounts",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/accounts/answer/27441",
+      "local_route": "/support/accounts/answer/27441",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/accounts/community",
+      "local_route": "/support/accounts/community",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/drive/answer/6374270",
+      "local_route": "/support/drive/answer/6374270",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/families/answer/7101025",
+      "local_route": "/support/families/answer/7101025",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/flow",
+      "local_route": "/support/flow",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/gemini",
+      "local_route": "/support/gemini",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/gemini/announcements/15294201",
+      "local_route": "/support/gemini/announcements/15294201",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/gemini/answer/13954172",
+      "local_route": "/support/gemini/answer/13954172",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/gemini/answer/14579026",
+      "local_route": "/support/gemini/answer/14579026",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/gemini/community",
+      "local_route": "/support/gemini/community",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/googleone/answer/9004013",
+      "local_route": "/support/googleone/answer/9004013",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/googleone/answer/9004014",
+      "local_route": "/support/googleone/answer/9004014",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/googleone/answer/9004015",
+      "local_route": "/support/googleone/answer/9004015",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/googleone/community",
+      "local_route": "/support/googleone/community",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/mail/answer/16561387",
+      "local_route": "/support/mail/answer/16561387",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/meet",
+      "local_route": "/support/meet",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/meet/community",
+      "local_route": "/support/meet/community",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/support/product-documentation",
+      "local_route": "/support/product-documentation",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/workspace/marketplace",
+      "local_route": "/workspace/marketplace",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "source_route": "/youtube/premium/restrictions",
+      "local_route": "/youtube/premium/restrictions",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_c"
+    },
+    {
+      "source_route": "/youtube/t/terms_paidservice",
+      "local_route": "/youtube/t/terms_paidservice",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_c"
+    },
+    {
+      "source_route": "/one/storage",
+      "local_route": "/one/storage",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_c"
+    },
+    {
+      "source_route": "/accounts/v3/signin/identifier",
+      "local_route": "/accounts/v3/signin/identifier",
+      "depth_tier": "boundary_shell",
+      "shard": "accounts"
+    }
+  ],
+  "reference_pages": {
+    "route": "/reference/<key>",
+    "source": "seeds/destinations.json",
+    "depth_tier": "boundary_shell",
+    "scope": "Linked documents outside the primary graph. Source link and surrounding passage where available."
+  }
+}

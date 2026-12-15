@@ -1,0 +1,14 @@
+{% extends "surface.html" %}
+{% set family="support" %}{% set title=article.title %}
+{% block content %}
+<main class="linked-article" id="article">
+<div class="linked-body">
+{% if opts.recovery=='1' and (article.source.startswith('/accounts/') or article.source.startswith('/mail/')) %}{% include '_recovery.html' %}{% endif %}
+<article><h1>{{article.heading}}</h1>{{article.markup|safe|replace("</summary>",icon('expand') ~ ("</summary>"|safe))|safe}}<button class="article-feedback" data-op="feedback">{{icon('hc-article',18)}} Give feedback about this article</button></article></div>
+<aside><h2>Help</h2>
+{% if not related %}<a class="sibling-link" href="{{origin.route}}">{{icon('hc-article',18)}}{{origin.title.split(" - ")[0]}}</a>{% endif %}
+{% for doc in siblings %}<a class="sibling-link" href="{{doc.route}}" {% if doc.route==article.route %}aria-current="page"{% endif %}>{{icon('hc-article',18)}}{{doc.heading}}</a>{% endfor %}
+</aside>
+</main>
+{% include '_footer.html' %}
+{% endblock %}

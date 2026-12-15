@@ -1,0 +1,65 @@
+[
+ [
+  "students-learn-how-to-use-overleaf",
+  "Students",
+  "Start writing like a pro Get set up fast with templates, citations, and collaboration tools — perfect for assignments, theses, and group projects.",
+  "",
+  "path"
+ ],
+ [
+  "researchers-level-up-your-overleaf-skills",
+  "Researchers",
+  "Tools for research authors Level up your LaTeX skills, manage complex documents, and collaborate seamlessly across teams.",
+  "",
+  "path"
+ ],
+ [
+  "latex-beginner",
+  "LaTeX beginner",
+  "New to LaTeX? No problem Learn the basics of writing, formatting, and using templates — no prior experience needed.",
+  "",
+  "path"
+ ],
+ [
+  "latex-intermediate",
+  "LaTeX intermediate",
+  "Comfortable with the basics Take your skills further with tables, figures, citations, and custom formatting tips.",
+  "",
+  "path"
+ ],
+ [
+  "advanced-locked",
+  "LaTeX advanced",
+  "Confident LaTeX users Explore advanced document structures, collaboration workflows, and integrations.",
+  "",
+  "path"
+ ],
+ [
+  "creating-accessible-pdfs-in-latex-with-overleaf",
+  "Creating Accessible PDFs in LaTeX with Overleaf",
+  "Learn how to create accessible, tagged PDFs from LaTeX in Overleaf, so that screen readers can read your documents. Follow a five-step tagging workflow, then check your results and plan for current limitations.",
+  "/static/captured/5ebc0dd7fc6e204e87fda3cd.jpg",
+  "featured"
+ ],
+ [
+  "math-in-latex-beyond-the-basics",
+  "Math in LaTeX: Beyond the basics",
+  "Go beyond the basics of LaTeX math. Learn to typeset multi-line derivations, matrices, piecewise functions, and formal theorem environments in this course for intermediate and advanced users.",
+  "/static/captured/eb6c648d6e3920b726d47588.png",
+  "featured"
+ ],
+ [
+  "leveraging-overleaf-ai",
+  "Leveraging Overleaf AI",
+  "Learn how to use Overleaf AI's full suite of features to improve your writing, generate equations and tables, fix compilation errors, and review citations.",
+  "",
+  "featured"
+ ],
+ [
+  "introduction-to-overleaf-live-training",
+  "Introduction to Overleaf (Live Training)",
+  "This live webinar provides a comprehensive introduction to Overleaf, guiding you from project creation to mastering advanced features like visual editing, reference management, and AI-powered collaboration tools for efficient academic writing.",
+  "",
+  "featured"
+ ]
+]

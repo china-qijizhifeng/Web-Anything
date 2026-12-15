@@ -1,0 +1,122 @@
+{
+ "November 18": [
+ "Review my project brief and suggest milestones",
+ "Summarize the vector search evaluation",
+ "Compare precision at five and recall at twenty",
+ "What can explain a drop on the longest queries?",
+ "Prepare a shortlist of examples for the review",
+ "Turn the measurement notes into a decision table",
+ "Explain how reciprocal rank handles ties",
+ "Check the test plan for gaps in coverage",
+ "Suggest a title for the search quality report",
+ "Draft a short update about the rollout"
+ ],
+ "November 12": [
+ "Outline a team presentation on retrieval quality",
+ "Find a simpler explanation for cosine distance",
+ "How does a reranker change latency?",
+ "Make the opening more accessible to designers",
+ "Write speaker notes for the evaluation slide",
+ "Estimate the time to run three live examples",
+ "Choose a chart for a long-tailed distribution",
+ "Help me describe an empty result state",
+ "Translate the closing slide into French",
+ "Which metrics should appear on the first slide?"
+ ],
+ "November 10": [
+ "Design a reading group on stream processing",
+ "Give me a checklist for a paper discussion",
+ "Compare watermark strategies",
+ "Where do event-time guarantees break down?",
+ "Explain the difference between retries and replays",
+ "How should we keep track of seminar questions?",
+ "Propose a short exercise on window aggregation",
+ "Define idempotence with an inventory example",
+ "Turn the case study into three prompts",
+ "What prerequisites should the workshop list?"
+ ],
+ "November 6": [
+ "Create a field guide for collecting coastal observations",
+ "List the metadata needed for a transect",
+ "How do I document a tide station?",
+ "Review a survey form for ambiguous labels",
+ "Suggest a color scheme for the region map",
+ "Clarify the image licensing note",
+ "Organize the data dictionary by instrument",
+ "Write an example caption for a shoreline chart",
+ "Check whether the sampling schedule is balanced",
+ "Prepare a handover for the next field visit"
+ ],
+ "November 4": [
+ "Summarize the forecast assumptions for next quarter",
+ "Review the inference cost worksheet",
+ "Explain why unit cost changes with batch size",
+ "What formula calculates a weighted average?",
+ "Describe the uncertainty around peak traffic",
+ "Rank the most expensive stages",
+ "Which expenses depend on retention?",
+ "Write a budget note for the infrastructure lead",
+ "Check the spreadsheet for inconsistent units",
+ "Show the difference between marginal and average costs"
+ ],
+ "October 29": [
+ "Plan a release retrospective",
+ "Group the test failures by impact",
+ "Propose an agenda for a thirty minute meeting",
+ "Identify missing owners in the checklist",
+ "Rephrase a section on rollback criteria",
+ "How should I document a delayed launch?",
+ "Turn the support notes into action items",
+ "Write a summary for contributors",
+ "Distinguish reproducibility from repeatability",
+ "Review the release announcement for clarity"
+ ],
+ "October 25": [
+ "Sketch a guide to project folders",
+ "Which assets should live alongside a presentation?",
+ "Compare two naming conventions for reports",
+ "Outline an archive for design reviews",
+ "Recommend an export format for data tables",
+ "Organize a collection of shared diagrams",
+ "What is a reasonable policy for duplicate files?",
+ "Draft instructions for first-time contributors",
+ "Explain how to label a dataset revision",
+ "List the fields for a document inventory"
+ ],
+ "October 23": [
+ "Suggest a schedule for next month's design critique",
+ "Compare two layouts for a dashboard",
+ "How do I choose legible chart labels?",
+ "Write accessible descriptions for the diagrams",
+ "Review the typography scale",
+ "Turn these sketches into a presentation outline",
+ "Choose an icon for the settings menu",
+ "Identify the most important interaction in this flow",
+ "Describe how to test keyboard navigation",
+ "Help me shorten the onboarding text"
+ ],
+ "October 20": [
+ "What makes a useful evaluation example?",
+ "Group the benchmark cases by difficulty",
+ "Give examples of unanswerable questions",
+ "Discuss how annotation disagreements affect recall",
+ "Summarize the reviewer instructions",
+ "Convert these notes into a rubric",
+ "Design a pilot for the new categories",
+ "Describe the expected coverage of the sample",
+ "Suggest a plot for inter-rater agreement",
+ "Prepare a short checklist for data validation"
+ ],
+ "October 16": [
+ "Explain the goal of a search index",
+ "How are embeddings stored?",
+ "Compare an exact index with an approximate one",
+ "List practical sources of latency",
+ "What does a p95 measurement mean?",
+ "Draft a note on cold-start performance",
+ "Choose labels for the throughput graph",
+ "Explain a confidence interval with a small sample",
+ "Write a glossary for the project brief",
+ "Suggest next steps for the engineering team"
+ ]
+}

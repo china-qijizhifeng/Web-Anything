@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block main %}
+{% if user %}
+<nav class="tabs explore">{% for k in ['overview','repositories','stars'] %}<a class="{{'chosen' if k==tab}}" href="/{{user.login}}?tab={{k}}">{{k|title}}</a>{% endfor %}</nav>
+<main class="wrap columns space"><aside>{{avatar(user.login,220)}}<h2>{{user.name}}</h2><div class="lead muted">{{user.login}}</div><p>{{user.bio}}</p><p>{{user.location}}</p>{% if me.login==user.login %}<a class="btn" href="/settings/profile">Edit profile</a>{% endif %}</aside>
+<section><h2>{{'Popular repositories' if tab=='overview' else tab|title}}</h2>{% if tab=='overview' %}{% for e in activity[:5] %}{{feed_card(e)}}{% endfor %}{% endif %}{% for item in items %}{{repo_card(item)}}{% else %}<p>No repositories yet.</p>{% endfor %}</section></main>
+{% else %}
+<main class="wrap columns space"><aside><div class="row">{{avatar(me.login,48)}}<a class="ink bold" href="/{{me.login}}">{{me.login}}</a></div><hr>
+{{side([('person','Public profile','/settings/profile'),('paintbrush','Appearance','/settings/appearance'),('inbox','Notifications','/settings/notifications'),('copilot','Copilot','/settings/copilot'),('mortar-board','Education benefits','/settings/education/benefits')],{'profile':'Public profile','appearance':'Appearance'}.get(tab))}}</aside>
+<form class="stack" method="post">{% if request.args.saved %}<div class="box pad success">Changes saved.</div>{% endif %}
+{% if tab=='profile' %}<h2>Public profile</h2><label>Name<input required name="name" value="{{me.name}}"></label><label>Bio<textarea name="bio" rows="5" placeholder="Tell us a little bit about yourself">{{me.bio}}</textarea></label><label>Location<input name="location" value="{{me.location}}"></label><button class="green">Update profile</button>
+{% elif tab=='appearance' %}<h2>Appearance</h2><label>Theme <select id="theme" name="theme"><option value="light">Light default</option><option value="dark" {{'selected' if me.theme=='dark'}}>Dark default</option></select></label><button class="green">Save theme</button>
+{% elif tab=='notifications' %}<h2>Notification preferences</h2><label>Receive notifications for <select name="selection">{% for opt in ['All activity','Participating','ci activity'] %}<option {{'selected' if pref.notifications==opt}}>{{opt}}</option>{% endfor %}</select></label><button class="green">Save preferences</button>
+{% else %}<h2>{{'GitHub Education' if tab.startswith('education') else 'Copilot preferences'}}</h2>
+{% for opt in (['Student','Teacher'] if tab.startswith('education') else ['Repositories','Issues','Code']) %}<label><input type="radio" name="selection" value="{{opt}}" required {{'checked' if pref[tab]==opt}}> {{opt}}</label>{% endfor %}<button class="green">Save preferences</button>{% endif %}</form></main>{% endif %}{% endblock %}

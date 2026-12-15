@@ -1,0 +1,3788 @@
+{
+  "projects": [
+    [
+      "china-qijizhifeng/ic-skills",
+      "Private",
+      "",
+      ""
+    ],
+    [
+      "china-qijizhifeng/NexGarden",
+      "Private",
+      "",
+      ""
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      "Public",
+      "",
+      "# NexSight\n\nProject page (private preview) · Paper (arXiv) · SightLine annotations\n\n## Code and data\n\nNexSight provides a video-understanding agent, an evaluation harness, and diagnostic baselines built on NexAU. The source includes uniform-frame Direct inference, tool-based inference, evidence-assisted Oracle diagnostics, a controlled matched-observation evaluator, and multiple-choice scoring adapters.\n\nThis release includes the code and the active Core310 question annotations: 310 questions across 108 source videos. It does not supply benchmark videos, evidence images, model weights, private model services, or the frozen artifacts needed to reproduce every historical paper table. The defaults in the source are not a declaration of the historical Core310 experimental protocol. See evaluation and provenance before comparing runs.\n\n## Installation\n\nUse Python 3.12 or newer. NexSight requires a compatible NexAU source installation; public package-index availability is not established. The integration reference is NexAU 0.3.5 at commit 43c4eb6176fb9c5058918b53afbf1770dcda7906. From the root of your NexSight checkout, users with access to the parent repository can prepare it as follows:\n\nConfigure dependency access before installation. Access to that SSH repository is required by these instructions; this release does not establish that the complete runtime is anonymously installable. The compatibility patch retains image artifact references required by the trace pipeline. Editable installation also keeps the repository's YAML configurations and prompt files available at their expected paths.\n\nPyAV is included in the declared dependencies and is used by the matched-observation adapter. Vision experts require a separately configured service and its dependencies; see services/vision_mcp and the evaluation guide.\n\n## Configure a model\n\nSet the non-secret connection settings for your own OpenAI-compatible vision endpoint:\n\nSupply LLM_API_KEY through your environment or secret manager; do not commit it. Confirm your endpoint supports the chosen image and reasoning parameters. Agent configurations also select prompts, tools, subagents, MCP services, and optional tracing. Review these settings rather than assuming the default YAML is ready for your environment.\n\n## Entry points\n\nRun an entry point with --help for its arguments. EVALUATION.md includes manifest preparation, one-question commands, output auditing, and protocol limitations.\n\n## Source map\n\nCore310 Query and GT: lightweight index of the current 310 questions and reference answers.\n\nCore310 Query and GT: lightweight index of the current 310 questions and reference answers.\n\nbenchmarks: canonical input, release hashes, and version history.\n\nbenchmarks: canonical input, release hashes, and version history.\n\nnexsight/harness: inference, budget controls, diagnostics, and analysis.\n\nnexsight/harness: inference, budget controls, diagnostics, and analysis.\n\nvideo_tools.py, image_tools.py, and ledger_tools.py: observation and evidence tools.\n\nvideo_tools.py, image_tools.py, and ledger_tools.py: observation and evidence tools.\n\nconfigs: agent YAML, prompts, tool definitions, and the Core310 profile.\n\nconfigs: agent YAML, prompts, tool definitions, and the Core310 profile.\n\nscripts: manifest builders.\n\nscripts: manifest builders.\n\nnexsight/benchmarks: benchmark-specific scoring.\n\nnexsight/benchmarks: benchmark-specific scoring.\n\ntests/unit: unit tests; these are not end-to-end model-service acceptance tests.\n\ntests/unit: unit tests; these are not end-to-end model-service acceptance tests.\n\nFor a local unit check after installing dependencies:\n\nThe current benchmark input is Core310 eval.jsonl. Prepare the corresponding videos locally. External benchmark manifests can be built separately using the documented builders and adapters."
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "Public",
+      "",
+      "# WebAnything\n\nEnglish | 简体中文\n\nWebAnything is a research codebase for constructing executable, resettable Web-agent environments from source-site evidence. This repository packages the construction pipeline and a frozen inventory of 244 historical website artifacts. The 244 website source trees and third-party media remain in their existing artifact store; they are not bundled here.\n\nThe Python package and command-line entry point are both named webanything. New runs use webanything schema IDs, runtime names, and WEBANYTHING_* provider variables. Existing frozen run directories retain their original names and hashes; continue those runs with the revision that created them.\n\nPaper: WebAnything: From the Wild Web to Scalable Agent Environments\n\n## Workflow overview\n\nClick the diagram to view it at full resolution. It is a conceptual overview; see architecture and known limitations for the implemented pipeline and coverage boundaries.\n\n## Quick start\n\nWebAnything needs two different URLs: a Responses-compatible model API URL for the Builder and Verifier, and the source website URL to reconstruct. The model service must support the Responses API and the model ID you select.\n\nInstall the project and browser once from the repository root:\n\nRun setup once. It asks for your Responses API base URL (usually ending in /v1), provider model ID, and API key. The key prompt hides what you type. By default, setup installs a personal WebAnything skill for Codex:\n\nTo install the same skill for both Codex and Claude Code, use uv run webanything setup --agent both. Start a new agent chat and ask, for example: “Rebuild https://example.org so I can find the second example and open it.” For broad coverage, ask it to rebuild the site in Full mode. The skill selects JIT when a task is given and runs the CLI; this is a local agent skill, not an MCP server. Its installation references this checkout, so rerun setup if you move it. The agent needs terminal access to this machine.\n\nThe key is saved outside the repository in ~/.config/webanything/provider.json by default, with owner-only permissions. Neither agent skill contains the key. For CI or other automation, set WEBANYTHING_API_URL, WEBANYTHING_API_KEY, and optionally WEBANYTHING_MODEL through your secret manager. Never put a real key in a command, run directory, or committed .env file.\n\nYou can also pass the source website URL directly to the CLI:\n\ncreate uses the model selected during setup and high reasoning effort. Without setup, its fallback model ID is gpt-5.6-sol; override it with --model your-model-id and use --reasoning-effort if needed. full explores discoverable public routes and controls and requires an independent coverage check. jit builds and checks the complete interaction path for the supplied task. Site IDs, requirements, and run directories are derived automatically. On completion, webanything preview <run-dir> serves the generated site at http://127.0.0.1:8000/ for local inspection. The command prints the run directory and authoritative status; a generated page alone does not mean verification passed. See the simple interface guide for configuration paths, environment variables, and run behavior.\n\nTo preview one bundled example in a container:\n\nThe image starts only the selected site. Builder previews and batch checks use the same lightweight runtime; reset and health control endpoints start only when a verification job needs them.\n\n## What is included\n\nThe source was assembled from the historical public-release/NexGarden tree in the existing WebHarbor artifact store at commit ac48c8c62377e4724f2fc00c7c5f441aac614103, plus the explicitly listed working-tree changes in provenance/source_snapshot.json. A historical project-document snapshot, with its release-status note updated, is retained at docs/WEBANYTHING_UPSTREAM.md.\n\n## Reproduce the code and audit the inventory\n\nUse Python 3.12, Node.js 18+, uv, and Chromium. From the repository root:\n\nThe last command validates the frozen 244-site manifest without downloading website content. To verify all selected site entrypoints against an existing artifact store:\n\n--webharbor-root must contain both sites/ and generated/ as listed in the manifest. See docs/REPRODUCIBILITY.md for how to regenerate the manifest, build a new site, and interpret the historical evidence.\n\n## Evidence boundary\n\nThe inventory selects 244 unique site IDs from several historical batches. A directory and matching app.py hash establish artifact identity; HTTP 200 and a screenshot establish only startup or rendering observations. They do not establish a common functional acceptance standard, release-gate pass, or that all 244 sites were built by one identical pipeline version. The 2026-10-09 audit checked 113 sites more deeply and left 131 at the basic observation level.\n\n## Copyright, licenses, and responsible use\n\nThe 244-site inventory is metadata, not a bundle of 244 reconstructed websites. This repository includes three limited demos under sites/ and downsampled homepage previews for the Website Wall. It does not include the complete source trees, full-resolution capture archive, or media bundles for the 244 historical sites. See the Website Wall asset note for the preview sizes and evidence boundary.\n\nWebAnything-authored code is released under the MIT License. The project owner confirmed authority to make this release on 2026-10-18. This repository-level license does not replace the separate terms, notices, or attribution requirements that apply to third-party material.\n\nThird-party website content, screenshots, fonts, logos, names, and trademarks retain their respective owners' rights and applicable terms. The included demos have their own notices: USWDS Accordion, Mermaid editor, and the two-page USWDS demo. These examples are independent research reconstructions and do not imply affiliation with or endorsement by the source projects.\n\nUse WebAnything only for sites and content you are authorized to inspect and reconstruct. Before collecting, sharing, hosting, or reusing a generated site, check the source site's terms and the rights in its content and assets. A public URL, a generated output, or a passing technical verification does not itself establish permission to redistribute source material.\n\n## Case study: from query to working page\n\nTask query: 在 Mermaid Live Editor 中，把默认流程图改为「草稿 → 审核 → 发布」，确认预览显示三个节点，然后导出 SVG。\n\nThe reconstructed page lets a user edit the diagram, confirm the preview, and download an SVG through Actions → SVG. The full case study shows the browser steps, exported file, and verification evidence, including the original supervisor limitation.\n\n## Reconstruct for a user task\n\nUse webanything create URL --mode jit --task \"...\". The task run records a source-grounded sequence of actions, builds the routes and state needed to complete it, and requires an independent browser replay of every step before reporting completion. See docs/TASK_QUERY.md for the evidence format and USWDS example. The older coupled-pipeline command remains available for explicit site IDs, requirements files, and run directories.\n\n## Citation"
+    ],
+    [
+      "china-qijizhifeng/yicloud-skill",
+      "Private",
+      "",
+      ""
+    ],
+    [
+      "sxy1499894281/Digital-Society-World",
+      "Private",
+      "",
+      ""
+    ],
+    [
+      "sxy1499894281/dsw-hub",
+      "Private",
+      "",
+      ""
+    ],
+    [
+      "octomori/CCTV-Pipe-Harness",
+      "Public",
+      "",
+      "# PipeAgent 排水管道图像/视频识别框架\n\nPipeAgent 是面向排水管道 CCTV 的可审计视频异常识别 Harness。系统先利用整段视频上下文完成场景门控和候选事件定位，再回到原始高清视频进行局部多帧复核，最终输出带时间戳、证据帧和完整 Trace 的异常事件时间线。\n\n项目同时保留匿名、可恢复、可复现的图片批量评测能力，并通过统一的 OpenAI-compatible 适配层支持云端 API 与后续本地模型部署。\n\n后续视频识别、时序融合、Agent 工具层和本地模型迁移计划见 docs/ROADMAP.md。\n\n当前支持 8 类缺陷：\n\nBX：变形\n\nCK：错口\n\nFS：腐蚀\n\nJG：结垢\n\nPL：破裂\n\nQF：起伏\n\nSL：渗漏\n\nTJ：脱节\n\n## 安全设计\n\nAPI Key 只从环境变量或本地 .env 读取，.env 已加入 .gitignore。\n\n请求使用 IMG_0001 一类匿名 ID，不向模型发送包含答案的文件名或目录名。\n\n结果文件不会保存 API Key。\n\n原始 ZIP 只读访问，不会被修改或解压覆盖。\n\n## 安装\n\n然后只在本机 .env 中填写 PIPEAGENT_API_KEY。\n\n## 检查数据集\n\n如控制台显示名不能直接用作 API 的 model 值，可以查询兼容端点公开的模型列表：\n\n模型 ID 区分大小写；本项目当前使用端点返回的 qwen3.6-35b-a3b。\n\n## 小样本连通性测试\n\n## 完整评测\n\n程序会逐张追加写入 results.jsonl。中断后用相同命令重启，会自动跳过已经成功的样本。输出包括：\n\nresults.jsonl：原始响应、规范化预测、延迟和用量\n\npredictions.csv：逐图结果\n\nsummary.json：汇总指标\n\nconfusion_matrix.csv：Top-1 混淆矩阵\n\nreport.html：可直接打开的中文评测报告\n\nrun_config.json：不含密钥的运行配置和数据指纹\n\n已有结果也可以重新生成报告：\n\n导出逐图片的请求问题、原图、原始模型回复和本地真值审计信息：\n\n该命令生成 trace.html、trace.json 和匿名命名的 trace_assets/。Trace 不包含 API Key，也不在 JSON 中重复保存图片 Base64。\n\n## 当前评测边界\n\n现有 80 张图片每类 10 张，没有 NORMAL 和低质量 UNKNOWN 样本。因此当前报告主要用于比较八分类能力，不能代表真实业务中的正常图片误报率与拒识能力。后续训练自部署模型时，还需要按原始视频或管段重新划分训练、验证和测试集合，避免相邻帧泄漏。\n\n## 视频异常时间线\n\n视频分析默认每秒抽取 1 帧，每 5 帧组成一个连续窗口，窗口每 3 帧向前滑动。模型一次查看同一窗口的多张图片，程序再把相邻窗口中的同类预测合并成异常事件：\n\n常用可调参数：\n\n--sample-interval 1：抽帧间隔，单位秒。\n\n--window-size 5：每次请求包含的连续帧数。\n\n--window-stride 3：相邻窗口向前移动的帧数。\n\n--merge-gap-seconds 2：同类证据允许间断的最长秒数。\n\n--min-confidence 0：进入事件时间线的最低模型置信度；首轮默认不丢弃异常预测。\n\n--limit-windows 3：只测试前 3 个窗口，用于先检查接口和格式。\n\n视频输出不生成 HTML，包括：\n\ntimeline.json：完整异常事件时间线。\n\nevents.csv：便于查看和后续统计的事件表。\n\nwindow_results.jsonl：每个窗口的原始回复、请求 trace、重试和错误。\n\nframe_manifest.json：抽帧时间戳和视频元数据。\n\nframes/：按匿名帧 ID 保存的原分辨率无损 PNG 证据帧；请求中会为每帧附带其在原视频中的秒数和时间码。\n\nsft_candidates.jsonl：自动生成的 ms-swift/Qwen 多图 SFT 候选数据，包含图片路径、System Prompt、Query 和模型原始输出。\n\nsft_candidates_audit.jsonl：与候选样本对应的时间戳、图片哈希、模型、原始输出和人工复核状态。\n\nsft_manifest.json：SFT 格式、样本数和路径基准说明。\n\nsft_candidates.jsonl 中的 Assistant 内容来自在线模型，是待人工复核的伪标签，不应未经确认直接作为金标准训练数据。\n\n## 整段视频直传\n\n整段视频可以作为一个 video_url 请求交给支持该格式的模型：\n\n直传预处理默认优先使用 FFmpeg -c:v copy 只更换为 MP4 容器，不重新编码画面。若视频流无法直接封装或文件仍不适合内联，则使用原始宽高、CRF 18 做一次高质量 H.264 转码。程序不会再为了满足大小上限而把视频缩小到 1280、960 或 720 像素宽，也不会自动提高到 CRF 27/30；超过上限会明确停止。\n\nBase64 会让二进制体积增加约三分之一。默认按 6 MiB 二进制安全上限控制，可在确认兼容端点的 HTTP 请求体限制后调整：\n\n更大的原始视频应使用服务端可访问的 HTTPS video_url 或高保真分段，而不是继续降低分辨率。运行结果会记录源视频与 API 视频的分辨率、时长、SHA-256、处理方式、CRF 和 Base64 预计体积。\n\nHubway 兼容端点示例配置见 .env.hubway.example。复制为本地 .env.hubway 后填写自己的 API Key；真实密钥文件已被 Git 忽略，不应提交到仓库。"
+    ],
+    [
+      "octomori/homepage",
+      "Private",
+      "",
+      ""
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "Public",
+      "",
+      "# LMMs-Eval: Probing Intelligence in the Real World\n\nWe are building the unified evaluation toolkit for frontier models and probing the abilities in real world, shape what we build next.\n\n简体中文 | 繁體中文 | 日本語 | 한국어 | Español | Français | Deutsch | Português | Русский | Italiano | Nederlands | Polski | Türkçe | العربية | हिन्दी | Tiếng Việt | Indonesia\n\n📚 Documentation | 📖 100+ Tasks | 🌟 30+ Models | ⚡ Quickstart\n\n🏠 Homepage | 💬 Discord | 🤝 Contributing\n\n## Why lmms-eval?\n\nBenchmarks decide what gets built next. A model team that trusts its eval numbers can focus on real improvements instead of chasing noise. But the multimodal evaluation ecosystem is fragmented - scattered datasets, inconsistent post-processing, and single-number accuracy scores that hide whether a gain is real or random. Two teams evaluating the same model on the same benchmark routinely report different results.\n\nWe believe better evals lead to better models. Good evaluation maps the border of what models can do and shapes what we build next.\n\nWe are building lmms-eval and focusing on three core principles:\n\nReproducible - One pipeline, deterministic results. Same model, same benchmark, same numbers, every time.\n\nEfficient - Evaluation should not be the bottleneck, even at large scale. Async serving, adaptive batching, and video I/O optimizations keep your GPUs saturated end to end.\n\nTrustworthy - Not just accuracy. Confidence intervals, clustered standard errors, paired comparisons, and ongoing research into evaluation methodology. Results you can trust enough to act on.\n\nFor how the pipeline works and the concrete mechanisms behind these principles, see How the Evaluation Pipeline Works and Why it's Efficient and Trustworthy.\n\n## What's New\n\nv0.7 (Feb 2026) - Operational simplicity and pipeline maturity. 25+ new tasks across 8 domains, 2 new model backends, agentic task evaluation (generate_until_agentic), video I/O overhaul with TorchCodec (up to 3.58x faster), safety/red-teaming baselines, efficiency metrics (per-sample token counts, run-level throughput), and streamlined flattened JSONL log output for cleaner post-analysis. Release notes | Changelog.\n\nv0.6 (Feb 2026) - Evaluation as a service. Standalone HTTP eval server, ~7.5x throughput over v0.5, statistically grounded results (CI, paired t-test), 50+ new tasks. Release notes | Changelog.\n\nv0.5 (Oct 2025) - Audio expansion. Comprehensive audio evaluation, response caching, 50+ benchmark variants across audio, vision, and reasoning. Release notes.\n\n[2025-01] Video-MMMU - Knowledge acquisition from multi-discipline professional videos.\n\n[2024-12] MME-Survey - Comprehensive survey on evaluation of multimodal LLMs.\n\n[2024-11] v0.3 - Audio evaluation support (Qwen2-Audio, Gemini-Audio). Release notes.\n\n[2024-06] v0.2 - Video evaluation (LLaVA-NeXT Video, Gemini 1.5 Pro, VideoMME, EgoSchema). Blog.\n\n[2024-03] v0.1 - First release. Blog.\n\n## Quickstart\n\nInstall and run your first evaluation in under 5 minutes:\n\nIf it prints metrics, your environment is ready. For the full guide, see docs/getting-started/quickstart.md.\n\n## Installation\n\nWe use uv for package management to ensure all developers use exactly the same package versions. First, install uv:\n\nFor development with consistent environment:\n\nTo run commands:\n\nTo add new dependencies:\n\nFor direct usage from Git:\n\nYou can check the torch environment info and results check to reproduce LLaVA-1.5's paper results. We found torch/cuda versions difference would cause small variations in the results.\n\nIf you want to test on caption dataset such as coco, refcoco, and nocaps, you will need to have java==1.8.0 to let pycocoeval api to work. If you don't have it, you can install by using conda\n\nyou can then check your java version by java -version\n\nAs demonstrated by the extensive table below, we aim to provide detailed information for readers to understand the datasets included in lmms-eval and some specific details about these datasets (we remain grateful for any corrections readers may have during our evaluation process).\n\nWe provide a Google Sheet for the detailed results of the LLaVA series models on different datasets. You can access the sheet here. It's a live sheet, and we are updating it with new results.\n\nWe also provide the raw data exported from Weights & Biases for the detailed results of the LLaVA series models on different datasets. You can access the raw data here.\n\nIf you want to test VILA, you should install the following dependencies:\n\nOur Development will be continuing on the main branch, and we encourage you to give us feedback on what features are desired and how to improve the library further, or ask questions, either in issues or PRs on GitHub.\n\n## Usage Examples\n\nMore examples can be found in examples/models\n\nQwen2.5-VL:\n\nQwen3-VL:\n\nQwen3.5:\n\nQwen3.5:\n\nMore Parameters\n\nEnvironmental Variables\n\nBefore running experiments and evaluations, we recommend you to export following environment variables to your environment. Some are necessary for certain tasks to run.\n\nCommon Environment Issues\n\nSometimes you might encounter some common issues for example error related to httpx or protobuf. To solve these issues, you can first try\n\n## Custom Model Integration\n\nlmms-eval supports two types of models: Chat (recommended) and Simple (legacy).\n\nLocation: lmms_eval/models/chat/\n\nUse: doc_to_messages function from task\n\nInput: Structured ChatMessages with roles (user, system, assistant) and content types (text, image, video, audio)\n\nSupports: Interleaved multimodal content\n\nUses: Model's apply_chat_template() method\n\nReference: lmms_eval/models/chat/qwen2_5_vl.py or lmms_eval/models/chat/qwen3_vl.py\n\nExample input format:\n\nLocation: lmms_eval/models/simple/\n\nUse: doc_to_visual + doc_to_text functions from task\n\nInput: Plain text with <image> placeholders + separate visual list\n\nSupports: Limited (mainly images)\n\nManual processing: No chat template support\n\nReference: lmms_eval/models/simple/instructblip.py\n\nExample input format:\n\n✅ Built-in chat template support\n\n✅ Interleaved multimodal content\n\n✅ Structured message protocol\n\n✅ Better video/audio support\n\n✅ Consistent with modern LLM APIs\n\nFor more details, see the Model Guide.\n\n## Custom Dataset Integration\n\nImplement doc_to_messages to transform dataset documents into structured chat messages:\n\nTransforms dataset document into structured chat messages\n\nReturns: List of message dicts with role and content\n\nContent supports: text, image, video, audio types\n\nProtocol: Defined in lmms_eval/protocol.py (ChatMessages class)\n\nAuto-fallback: If not provided, uses doc_to_visual + doc_to_text\n\nFor more details, see the Task Guide.\n\n## Web UI\n\nLMMS-Eval includes an optional Web UI for interactive evaluation configuration.\n\nNode.js 18+ (for building the frontend, auto-built on first run)\n\nThe web UI provides:\n\nModel selection from all available models\n\nTask selection with search/filter\n\nReal-time command preview\n\nLive evaluation output streaming\n\nStart/Stop evaluation controls\n\nLog Viewer for browsing saved evaluation results and samples\n\nFor more details, see Web UI README.\n\n## HTTP Evaluation Server\n\nLMMS-Eval includes a production-ready HTTP server for remote evaluation workflows.\n\nDecoupled evaluation: Run evaluations on dedicated GPU nodes while training continues\n\nAsync workflow: Submit jobs without blocking training loops\n\nQueue management: Sequential job processing with automatic resource management\n\nRemote access: Evaluate models from any machine\n\nServer runs at http://host:port with auto-generated API docs at /docs\n\nSync Client:\n\nAsync Client:\n\n⚠️ This server is intended for trusted environments only. Do NOT expose to untrusted networks without additional security layers (authentication, rate limiting, network isolation).\n\nFor more details, see the v0.6 release notes.\n\n## Frequently Asked Questions\n\nWe support 30+ model families out of the box, including Qwen2.5-VL, Qwen3-VL, LLaVA-OneVision, InternVL-2, VILA, and more. Any OpenAI-compatible API endpoint is also supported. See the full list in lmms_eval/models/.\n\nQwen3.5 is supported through existing runtime backends (--model vllm and --model sglang) by setting model=Qwen/Qwen3.5-397B-A17B in --model_args.\n\nThe Qwen3.5 example scripts align with official runtime references (for example, max_model_len/context_length=262144 and reasoning_parser=qwen3).\n\nIf a new model family is already fully supported by vLLM or SGLang at runtime, we generally only need documentation and examples instead of adding a dedicated model wrapper.\n\nOver 100 evaluation tasks across image, video, and audio modalities, including MMMU, MME, MMBench, MathVista, VideoMME, EgoSchema, and many more. Check docs/advanced/current_tasks.md for the full list.\n\nCreate a YAML config under lmms_eval/tasks/ with dataset path, splits, and a doc_to_messages function. See docs/guides/task_guide.md for a step-by-step guide.\n\nYes. Use --model openai with --model_args model=gpt-4o and set OPENAI_API_KEY. Any OpenAI-compatible endpoint works, including local vLLM/SGLang servers.\n\nUse accelerate launch or pass --device cuda with tensor parallelism via vLLM/SGLang backends. See docs/getting-started/commands.md for multi-GPU flags.\n\nUse the BibTeX entries below, or click the \"Cite this repository\" button in the GitHub sidebar (powered by our CITATION.cff).\n\n## Acknowledgement\n\nlmms_eval is a fork of lm-eval-harness. We recommend you to read through the docs of lm-eval-harness for relevant information.\n\nBelow are the changes we made to the original API:\n\nBuild context now only pass in idx and process image and doc during the model responding phase. This is due to the fact that dataset now contains lots of images and we can't store them in the doc like the original lm-eval-harness otherwise the cpu memory would explode.\n\nInstance.args (lmms_eval/api/instance.py) now contains a list of images to be inputted to lmms.\n\nlm-eval-harness supports all HF language models as single model class. Currentl"
+    ],
+    [
+      "octomori/NexSight-paper",
+      "Private",
+      "",
+      ""
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "Public",
+      "",
+      "# SwiftLeaf\n\nSwiftLeaf 是一款面向科研工作者的本地智能论文阅读助手，帮助你更高效地阅读、理解与整理学术论文。粘贴 arXiv 链接后，它会把论文 HTML 拆成稳定段落，把原图、表格和排版后的公式插回正文附近；正文和图注的中文翻译按需生成。段落批注同时关联译文快照与英文原段，喜欢的论文图片也可以整图标注并保存到本机；读完后可把文字与图片批注忠实整理成可编辑、可迁移的 Markdown 阅读笔记。模型可以在本机 Codex、DeepSeek、Qwen、OpenRouter、硅基流动和自定义 OpenAI 兼容接口之间切换。\n\n## 当前能力\n\n导入 arXiv 摘要页、HTML、PDF 链接或论文 ID\n\n按论文顺序显示 arXiv 的 PNG/JPG/SVG 原图、可单独翻译的图注、表格和独立公式\n\n整篇论文按章节连续呈现，可从头滚动到尾；左侧目录只负责定位并跟随当前章节高亮\n\n正文支持 70%–150% 整体缩放；章节、图表和公式引用可在本地定位，参考文献可回到 arXiv 原文锚点\n\n使用 KaTeX 排版段内与独立公式，可复制独立公式的 LaTeX 源码\n\n原文/中文按段对照阅读，可按单段或整节翻译并本地缓存\n\nCodex、DeepSeek、Qwen、OpenRouter、硅基流动和自定义 OpenAI 兼容接口可同时承担翻译与忠实笔记整理\n\n外部 API Key 在 macOS 存入钥匙串，在 Windows 使用当前用户的 DPAPI 加密保存；不会进入浏览器存储、论文数据库或源码\n\n不同提供方和模型的译文分别缓存，切换模型不会误用旧译文\n\n在英文或中文段落内划词批注，精确保存字符区间\n\n译文批注始终能回到对应英文原段\n\n整张 Figure 可直接标注或收藏；保存批注时自动把原图下载到本机\n\n本地阅读历史按最近打开时间排列，可搜索标题、作者、arXiv ID 和最近批注，并一键回到上次阅读位置或具体批注\n\n笔记包由 SwiftLeaf 保存到固定本地目录并建立导出索引；重复打开时提醒已有导出，批注或笔记变化后标记旧包需要更新\n\n所有模型围绕批注与局部正文整理笔记；批注中的明确问题会得到单独标注的回答，必要时可使用明确标出的学术通用知识，不主动评价或联系其他项目\n\nSQLite 持久化论文、阅读进度、不可变译文、批注和笔记版本\n\nMarkdown 笔记编辑与导出，并可打包下载 note.md + assets/ 本地图片\n\n## 启动\n\n需要 Node.js 22.13 或更高版本。\n\nmacOS：首次执行一次 npm install，以后可在 Finder 中双击 start.command。\n\nWindows：双击 start-windows.cmd；首次启动会自动安装依赖，随后打开浏览器。启动器会自动查找系统 PATH、npm 全局目录和用户本地目录中的 Codex CLI，并提示登录状态；没有安装 Codex 时也不会阻止阅读器使用外部模型启动。\n\n命令行：首次执行一次 npm install，以后运行：\n\n然后打开 http://localhost:3000。界面和 API 都只监听本机；按 Control-C 会同时关闭两者。\n\n为兼容旧版本，本地数据库继续使用 work/data/paper-reading-companion.sqlite；标注过的图片保存在相邻的 work/data/paper-assets/，由 SwiftLeaf 管理的笔记包保存在 work/data/exports/。Codex 认证直接复用本机 Codex CLI 的现有登录，浏览器不会接触凭据。\n\n点击左侧“本地论文库”可打开阅读历史。每篇论文会显示阅读进度、译文、批注和笔记数量；点击“继续上次阅读”恢复到最后阅读段落，点击最近批注则直接回到对应段落或图片并打开批注面板。旧版本数据库会在首次启动时自动补齐最近打开时间，不会清空原有阅读数据。\n\n## 笔记包查重与索引\n\n“导出笔记包”不再依赖浏览器决定下载位置，而是写入 work/data/exports/<arXiv ID + 版本>/，同一笔记版本重复导出会更新同一路径，避免产生多份难以辨认的副本。\n\nSQLite 记录笔记版本、导出时间、相对路径、文件大小和 SHA-256；阅读历史显示最新导出及完整本地路径，并可在 Finder、Windows 文件资源管理器或 Linux 文件管理器中定位。\n\n再次导入相同 arXiv 版本时会复用原论文并提醒已有导出；不同 arXiv 版本仍作为独立阅读副本保存。\n\n导出后若笔记被修改、批注发生变化，或当前笔记没有覆盖全部批注，历史记录会标记旧笔记包需要更新。\n\n点击界面顶部的模型名称可以打开模型设置。DeepSeek 默认使用官方 API 地址；Qwen 默认使用阿里云百炼兼容地址，也可以根据百炼账号所在地域填写官方 Workspace 地址。OpenRouter 和硅基流动使用各自官方兼容地址。自定义接口必须提供兼容 OpenAI Chat Completions 的 HTTPS 地址、模型 ID 和 Key。保存后可先“测试连接”，再开始翻译或整理笔记。\n\n## 笔记整理规则\n\n笔记以你的批注为主线，保留原文摘录、批注原文和段落锚点，不生成脱离批注的整篇摘要。\n\n批注中明确提出的问题会在原问题之后单独回答；普通评论不会被擅自改写成问题。\n\n回答优先采用批注对应的论文上下文。需要使用可靠的学术通用知识时，会以“结合通用知识”明确标出，不冒充论文结论。\n\n缩写或术语会给出最可能的释义；存在多种合理解释时会说明不确定性，证据不足时不会硬猜。\n\n选中文本首尾意外带入的空格或换行不会导致整理失败，数据库中的精确选区和字符位置仍保持不变。\n\n## 图片批注与导出\n\nFigure 顶部的“标注这张图”会选择整张 Figure；含多个子图时作为一个整体批注。\n\n图片批注可以填写评论，也可以留空作为单纯收藏。首次保存时只从官方 arXiv HTTPS 地址下载图片，并记录文件哈希和论文版本。\n\n整理笔记时，图片、原图注和你的评论会确定性地进入“图片批注”章节，不要求文本模型理解或重写图片内容。\n\n“导出笔记包”生成 ZIP，其中 note.md 使用相对路径引用 assets/ 内的图片，可整体移动到 Windows、Obsidian 或其他电脑。\n\n删除图片批注不会立即删除本地原图，以免破坏已经生成的历史笔记；本地素材不会进入 Git。\n\n旧版本导入的论文会在下次启动时自动重新读取同一 arXiv 版本，以补齐图像、表格和公式；原有译文、批注与笔记不会被覆盖。如果网络补齐失败，重新点击一次“打开”即可重试。\n\n## 隐私与 GitHub\n\n外部 API Key 只保存在系统安全存储中：macOS 使用钥匙串，Windows 使用绑定当前用户的 DPAPI 加密文件，不写入项目文件。\n\n.env*、本机的 SQLite 数据库、运行日志、阅读数据和构建产物均已加入 .gitignore。\n\n公开仓库前仍应使用 git diff --cached 复核每次提交，确认没有手工写入的 Key 或本地阅读数据。\n\n## 许可\n\nSwiftLeaf 采用 PolyForm Noncommercial License 1.0.0，仅授权个人学习、科研、实验及其他非商业用途。任何商业使用必须事先取得作者的书面授权。第三方依赖仍分别适用其自身许可证。\n\nCopyright © 2026 octomori.\n\n## 验证\n\n可选的真实网络测试默认跳过；常规测试不会额外消耗 Codex 用量。"
+    ],
+    [
+      "octomori/road-crack-inspection",
+      "Private",
+      "",
+      ""
+    ],
+    [
+      "octomori/VAA-LLM",
+      "Public",
+      "",
+      "# VAA-LLM: Vision-Language Guided Traffic Signal Control\n\nA vision-language perception module identifies global congestion patterns from a network heatmap, and the resulting context is injected into local LLMLight-style phase agents that decide the next signal phase at each intersection.\n\n简体中文 | English\n\nNote\n\nProject status. Research prototype. The default entry point runs end-to-end on a built-in mock environment with no external API key required. A CityFlow adapter template is included but currently a stub — see Roadmap.\n\n## Overview\n\nVAA-LLM separates perception from control:\n\nGlobal perception (VLM). A vision-language model reads the rendered traffic heatmap together with structured network state and returns the set of abnormal intersections, the affected corridors, and an overall severity score with per-intersection reasons.\n\nLocal control (LLMLight). Each intersection runs an LLMLight-style agent that consumes the local queue state plus the injected global context and emits a single next phase from {ETWT, NTST, ELWL, NLSL}.\n\nDecision variable. Only the phase is generated by the model. Green duration is held fixed at the experiment's decision_interval_seconds. The method makes no claim about adaptive green-time optimization in this release.\n\n## Key features\n\nTwo-stage VLM-guided pipeline with explicit, JSON-shaped guidance contracts between the global and local stages.\n\nNo-key, deterministic demo. run_demo.py runs entirely on a synthetic grid environment with mocked VLM/LLM clients, so the full control loop is reproducible without API access.\n\nReal LLM/VLM mode via an OpenAI-compatible client (LLM_API_KEY / LLM_BASE_URL environment variables).\n\nSimulator-neutral interface. Custom simulators can be plugged in by emitting a NetworkState and consuming a list of SignalCommand objects.\n\n## Repository layout\n\n## Installation\n\nRequires Python ≥ 3.9.\n\nrequirements.txt only lists the runtime essentials (pillow, python-dotenv). Optional integrations (e.g., CityFlow, real OpenAI-compatible SDKs) should be installed separately as needed.\n\n## Quick start\n\nRun the no-key demo on a 3 × 4 synthetic grid for 16 control steps:\n\nOutputs are written to:\n\nCommon flags:\n\n## Using a real VLM / LLM\n\nCopy the credential template and fill in your own values:\n\nOr export them in the shell directly:\n\nThen enable real model calls:\n\nAPI keys are read only from environment variables / .env. They are never hard-coded. Do not commit your .env file.\n\n## Reproducing the demo run\n\nThe demo is deterministic given a fixed seed. To reproduce a baseline run end-to-end:\n\nThis regenerates the heatmaps in demo_outputs/heatmap_step_*.png, the per-step CSV in demo_outputs/step_metrics.csv, and the aggregate demo_outputs/summary.json. Numerical reproducibility is only guaranteed in mock mode; real-LLM runs depend on the underlying provider.\n\n## Interfaces\n\nGlobal perception output.\n\nLocal agent output. A single phase code:\n\nController output.\n\n## Plugging in a custom simulator\n\nVAA-LLM is simulator-neutral. To integrate with your own environment, build a NetworkState snapshot:\n\nthen call the controller and apply the returned commands:\n\nA CityFlow-style adapter skeleton is provided in run_cityflow_experiment.py; users are expected to supply their own build_network_state(engine, roadnet) and apply_commands(engine, commands) against their public benchmark files.\n\n## Roadmap\n\nWire run_cityflow_experiment.py to a public CityFlow benchmark and report baseline metrics.\n\nAdd an evaluation script that aggregates throughput / average travel time across multiple seeds.\n\nProvide reference experiment configs under configs/.\n\nRelease prompt templates and ablation switches as part of vaa_llm/.\n\nContributions and issue reports are welcome.\n\n## Acknowledgements\n\nThis work builds on ideas from prior open-source efforts in LLM-driven traffic signal control and large-scale traffic simulation, in particular LLMLight (LLM-as-traffic-controller paradigm) and CityFlow (multi-intersection traffic simulator). The repository owes its overall structure and benchmarking conventions to the broader RL-for-traffic-signal-control community.\n\n## License\n\nThis project is intended to be released under an OSI-approved permissive license — MIT or Apache-2.0 (TBD). Until a LICENSE file is added, treat the source as \"all rights reserved\" by the author and contact the maintainer before redistribution.\n\n## Contact\n\nIssues and pull requests are the preferred channel for questions and bug reports."
+    ],
+    [
+      "octomori/Web-Anything",
+      "Public",
+      "",
+      "# WebAnything\n\nEnglish | 简体中文\n\nWebAnything is a research codebase for constructing executable, resettable Web-agent environments from source-site evidence. This repository packages the construction pipeline and a frozen inventory of 244 historical website artifacts. The 244 website source trees and third-party media remain in their existing artifact store; they are not bundled here.\n\nThe Python package and command-line entry point are both named webanything. New runs use webanything schema IDs, runtime names, and WEBANYTHING_* provider variables. Existing frozen run directories retain their original names and hashes; continue those runs with the revision that created them.\n\nPaper: WebAnything: From the Wild Web to Scalable Agent Environments\n\n## Workflow overview\n\nClick the diagram to view it at full resolution. It is a conceptual overview; see architecture and known limitations for the implemented pipeline and coverage boundaries.\n\n## Quick start\n\nWebAnything needs two different URLs: a Responses-compatible model API URL for the Builder and Verifier, and the source website URL to reconstruct. The model service must support the Responses API and the model ID you select.\n\nInstall the project and browser once from the repository root:\n\nRun setup once. It asks for your Responses API base URL (usually ending in /v1), provider model ID, and API key. The key prompt hides what you type. By default, setup installs a personal WebAnything skill for Codex:\n\nTo install the same skill for both Codex and Claude Code, use uv run webanything setup --agent both. Start a new agent chat and ask, for example: “Rebuild https://example.org so I can find the second example and open it.” For broad coverage, ask it to rebuild the site in Full mode. The skill selects JIT when a task is given and runs the CLI; this is a local agent skill, not an MCP server. Its installation references this checkout, so rerun setup if you move it. The agent needs terminal access to this machine.\n\nThe key is saved outside the repository in ~/.config/webanything/provider.json by default, with owner-only permissions. Neither agent skill contains the key. For CI or other automation, set WEBANYTHING_API_URL, WEBANYTHING_API_KEY, and optionally WEBANYTHING_MODEL through your secret manager. Never put a real key in a command, run directory, or committed .env file.\n\nYou can also pass the source website URL directly to the CLI:\n\ncreate uses the model selected during setup and high reasoning effort. Without setup, its fallback model ID is gpt-5.6-sol; override it with --model your-model-id and use --reasoning-effort if needed. full explores discoverable public routes and controls and requires an independent coverage check. jit builds and checks the complete interaction path for the supplied task. Site IDs, requirements, and run directories are derived automatically. On completion, webanything preview <run-dir> serves the generated site at http://127.0.0.1:8000/ for local inspection. The command prints the run directory and authoritative status; a generated page alone does not mean verification passed. See the simple interface guide for configuration paths, environment variables, and run behavior.\n\nTo preview one bundled example in a container:\n\nThe image starts only the selected site. Builder previews and batch checks use the same lightweight runtime; reset and health control endpoints start only when a verification job needs them.\n\n## What is included\n\nThe source was assembled from the historical public-release/NexGarden tree in the existing WebHarbor artifact store at commit ac48c8c62377e4724f2fc00c7c5f441aac614103, plus the explicitly listed working-tree changes in provenance/source_snapshot.json. A historical project-document snapshot, with its release-status note updated, is retained at docs/WEBANYTHING_UPSTREAM.md.\n\n## Reproduce the code and audit the inventory\n\nUse Python 3.12, Node.js 18+, uv, and Chromium. From the repository root:\n\nThe last command validates the frozen 244-site manifest without downloading website content. To verify all selected site entrypoints against an existing artifact store:\n\n--webharbor-root must contain both sites/ and generated/ as listed in the manifest. See docs/REPRODUCIBILITY.md for how to regenerate the manifest, build a new site, and interpret the historical evidence.\n\n## Evidence boundary\n\nThe inventory selects 244 unique site IDs from several historical batches. A directory and matching app.py hash establish artifact identity; HTTP 200 and a screenshot establish only startup or rendering observations. They do not establish a common functional acceptance standard, release-gate pass, or that all 244 sites were built by one identical pipeline version. The 2026-10-09 audit checked 113 sites more deeply and left 131 at the basic observation level.\n\n## Copyright, licenses, and responsible use\n\nThe 244-site inventory is metadata, not a bundle of 244 reconstructed websites. This repository includes three limited demos under sites/ and downsampled homepage previews for the Website Wall. It does not include the complete source trees, full-resolution capture archive, or media bundles for the 244 historical sites. See the Website Wall asset note for the preview sizes and evidence boundary.\n\nWebAnything-authored code is released under the MIT License. The project owner confirmed authority to make this release on 2026-10-18. This repository-level license does not replace the separate terms, notices, or attribution requirements that apply to third-party material.\n\nThird-party website content, screenshots, fonts, logos, names, and trademarks retain their respective owners' rights and applicable terms. The included demos have their own notices: USWDS Accordion, Mermaid editor, and the two-page USWDS demo. These examples are independent research reconstructions and do not imply affiliation with or endorsement by the source projects.\n\nUse WebAnything only for sites and content you are authorized to inspect and reconstruct. Before collecting, sharing, hosting, or reusing a generated site, check the source site's terms and the rights in its content and assets. A public URL, a generated output, or a passing technical verification does not itself establish permission to redistribute source material.\n\n## Case study: from query to working page\n\nTask query: 在 Mermaid Live Editor 中，把默认流程图改为「草稿 → 审核 → 发布」，确认预览显示三个节点，然后导出 SVG。\n\nThe reconstructed page lets a user edit the diagram, confirm the preview, and download an SVG through Actions → SVG. The full case study shows the browser steps, exported file, and verification evidence, including the original supervisor limitation.\n\n## Reconstruct for a user task\n\nUse webanything create URL --mode jit --task \"...\". The task run records a source-grounded sequence of actions, builds the routes and state needed to complete it, and requires an independent browser replay of every step before reporting completion. See docs/TASK_QUERY.md for the evidence format and USWDS example. The older coupled-pipeline command remains available for explicit site IDs, requirements files, and run directories.\n\n## Citation"
+    ]
+  ],
+  "pins": [
+    [
+      "china-qijizhifeng/agentic-harness-engineering",
+      "Official AHE code — Agentic Harness Engineering: observability-driven automatic evolution of coding-agent harnesses (concurrent w/ meta-harness). NexAU-AHE reaches 84.7% ± 2.1 pass@1 on Terminal-Be…",
+      "Python 1k 110"
+    ],
+    [
+      "china-qijizhifeng/Work2Skill",
+      "Official implementation of \"Work2Skill: Capturing Human GUI Experience for Reusable Agent Skill Induction\".",
+      "Python 42 6"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "WebAnything: From the Wild Web to Scalable Agent Environments",
+      "Python 11 4"
+    ],
+    [
+      "china-qijizhifeng/Skill-JIT",
+      "A Claude Code plugin that generate composable skills for your daily tasks in the JIT way.",
+      "8"
+    ],
+    [
+      "china-qijizhifeng/NorthCUA-Harness",
+      "Moved to https://github.com/beipo-ai/NorthCUA — migration notice only.",
+      "2"
+    ],
+    [
+      "china-qijizhifeng/ai-codereviewer",
+      "AI Code Reviewer: Enhance your GitHub workflow with AI-powered code review! Get intelligent feedback and suggestions on pull requests using OpenAI's GPT-4 API, improving code quality and saving dev…",
+      "TypeScript 1"
+    ]
+  ],
+  "files": [
+    [
+      "china-qijizhifeng/NexSight",
+      "benchmarks",
+      true,
+      "Replace superseded question sets with frozen Core310 queries and answers",
+      "Nov 18, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      "configs",
+      true,
+      "Replace superseded question sets with frozen Core310 queries and answers",
+      "Nov 18, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      "docs",
+      true,
+      "Replace superseded question sets with frozen Core310 queries and answers",
+      "Nov 18, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      "integrations",
+      true,
+      "Package the current NexSight evaluation harness and dependencies",
+      "Nov 18, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      "nexsight",
+      true,
+      "Replace superseded question sets with frozen Core310 queries and answers",
+      "Nov 18, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      "scripts",
+      true,
+      "Package the current NexSight evaluation harness and dependencies",
+      "Nov 18, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      "services/vision_mcp",
+      true,
+      "Package the current NexSight evaluation harness and dependencies",
+      "Nov 18, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      "skills/annotate-long-video",
+      true,
+      "chore: bootstrap NexSight repository",
+      "Aug 31, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      "tests",
+      true,
+      "Replace superseded question sets with frozen Core310 queries and answers",
+      "Nov 18, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      "website",
+      true,
+      "Add project homepage, paper, and branding to README",
+      "Nov 18, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      ".env.example",
+      false,
+      "chore: bootstrap NexSight repository",
+      "Aug 31, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      ".gitattributes",
+      false,
+      "Package the current NexSight evaluation harness and dependencies",
+      "Nov 18, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      ".gitignore",
+      false,
+      "chore: bootstrap NexSight repository",
+      "Aug 31, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      ".python-version",
+      false,
+      "chore: bootstrap NexSight repository",
+      "Aug 31, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      "LICENSE",
+      false,
+      "chore: bootstrap NexSight repository",
+      "Aug 31, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      "README.md",
+      false,
+      "Simplify project README and link paper on arXiv",
+      "Nov 18, 2026"
+    ],
+    [
+      "china-qijizhifeng/NexSight",
+      "pyproject.toml",
+      false,
+      "Package the current NexSight evaluation harness and dependencies",
+      "Nov 18, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      ".agents/skills",
+      true,
+      "fix: update builder Pillow dependency",
+      "Oct 30, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      ".github",
+      true,
+      "fix: update vulnerable dependencies",
+      "Oct 30, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "assets",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "data",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "docs",
+      true,
+      "docs: publish official WebAnything paper",
+      "Oct 30, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "examples",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "mirror_factory",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "pipeline-tools/interaction-verifier-v1",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "provenance",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "runtime",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "schemas",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "scripts",
+      true,
+      "chore: prepare alpha release materials",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "sites",
+      true,
+      "docs: release WebAnything under MIT",
+      "Oct 18, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "src/webanything",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "tests",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "tools",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      ".env.example",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      ".gitignore",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "CITATION.cff",
+      false,
+      "docs: publish official WebAnything paper",
+      "Oct 30, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "CONTRIBUTING.md",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "Dockerfile",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "LICENSE",
+      false,
+      "docs: release WebAnything under MIT",
+      "Oct 18, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "README.md",
+      false,
+      "docs: publish official WebAnything paper",
+      "Oct 30, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "README.zh-CN.md",
+      false,
+      "docs: publish official WebAnything paper",
+      "Oct 30, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "SECURITY.md",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "local_http.py",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "pyproject.toml",
+      false,
+      "fix: update vulnerable dependencies",
+      "Oct 30, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "site_catalog.json",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "site_catalog.py",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "uv.lock",
+      false,
+      "fix: update vulnerable dependencies",
+      "Oct 30, 2026"
+    ],
+    [
+      "octomori/CCTV-Pipe-Harness",
+      "docs",
+      true,
+      "Initial PipeAgent video analysis harness",
+      "Aug 20, 2026"
+    ],
+    [
+      "octomori/CCTV-Pipe-Harness",
+      "prompts",
+      true,
+      "Initial PipeAgent video analysis harness",
+      "Aug 20, 2026"
+    ],
+    [
+      "octomori/CCTV-Pipe-Harness",
+      "review-ui",
+      true,
+      "Initial PipeAgent video analysis harness",
+      "Aug 20, 2026"
+    ],
+    [
+      "octomori/CCTV-Pipe-Harness",
+      "src/pipeagent",
+      true,
+      "Keep model thinking enabled during inference",
+      "Aug 24, 2026"
+    ],
+    [
+      "octomori/CCTV-Pipe-Harness",
+      "tests",
+      true,
+      "Keep model thinking enabled during inference",
+      "Aug 24, 2026"
+    ],
+    [
+      "octomori/CCTV-Pipe-Harness",
+      ".env.example",
+      false,
+      "Keep model thinking enabled during inference",
+      "Aug 24, 2026"
+    ],
+    [
+      "octomori/CCTV-Pipe-Harness",
+      ".env.hubway.example",
+      false,
+      "Keep model thinking enabled during inference",
+      "Aug 24, 2026"
+    ],
+    [
+      "octomori/CCTV-Pipe-Harness",
+      ".gitignore",
+      false,
+      "Export video traces as multimodal SFT candidates",
+      "Aug 24, 2026"
+    ],
+    [
+      "octomori/CCTV-Pipe-Harness",
+      "README.md",
+      false,
+      "Export video traces as multimodal SFT candidates",
+      "Aug 24, 2026"
+    ],
+    [
+      "octomori/CCTV-Pipe-Harness",
+      "pyproject.toml",
+      false,
+      "Initial PipeAgent video analysis harness",
+      "Aug 20, 2026"
+    ],
+    [
+      "octomori/CCTV-Pipe-Harness",
+      "start-review.ps1",
+      false,
+      "Initial PipeAgent video analysis harness",
+      "Aug 20, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      ".github",
+      true,
+      "[Feature] v0.7: Operational simplicity and pipeline maturity for user…",
+      "Feb 28, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "cicd",
+      true,
+      "[feat] Init an http eval server and entrypoints for lmms_eval (Evolvi…",
+      "Jan 10, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "configs",
+      true,
+      "[Feature] v0.7: Operational simplicity and pipeline maturity for user…",
+      "Feb 28, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "docs",
+      true,
+      "feat: add VCRBench, MMR-V and VRBench video reasoning benchmarks (Evo…",
+      "Aug 24, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "examples",
+      true,
+      "[Model] Add VQToken integration for LLaVA-OneVision (EvolvingLMMs-Lab…",
+      "Aug 24, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "lmms_eval",
+      true,
+      "style: auto-fix lint (black + isort)",
+      "Aug 25, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "miscs",
+      true,
+      "[Release] v0.6 Development Branch - TUI, CLT/Clustered SE, Paired T-T…",
+      "Jan 24, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "skills/lmms-eval-guide",
+      true,
+      "[Feature] v0.7: Operational simplicity and pipeline maturity for user…",
+      "Feb 28, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "test",
+      true,
+      "fix(mmmu): preserve full candidate list for open-ended eval_open scor…",
+      "Aug 24, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "tools",
+      true,
+      "refactor: remove Lance-based data paths — HF/local data hosting only (E…",
+      "Jul 14, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      ".gitignore",
+      false,
+      "[ICLR 2026] XmodBench. New MCQ benchmark + omni-LLM interleave wrappe…",
+      "Jun 23, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      ".pre-commit-config.yaml",
+      false,
+      "[Feature] Add VoiceBench (EvolvingLMMs-Lab#809)",
+      "Sep 18, 2025"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "CITATION.cff",
+      false,
+      "feat: add GitHub Actions workflow for publishing to PyPI (EvolvingLMM…",
+      "Feb 16, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "CODE_OF_CONDUCT.md",
+      false,
+      "Improve community contribution infrastructure and contributor funnel (E…",
+      "Feb 10, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "CONTRIBUTING.md",
+      false,
+      "docs: reorganize into structured folders, refine README narrative",
+      "Feb 28, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "LICENSE",
+      false,
+      "Update copyright year in LICENSE files to 2025 and modify license dec…",
+      "Oct 16, 2025"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "README.md",
+      false,
+      "refactor: remove Lance-based data paths — HF/local data hosting only (E…",
+      "Jul 14, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "SECURITY.md",
+      false,
+      "Improve community contribution infrastructure and contributor funnel (E…",
+      "Feb 10, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "pyproject.toml",
+      false,
+      "fix(packaging): include extensionless task template files in pip wheel (",
+      "Jul 14, 2026"
+    ],
+    [
+      "octomori/lmms-eval-fork",
+      "setup.py",
+      false,
+      "[Release] v0.6 Development Branch - TUI, CLT/Clustered SE, Paired T-T…",
+      "Jan 24, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      ".openai",
+      true,
+      "Initial paper reading companion",
+      "Aug 18, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "app",
+      true,
+      "feat: improve paper navigation and figure parsing",
+      "Oct 19, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "db",
+      true,
+      "Initial paper reading companion",
+      "Aug 18, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "drizzle/meta",
+      true,
+      "Initial paper reading companion",
+      "Aug 18, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "examples/d1",
+      true,
+      "Initial paper reading companion",
+      "Aug 18, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "local-server",
+      true,
+      "feat: improve paper navigation and figure parsing",
+      "Oct 19, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "public",
+      true,
+      "Rename Paper Companion to SwiftLeaf",
+      "Aug 25, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "scripts",
+      true,
+      "Rename Paper Companion to SwiftLeaf",
+      "Aug 25, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "tests",
+      true,
+      "feat: improve paper navigation and figure parsing",
+      "Oct 19, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "worker",
+      true,
+      "Initial paper reading companion",
+      "Aug 18, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      ".gitignore",
+      false,
+      "Initial paper reading companion",
+      "Aug 18, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "LICENSE",
+      false,
+      "Add noncommercial license",
+      "Aug 25, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "NOTICE",
+      false,
+      "Add noncommercial license",
+      "Aug 25, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "README.md",
+      false,
+      "feat: improve paper navigation and figure parsing",
+      "Oct 19, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "drizzle.config.ts",
+      false,
+      "Initial paper reading companion",
+      "Aug 18, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "eslint.config.mjs",
+      false,
+      "Initial paper reading companion",
+      "Aug 18, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "next-env.d.ts",
+      false,
+      "Initial paper reading companion",
+      "Aug 18, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "next.config.ts",
+      false,
+      "Initial paper reading companion",
+      "Aug 18, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "package-lock.json",
+      false,
+      "Add noncommercial license",
+      "Aug 25, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "package.json",
+      false,
+      "Add noncommercial license",
+      "Aug 25, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "postcss.config.mjs",
+      false,
+      "Initial paper reading companion",
+      "Aug 18, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "start-windows.cmd",
+      false,
+      "Rename Paper Companion to SwiftLeaf",
+      "Aug 25, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "start.command",
+      false,
+      "Improve Codex discovery in desktop launchers",
+      "Aug 25, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "tsconfig.json",
+      false,
+      "Initial paper reading companion",
+      "Aug 18, 2026"
+    ],
+    [
+      "octomori/paper-reading-companion",
+      "vite.config.ts",
+      false,
+      "Initial paper reading companion",
+      "Aug 18, 2026"
+    ],
+    [
+      "octomori/VAA-LLM",
+      "assets",
+      true,
+      "Add files via upload",
+      "Jun 1, 2026"
+    ],
+    [
+      "octomori/VAA-LLM",
+      "vaa_llm",
+      true,
+      "Add files via upload",
+      "Jun 1, 2026"
+    ],
+    [
+      "octomori/VAA-LLM",
+      "LICENSE",
+      false,
+      "Initial commit",
+      "Jun 1, 2026"
+    ],
+    [
+      "octomori/VAA-LLM",
+      "MANIFEST.md",
+      false,
+      "Add files via upload",
+      "Jun 1, 2026"
+    ],
+    [
+      "octomori/VAA-LLM",
+      "README.md",
+      false,
+      "Add files via upload",
+      "Jun 1, 2026"
+    ],
+    [
+      "octomori/VAA-LLM",
+      "README_CN.md",
+      false,
+      "Add files via upload",
+      "Jun 1, 2026"
+    ],
+    [
+      "octomori/VAA-LLM",
+      "requirements.txt",
+      false,
+      "Add files via upload",
+      "Jun 1, 2026"
+    ],
+    [
+      "octomori/VAA-LLM",
+      "run_cityflow_experiment.py",
+      false,
+      "Add files via upload",
+      "Jun 1, 2026"
+    ],
+    [
+      "octomori/VAA-LLM",
+      "run_demo.py",
+      false,
+      "Add files via upload",
+      "Jun 1, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      ".agents/skills",
+      true,
+      "fix: update builder Pillow dependency",
+      "Oct 30, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      ".github",
+      true,
+      "fix: update vulnerable dependencies",
+      "Oct 30, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "assets",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "data",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "docs",
+      true,
+      "docs: publish official WebAnything paper",
+      "Oct 30, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "examples",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "mirror_factory",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "pipeline-tools/interaction-verifier-v1",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "provenance",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "runtime",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "schemas",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "scripts",
+      true,
+      "chore: prepare alpha release materials",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "sites",
+      true,
+      "docs: release WebAnything under MIT",
+      "Oct 18, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "src/webanything",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "tests",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "tools",
+      true,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      ".env.example",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      ".gitignore",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "CITATION.cff",
+      false,
+      "docs: publish official WebAnything paper",
+      "Oct 30, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "CONTRIBUTING.md",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "Dockerfile",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "LICENSE",
+      false,
+      "docs: release WebAnything under MIT",
+      "Oct 18, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "README.md",
+      false,
+      "docs: publish official WebAnything paper",
+      "Oct 30, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "README.zh-CN.md",
+      false,
+      "docs: publish official WebAnything paper",
+      "Oct 30, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "SECURITY.md",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "local_http.py",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "pyproject.toml",
+      false,
+      "fix: update vulnerable dependencies",
+      "Oct 30, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "site_catalog.json",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "site_catalog.py",
+      false,
+      "Release WebAnything from clean root history",
+      "Oct 17, 2026"
+    ],
+    [
+      "octomori/Web-Anything",
+      "uv.lock",
+      false,
+      "fix: update vulnerable dependencies",
+      "Oct 30, 2026"
+    ]
+  ],
+  "topics": [
+    [
+      "china-qijizhifeng/Web-Anything",
+      "agent-environments"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "benchmark"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "research"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "web-agent"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "website-reconstruction"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "agent-environments"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "benchmark"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "research"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "web-agent"
+    ],
+    [
+      "china-qijizhifeng/Web-Anything",
+      "website-reconstruction"
+    ]
+  ],
+  "people": [
+    [
+      "HangyuRan",
+      "de7c2437a8a9ee2f4f8214d7.png",
+      "Guangzhou Guangzhou"
+    ],
+    [
+      "suitedaces",
+      "f3941f67362b05e45a64127f.png",
+      "sf sf"
+    ],
+    [
+      "Up5XWJ",
+      "ea9518e005bb89a1d44c1147.png",
+      "shenyang,China shenyang,China"
+    ],
+    [
+      "YuhangJu0622",
+      "62daafb50349cd86a1b5dc12.jpg",
+      "Joined on Oct 18, 2021"
+    ],
+    [
+      "oryonghur",
+      "fc96f28afe80721ed1b3e596.png",
+      "Joined on Jun 13, 2025"
+    ],
+    [
+      "Zijian-Zhou",
+      "6d6c2a834c26a1ba980757a1.png",
+      "Joined on Mar 27, 2024"
+    ],
+    [
+      "AIcling",
+      "5367e7097cf825bbc07b0f92.jpg",
+      "Joined on Aug 11, 2022"
+    ],
+    [
+      "bienalon",
+      "80c5d4348f357a807e5bd51e.png",
+      "Joined on Sep 28, 2015"
+    ],
+    [
+      "tsomersu",
+      "ee0407244f90792c317e0394.jpg",
+      "Finland Finland"
+    ],
+    [
+      "mohamedAhmedvall",
+      "c5b25e5a8cccd23fa0e49034.png",
+      "Joined on Sep 30, 2025"
+    ]
+  ],
+  "tickets": [
+    [
+      "issues",
+      9,
+      "Release WebAnything website artifacts dataset on Hugging Face"
+    ],
+    [
+      "pulls",
+      12,
+      "chore(deps): bump the python-minor-and-patch group across 1 directory with 7 updates"
+    ],
+    [
+      "pulls",
+      10,
+      "chore(deps): bump actions/setup-python from 5 to 7"
+    ],
+    [
+      "pulls",
+      8,
+      "chore(deps): bump pyarrow from 24.0.0 to 26.0.0"
+    ],
+    [
+      "pulls",
+      6,
+      "chore(deps): bump @openai/codex-sdk from 0.146.1 to 0.166.0 in /tools/codex-mirror-trace in the node-minor-and-patch group across 1 directory"
+    ],
+    [
+      "pulls",
+      5,
+      "chore(deps): bump actions/deploy-pages from 4 to 5"
+    ],
+    [
+      "pulls",
+      4,
+      "chore(deps): bump actions/configure-pages from 5 to 6"
+    ],
+    [
+      "pulls",
+      2,
+      "chore(deps): bump actions/upload-pages-artifact from 3 to 5"
+    ],
+    [
+      "pulls",
+      3,
+      "chore(deps): bump actions/checkout from 4 to 7"
+    ],
+    [
+      "pulls",
+      1,
+      "Add verified 20-site release preparation catalog"
+    ]
+  ],
+  "docs": [
+    [
+      "/docs/en/issues/tracking-your-work-with-issues/using-issues/filtering-and-searching-issues-and-pull-requests",
+      "Filtering and searching issues and pull requests",
+      [
+        [
+          "p",
+          "",
+          "Tip"
+        ],
+        [
+          "p",
+          "",
+          "You can also filter issues or pull requests using the GitHub CLI. For more information, see gh issue list or gh pr list in the GitHub CLI documentation."
+        ],
+        [
+          "h2",
+          "filtering-issues-and-pull-requests",
+          "Filtering issues and pull requests"
+        ],
+        [
+          "p",
+          "",
+          "Issues and pull requests come with a set of default filters you can apply to organize your listings."
+        ],
+        [
+          "p",
+          "",
+          "You can filter issues and pull requests to find:"
+        ],
+        [
+          "li",
+          "",
+          "All open issues and pull requests"
+        ],
+        [
+          "li",
+          "",
+          "Issues and pull requests that you've created"
+        ],
+        [
+          "li",
+          "",
+          "Issues and pull requests that are assigned to you"
+        ],
+        [
+          "li",
+          "",
+          "Issues and pull requests where you're @mentioned"
+        ],
+        [
+          "p",
+          "",
+          "Tip"
+        ],
+        [
+          "p",
+          "",
+          "You can also filter issues or pull requests using the GitHub CLI. For more information, see gh issue list or gh pr list in the GitHub CLI documentation."
+        ],
+        [
+          "li",
+          "",
+          "On GitHub, navigate to the main page of the repository."
+        ],
+        [
+          "li",
+          "",
+          "Under your repository name, click Issues or Pull requests."
+        ],
+        [
+          "li",
+          "",
+          "Above the list, select the Filters dropdown menu, then click the type of filter you're interested in."
+        ],
+        [
+          "h2",
+          "building-advanced-filters-for-issues",
+          "Building advanced filters for issues"
+        ],
+        [
+          "p",
+          "",
+          "You can build advanced filters using boolean and nested queries on your repository's issues page and the issues dashboard. As you type your filter, GitHub will show available qualifiers, suggest values, and warn when there is a problem with your filter."
+        ],
+        [
+          "h3",
+          "using-boolean-operators",
+          "Using boolean operators"
+        ],
+        [
+          "p",
+          "",
+          "You can use AND and OR operators to refine your filters."
+        ],
+        [
+          "p",
+          "",
+          "Use AND when you need results where both statements are true. In the example filter below, the results will be comprised of issues with the \"question\" label that are assigned to the @octocat user."
+        ],
+        [
+          "pre",
+          "",
+          "label:\"question\" AND assignee:octocat"
+        ],
+        [
+          "p",
+          "",
+          "To return results where either statement is true, use OR. In the example below, the results will contain issues assigned to either @octocat or @hubot."
+        ],
+        [
+          "pre",
+          "",
+          "assignee:octocat OR assignee:hubot"
+        ],
+        [
+          "p",
+          "",
+          "If you choose not to use AND and OR operators, GitHub will treat a space between statements as an AND operator."
+        ],
+        [
+          "h3",
+          "using-parentheses-for-more-complicated-filters",
+          "Using parentheses for more complicated filters"
+        ],
+        [
+          "p",
+          "",
+          "You can also use parentheses to nest filters and group qualifiers. In the example below, the results will contain issues that are either assigned to @octocat with the \"bug\" issue type or assigned to @hubot with the \"Feature\" issue type."
+        ],
+        [
+          "pre",
+          "",
+          "(type:\"Bug\" AND assignee:octocat) OR (type:\"Feature\" AND assignee:hubot)"
+        ],
+        [
+          "p",
+          "",
+          "You can nest filters using parentheses up to five levels deep."
+        ],
+        [
+          "h2",
+          "filtering-issues-and-pull-requests-by-assignees",
+          "Filtering issues and pull requests by assignees"
+        ],
+        [
+          "p",
+          "",
+          "Once you've assigned an issue or pull request to someone, you can find items based on who's working on them."
+        ],
+        [
+          "li",
+          "",
+          "On GitHub, navigate to the main page of the repository."
+        ],
+        [
+          "li",
+          "",
+          "Under your repository name, click Issues or Pull requests."
+        ],
+        [
+          "li",
+          "",
+          "Above the list of issues or pull requests, select the Assignee dropdown menu."
+        ],
+        [
+          "li",
+          "",
+          "The Assignee drop-down menu lists everyone who has write access to your repository. Click the name of the person whose assigned items you want to see, or click Assigned to nobody to see which issues are unassigned."
+        ],
+        [
+          "p",
+          "",
+          "Tip"
+        ],
+        [
+          "p",
+          "",
+          "To clear your filter selection, click Clear current search query, filters, and sorts."
+        ],
+        [
+          "h2",
+          "filtering-issues-and-pull-requests-by-labels",
+          "Filtering issues and pull requests by labels"
+        ],
+        [
+          "p",
+          "",
+          "Once you've applied labels to an issue or pull request, you can find items based on their labels."
+        ],
+        [
+          "li",
+          "",
+          "On GitHub, navigate to the main page of the repository."
+        ],
+        [
+          "li",
+          "",
+          "Under your repository name, click Issues or Pull requests."
+        ],
+        [
+          "li",
+          "",
+          "Above the list of issues or pull requests, click Labels."
+        ],
+        [
+          "li",
+          "",
+          "In the list of labels, click a label."
+        ],
+        [
+          "p",
+          "",
+          "Tip"
+        ],
+        [
+          "p",
+          "",
+          "To clear your filter selection, click Clear current search query, filters, and sorts."
+        ],
+        [
+          "h2",
+          "filtering-by-issue-type",
+          "Filtering by issue type"
+        ],
+        [
+          "p",
+          "",
+          "If your organization uses issue types, you can filter issues for a particular type. You can also type the type: qualifier directly into your filter."
+        ],
+        [
+          "li",
+          "",
+          "On GitHub, navigate to the main page of the repository."
+        ],
+        [
+          "li",
+          "",
+          "Under your repository name, click Issues."
+        ],
+        [
+          "li",
+          "",
+          "Above the list of issues, select the Types dropdown menu."
+        ],
+        [
+          "li",
+          "",
+          "In the list of type, click an issue type."
+        ],
+        [
+          "h2",
+          "filtering-by-issue-fields",
+          "Filtering by issue fields"
+        ],
+        [
+          "p",
+          "",
+          "If your organization uses issue fields, you can filter issues by field values. Type field. followed by the field name and value in your filter. Field names with spaces should be enclosed in quotes."
+        ],
+        [
+          "p",
+          "",
+          "Examples:"
+        ],
+        [
+          "li",
+          "",
+          "field.priority:high -- find issues with priority set to \"high\""
+        ],
+        [
+          "li",
+          "",
+          "field.\"target date\":>=2026-03-01 -- find issues with a target date on or after March 1, 2026"
+        ],
+        [
+          "li",
+          "",
+          "field.story-points:>5 -- find issues with a number field value greater than 5"
+        ],
+        [
+          "li",
+          "",
+          "field.priority:high,medium -- find issues with priority set to \"high\" or \"medium\""
+        ],
+        [
+          "p",
+          "",
+          "For more information about managing issue fields, see Managing issue fields."
+        ],
+        [
+          "h2",
+          "filtering-by-issue-status",
+          "Filtering by issue status"
+        ],
+        [
+          "p",
+          "",
+          "Note"
+        ],
+        [
+          "p",
+          "",
+          "Issue statuses are in public preview and subject to change."
+        ],
+        [
+          "p",
+          "",
+          "To show active issues, above the list of issues, next to Open and Closed, select Active. Active issues have the Todo, In progress, or In review status. Issues with the Backlog status, open issues without a status, and closed issues aren't active."
+        ],
+        [
+          "p",
+          "",
+          "The Active filter adds (category:planned OR category:started) to your filter. You can also type status: or category: in your filter to choose a status or category. For more information, see About issue statuses."
+        ],
+        [
+          "h2",
+          "filtering-pull-requests-by-review-status",
+          "Filtering pull requests by review status"
+        ],
+        [
+          "p",
+          "",
+          "You can use filters to list pull requests by review status and to find pull requests that you've reviewed or other people have asked you to review."
+        ],
+        [
+          "p",
+          "",
+          "You can filter a repository's list of pull requests to find:"
+        ],
+        [
+          "li",
+          "",
+          "Pull requests that haven't been reviewed yet"
+        ],
+        [
+          "li",
+          "",
+          "Pull requests that require a review before they can be merged"
+        ],
+        [
+          "li",
+          "",
+          "Pull requests that a reviewer has approved"
+        ],
+        [
+          "li",
+          "",
+          "Pull requests in which a reviewer has asked for changes"
+        ],
+        [
+          "li",
+          "",
+          "Pull requests that you have reviewed"
+        ],
+        [
+          "li",
+          "",
+          "Pull requests that someone has asked you directly to review"
+        ],
+        [
+          "li",
+          "",
+          "Pull requests that someone has asked you, or a team you're a member of, to review"
+        ],
+        [
+          "li",
+          "",
+          "On GitHub, navigate to the main page of the repository."
+        ],
+        [
+          "li",
+          "",
+          "Under your repository name, click Pull requests."
+        ],
+        [
+          "li",
+          "",
+          "In the upper-right corner, select the Reviews dropdown menu."
+        ],
+        [
+          "li",
+          "",
+          "Choose a filter to find all of the pull requests with that filter's status."
+        ],
+        [
+          "h2",
+          "using-search-to-filter-issues-and-pull-requests",
+          "Using search to filter issues and pull requests"
+        ],
+        [
+          "p",
+          "",
+          "You can use filters to search for issues and pull requests that meet specific criteria."
+        ],
+        [
+          "h3",
+          "searching-for-issues-and-pull-requests",
+          "Searching for issues and pull requests"
+        ],
+        [
+          "p",
+          "",
+          "The issues and pull requests search bar allows you to define your own custom filters and sort by a wide variety of criteria. You can find the search bar on each repository's Issues and Pull requests tabs and on your Issues and Pull requests dashboards."
+        ],
+        [
+          "p",
+          "",
+          "Tip"
+        ],
+        [
+          "p",
+          "",
+          "You can focus your cursor on the search bar above the issue or pull request list with a keyboard shortcut. For more information, see Keyboard shortcuts."
+        ],
+        [
+          "p",
+          "",
+          "Note"
+        ],
+        [
+          "p",
+          "",
+          "To learn more about GitHub CLI, see About GitHub CLI."
+        ],
+        [
+          "p",
+          "",
+          "You can use the GitHub CLI to search for issues or pull requests. Use the gh issue list or gh pr list subcommand along with the --search argument and a search query."
+        ],
+        [
+          "p",
+          "",
+          "For example, you can list, in order of date created, all issues that have no assignee and that have the label help wanted or bug."
+        ],
+        [
+          "pre",
+          "",
+          "gh issue list --search 'no:assignee label:\"help wanted\",bug sort:created-asc'"
+        ],
+        [
+          "p",
+          "",
+          "You can also list all pull requests that mention the octo-org/octo-team team."
+        ],
+        [
+          "pre",
+          "",
+          "gh pr list --search \"team:octo-org/octo-team\""
+        ],
+        [
+          "h3",
+          "about-search-terms",
+          "About search terms"
+        ],
+        [
+          "p",
+          "",
+          "With issue and pull request search terms, you can:"
+        ],
+        [
+          "li",
+          "",
+          "Filter issues and pull requests by author: state:open is:issue author:octocat"
+        ],
+        [
+          "li",
+          "",
+          "Filter issues and pull requests that involve, but don't necessarily @mention, certain people: state:open is:issue involves:octocat"
+        ],
+        [
+          "li",
+          "",
+          "Filter issues and pull requests by assignee: state:open is:issue assignee:octocat"
+        ],
+        [
+          "li",
+          "",
+          "Filter issues and pull requests by label: state:open is:issue label:\"bug\""
+        ],
+        [
+          "li",
+          "",
+          "Filter out search terms by using - before the term: state:open is:issue -author:octocat"
+        ],
+        [
+          "p",
+          "",
+          "Tip"
+        ],
+        [
+          "li",
+          "",
+          "You can filter issues by label using logical OR or using logical AND. To filter issues using logical OR, use the comma syntax: label:\"bug\",\"wip\". To filter issues using logical AND, use separate label filters: label:\"bug\" label:\"wip\"."
+        ],
+        [
+          "li",
+          "",
+          "You can use @copilot with qualifiers like assignee: and author: to search for issues and pull requests assigned to or authored by Copilot. For example, assignee:@copilot or author:@copilot."
+        ],
+        [
+          "p",
+          "",
+          "For issues, you can also use search to:"
+        ],
+        [
+          "li",
+          "",
+          "Filter for issues that are linked to a pull request by a closing reference: linked:pr"
+        ],
+        [
+          "li",
+          "",
+          "Filter issues by the reason they were closed: is:closed reason:completed or is:closed reason:\"not planned\""
+        ],
+        [
+          "li",
+          "",
+          "Filter for issues with a particular type: is:open type:\"Bug\""
+        ],
+        [
+          "li",
+          "",
+          "Filter for issues by field value: is:open field.priority:high"
+        ],
+        [
+          "li",
+          "",
+          "Filter for issues by status (public preview): status:\"In progress\" or category:started"
+        ],
+        [
+          "li",
+          "",
+          "Filter for issues that have metadata: has:label"
+        ],
+        [
+          "li",
+          "",
+          "Filter for issues that are missing metadata: no:project"
+        ],
+        [
+          "li",
+          "",
+          "Filter for issues from repositories owned by a certain user or organization, limited to up to 16 user and org qualifiers with no limit on repo qualifiers: state:open is:issue org:github OR user:octocat"
+        ],
+        [
+          "p",
+          "",
+          "For pull requests, you can also use search to:"
+        ],
+        [
+          "li",
+          "",
+          "Filter draft pull requests: is:draft"
+        ],
+        [
+          "li",
+          "",
+          "Filter pull requests that haven't been reviewed yet: state:open is:pr review:none"
+        ],
+        [
+          "li",
+          "",
+          "Filter pull requests that require a review before they can be merged: state:open is:pr review:required"
+        ],
+        [
+          "li",
+          "",
+          "Filter pull requests that a reviewer has approved: state:open is:pr review:approved"
+        ],
+        [
+          "li",
+          "",
+          "Filter pull requests in which a reviewer has asked for changes: state:open is:pr review:changes_requested"
+        ],
+        [
+          "li",
+          "",
+          "Filter pull requests by reviewer: state:open is:pr reviewed-by:octocat"
+        ],
+        [
+          "li",
+          "",
+          "Filter pull requests by the specific user requested for review: state:open is:pr review-requested:octocat"
+        ],
+        [
+          "li",
+          "",
+          "Filter pull requests that someone has asked you directly to review: state:open is:pr user-review-requested:@me"
+        ],
+        [
+          "li",
+          "",
+          "Filter pull requests by the team requested for review: state:open is:pr team-review-requested:github/docs"
+        ],
+        [
+          "li",
+          "",
+          "Filter for pull requests that are linked to an issue that the pull request may close: linked:issue"
+        ],
+        [
+          "li",
+          "",
+          "Filter pull requests where all statuses are successful: status:success"
+        ],
+        [
+          "li",
+          "",
+          "Filter pull requests with at least one error or failure status: status:failure"
+        ],
+        [
+          "li",
+          "",
+          "Filter pull requests with no statuses or at least one status in the pending state: status:pending"
+        ],
+        [
+          "li",
+          "",
+          "Filter pull requests by state of merging: is:merged or is:unmerged"
+        ],
+        [
+          "h2",
+          "sorting-issues-and-pull-requests",
+          "Sorting issues and pull requests"
+        ],
+        [
+          "p",
+          "",
+          "Filters can be sorted to provide better information during a specific time period."
+        ],
+        [
+          "p",
+          "",
+          "You can sort any filtered view by:"
+        ],
+        [
+          "li",
+          "",
+          "The newest created issues or pull requests"
+        ],
+        [
+          "li",
+          "",
+          "The oldest created issues or pull requests"
+        ],
+        [
+          "li",
+          "",
+          "The most commented issues or pull requests"
+        ],
+        [
+          "li",
+          "",
+          "The least commented issues or pull requests"
+        ],
+        [
+          "li",
+          "",
+          "The newest updated issues or pull requests"
+        ],
+        [
+          "li",
+          "",
+          "The oldest updated issues or pull requests"
+        ],
+        [
+          "li",
+          "",
+          "The most added reaction on issues or pull requests"
+        ],
+        [
+          "li",
+          "",
+          "On GitHub, navigate to the main page of the repository."
+        ],
+        [
+          "li",
+          "",
+          "Under your repository name, click Issues or Pull requests."
+        ],
+        [
+          "li",
+          "",
+          "Above the list of issues or pull requests, select the Sort dropdown menu, then click a sort method."
+        ],
+        [
+          "p",
+          "",
+          "To clear your sort selection, click Sort > Newest."
+        ],
+        [
+          "h2",
+          "sharing-filters",
+          "Sharing filters"
+        ],
+        [
+          "p",
+          "",
+          "When you filter or sort issues and pull requests, your browser's URL is automatically updated to match the new view."
+        ],
+        [
+          "p",
+          "",
+          "You can send the URL that issues generates to any user, and they'll be able to see the same filter view that you see."
+        ],
+        [
+          "p",
+          "",
+          "For example, if you filter on issues assigned to Hubot, and sort on the oldest open issues, your URL would update to something like the following:"
+        ],
+        [
+          "pre",
+          "",
+          "/issues?q=state:open+is:issue+assignee:hubot+sort:created-asc"
+        ],
+        [
+          "h2",
+          "further-reading",
+          "Further reading"
+        ],
+        [
+          "li",
+          "",
+          "Searching issues and pull requests"
+        ]
+      ]
+    ],
+    [
+      "/docs/en/search-github/github-code-search/understanding-github-code-search-syntax",
+      "Understanding GitHub Code Search syntax",
+      [
+        [
+          "h2",
+          "about-code-search-query-structure",
+          "About code search query structure"
+        ],
+        [
+          "p",
+          "",
+          "The search syntax in this article only applies to searching code with GitHub code search. Note that the syntax and qualifiers for searching for non-code content, such as issues, users, and discussions, is not the same as the syntax for code search. For more information on non-code search, see About searching on GitHub and Searching on GitHub."
+        ],
+        [
+          "p",
+          "",
+          "Search queries consist of search terms, comprising text you want to search for, and qualifiers, which narrow down the search."
+        ],
+        [
+          "p",
+          "",
+          "A bare term with no qualifiers will match either the content of a file or the file's path."
+        ],
+        [
+          "p",
+          "",
+          "For example, the following query:"
+        ],
+        [
+          "pre",
+          "",
+          "http-push"
+        ],
+        [
+          "p",
+          "",
+          "The above query will match the file docs/http-push.txt, even if it doesn't contain the term http-push. It will also match a file called example.txt if it contains the term http-push."
+        ],
+        [
+          "p",
+          "",
+          "You can enter multiple terms separated by whitespace to search for documents that satisfy both terms."
+        ],
+        [
+          "p",
+          "",
+          "For example, the following query:"
+        ],
+        [
+          "pre",
+          "",
+          "sparse index"
+        ],
+        [
+          "p",
+          "",
+          "The search results would include all documents containing both the terms sparse and index, in any order. As examples, it would match a file containing SparseIndexVector, a file with the phrase index for sparse trees, and even a file named index.txt that contains the term sparse."
+        ],
+        [
+          "p",
+          "",
+          "Searching for multiple terms separated by whitespace is the equivalent to the search hello AND world. Other boolean operations, such as hello OR world, are also supported. For more information about boolean operations, see Using boolean operations."
+        ],
+        [
+          "p",
+          "",
+          "Code search also supports searching for an exact string, including whitespace. For more information, see Query for an exact match."
+        ],
+        [
+          "p",
+          "",
+          "You can narrow your code search with specialized qualifiers, such as repo:, language: and path:. For more information on the qualifiers you can use in code search, see Using qualifiers."
+        ],
+        [
+          "p",
+          "",
+          "You can also use regular expressions in your searches by surrounding the expression in slashes. For more information on using regular expressions, see Using regular expressions."
+        ],
+        [
+          "h2",
+          "query-for-an-exact-match",
+          "Query for an exact match"
+        ],
+        [
+          "p",
+          "",
+          "To search for an exact string, including whitespace, you can surround the string in quotes. For example:"
+        ],
+        [
+          "pre",
+          "",
+          "\"sparse index\""
+        ],
+        [
+          "p",
+          "",
+          "You can also use quoted strings in qualifiers, for example:"
+        ],
+        [
+          "pre",
+          "",
+          "path:git language:\"protocol buffers\""
+        ],
+        [
+          "h2",
+          "searching-for-quotes-and-backslashes",
+          "Searching for quotes and backslashes"
+        ],
+        [
+          "p",
+          "",
+          "To search for code containing a quotation mark, you can escape the quotation mark using a backslash. For example, to find the exact string name = \"tensorflow\", you can search:"
+        ],
+        [
+          "pre",
+          "",
+          "\"name = \\\"tensorflow\\\"\""
+        ],
+        [
+          "p",
+          "",
+          "To search for code containing a backslash, \\, use a double backslash, \\\\."
+        ],
+        [
+          "p",
+          "",
+          "The two escape sequences \\\\ and \\\" can be used outside of quotes as well. No other escape sequences are recognized, though. A backslash that isn't followed by either \" or \\ is included in the search, unchanged."
+        ],
+        [
+          "p",
+          "",
+          "Additional escape sequences, such as \\n to match a newline character, are supported in regular expressions. See Using regular expressions."
+        ],
+        [
+          "h2",
+          "using-boolean-operations",
+          "Using boolean operations"
+        ],
+        [
+          "p",
+          "",
+          "Code search supports boolean expressions. You can use the operators AND, OR, and NOT to combine search terms."
+        ],
+        [
+          "p",
+          "",
+          "By default, adjacent terms separated by whitespace are equivalent to using the AND operator. For example, the search query sparse index is the same as sparse AND index, meaning that the search results will include all documents containing both the terms sparse and index, in any order."
+        ],
+        [
+          "p",
+          "",
+          "To search for documents containing either one term or the other, you can use the OR operator. For example, the following query will match documents containing either sparse or index:"
+        ],
+        [
+          "pre",
+          "",
+          "sparse OR index"
+        ],
+        [
+          "p",
+          "",
+          "To exclude files from your search results, you can use the NOT operator. For example, to exclude files in the __testing__ directory, you can search:"
+        ],
+        [
+          "pre",
+          "",
+          "\"fatal error\" NOT path:__testing__"
+        ],
+        [
+          "p",
+          "",
+          "You can use parentheses to express more complicated boolean expressions. For example:"
+        ],
+        [
+          "pre",
+          "",
+          "(language:ruby OR language:python) AND NOT path:\"/tests/\""
+        ],
+        [
+          "h2",
+          "using-qualifiers",
+          "Using qualifiers"
+        ],
+        [
+          "p",
+          "",
+          "You can use specialized keywords to qualify your search."
+        ],
+        [
+          "li",
+          "",
+          "Repository qualifier"
+        ],
+        [
+          "li",
+          "",
+          "Organization and user qualifiers"
+        ],
+        [
+          "li",
+          "",
+          "Enterprise qualifier"
+        ],
+        [
+          "li",
+          "",
+          "Language qualifier"
+        ],
+        [
+          "li",
+          "",
+          "License qualifier"
+        ],
+        [
+          "li",
+          "",
+          "Path qualifier"
+        ],
+        [
+          "li",
+          "",
+          "Symbol qualifier"
+        ],
+        [
+          "li",
+          "",
+          "Content qualifier"
+        ],
+        [
+          "li",
+          "",
+          "Is qualifier"
+        ],
+        [
+          "h3",
+          "repository-qualifier",
+          "Repository qualifier"
+        ],
+        [
+          "p",
+          "",
+          "To search within a repository, use the repo: qualifier. You must provide the full repository name, including the owner. For example:"
+        ],
+        [
+          "pre",
+          "",
+          "repo:github-linguist/linguist"
+        ],
+        [
+          "p",
+          "",
+          "To search within a set of repositories, you can combine multiple repo: qualifiers with the boolean operator OR. For example:"
+        ],
+        [
+          "pre",
+          "",
+          "repo:github-linguist/linguist OR repo:tree-sitter/tree-sitter"
+        ],
+        [
+          "p",
+          "",
+          "Note"
+        ],
+        [
+          "p",
+          "",
+          "Code search does not currently support regular expressions or partial matching for repository names, so you will have to type the entire repository name (including the user prefix) for the repo: qualifier to work."
+        ],
+        [
+          "h3",
+          "organization-and-user-qualifiers",
+          "Organization and user qualifiers"
+        ],
+        [
+          "p",
+          "",
+          "To search for files within an organization, use the org: qualifier. For example:"
+        ],
+        [
+          "pre",
+          "",
+          "org:github"
+        ],
+        [
+          "p",
+          "",
+          "To search for files within a personal account, use the user: qualifier. For example:"
+        ],
+        [
+          "pre",
+          "",
+          "user:octocat"
+        ],
+        [
+          "p",
+          "",
+          "Note"
+        ],
+        [
+          "p",
+          "",
+          "Code search does not currently support regular expressions or partial matching for organization or user names, so you will have to type the entire organization or user name for the qualifier to work."
+        ],
+        [
+          "h3",
+          "enterprise-qualifier",
+          "Enterprise qualifier"
+        ],
+        [
+          "p",
+          "",
+          "To search for files within an enterprise, use the enterprise: qualifier. For example:"
+        ],
+        [
+          "pre",
+          "",
+          "enterprise:octocorp"
+        ],
+        [
+          "p",
+          "",
+          "This searches repositories owned by organizations in the octocorp enterprise. User-owned repositories are not included."
+        ],
+        [
+          "h3",
+          "language-qualifier",
+          "Language qualifier"
+        ],
+        [
+          "p",
+          "",
+          "To narrow down to a specific language, use the language: qualifier. For example:"
+        ],
+        [
+          "pre",
+          "",
+          "language:ruby OR language:cpp OR language:csharp"
+        ],
+        [
+          "p",
+          "",
+          "For a complete list of supported language names, see languages.yaml in github-linguist/linguist. If your preferred language is not on the list, you can open a pull request to add it."
+        ],
+        [
+          "h3",
+          "license-qualifier",
+          "License qualifier"
+        ],
+        [
+          "p",
+          "",
+          "To filter repositories based on their license or license family, use the license: qualifier and the exact license keyword, for example Apache-2.0, CC, MIT."
+        ],
+        [
+          "pre",
+          "",
+          "license:MIT"
+        ],
+        [
+          "p",
+          "",
+          "See Licensing a repository for a list of license keywords."
+        ],
+        [
+          "h3",
+          "path-qualifier",
+          "Path qualifier"
+        ],
+        [
+          "p",
+          "",
+          "To search within file paths, use the path: qualifier. This will match files containing the term anywhere in their file path. For example, to find files containing the term unit_tests in their path, use:"
+        ],
+        [
+          "pre",
+          "",
+          "path:unit_tests"
+        ],
+        [
+          "p",
+          "",
+          "The above query will match both src/unit_tests/my_test.py and src/docs/unit_tests.md since they both contain unit_test somewhere in their path."
+        ],
+        [
+          "p",
+          "",
+          "To match only a specific filename (and not part of the path), you could use a regular expression:"
+        ],
+        [
+          "pre",
+          "",
+          "path:/(^|\\/)README\\.md$/"
+        ],
+        [
+          "p",
+          "",
+          "Note that the . in the filename is escaped, since . has special meaning for regular expressions. For more information about using regular expressions, see Using regular expressions."
+        ],
+        [
+          "p",
+          "",
+          "You can also use some limited glob expressions in the path: qualifier."
+        ],
+        [
+          "p",
+          "",
+          "For example, to search for files with the extension txt, you can use:"
+        ],
+        [
+          "pre",
+          "",
+          "path:*.txt"
+        ],
+        [
+          "pre",
+          "",
+          "path:src/*.js"
+        ],
+        [
+          "li",
+          "",
+          "By default, glob expressions are not anchored to the start of the path, so the above expression would still match a path like app/src/main.js. But if you prefix the expression with /, it will anchor to the start. For example: path:/src/*.js"
+        ],
+        [
+          "li",
+          "",
+          "Note that * doesn't match the / character, so for the above example, all results will be direct descendants of the src directory. To match within subdirectories, so that results include deeply nested files such as /src/app/testing/utils/example.js, you can use **. For example: path:/src/**/*.js"
+        ],
+        [
+          "p",
+          "",
+          "You can also use the ? global character. For example, to match the path file.aac or file.abc, you can use:"
+        ],
+        [
+          "pre",
+          "",
+          "path:*.a?c"
+        ],
+        [
+          "pre",
+          "",
+          "path:\"file?\""
+        ],
+        [
+          "p",
+          "",
+          "Glob expressions are disabled for quoted strings, so the above query will only match paths containing the literal string file?."
+        ],
+        [
+          "h3",
+          "symbol-qualifier",
+          "Symbol qualifier"
+        ],
+        [
+          "p",
+          "",
+          "You can search for symbol definitions in code, such as function or class definitions, using the symbol: qualifier. Symbol search is based on parsing your code using the open source Tree-sitter parser ecosystem, so no extra setup or build tool integration is required."
+        ],
+        [
+          "p",
+          "",
+          "For example, to search for a symbol called WithContext:"
+        ],
+        [
+          "pre",
+          "",
+          "language:go symbol:WithContext"
+        ],
+        [
+          "p",
+          "",
+          "In some languages, you can search for symbols using a prefix (e.g. a prefix of their class name). For example, for a method deleteRows on a struct Maint, you could search symbol:Maint.deleteRows if you are using Go, or symbol:Maint::deleteRows in Rust."
+        ],
+        [
+          "p",
+          "",
+          "You can also use regular expressions with the symbol qualifier. For example, the following query would find conversions people have implemented in Rust for the String type:"
+        ],
+        [
+          "pre",
+          "",
+          "language:rust symbol:/^String::to_.*/"
+        ],
+        [
+          "p",
+          "",
+          "Note that this qualifier only searches for definitions and not references, and not all symbol types or languages are fully supported yet. Symbol extraction is supported for the following languages:"
+        ],
+        [
+          "li",
+          "",
+          "Bash"
+        ],
+        [
+          "li",
+          "",
+          "C"
+        ],
+        [
+          "li",
+          "",
+          "C#"
+        ],
+        [
+          "li",
+          "",
+          "C++"
+        ],
+        [
+          "li",
+          "",
+          "CodeQL"
+        ],
+        [
+          "li",
+          "",
+          "Elixir"
+        ],
+        [
+          "li",
+          "",
+          "Go"
+        ],
+        [
+          "li",
+          "",
+          "JSX"
+        ],
+        [
+          "li",
+          "",
+          "Java"
+        ],
+        [
+          "li",
+          "",
+          "JavaScript"
+        ],
+        [
+          "li",
+          "",
+          "Lua"
+        ],
+        [
+          "li",
+          "",
+          "PHP"
+        ],
+        [
+          "li",
+          "",
+          "Protocol Buffers"
+        ],
+        [
+          "li",
+          "",
+          "Python"
+        ],
+        [
+          "li",
+          "",
+          "R"
+        ],
+        [
+          "li",
+          "",
+          "Ruby"
+        ],
+        [
+          "li",
+          "",
+          "Rust"
+        ],
+        [
+          "li",
+          "",
+          "Scala"
+        ],
+        [
+          "li",
+          "",
+          "Starlark"
+        ],
+        [
+          "li",
+          "",
+          "Swift"
+        ],
+        [
+          "li",
+          "",
+          "TypeScript"
+        ],
+        [
+          "p",
+          "",
+          "We are working on adding support for more languages. If you would like to help contribute to this effort, you can add support for your language in the open source Tree-sitter parser ecosystem, upon which symbol search is based."
+        ],
+        [
+          "h3",
+          "content-qualifier",
+          "Content qualifier"
+        ],
+        [
+          "p",
+          "",
+          "By default, bare terms search both paths and file content. To restrict a search to strictly match the content of a file and not file paths, use the content: qualifier. For example:"
+        ],
+        [
+          "pre",
+          "",
+          "content:README.md"
+        ],
+        [
+          "p",
+          "",
+          "This query would only match files containing the term README.md, rather than matching files named README.md."
+        ],
+        [
+          "h3",
+          "is-qualifier",
+          "Is qualifier"
+        ],
+        [
+          "p",
+          "",
+          "To filter based on repository properties, you can use the is: qualifier. is: supports the following values:"
+        ],
+        [
+          "li",
+          "",
+          "archived: restricts the search to archived repositories."
+        ],
+        [
+          "li",
+          "",
+          "fork: restricts the search to forked repositories."
+        ],
+        [
+          "li",
+          "",
+          "vendored: restricts the search to content detected as vendored."
+        ],
+        [
+          "li",
+          "",
+          "generated: restricts the search to content detected as generated."
+        ],
+        [
+          "p",
+          "",
+          "For example:"
+        ],
+        [
+          "pre",
+          "",
+          "path:/^MIT.txt$/ is:archived"
+        ],
+        [
+          "p",
+          "",
+          "Note that the is: qualifier can be inverted with the NOT operator. To search for non-archived repositories, you can search:"
+        ],
+        [
+          "pre",
+          "",
+          "log4j NOT is:archived"
+        ],
+        [
+          "p",
+          "",
+          "To exclude forks from your results, you can search:"
+        ],
+        [
+          "pre",
+          "",
+          "log4j NOT is:fork"
+        ],
+        [
+          "h2",
+          "using-regular-expressions",
+          "Using regular expressions"
+        ],
+        [
+          "p",
+          "",
+          "Code search supports regular expressions to search for patterns in your code. You can use regular expressions in bare search terms as well as within many qualifiers, by surrounding the regex in slashes."
+        ],
+        [
+          "p",
+          "",
+          "For example, to search for the regular expression sparse.*index, you would use:"
+        ],
+        [
+          "pre",
+          "",
+          "/sparse.*index/"
+        ],
+        [
+          "p",
+          "",
+          "Note that you'll have to escape any forward slashes within the regular expression. For example, to search for files within the App/src directory, you would use:"
+        ],
+        [
+          "pre",
+          "",
+          "/^App\\/src\\//"
+        ],
+        [
+          "p",
+          "",
+          "Inside a regular expression, \\n stands for a newline character, \\t stands for a tab, and \\x{hhhh} can be used to escape any Unicode character. This means you can use regular expressions to search for exact strings that contain characters that you can't type into the search bar."
+        ],
+        [
+          "p",
+          "",
+          "Most common regular expressions features work in code search. However, \"look-around\" assertions are not supported."
+        ],
+        [
+          "h2",
+          "separating-search-terms",
+          "Separating search terms"
+        ],
+        [
+          "p",
+          "",
+          "All parts of a search, such as search terms, exact strings, regular expressions, qualifiers, parentheses, and the boolean keywords AND, OR, and NOT, must be separated from one another with spaces. The one exception is that items inside parentheses, ( ), don't need to be separated from the parentheses."
+        ],
+        [
+          "p",
+          "",
+          "If your search contains multiple components that aren't separated by spaces, or other text that does not follow the rules listed above, code search will try to guess what you mean. It often falls back on treating that component of your query as the exact text to search for. For example, the following query:"
+        ],
+        [
+          "pre",
+          "",
+          "printf(\"hello world\\n\");"
+        ],
+        [
+          "p",
+          "",
+          "Code search will give up on interpreting the parentheses and quotes as special characters and will instead search for files containing that exact code."
+        ],
+        [
+          "p",
+          "",
+          "If code search guesses wrong, you can always get the search you wanted by using quotes and spaces to make the meaning clear."
+        ],
+        [
+          "h2",
+          "case-sensitivity",
+          "Case sensitivity"
+        ],
+        [
+          "p",
+          "",
+          "By default, code search is case-insensitive, and results will include both uppercase and lowercase results. You can do case-sensitive searches by using a regular expression with case insensitivity turned off. For example, to search for the string \"True\", you would use:"
+        ],
+        [
+          "pre",
+          "",
+          "/(?-i)True/"
+        ]
+      ]
+    ],
+    [
+      "/docs/en/site-policy/privacy-policies/github-general-privacy-statement",
+      "GitHub General Privacy Statement",
+      [
+        [
+          "h2",
+          "github-privacy-statement",
+          "GitHub Privacy Statement"
+        ],
+        [
+          "p",
+          "",
+          "Effective date: April 27, 2026"
+        ],
+        [
+          "p",
+          "",
+          "Welcome to the GitHub Privacy Statement. This is where we describe how we handle your “Personal Data”, which is information that is directly linked or can be linked to you. It applies to the Personal Data that GitHub, Inc. or GitHub B.V., processes as the “Data Controller” when you interact with websites, applications, and services that display this Statement (collectively, “Services”). This Statement does not apply to services or products that do not display this Statement, such as Previews, where relevant."
+        ],
+        [
+          "h3",
+          "end-user-notice-organization-provided-github-accounts",
+          "End User Notice: Organization-Provided GitHub Accounts"
+        ],
+        [
+          "p",
+          "",
+          "When a school or employer supplies your GitHub account, they assume the role of Data Controller for most Personal Data used in our Services. This enables them to:"
+        ],
+        [
+          "li",
+          "",
+          "Manage and administer your GitHub account, including adjusting privacy settings."
+        ],
+        [
+          "li",
+          "",
+          "Access and utilize your Personal Data, which includes details on how you use the Services, as well as your content and files."
+        ],
+        [
+          "p",
+          "",
+          "Should you access a GitHub Service through an account provided by an organization, such as your employer or school, the organization becomes the Data Controller, and this Privacy Statement's direct applicability to you changes. Even so, GitHub remains dedicated to preserving your privacy rights. In such circumstances, GitHub functions as a Data Processor, adhering to the Data Controller's instructions regarding your Personal Data's processing. A Data Protection Agreement governs the relationship between GitHub and the Data Controller. For further details regarding their privacy practices, please refer to the privacy statement of the organization providing your account."
+        ],
+        [
+          "p",
+          "",
+          "In cases where your organization grants access to GitHub products, GitHub acts as the Data Controller solely for specific processing activities. These activities are clearly defined in a contractual agreement with your organization, known as a Data Protection Agreement. You can review our standard Data Protection Agreement at GitHub Data Protection Agreement. For those limited purposes, this Statement governs the handling of your Personal Data. For all other aspects of GitHub product usage, your organization's policies apply."
+        ],
+        [
+          "h3",
+          "third-party-access-and-data-protection",
+          "Third Party Access and Data Protection"
+        ],
+        [
+          "p",
+          "",
+          "When you use third-party extensions, integrations, or follow references and links within our Services, the privacy policies of these third parties apply to any Personal Data you provide or consent to share with them. Their privacy statements will govern how this data is processed."
+        ],
+        [
+          "h2",
+          "personal-data-we-collect",
+          "Personal Data We Collect"
+        ],
+        [
+          "p",
+          "",
+          "Personal Data is collected from you directly, automatically from your device, and also from third parties. The Personal Data GitHub processes when you use the Services depends on variables like how you interact with our Services (such as through web interfaces, desktop or mobile applications), the features you use (such as pull requests, Codespaces, or GitHub Copilot) and your method of accessing the Services (your preferred IDE). Below, we detail the information we collect through each of these channels:"
+        ],
+        [
+          "h3",
+          "from-you",
+          "From You"
+        ],
+        [
+          "li",
+          "",
+          "Account Data: We collect certain information when you open an account such as your GitHub handle, name, email address, password, payment information and transaction information."
+        ],
+        [
+          "li",
+          "",
+          "User Content and Files: When you use our Services, we collect Personal Data included as part of the information you provide such as code, inputs, AI outputs, text, documents, images, or feedback."
+        ],
+        [
+          "li",
+          "",
+          "Demographic information: In some cases, you provide us with ethnicity, gender, or similar demographic details."
+        ],
+        [
+          "li",
+          "",
+          "Feedback Data: This consists of information you submit through surveys, reviews, or interactive features."
+        ],
+        [
+          "li",
+          "",
+          "Payment Information: For paid subscriptions, we collect details like name, billing address, and payment specifics."
+        ],
+        [
+          "li",
+          "",
+          "Profile Information: We collect information to create a user profile, which may include a photo, additional email addresses, job title, or biography."
+        ],
+        [
+          "li",
+          "",
+          "Sales and Marketing Data: This includes information provided for promotional communications, such as name, email address, and company name."
+        ],
+        [
+          "li",
+          "",
+          "Support Data: When you seek customer support, we collect details like code, text, or multimedia files."
+        ],
+        [
+          "h3",
+          "automatically",
+          "Automatically"
+        ],
+        [
+          "li",
+          "",
+          "Buttons, Tools, and Content from Other Companies: Our Services may contain links or buttons that lead to third-party services like Twitter or LinkedIn. Use of these features may result in data collection. Engaging with these buttons, tools, or content may automatically send certain browser information to these companies. Please review the privacy statements of these companies for more information."
+        ],
+        [
+          "li",
+          "",
+          "Essential Cookies and Similar Tracking Technologies: We use cookies and similar technologies to provide essential functionality like storing settings and recognizing you while using our Services."
+        ],
+        [
+          "li",
+          "",
+          "Non-essential Cookies: Depending on your jurisdiction, we may use online analytics products that use cookies to help us analyze how de-identified users use our Services and to enhance your experience when you use the Services. We may also employ third-party Cookies to gather data for interest-based advertising. In some jurisdictions, we only use non-essential cookies after obtaining your consent. See this section for more details and control options."
+        ],
+        [
+          "li",
+          "",
+          "Email Marketing Interactions: Our emails may have web beacons that offer information on your device type, email client, email reception, opens, and link clicks."
+        ],
+        [
+          "li",
+          "",
+          "Geolocation Information: Depending on the Service's functionality, we collect regional geolocation data."
+        ],
+        [
+          "li",
+          "",
+          "Service Usage Information: We collect data about your interactions with the Services, such as IP address, device information, session details, date and time of requests, device type and ID, operating system and application version, information related to your contributions to repositories, and performance of specific features or Services."
+        ],
+        [
+          "li",
+          "",
+          "Website Usage Data: We automatically log data about your Website interactions, including the referring site, date and time of visit, pages viewed, and links clicked."
+        ],
+        [
+          "h3",
+          "from-third-parties",
+          "From Third Parties"
+        ],
+        [
+          "li",
+          "",
+          "Information from Other Users of the Services: Other users may share information about you when they submit issues and comments. We may also receive information about you if you are identified as a representative or administrator on your company's account."
+        ],
+        [
+          "li",
+          "",
+          "Publicly Available Sources: We may acquire information about you from publicly available sources."
+        ],
+        [
+          "li",
+          "",
+          "Services you linked to your GitHub account: When you or your administrator integrate third-party apps or services with our Services, we receive information based on your settings with those services. This can include details like your name and email from services like Google for authentication. The information we receive depends on the third-party's settings and privacy policies. Always review these to understand what data is shared with our Services."
+        ],
+        [
+          "li",
+          "",
+          "Vendors, Partners, and Affiliates: We may receive information about you from third parties, like vendors, resellers, partners, or affiliates for the purposes outlined in this statement."
+        ],
+        [
+          "h2",
+          "processing-purposes-how-we-use-your-personal-data",
+          "Processing Purposes: How We Use Your Personal Data"
+        ],
+        [
+          "p",
+          "",
+          "The Personal Data we process depends on your interaction and access methods with our Services, including the interfaces (web, desktop, mobile apps), features used (pull requests, Codespaces, GitHub Copilot), and your preferred access tools (like your IDE). This section details all the potential ways GitHub may process your Personal Data:"
+        ],
+        [
+          "li",
+          "",
+          "Business Operations: We use Personal Data for activities like billing, accounting, and compensation. This includes creating aggregated statistical data for internal reporting, financial reporting, revenue planning, capacity planning, and forecast modeling (including product strategy)."
+        ],
+        [
+          "li",
+          "",
+          "Communication: We use Personal Data to inform you about new Services, features, offers, promotions, and other pertinent information. This also includes sending confirmations, invoices, technical notices, updates, security alerts, and administrative messages."
+        ],
+        [
+          "li",
+          "",
+          "Inference: We generate new information from other data we collect to derive likely preferences or other characteristics. For instance, we infer your general geographic location based on your IP address."
+        ],
+        [
+          "li",
+          "",
+          "Personalization: We use Personal Data to customize the Service to your preferences, to evaluate the effectiveness of enterprise business ads and promotional communications, and to ensure a seamless and consistent user experience."
+        ],
+        [
+          "li",
+          "",
+          "Safety and Security: To promote safety, integrity, and security across our Services, we process Personal Data, using both automated and, at times, manual techniques for abuse detection, prevention, and violations of terms of service."
+        ],
+        [
+          "li",
+          "",
+          "Service Provision: We use Personal Data to deliver and update our Services as configured and used by You, and to make ongoing personalized experiences and recommendations."
+        ],
+        [
+          "li",
+          "",
+          "Troubleshooting: We use Personal Data to identify and resolve technical issues."
+        ],
+        [
+          "li",
+          "",
+          "Ongoing Service Performance: Personal Data helps us keep the Services up to date and performant, and meet user productivity, reliability, efficacy, quality, privacy, accessibility and security needs."
+        ],
+        [
+          "li",
+          "",
+          "Product Development and Improvement: We use Personal Data to develop and improve our products, services, and technologies, including artificial intelligence and machine learning technologies. This includes improving features, developing new offerings, enhancing safety and security capabilities, and training models. We apply appropriate technical safeguards, including aggregation and de-identification techniques where feasible, to protect your privacy while enabling these improvements."
+        ],
+        [
+          "li",
+          "",
+          "Complying with and resolving legal obligations: including responding to Data Subject Requests for Personal Data processed by GitHub as Controller (for example website data), tax requirements, agreements and disputes."
+        ],
+        [
+          "li",
+          "",
+          "Delivering Professional Services: We use Personal Data to deliver training, consulting or implementation (“Professional Services”). This includes providing technical support, professional planning, advice, guidance, data migration, deployment, and solution/software development services."
+        ],
+        [
+          "li",
+          "",
+          "Improving Professional Services: Enhancing delivery, efficacy, quality, and security of Professional Services and the underlying product(s) based on issues identified while providing Professional Services, including fixing software defects, and otherwise keeping the Professional Services up to date and performant."
+        ],
+        [
+          "p",
+          "",
+          "When carrying out these activities, GitHub practices data minimization and uses the minimum amount of Personal Information required."
+        ],
+        [
+          "h2",
+          "sharing-of-personal-data",
+          "Sharing of Personal Data"
+        ],
+        [
+          "p",
+          "",
+          "We may share Personal Data with the following recipients:"
+        ],
+        [
+          "li",
+          "",
+          "Abuse and Fraud Prevention Entities: We may disclose Personal Data based on a good faith belief it is needed to prevent fraud, abuse, or attacks on our Services, or to protect the safety of GitHub and our users."
+        ],
+        [
+          "li",
+          "",
+          "Affiliates: Personal Data may be shared with GitHub affiliates, including Microsoft, to facilitate customer service, marketing and advertising, order fulfillment, billing, technical support, legal and compliance obligations, product development and improvement (including training and improving artificial intelligence and machine learning technologies), and for other purposes described in their respective privacy statements. When we share data with affiliates, they will process it in accordance with applicable law and their privacy commitments."
+        ],
+        [
+          "li",
+          "",
+          "GitHub Organization Accounts: If an organization adds you to their GitHub account, we might share Personal Data with that organization to fulfill the commercial relationship. In such a case, your use of the Services is protected by a data protection agreement and terms between your organization and GitHub"
+        ],
+        [
+          "li",
+          "",
+          "Competent Authorities: We may disclose Personal Data to authorized law enforcement, regulators, courts, or other public authorities in response to lawful requests or to protect our rights and safety. Please refer to our Guidelines for Legal Requests of User Data for more information."
+        ],
+        [
+          "li",
+          "",
+          "Corporate Transaction Entities: we might disclose Personal Data within the limits of the law and in accordance with this Privacy Statement for strategic business transactions such as sales or a merger."
+        ],
+        [
+          "li",
+          "",
+          "Partners and Resellers: We cooperate with third-parties that offer sales, consulting, support, and technical services for our Services. We may share your data with these partners and resellers where allowed, and with your consent when required."
+        ],
+        [
+          "li",
+          "",
+          "Subprocessors and Service Providers: We may use vendors to provide services on our behalf, including hosting, marketing, advertising, social, analytics, support ticketing, credit card processing, or security services. They are bound by contractual obligations to ensure the security, privacy, and confidentiality of your information. Please visit GitHub Subprocessors to see our list of Subprocessors."
+        ],
+        [
+          "li",
+          "",
+          "Visual Studio Code (GitHub Codespaces): GitHub Codespaces and github.dev offer Visual Studio Code in a web browser, where some telemetry is collected by default. Details on telemetry collection are on the VS Code website. To opt out, go to File > Preferences > Settings in the top left menu of VS Code. Opting out will sync this preference across all future web sessions in GitHub Codespaces and github.dev."
+        ],
+        [
+          "li",
+          "",
+          "Other Third-party Applications: Upon your instruction, we may share Personal Data with third-party applications available on our Marketplace. You are responsible for the data you instruct us to share with these applications."
+        ],
+        [
+          "li",
+          "",
+          "Other Users and the Public: Depending on your account settings, we may share Personal Data with other users of the Services and the public. You control what information is made public. To adjust your settings, visit User Settings in your profile. Please be aware that any information you share in a collaborative context may become publicly accessible."
+        ],
+        [
+          "h2",
+          "private-repositories-github-access",
+          "Private repositories: GitHub Access"
+        ],
+        [
+          "p",
+          "",
+          "If your GitHub account has private repositories, our ability and rights to access private repository information is set forth in Section E (Private Repositories) of the GitHub Terms of Service."
+        ],
+        [
+          "h2",
+          "lawful-bases-for-processing-personal-data-applicable-to-eea-and-uk-end-users",
+          "Lawful Bases for Processing Personal Data (Applicable to EEA and UK End Users)"
+        ],
+        [
+          "p",
+          "",
+          "GitHub processes Personal Data in compliance with the GDPR, ensuring a lawful basis for each processing activity. The basis varies depending on the data type and the context, including how you access the services. Our processing activities typically fall under these lawful bases:"
+        ],
+        [
+          "li",
+          "",
+          "Contractual Necessity: Processing is required to fulfill our contractual duties to you, in accordance with the GitHub Terms of Service."
+        ],
+        [
+          "li",
+          "",
+          "Legal Obligation: We process data when it's necessary to comply with applicable laws or to protect the rights, safety, and property of GitHub, our affiliates, users, or third parties."
+        ],
+        [
+          "li",
+          "",
+          "Legitimate Interests: We process data for purposes that are in our legitimate interests, such as securing our Services, communicating with you, and developing and improving our Services, which include artificial intelligence and machine learning technologies. This is done only when these interests are not overridden by your data protection rights or your fundamental rights and freedoms."
+        ],
+        [
+          "li",
+          "",
+          "Consent: We process data when you have explicitly consented to such processing. When we rely on consent as the legal basis, you have the right to withdraw your consent for data processing at any time. The procedures for withdrawal are detailed in this Statement and available on our website."
+        ],
+        [
+          "h2",
+          "your-privacy-rights",
+          "Your Privacy Rights"
+        ],
+        [
+          "p",
+          "",
+          "Depending on your residence location, you may have specific legal rights regarding your Personal Data:"
+        ],
+        [
+          "li",
+          "",
+          "The right to access the data collected about you"
+        ],
+        [
+          "li",
+          "",
+          "The right to request detailed information about the specific types of Personal Data we've collected over the past 12 months, including data disclosed for business purposes"
+        ],
+        [
+          "li",
+          "",
+          "The right to rectify or update inaccurate or incomplete Personal Data under certain circumstances"
+        ],
+        [
+          "li",
+          "",
+          "The right to erase or limit the processing of your Personal Data under specific conditions"
+        ],
+        [
+          "li",
+          "",
+          "The right to object to the processing of your Personal Data, as allowed by applicable law"
+        ],
+        [
+          "li",
+          "",
+          "The right to withdraw consent, where processing is based on your consent"
+        ],
+        [
+          "li",
+          "",
+          "The right to receive your collected Personal Data in a structured, commonly used, and machine-readable format to facilitate its transfer to another company, where technically feasible"
+        ],
+        [
+          "p",
+          "",
+          "To exercise these rights, please send an email to privacy[at]github[dot]com and follow the instructions provided. To verify your identity for security, we may request extra information before addressing your data-related request. Please contact our Data Protection Officer at dpo[at]github[dot]com for any feedback or concerns. Depending on your region, you have the right to complain to your local Data Protection Authority. European users can find authority contacts on the European Data Protection Board website, and UK users on the Information Commissioner’s Office website."
+        ],
+        [
+          "p",
+          "",
+          "We aim to promptly respond to requests in compliance with legal requirements. Please note that we may retain certain data as necessary for legal obligations or for establishing, exercising, or defending legal claims."
+        ],
+        [
+          "h2",
+          "international-data-transfers",
+          "International data transfers"
+        ],
+        [
+          "p",
+          "",
+          "GitHub stores and processes Personal Data in a variety of locations, including your local region, the United States, and other countries where GitHub, its affiliates, subsidiaries, or subprocessors have operations. We transfer Personal Data from the European Union, the United Kingdom, and Switzerland to countries that the European Commission has not recognized as having an adequate level of data protection. When we engage in such transfers, we generally rely on the standard contractual clauses published by the European Commission under Commission Implementing Decision 2021/914, to help protect your rights and enable these protections to travel with your data. To learn more about the European Commission’s decisions on the adequacy of the protection of personal data in the countries where GitHub processes personal data, see this article on the European Commission website."
+        ],
+        [
+          "h2",
+          "data-privacy-framework-dpf",
+          "Data Privacy Framework (DPF)"
+        ],
+        [
+          "p",
+          "",
+          "GitHub also complies with the EU-U.S. Data Privacy Framework (EU-U.S. DPF), the UK Extension to the EU-U.S. DPF, and the Swiss-U.S. Data Privacy Framework (Swiss-U.S. DPF) as set forth by the U.S. Department of Commerce. GitHub has certified to the U.S. Department of Commerce that it adheres to the EU-U.S. Data Privacy Framework Principles (EU-U.S. DPF Principles) with regard to the processing of personal data received from the European Union in reliance on the EU-U.S. DPF and from the United Kingdom (and Gibraltar) in reliance on the UK Extension to the EU-U.S. DPF. GitHub has certified to the U.S. Department of Commerce that it adheres to the Swiss-U.S. Data Privacy Framework Principles (Swiss-U.S. DPF Principles) with regard to the processing of personal data received from Switzerland in reliance on the Swiss-U.S. DPF. If there is any conflict between the terms in this privacy statement and the EU-U.S. DPF Principles and/or the Swiss-U.S. DPF Principles, the Principles shall govern. To learn more about the Data Privacy Framework (DPF) program, and to view our certification, please visit https://www.dataprivacyframework.gov/."
+        ],
+        [
+          "p",
+          "",
+          "GitHub has the responsibility for the processing of Personal Data it receives under the Data Privacy Framework (DPF) Principles and subsequently transfers to a third party acting as an agent on GitHub’s behalf. GitHub shall remain liable under the DPF Principles if its agent processes such Personal Data in a manner inconsistent with the DPF Principles, unless the organization proves that it is not responsible for the event giving rise to the damage."
+        ],
+        [
+          "h3",
+          "dispute-resolution-process",
+          "Dispute resolution process"
+        ],
+        [
+          "p",
+          "",
+          "In compliance with the EU-U.S. DPF, the UK Extension to the EU-U.S. DPF, and the Swiss-U.S. DPF, GitHub commits to resolve DPF Principles-related complaints about our collection and use of your personal information. EU, UK, and Swiss individuals with inquiries or complaints regarding our handling of personal data received in reliance on the EU-U.S. DPF, the UK Extension, and the Swiss-U.S. DPF should first contact GitHub at: dpo[at]github[dot]com."
+        ],
+        [
+          "p",
+          "",
+          "If you do not receive timely acknowledgment of your DPF Principles-related complaint from us, or if we have not addressed your DPF Principles-related complaint to your satisfaction, please visit https://go.adr.org/dpf_irm.html for more information or to file a complaint. The services of the International Centre for Dispute Resolution are provided at no cost to you."
+        ],
+        [
+          "p",
+          "",
+          "An individual has the possibility, under certain conditions, to invoke binding arbitration for complaints regarding DPF compliance not resolved by any of the other DPF mechanisms. For additional information visit https://www.dataprivacyframework.gov/framework-article/ANNEX-I-introduction."
+        ],
+        [
+          "h3",
+          "government-enforcement",
+          "Government Enforcement"
+        ],
+        [
+          "p",
+          "",
+          "GitHub is subject to the investigatory and enforcement powers of the Federal Trade Commission (FTC). Under Section 5 of the Federal Trade Commission Act (15 U.S.C. § 45), an organization's failure to abide by commitments to implement the DPF Principles may be challenged as deceptive by the FTC. The FTC has the power to prohibit such misrepresentations through administrative orders or by seeking court orders."
+        ],
+        [
+          "h2",
+          "security-and-retention",
+          "Security and Retention"
+        ],
+        [
+          "p",
+          "",
+          "GitHub uses appropriate administrative, technical, and physical security controls to protect your Personal Data. We’ll retain your Personal Data as long as your account is active and as needed to fulfill contractual obligations, comply with legal requirements, resolve disputes, and enforce agreements. The retention duration depends on the purpose of data collection and any legal obligations."
+        ],
+        [
+          "h2",
+          "security",
+          "Security"
+        ],
+        [
+          "p",
+          "",
+          "GitHub uses administrative, technical, and physical security controls where appropriate to protect your Personal Data."
+        ],
+        [
+          "h2",
+          "contact-us",
+          "Contact Us"
+        ],
+        [
+          "p",
+          "",
+          "Contact us via our contact form or by emailing our Data Protection Officer at dpo[at]github[dot]com. Our addresses are:"
+        ],
+        [
+          "p",
+          "",
+          "GitHub B.V. Prins Bernhardplein 200, Amsterdam 1097JB The Netherlands"
+        ],
+        [
+          "p",
+          "",
+          "GitHub, Inc. 88 Colin P. Kelly Jr. St. San Francisco, CA 94107 United States"
+        ],
+        [
+          "h2",
+          "information-for-minors",
+          "Information for Minors"
+        ],
+        [
+          "p",
+          "",
+          "Our Services are not intended for individuals under the age of 13. We do not intentionally gather Personal Data from such individuals. If you become aware that a minor has provided us with Personal Data, please notify us."
+        ],
+        [
+          "h2",
+          "changes-to-our-privacy-statement",
+          "Changes to Our Privacy Statement"
+        ],
+        [
+          "p",
+          "",
+          "GitHub may periodically revise this Privacy Statement. If there are material changes to the statement, we will provide at least 30 days prior notice by updating our website or sending an email to your primary email address associated with your GitHub account."
+        ],
+        [
+          "h2",
+          "translations",
+          "Translations"
+        ],
+        [
+          "p",
+          "",
+          "Below are translations of this document into other languages. In the event of any conflict, uncertainty, or apparent inconsistency between any of those versions and the English version, this English version is the controlling version."
+        ],
+        [
+          "h3",
+          "french",
+          "French"
+        ],
+        [
+          "p",
+          "",
+          "Cliquez ici pour obtenir la version française: Déclaration de confidentialité de GitHub (PDF)."
+        ],
+        [
+          "h3",
+          "other-translations",
+          "Other translations"
+        ],
+        [
+          "p",
+          "",
+          "For translations of this statement into other languages, please visit https://docs.github.com/ and select a language from the drop-down menu under “English.”"
+        ],
+        [
+          "h2",
+          "our-use-of-cookies-and-tracking-technologies",
+          "Our use of cookies and tracking technologies"
+        ],
+        [
+          "h3",
+          "cookies-and-tracking-technologies",
+          "Cookies and tracking technologies"
+        ],
+        [
+          "p",
+          "",
+          "GitHub uses cookies to provide, secure and improve our Service or to develop new features and functionality of our Service. For example, we use them to (i) keep you logged in, (ii) remember your preferences, (iii) identify your device for security and fraud purposes, including as needed to maintain the integrity of our Service, (iv) compile statistical reports, and (v) provide information and insight for future development of GitHub. We provide more information about cookies on GitHub that describes the cookies we set, the needs we have for those cookies, and the expiration of such cookies."
+        ],
+        [
+          "p",
+          "",
+          "For Enterprise Marketing Pages, we may also use non-essential cookies to (i) gather information about enterprise users’ interests and online activities to personalize their experiences, including by making the ads, content, recommendations, and marketing seen or received more relevant and (ii) serve and measure the effectiveness of targeted advertising and other marketing efforts. If you disable the non-essential cookies on the Enterprise Marketing Pages, the ads, content, and marketing you see may be less relevant."
+        ],
+        [
+          "p",
+          "",
+          "Our emails to users may contain a pixel tag, which is a small, clear image that can tell us whether or not you have opened an email and what your IP address is. We use this pixel tag to make our email communications more effective and to make sure we are not sending you unwanted email."
+        ],
+        [
+          "p",
+          "",
+          "The length of time a cookie will stay on your browser or device depends on whether it is a “persistent” or “session” cookie. Session cookies will only stay on your device until you stop browsing. Persistent cookies stay until they expire or are deleted. The expiration time or retention period applicable to persistent cookies depends on the purpose of the cookie collection and tool used. You may be able to delete cookie data. For more information, see GitHub General Privacy Statement."
+        ],
+        [
+          "p",
+          "",
+          "We use cookies and similar technologies, such as web beacons, local storage, and mobile analytics, to operate and provide our Services. When visiting Enterprise Marketing Pages, like resources.github.com, these and additional cookies, like advertising IDs, may be used for sales and marketing purposes."
+        ],
+        [
+          "p",
+          "",
+          "Cookies are small text files stored by your browser on your device. A cookie can later be read when your browser connects to a web server in the same domain that placed the cookie. The text in a cookie contains a string of numbers and letters that may uniquely identify your device and can contain other information as well. This allows the web server to recognize your browser over time, each time it connects to that web server."
+        ],
+        [
+          "p",
+          "",
+          "Web beacons are electronic images (also called “single-pixel” or “clear GIFs”) that are contained within a website or email. When your browser opens a webpage or email that contains a web beacon, it automatically connects to the web server that hosts the image (typically operated by a third party). This allows that web server to log information about your device and to set and read its own cookies. In the same way, third-party content on our websites (such as embedded videos, plug-ins, or ads) results in your browser connecting to the third-party web server that hosts that content."
+        ],
+        [
+          "p",
+          "",
+          "Mobile identifiers for analytics can be accessed and used by apps on mobile devices in much the same way that websites access and use cookies. When visiting Enterprise Marketing pages, like resources.github.com, on a mobile device these may allow us and our third-party analytics and advertising partners to collect data for sales and marketing purposes."
+        ],
+        [
+          "p",
+          "",
+          "We may also use so-called “flash cookies” (also known as “Local Shared Objects” or “LSOs”) to collect and store information about your use of our Services. Flash cookies are commonly used for advertisements and videos."
+        ],
+        [
+          "p",
+          "",
+          "The GitHub Services use cookies and similar technologies for a variety of purposes, including to store your preferences and settings, enable you to sign-in, analyze how our Services perform, track your interaction with the Services, develop inferences, combat fraud, and fulfill other legitimate purposes. Some of these cookies and technologies may be provided by third parties, including service providers and advertising partners. For example, our analytics and advertising partners may use these technologies in our Services to collect personal information (such as the pages you visit, the links you click on, and similar usage information, identifiers, and device information) related to your online activities over time and across Services for various purposes, including targeted advertising. GitHub will place non-essential cookies on pages where we market products and services to enterprise customers, for example, on resources.github.com."
+        ],
+        [
+          "p",
+          "",
+          "We and/or our partners also share the information we collect or infer with third parties for these purposes."
+        ],
+        [
+          "p",
+          "",
+          "The table below provides additional information about how we use different types of cookies:"
+        ],
+        [
+          "tr",
+          "",
+          "PurposeDescription"
+        ],
+        [
+          "tr",
+          "",
+          "Required CookiesGitHub uses required cookies to perform essential website functions and to provide the services. For example, cookies are used to log you in, save your language preferences, provide a shopping cart experience, improve performance, route traffic between web servers, detect the size of your screen, determine page load times, improve user experience, and for audience measurement. These cookies are necessary for our websites to work."
+        ],
+        [
+          "tr",
+          "",
+          "AnalyticsWe allow third parties to use analytics cookies to understand how you use our websites so we can make them better. For example, cookies are used to gather information about the pages you visit and how many clicks you need to accomplish a task. We also use some analytics cookies to provide personalized advertising."
+        ],
+        [
+          "tr",
+          "",
+          "Social MediaGitHub and third parties use social media cookies to show you ads and content based on your social media profiles and activity on GitHub’s websites. This ensures that the ads and content you see on our websites and on social media will better reflect your interests. This also enables third parties to develop and improve their products, which they may use on websites that are not owned or operated by GitHub."
+        ],
+        [
+          "tr",
+          "",
+          "AdvertisingIn addition, GitHub and third parties use advertising cookies to show you new ads based on ads you've already seen. Cookies also track which ads you click or purchases you make after clicking an ad. This is done both for payment purposes and to show you ads that are more relevant to you. For example, cookies are used to detect when you click an ad and to show you ads based on your social media interests and website browsing history."
+        ],
+        [
+          "p",
+          "",
+          "You have several options to disable non-essential cookies:"
+        ],
+        [
+          "li",
+          "",
+          "Specifically on GitHub Enterprise Marketing Pages Any GitHub page that serves non-essential cookies will have a link in the page’s footer to cookie settings. You can express your preferences at any time by clicking on that link and updating your settings. Some users will also be able to manage non-essential cookies via a cookie consent banner, including the options to accept, manage, and reject all non-essential cookies."
+        ],
+        [
+          "li",
+          "",
+          "Generally for all websites You can control the cookies you encounter on the web using a variety of widely-available tools. For example:"
+        ],
+        [
+          "li",
+          "",
+          "If your browser sends a Do Not Track (DNT) signal, GitHub will not set non-essential cookies and will not load third party resources which set non-essential cookies."
+        ],
+        [
+          "li",
+          "",
+          "Many browsers provide cookie controls which may limit the types of cookies you encounter online. Check out the documentation for your browser to learn more."
+        ],
+        [
+          "li",
+          "",
+          "If you enable a browser extension designed to block tracking, such as Privacy Badger, non-essential cookies set by a website or third parties may be disabled."
+        ],
+        [
+          "li",
+          "",
+          "If you enable a browser extension designed to block unwanted content, such as uBlock Origin, non-essential cookies will be disabled to the extent that content that sets non-essential cookies will be blocked."
+        ],
+        [
+          "li",
+          "",
+          "You may use the Global Privacy Control (GPC) to communicate your privacy preferences. If GitHub detects the GPC signal from your device, GitHub will not share your data (we do not sell your data). To learn more, visit Global Privacy Control — Take Control Of Your Privacy"
+        ],
+        [
+          "li",
+          "",
+          "Advertising controls. Our advertising partners may participate in associations that provide simple ways to opt out of ad targeting, which you can access at:"
+        ],
+        [
+          "li",
+          "",
+          "United States: NAI and DAA"
+        ],
+        [
+          "li",
+          "",
+          "Canada: Digital Advertising Alliance of Canada"
+        ],
+        [
+          "li",
+          "",
+          "Europe: European Digital Advertising Alliance"
+        ],
+        [
+          "p",
+          "",
+          "These choices are specific to the browser you are using. If you access our Services from other devices or browsers, take these actions from those systems to ensure your choices apply to the data collected when you use those systems."
+        ],
+        [
+          "h2",
+          "us-state-specific-information",
+          "US State Specific Information"
+        ],
+        [
+          "p",
+          "",
+          "This section provides extra information specifically for residents of certain US states that have distinct data privacy laws and regulations. These laws may grant specific rights to residents of these states when the laws come into effect. This section uses the term “personal information” as an equivalent to the term “Personal Data.”"
+        ],
+        [
+          "h3",
+          "privacy-rights",
+          "Privacy Rights"
+        ],
+        [
+          "p",
+          "",
+          "These rights are common to the US State privacy laws:"
+        ],
+        [
+          "li",
+          "",
+          "Right to Knowledge and Correction: You have the right to request details on the specific personal information we’ve collected about you and the right to correct inaccurate information. You can exercise this right by contacting us. You can also access and edit basic account information in your settings."
+        ],
+        [
+          "li",
+          "",
+          "Right to Know Data Recipients: We share your information with service providers for legitimate business operations, such as data storage and hosting. For more details, please see “Sharing Your Information” below."
+        ],
+        [
+          "li",
+          "",
+          "Right to request Deletion: You reserve the right to request the deletion of your data, barring a few exceptions. Such exceptions include circumstances where we are required to retain data to comply with legal obligations, detect fraudulent activity, investigate reports of abuse or other violations of our Terms of Service, or rectify security issues. Upon receiving your verified request, we will promptly delete your personal information (unless an exception applies), and instruct our service providers to do the same. We employ brief retention terms by design."
+        ],
+        [
+          "li",
+          "",
+          "Right to a Timely Response: You are allowed to make two free requests in any 12-month period. We commit to responding to your request within 45 days. In complex cases, we may extend our response time by an additional 45 days."
+        ],
+        [
+          "li",
+          "",
+          "Non-Discrimination: We will not hold it against you when you exercise any of your rights. On the contrary, we encourage you to review your privacy settings closely and contact us with any questions."
+        ],
+        [
+          "h3",
+          "notice-of-collection-of-personal-information",
+          "Notice of Collection of Personal Information"
+        ],
+        [
+          "p",
+          "",
+          "We may collect various categories of personal information about our website visitors and users of \"Services\" which includes GitHub applications, software, products, or services. That information includes identifiers/contact information, demographic information, payment information, commercial information, internet or electronic network activity information, geolocation data, audio, electronic, visual, or similar information, and inferences drawn from such information."
+        ],
+        [
+          "p",
+          "",
+          "We collect this information for various purposes. This includes identifying accessibility gaps and offering targeted support, fostering diversity and representation, providing services, troubleshooting, conducting business operations such as billing and security, improving products and supporting research, communicating important information, ensuring personalized experiences, and promoting safety and security."
+        ],
+        [
+          "h3",
+          "exercising-your-privacy-rights",
+          "Exercising your Privacy Rights"
+        ],
+        [
+          "p",
+          "",
+          "To make an access, deletion, correction, or opt-out request, please send an email to privacy[at]github[dot]com and follow the instructions provided. We may need to verify your identity before processing your request. If you choose to use an authorized agent to submit a request on your behalf, please ensure they have your signed permission or power of attorney as required."
+        ],
+        [
+          "p",
+          "",
+          "To opt out of the sharing of your personal information, you can click on the \"Do Not Share My Personal Information\" link on the footer of our Websites or use the Global Privacy Control (\"GPC\") if available. Authorized agents can also submit opt-out requests on your behalf."
+        ],
+        [
+          "h3",
+          "california",
+          "California"
+        ],
+        [
+          "p",
+          "",
+          "We also make the following disclosures for purposes of compliance with California privacy law:"
+        ],
+        [
+          "li",
+          "",
+          "We collected the following categories of personal information in the last 12 months: identifiers/contact information, demographic information (such as gender), payment card information associated with you, commercial information, Internet or other electronic network activity information, geolocation data, audio, electronic, visual or similar information, and inferences drawn from the above."
+        ],
+        [
+          "li",
+          "",
+          "The sources of personal information from whom we collected are: directly from you, automatically or from third parties."
+        ],
+        [
+          "li",
+          "",
+          "The business or commercial purposes of collecting personal information are as summarized above and in our Privacy Statement under Processing Purposes."
+        ],
+        [
+          "li",
+          "",
+          "We disclosed the following categories of personal information for a business purpose in the last 12 months: identifiers/contact information, demographic information (such as gender and rough geographic location), payment information, commercial information, Internet or other electronic network activity information, geolocation data, audio, electronic, visual or similar information, and inferences drawn from the above. We disclosed each category to third-party business partners and service providers, third-party sites or platforms such as social networking sites, and other third parties as described in the Sharing of Personal Data section of our Privacy Statement."
+        ],
+        [
+          "li",
+          "",
+          "As defined by applicable law, we “shared” the following categories of personal information in the last 12 months: identifiers/contact information, Internet or other electronic network activity information, and inferences drawn from the above. We shared each category to or with advertising networks, data analytics providers, and social networks."
+        ],
+        [
+          "li",
+          "",
+          "The business or commercial purpose of sharing personal information is to assist us with marketing, advertising, and audience measurement."
+        ],
+        [
+          "li",
+          "",
+          "We do not “sell” or “share” the personal information of known minors under 16 years of age."
+        ],
+        [
+          "p",
+          "",
+          "Under California Civil Code section 1798.83, also known as the “Shine the Light” law, California residents who have provided personal information to a business with which the individual has established a business relationship for personal, family, or household purposes (“California Customers”) may request information about whether the business has disclosed personal information to any third parties for the third parties’ direct marketing purposes. Please be aware that we do not disclose personal information to any third parties for their direct marketing purposes as defined by this law. California Customers may request further information about our compliance with this law by emailing (privacy[at]github[dot]com). Please note that businesses are required to respond to one request per California Customer each year and may not be required to respond to requests made by means other than through the designated email address."
+        ],
+        [
+          "p",
+          "",
+          "California residents under the age of 18 who are registered users of online sites, services, or applications have a right under California Business and Professions Code Section 22581 to remove, or request and obtain removal of, content or information they have publicly posted. To remove content or information you have publicly posted, please submit a Private Information Removal request. Alternatively, to request that we remove such content or information, please send a detailed description of the specific content or information you wish to have removed to GitHub support. Please be aware that your request does not guarantee complete or comprehensive removal of content or information posted online and that the law may not permit or require removal in certain circumstances. If you have any questions about our privacy practices with respect to California residents, please send an email to privacy[at]github[dot]com."
+        ],
+        [
+          "p",
+          "",
+          "We value the trust you place in us and are committed to handling your personal information with care and respect. If you have any questions or concerns about our privacy practices, please email our Data Protection Officer at dpo[at]github[dot]com."
+        ],
+        [
+          "h3",
+          "coloradoconnecticutvirginia",
+          "Colorado/Connecticut/Virginia"
+        ],
+        [
+          "p",
+          "",
+          "If you live in Colorado, Connecticut, or Virginia you have some additional rights:"
+        ],
+        [
+          "li",
+          "",
+          "If we deny your rights request, you have the right to appeal that decision. We will provide you with the necessary information to submit an appeal at that time."
+        ],
+        [
+          "li",
+          "",
+          "You have the right to opt out of profiling in furtherance of decisions that produce legal or similarly significant effects concerning the consumer. GitHub does not engage in such profiling as defined by Colorado law, so there’s no need to opt out."
+        ],
+        [
+          "h3",
+          "nevada",
+          "Nevada"
+        ],
+        [
+          "p",
+          "",
+          "We do not sell your covered information, as defined under Chapter 603A of the Nevada Revised Statutes. If you still have questions about your covered information or anything else in our Privacy Statement, please send an email to privacy[at]github[dot]com."
+        ]
+      ]
+    ]
+  ],
+  "groups": [
+    [
+      "Get started",
+      [
+        "Get started",
+        "Migrations",
+        "Account and profile",
+        "Subscriptions & notifications",
+        "Authentication",
+        "Billing and payments",
+        "Site policy"
+      ]
+    ],
+    [
+      "Collaborative coding",
+      [
+        "Codespaces",
+        "Repositories",
+        "Pull requests",
+        "GitHub Discussions",
+        "Integrations"
+      ]
+    ],
+    [
+      "GitHub Copilot",
+      [
+        "GitHub Copilot",
+        "Plans",
+        "Copilot cloud agent",
+        "Tutorials",
+        "GitHub Copilot Cookbook",
+        "Customization library",
+        "Copilot CLI"
+      ]
+    ],
+    [
+      "CI/CD and DevOps",
+      [
+        "GitHub Actions",
+        "GitHub Packages",
+        "GitHub Pages"
+      ]
+    ],
+    [
+      "Security and code quality",
+      [
+        "Security and code quality",
+        "Secure your secrets",
+        "Find and fix code vulnerabilities",
+        "Secure your supply chain",
+        "Maintain quality code",
+        "Secure at scale"
+      ]
+    ],
+    [
+      "Client apps",
+      [
+        "GitHub CLI",
+        "GitHub Mobile",
+        "GitHub Desktop"
+      ]
+    ],
+    [
+      "Project management",
+      [
+        "GitHub Issues",
+        "Projects",
+        "Search on GitHub"
+      ]
+    ],
+    [
+      "Enterprise and teams",
+      [
+        "Organizations",
+        "Secure at scale",
+        "Enterprise onboarding",
+        "Enterprise administrators"
+      ]
+    ],
+    [
+      "Developers",
+      [
+        "Apps",
+        "REST API",
+        "GraphQL API",
+        "Webhooks"
+      ]
+    ],
+    [
+      "Community",
+      [
+        "Building communities",
+        "GitHub Sponsors",
+        "GitHub Education",
+        "GitHub for Nonprofits",
+        "GitHub Support",
+        "Contribute to GitHub Docs"
+      ]
+    ],
+    [
+      "More docs",
+      [
+        "CodeQL query writing",
+        "Electron",
+        "npm",
+        "GitHub Well-Architected"
+      ]
+    ]
+  ],
+  "templates": [
+    [
+      "Blank",
+      "Start with a blank canvas or import any packages you need.",
+      ""
+    ],
+    [
+      "React",
+      "A popular JavaScript library for building user interfaces based on UI components.",
+      "f2cadfd0d3f726df66f2fbbb.svg"
+    ],
+    [
+      "Jupyter Notebook",
+      "JupyterLab is the latest web-based interactive development environment for notebooks, code, and data.",
+      "fec84a811b702cea424fe63b.svg"
+    ],
+    [
+      ".NET",
+      "A full-stack web application template written in C#.",
+      "9316224a173d1723fe0c4d1c.svg"
+    ]
+  ],
+  "languages": [
+    {
+      "color": "#3572A5",
+      "name": "Python",
+      "percentage": 88.4,
+      "searchAlias": "python"
+    },
+    {
+      "color": "#f1e05a",
+      "name": "JavaScript",
+      "percentage": 8.4,
+      "searchAlias": "javascript"
+    }
+  ]
+}

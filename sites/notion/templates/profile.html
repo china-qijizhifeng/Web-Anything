@@ -1,0 +1,10 @@
+{% extends 'public.html' %}
+{% block content %}
+<main class="reading" style="margin:64px auto;max-width:min(640px,88%)">
+<a href="/zh-cn/explore-consultants">联系顾问</a>
+<p>{% if item.image %}<img src="{{item.image}}" alt="" width="80" style="border-radius:50%">{% endif %}</p>
+<h1>{{title}}</h1><p>{{item.description}}</p>
+{% if booked %}<p role="status">已预订</p>{% elif booking %}
+<form id="book"><label>工作电子邮件地址 <input type="email" name="email" required></label> <button class="primary">预订</button></form>
+{% else %}<a class="primary" href="?book=true">预订</a>{% endif %}
+</main>{% endblock %}

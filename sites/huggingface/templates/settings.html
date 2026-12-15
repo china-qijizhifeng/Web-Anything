@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block main %}
+<div class="frame split">
+<aside class="stack">
+<h2>Settings</h2>
+{% for k in ['profile','account','notifications','billing','hardware','jobs'] %}<a class="{{'strong' if page==k}}" href="/settings/{{k}}">{{k.title()}}</a>{% endfor %}</aside>
+<section class="stack">
+<h1>{{page.title()}}</h1>{% if request.args.saved %}<p>Changes saved</p>{% endif %}{% if page in ['profile','hardware','notifications'] %}<form class="stack" method="post">{% if page=='profile' %}<label>Full name<input class="field" name="name" required value="{{me.name}}"></label>
+<label>Bio<textarea name="bio">{{me.bio}}</textarea></label>
+<label>Location<input class="field" name="location" value="{{me.location}}"></label>{% elif page=='hardware' %}<label>Hardware<input class="field" name="hardware" value="{{me.hardware}}" placeholder="GPU model"></label>{% else %}<label><input type="checkbox" name="digest" {{'checked' if me.digest}}> Daily Papers digest</label>{% endif %}<button class="black">{{'Save changes' if page!='profile' else 'Save profile'}}</button></form>{% elif page=='account' %}<p>Username　{{me.handle}}</p><button class="pill" data-pref="theme">Appearance · {{me.theme.title()}}</button>
+<form action="/session/logout" method="post"><button class="pill">Log out</button></form>{% elif page=='billing' %}<p>Free plan · Current usage $0.00</p><a href="/pricing">Compare plans →</a>{% else %}{% for x in runs %}<a class="box" href="{{x.item}}">{{x.created}} · {{x.item}}<p>{{x.prompt}}</p></a>{% else %}<p>No jobs yet.</p><a href="/spaces">Explore Spaces →</a>{% endfor %}{% endif %}</section></div>
+{% endblock %}

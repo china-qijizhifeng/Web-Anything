@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block main %}
+<main class="wrap space reading">
+{% if page=='changelog' %}<h1>Changelog</h1>{% for time,label,body in news %}<article class="line" id="entry{{loop.index}}"><small>{{time}}</small><h2>{{label}}</h2><p>{{body}}</p></article>{% endfor %}
+{% elif page=='events' %}<h1>Events</h1>{% for e in events %}{{feed_card(e)}}{% endfor %}
+{% else %}<h1>{{title}}</h1>{% if page=='projects' %}{% for item in all_repos %}<a class="line block" href="/{{item.slug}}/projects">{{icon('table')}} {{item.slug}} · Project board</a>{% endfor %}{% else %}{% for item in items if item.replies %}{{ticket(item)}}{% endfor %}{% endif %}{% endif %}
+</main>{% endblock %}

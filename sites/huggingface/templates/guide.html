@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block main %}
+<div class="frame split">
+<aside class="stack"><a href="/docs"><b>Documentation</b></a>
+{% for x in docs %}<a href="{{x.path}}">{{x.title}}</a>{% endfor %}</aside>
+<section class="stack">
+<h1>{{r.title}}</h1><p>{{r.description}}</p>{% if r.body %}{% for line in r.body.split('\n\n') %}<p>{{line}}</p>{% endfor %}{% else %}<h2>Get started</h2>
+{% if r.path=='/docs/hub' %}<p>Choose a repository type and a visibility level. Add a README to describe your work, then open Files and versions to add files. Invite feedback by starting a discussion in Community.</p><a href="/docs/hub/containers">Container Repos →</a>
+{% elif 'dataset' in r.path %}<p>Open a dataset and select Data Studio. Use Search rows to find a value, select a column to sort, then expand a row to inspect its fields.</p><a href="/datasets/harness-hub/UltraTerminal/viewer">Explore UltraTerminal →</a>
+{% else %}{% include 'topics.html' %}{% endif %}
+{% for x in related if x.path!=r.path %}{{compact(x)}}{% endfor %}<a href="/new">Create a model →</a><a href="/new-dataset">Create a dataset →</a><a href="/new-space">Create a Space →</a>{% endif %}</section></div>
+{% endblock %}

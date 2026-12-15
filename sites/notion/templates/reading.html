@@ -1,0 +1,7 @@
+{% extends 'public.html' %}
+{% block content %}
+<main class="reading" style="margin:64px auto;max-width:min(820px,90%)"><a href="/zh-cn/help">帮助中心</a>
+<h1>{{title}}</h1>
+{% for item in entries %}<h3><a href="{{item.href}}">{{item.label}}</a></h3>{% endfor %}
+{% for tag,body in blocks %}{% if tag in ['h2','h3','li','pre'] %}<{{tag}} id="{{body}}">{{body}}</{{tag}}>{% else %}<p>{{body}}</p>{% endif %}{% endfor %}
+</main>{% endblock %}

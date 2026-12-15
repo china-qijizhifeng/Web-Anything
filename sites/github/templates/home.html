@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block main %}
+<div class="dashboard {{'pinnedhome' if request.path=='/dashboard'}}">
+<aside class="homebar">
+<div class="row identity">{{avatar(me.login)}}<div class="grow"><a class="ink bold" href="/{{me.login}}">{{me.login}}</a><br><small>Your personal account</small></div><button class="quiet" data-open="account" title="Account">{{icon('arrow-switch')}}</button></div>
+{% for label,url,sym in [('Home','/dashboard','home'),('Feed','/feed','globe')] %}
+<div class="sideitem {{'active' if feed==loop.last}}"><a class="row ink grow" href="{{url}}">{{icon(sym)}} {{label}}</a>{{preference('pin',label,icon('pin-fill' if pref.get('pin','Home')==label else 'pin'),'quiet blue' if pref.get('pin','Home')==label else 'quiet','Pin '+label)}}</div>
+{% endfor %}
+{% if not pref.tip %}<div class="tip box pad"><div class="row"><b class="grow">Pin your homepage</b><span class="outline blue">New</span></div><p>Choose whether github.com opens to Home or Feed. Select the pin next to either one.</p>{{preference('tip','hide','Got it','small')}}</div>{% endif %}
+<hr><div class="row"><small class="bold grow">Top repositories</small><button class="quiet" data-show="repo-filter" aria-label="Find a repository">{{icon('search')}}</button></div>
+<input id="repo-filter" data-filter=".toplist a" placeholder="Find a repository…" hidden>
+<div class="toplist">{% for item in repos %}<a class="row ink" href="/{{item.slug}}" {% if loop.index>10 %}hidden{% endif %}>{{avatar(item.owner,16)}} {{item.slug}}</a>{% endfor %}</div>
+<button class="plain muted" data-more=".toplist a">Show more</button>
+</aside>
+<main class="dashcontent">
+<div class="center">
+{% if feed %}<h2>Feed</h2>{% for e in events %}{{feed_card(e)}}{% endfor %}
+{% else %}
+{% if not pref.education %}<section class="box edu">
+<div class="row"><span class="grow lead">Join GitHub Education!</span>{{preference('education','hide',icon('x'),'quiet','Dismiss education')}}</div>
+<p>GitHub Education opens doors to new skills, tools, and a collaborative community eager to drive innovation. Join us and build a foundation for your future in technology.</p>
+<img src="/static/captured/education.png" alt="Free and discounted services for teachers and students.">
+<a class="btn green" href="/settings/education/benefits">Join GitHub Education</a></section>{% endif %}
+{% if pref['show-copilot']!='Disabled' %}<div class="row welcome">{{icon('copilot',28)}}<h2 class="grow">Good morning, {{me.login}}!</h2><a class="outline success" href="/settings/copilot">Preview</a>{{icon('triangle-down')}}</div>
+<form action="/copilot" class="chat"><textarea rows="2" name="q" required placeholder="Ask anything. Type @ to attach references"></textarea><div class="row"><button type="button" class="quiet" data-show="attach" aria-label="Attach repository">{{icon('plus')}}</button><select name="mode" aria-label="Mode"><option>Interactive</option><option>Code</option><option>Issues</option></select><span class="grow muted">{{'Copilot Fusion' if request.path=='/dashboard'}}</span><a href="/settings/copilot" class="muted" title="Copilot settings">{{icon('meter')}}</a><span class="divider"></span><button class="quiet" aria-label="Send">{{icon('paper-airplane')}}</button></div><select id="attach" name="repo" hidden><option value="">Select repository</option>{% for item in repos %}<option>{{item.slug}}</option>{% endfor %}</select></form>
+<div class="chatlinks row"><a class="ink" href="/copilot">{{icon('comment')}} Chat (Personal)</a><a class="ink" href="/copilot/spaces">{{icon('cloud')}} Cloud {{icon('triangle-down')}}</a></div>
+{% if not pref.app %}<div class="row box ad"><div class="grow"><b class="medium">The GitHub Copilot app</b> <span class="outline success">New</span><br><small>An agentic desktop experience built natively on GitHub.</small></div><a class="btn" href="/copilot/automations">Explore Copilot {{icon('triangle-down')}}</a>{{preference('app','hide',icon('x'),'quiet','Dismiss Copilot')}}</div>{% endif %}
+{% endif %}{% if not pref.org %}<div class="row box org">{{avatar('china-qijizhifeng',24)}}<span class="grow">You've been added to the <b>china-qijizhifeng</b> organization.</span><a class="btn small" href="/china-qijizhifeng">View organization</a>{{preference('org','hide',icon('x'),'quiet','Dismiss organization')}}</div>{% endif %}
+<div class="row pullhead"><b class="grow muted">Pull requests</b><a href="/pulls/inbox">View all</a><a href="/pulls/authored" title="Authored by me">{{icon('filter')}}</a></div>
+{% if request.path=='/dashboard' %}
+<div class="box">{% for t in personal if t.kind=='pulls' %}{{ticket(t)}}{% else %}<div class="pad muted">No pull requests found, try a different filter.</div>{% endfor %}</div>
+<div class="row pullhead"><b class="grow muted">Issues</b><a href="/issues/assigned">View all</a><a href="/issues/created" title="Created by me">{{icon('filter')}}</a></div>
+<div class="box">{% for t in personal if t.kind=='issues' %}{{ticket(t)}}{% else %}<div class="pad muted">No issues found, try a different filter.</div>{% endfor %}</div>
+{% include '_footer.html' %}
+{% else %}
+{% for t in pulls %}{{ticket(t)}}{% endfor %}
+<h3>Latest activity</h3>{% for e in events[:8] %}{{feed_card(e)}}{% endfor %}
+{% endif %}
+{% endif %}
+</div>
+<aside class="box pad news"><b>Latest from our changelog</b>
+{% for item in news %}<a class="ink" href="/changelog#entry{{loop.index}}"><small>{{item[0]}}</small><br>{{item[1]}}</a>{% endfor %}
+<a class="muted" href="/changelog">View changelog →</a></aside>
+</main></div>
+{% endblock %}

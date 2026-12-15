@@ -1,0 +1,62 @@
+{% extends "public_base.html" %}{% block title %}{{item.name}}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/katex/katex.min.css"><script src="/static/katex/katex.min.js"></script>{% endblock %}
+{% block main %}<main class="gallery content content-page" id="main-content"><div class="container">
+<div class="row previous-page-link-container"><div class="col-lg-6"><a class="previous-page-link" href="{{'/articles' if item.kind=='article' else '/latex/examples' if item.kind=='example' else '/latex/templates'}}" onclick="if(document.referrer.startsWith(location.origin+'/latex/')||document.referrer.startsWith(location.origin+'/gallery')){history.back();return false}"><span class="material-symbols">arrow_left_alt</span>Back to all templates</a></div></div>
+<div class="row"><div class="col-md-6 template-item-left-section"><div class="row"><div class="col-md-12"><div class="gallery-item-title"><h1 class="h2">{{item.name}}</h1></div></div></div>
+<div class="row cta-links-container"><div class="col-md-12 cta-links">
+<button class="btn btn-primary cta-link" onclick='createProject({{item.path|tojson}},{{item.name|tojson}})'>Open as Template</button><button class="btn btn-secondary cta-link" aria-haspopup="dialog" aria-controls="modalViewSource" onclick="showSource()">View Source</button>{% if item.document %}<a id="view-pdf" class="btn btn-secondary cta-link" href="{{ item.path }}.pdf" target="_blank" rel="noopener">View PDF</a>{% else %}<button class="btn btn-secondary cta-link" onclick="viewDocument('pdf')">View PDF</button>{% endif %}</div></div>
+<div class="template-details-container">{% for key,value in [('Author',item.author or user.name),('Last Updated',item.updated),('License',item.license),('Abstract',item.description or categories[item.category][1])] if value %}<div class="template-detail"><div><b>{{key}}:</b></div><div class="{{'gallery-abstract' if key=='Abstract'}}">{% if key=='Abstract' %}{% for para in value.split('\n\n') %}<p>{{para}}</p>{% endfor %}{% else %}{{value}}{% endif %}</div></div>{% endfor %}
+{% if tags %}<div class="template-detail tags"><div><b>Tags:</b></div><div><div class="badge-link-list">{% for tag in tags %}<a class="badge-link badge-link-light" href="/gallery/tagged/{{tag.slug}}"><span class="badge text-dark bg-light"><span class="badge-content">{{tag.label}}</span></span></a>{% endfor %}</div></div></div>{% endif %}</div></div>
+{% macro cover() %}{% if item.cover %}<img src="{{item.cover}}" alt="{{item.name}}">{% else %}{% include '_preview.html' %}{% endif %}{% endmacro %}
+<div class="col-md-6 template-item-right-section"><div class="entry" tabindex="0" role="button" aria-label="Open preview" onclick="{% if item.document %}document.getElementById('view-pdf').click(){% else %}viewDocument('pdf'){% endif %}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="row"><div class="col-md-12"><div class="gallery-large-pdf-preview">{{cover()}}</div></div></div></div></div></div>
+{% include '_begin.html' %}</div></main>
+<div id="modalViewSource" tabindex="-1" role="dialog" aria-hidden="true" aria-labelledby="modalViewSourceTitle" class="modal">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalViewSourceTitle">Source</h3>
+        <button class="btn-close" aria-label="Close dialog" type="button" autofocus onclick="this.closest('dialog').close()"></button>
+      </div>
+      <div class="modal-body"><pre tabindex="0"><code>{{item.source}}</code></pre></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" onclick="this.closest('dialog').close()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% if not item.document %}
+<template id="pdf"><form method="dialog"><button class="btn btn-secondary">Close</button>{% if item.cover %}{{cover()}}{% else %}{% with expanded=true %}{% include '_preview.html' %}{% endwith %}{% endif %}</form></template>
+{% endif %}
+<script>
+const sourcePanel = document.getElementById('modalViewSource');
+const sourceOrigin = sourcePanel.parentNode;
+function releaseSource(event) {
+  const host = event.currentTarget;
+  // A queued close event may arrive after the user has already reopened it.
+  if (host.open && host.contains(sourcePanel)) return;
+  host.removeEventListener('close', releaseSource);
+  host.removeAttribute('aria-labelledby');
+  sourcePanel.setAttribute('aria-hidden', 'true');
+  sourcePanel.setAttribute('role', 'dialog');
+  sourceOrigin.append(sourcePanel);
+}
+function showSource() {
+  // Reuse the page dialog for native focus trapping and Escape handling.
+  const host = document.getElementById('modal');
+  host.replaceChildren(sourcePanel);
+  host.setAttribute('aria-labelledby', 'modalViewSourceTitle');
+  sourcePanel.removeAttribute('role');
+  sourcePanel.removeAttribute('aria-hidden');
+  host.addEventListener('close', releaseSource);
+  host.showModal();
+  sourcePanel.scrollTop = 0;
+  sourcePanel.querySelector('pre').scrollLeft = 0;
+}
+sourcePanel.addEventListener('click', event => {
+  if (event.target === sourcePanel) sourcePanel.closest('dialog').close();
+});
+function viewDocument(id){
+ const dlg=$('#modal');dlg.replaceChildren($('#'+id).content.cloneNode(true));dlg.showModal();
+ for(const f of dlg.querySelectorAll('.formula'))katex.render(f.textContent,f,{throwOnError:false});
+}
+for(const f of $$('.formula'))katex.render(f.textContent,f,{displayMode:f.classList.contains('display'),throwOnError:false})</script>{% endblock %}

@@ -1,0 +1,1878 @@
+{
+ "pages": {
+  "page/all-learning": {
+   "title": "All Learning",
+   "description": "",
+   "image": "",
+   "mode": "catalog"
+  },
+  "page/earn-credentials": {
+   "title": "Earn Credentials",
+   "description": "Explore Notion skills badges and certifications—with direct paths to courses where you can take product quizzes and start certs fast.",
+   "image": "",
+   "mode": "catalog"
+  },
+  "page/become-a-notion-certified-admin": {
+   "title": "Become a Notion Certified Admin",
+   "description": "4 product skills paths, 1 admin certification path—everything required to become a Notion Certified Admin.",
+   "image": "/static/official/72c725a626d50104721045c1.png",
+   "mode": "catalog"
+  },
+  "page/essentials-catalogue": {
+   "title": "Essentials Path",
+   "description": "New to Notion? Gain the basic skills to create, collaborate, and organize your work efficiently.",
+   "image": "/static/official/5defc2ebee3653aa69cca819.png",
+   "mode": "path"
+  },
+  "page/workflows-catalogue": {
+   "title": "Workflows Path",
+   "description": "Create connected systems that unite teams and projects, with the help of AI.",
+   "image": "/static/official/2356a45012e2ac888a33cab8.png",
+   "mode": "path"
+  },
+  "page/advanced-catalogue": {
+   "title": "Advanced Path",
+   "description": "Start automating work, learn workspace architecture best practices, and harness Notion’s more complex capabilities.",
+   "image": "/static/official/369d8b9ad3284cf98d5c5ee3.png",
+   "mode": "path"
+  },
+  "page/notion-ai-catalogue": {
+   "title": "Notion AI Path",
+   "description": "New to Notion AI? Learn to use Notion Agent for personal productivity, build Custom Agents for your team, and scale AI confidently across your organization.",
+   "image": "/static/official/c268533b82b7134218eb6f29.png",
+   "mode": "path"
+  },
+  "path/admin": {
+   "title": "Certified Admin Path",
+   "description": "Learn how to manage and secure Notion for any org on any plan, and earn your credentials to prove it.",
+   "image": "/static/official/ae2d0d76f32b0d9fe4b2cf29.png",
+   "mode": "admin",
+   "body": [
+    "Become a Certified Notion Admin. Learn to configure workspace settings, manage users and permissions, secure data, and keep everything running smoothly and pass your certification with confidence.",
+    "Prerequisites: Essentials badge, Workflows badge, Advanced badge, Notion AI badge"
+   ]
+  }
+ },
+ "sections": {
+  "page/all-learning": [
+   "page/essentials-catalogue",
+   "page/workflows-catalogue",
+   "page/advanced-catalogue",
+   "page/notion-ai-catalogue",
+   "getting-started-with-notion-ai",
+   "getting-started-with-templates-marketplace",
+   "workspace-refresh",
+   "path/admin",
+   "building-basics",
+   "collaborating-in-notion",
+   "connecting-knowledge-in-notion",
+   "an-issue-tracker-for-any-team",
+   "projects-tasks",
+   "desigining-your-workspace",
+   "notion-sites",
+   "formulas-course",
+   "database-organization-strategies",
+   "webhook-actions-integrations",
+   "path/admin-de",
+   "path/admin-kr",
+   "path/admin-fr",
+   "path/admin-ptbr",
+   "path/admin-esla",
+   "path/admin-jp",
+   "page/advanced-catalogue-fr",
+   "page/workflows-catalogue-fr",
+   "page/essentials-catalogue-fr",
+   "page/notion-ai-path-fr",
+   "page/essentials-catalogue-de",
+   "page/workflows-catalogue-de",
+   "page/advanced-catalogue-de",
+   "page/ai-path-de",
+   "page/workflows-catalogue-esla",
+   "page/essentials-catalogue-esla",
+   "page/advanced-catalogue-esla",
+   "page/notion-ai-path-esla",
+   "page/advanced-catalogue-ptbr",
+   "page/essentials-catalogue-ptbr",
+   "page/workflows-catalogue-ptbr",
+   "page/notion-ai-path-ptbr",
+   "page/workflows-catalogue-jp",
+   "page/advanced-catalogue-jp",
+   "page/essentials-catalogue-jp",
+   "page/notion-ai-path-ja",
+   "page/advanced-catalogue-kr",
+   "page/essentials-catalogue-kr",
+   "page/workflows-catalogue-kr",
+   "page/notion-ai-path-ko",
+   "custom-agents",
+   "sharing-collaboration-fr",
+   "an-issue-tracker-for-any-team-fr",
+   "an-issue-tracker-for-any-team-jp",
+   "an-issue-tracker-for-any-team-kr",
+   "an-issue-tracker-for-any-team-de",
+   "an-issue-tracker-for-any-team-ptbr",
+   "an-issue-tracker-for-any-team-esla",
+   "projects-tasks-fr",
+   "projects-tasks-esla",
+   "projects-tasks-jp",
+   "projects-tasks-de",
+   "projects-tasks-kr",
+   "projects-tasks-ptbr",
+   "building-basics-fr",
+   "building-basics-de",
+   "building-basics-esla",
+   "building-basics-ptbr",
+   "building-basics-jp",
+   "building-basics-kr",
+   "collaborating-in-notion-kr",
+   "sharing-collaboration-de",
+   "sharing-collaboration-esla",
+   "sharing-collaboration-jp",
+   "sharing-collaboration-ptbr",
+   "connecting-knowledge-in-notion-fr",
+   "connecting-knowledge-in-notion-de",
+   "connecting-knowledge-in-notion-kr",
+   "connecting-knowledge-in-notion-esla",
+   "connecting-knowledge-in-notion-jp",
+   "connecting-knowledge-in-notion-ptbr",
+   "formulas-course-jp",
+   "formulas-course-kr",
+   "formulas-br",
+   "formulas-course-fr",
+   "formulas-course-esla",
+   "formulas-course-de",
+   "webhook-actions-integrations-kr",
+   "webhooks-course",
+   "webhook-actions-integrations-fr",
+   "webhook-actions-integrations-esla",
+   "webhook-actions-integrations-de",
+   "webhook-actions-integrations-jp",
+   "database-organization-strategies-esla",
+   "database-organization-strategies-de",
+   "database-organization-strategies-fr",
+   "database-organization-strategies-jp",
+   "strategies-dorganisation-de-bases-de-donnees",
+   "database-organization-strategies-kr",
+   "workspace-design-fr",
+   "workspace-design-kr",
+   "workspace-design-jp",
+   "workspace-design-ptbr",
+   "workspace-design-de",
+   "workspace-design-esla",
+   "getting-started-with-notion-ai-ko",
+   "custom-agents-ko",
+   "scale-notion-ai-across-your-organization-ko",
+   "getting-started-with-notion-ai-ja",
+   "custom-agents-ja",
+   "scale-notion-ai-across-your-organization-ja",
+   "getting-started-with-notion-ai-de",
+   "custom-agents-de",
+   "scale-notion-ai-across-your-organization-de",
+   "getting-started-with-notion-ai-fr",
+   "custom-agents-fr",
+   "deployez-lia-de-notion-a-lechelle-de-votre-organisation",
+   "getting-started-with-notion-ai-esla",
+   "custom-agents-esla",
+   "scale-notion-ai-across-your-organization-esla",
+   "getting-started-with-notion-ai-ptbr",
+   "custom-agents-ptbt",
+   "scale-notion-ai-across-your-organization-ptr"
+  ],
+  "page/earn-credentials": [
+   "path/admin",
+   "path/admin-de",
+   "path/admin-kr",
+   "path/admin-fr",
+   "path/admin-ptbr",
+   "path/admin-esla",
+   "path/admin-jp",
+   "page/advanced-catalogue-kr",
+   "page/essentials-catalogue-kr",
+   "page/workflows-catalogue-kr",
+   "page/advanced-catalogue-de",
+   "page/advanced-catalogue",
+   "page/essentials-catalogue-de",
+   "page/essentials-catalogue",
+   "page/workflows-catalogue-jp",
+   "page/advanced-catalogue-jp",
+   "page/essentials-catalogue-jp",
+   "page/advanced-catalogue-fr",
+   "page/workflows-catalogue-fr",
+   "page/essentials-catalogue-fr",
+   "page/advanced-catalogue-ptbr",
+   "page/essentials-catalogue-ptbr",
+   "page/workflows-catalogue-ptbr",
+   "page/advanced-catalogue-esla",
+   "page/workflows-catalogue-esla",
+   "page/essentials-catalogue-esla",
+   "page/workflows-catalogue-de",
+   "page/workflows-catalogue",
+   "page/notion-ai-catalogue",
+   "page/notion-ai-path-ko",
+   "page/notion-ai-path-ja",
+   "page/ai-path-de",
+   "page/notion-ai-path-fr",
+   "page/notion-ai-path-esla",
+   "page/notion-ai-path-ptbr"
+  ],
+  "page/become-a-notion-certified-admin": [
+   "page/essentials-catalogue",
+   "page/workflows-catalogue",
+   "page/advanced-catalogue",
+   "path/admin",
+   "path/admin-de",
+   "path/admin-kr",
+   "path/admin-fr",
+   "path/admin-ptbr",
+   "path/admin-esla",
+   "path/admin-jp",
+   "page/advanced-catalogue-fr",
+   "page/workflows-catalogue-fr",
+   "page/essentials-catalogue-fr",
+   "page/essentials-catalogue-de",
+   "page/workflows-catalogue-de",
+   "page/advanced-catalogue-de",
+   "page/workflows-catalogue-esla",
+   "page/essentials-catalogue-esla",
+   "page/advanced-catalogue-esla",
+   "page/advanced-catalogue-ptbr",
+   "page/essentials-catalogue-ptbr",
+   "page/workflows-catalogue-ptbr",
+   "page/workflows-catalogue-jp",
+   "page/advanced-catalogue-jp",
+   "page/essentials-catalogue-jp",
+   "page/advanced-catalogue-kr",
+   "page/essentials-catalogue-kr",
+   "page/workflows-catalogue-kr",
+   "page/notion-ai-catalogue",
+   "page/notion-ai-path-fr",
+   "page/ai-path-de",
+   "page/notion-ai-path-esla",
+   "page/notion-ai-path-ptbr",
+   "page/notion-ai-path-ja",
+   "page/notion-ai-path-ko"
+  ],
+  "page/essentials-catalogue": [
+   "building-basics",
+   "collaborating-in-notion",
+   "notion-essentials-quiz"
+  ],
+  "page/workflows-catalogue": [
+   "connecting-knowledge-in-notion",
+   "an-issue-tracker-for-any-team",
+   "projects-tasks",
+   "notion-workflows-quiz"
+  ],
+  "page/advanced-catalogue": [
+   "desigining-your-workspace",
+   "database-organization-strategies",
+   "formulas-course",
+   "webhook-actions-integrations",
+   "notion-advanced-quiz"
+  ],
+  "page/notion-ai-catalogue": [
+   "getting-started-with-notion-ai",
+   "custom-agents",
+   "scale-notion-ai-in-your-org",
+   "notion-ai-quiz"
+  ],
+  "path/admin": [
+   "path/admin/admin-roles-permissions",
+   "path/admin/user-management",
+   "path/admin/integrations-connectors",
+   "path/admin/governance-guidelines",
+   "path/admin/optimizing-workspace-performance",
+   "path/admin/notion-certified-administrator-exam"
+  ],
+  "badges": [
+   "page/essentials-catalogue",
+   "page/workflows-catalogue",
+   "page/advanced-catalogue",
+   "page/notion-ai-catalogue"
+  ],
+  "featured": [
+   "getting-started-with-notion-ai",
+   "custom-agents",
+   "scale-notion-ai-in-your-org",
+   "building-basics",
+   "collaborating-in-notion",
+   "getting-started-with-templates-marketplace",
+   "projects-tasks",
+   "desigining-your-workspace"
+  ]
+ },
+ "lessons": {
+  "page/essentials-catalogue": {
+   "title": "Essentials Path",
+   "description": "New to Notion? Gain the basic skills to create, collaborate, and organize your work efficiently.",
+   "image": "/static/official/9e2eb36d587047d875ef837c.png",
+   "time": "3 Lessons",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Badged Path",
+    "English"
+   ]
+  },
+  "page/workflows-catalogue": {
+   "title": "Workflows Path",
+   "description": "Create connected systems that unite teams and projects, with the help of AI.",
+   "image": "/static/official/2356a45012e2ac888a33cab8.png",
+   "time": "4 Lessons",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Badged Path",
+    "English"
+   ]
+  },
+  "page/advanced-catalogue": {
+   "title": "Advanced Path",
+   "description": "Start automating work, learn workspace architecture best practices, and harness Notion’s more complex capabilities.",
+   "image": "/static/official/369d8b9ad3284cf98d5c5ee3.png",
+   "time": "5 Lessons",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Badged Path",
+    "English"
+   ]
+  },
+  "page/notion-ai-catalogue": {
+   "title": "Notion AI Path",
+   "description": "Learn to use Notion Agent for personal productivity, build Custom Agents for your team, and scale AI confidently across your organization.",
+   "image": "/static/official/c268533b82b7134218eb6f29.png",
+   "time": "3 Lessons",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Badged Path",
+    "English"
+   ]
+  },
+  "getting-started-with-notion-ai": {
+   "title": "Getting started with Notion AI",
+   "description": "Learn how to use Notion AI to search across apps, write better docs, manage projects, and more.",
+   "image": "/static/official/3c77c4893184c739b7d90320.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "English"
+   ]
+  },
+  "getting-started-with-templates-marketplace": {
+   "title": "Templates & marketplace",
+   "description": "Create, list, market, and sell templates in Notion's Marketplace — whether you’re just starting out or looking to up-level your existing template business.",
+   "image": "/static/official/ffb203de1a1e9cc03aa47fbe.png",
+   "time": "40 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson"
+   ]
+  },
+  "workspace-refresh": {
+   "title": "Workspace Refresh",
+   "description": "Without proper maintenance, Notion workspaces can get messy over time. This course is designed to help you put structure and order back into your workspace.",
+   "image": "/static/official/ccd1b437e09c76cea8973c25.png",
+   "time": "25 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "English"
+   ]
+  },
+  "path/admin": {
+   "title": "Certified Admin Path",
+   "description": "Learn how to manage and secure Notion for any org on any plan, and earn your credentials to prove it.",
+   "image": "/static/official/ae2d0d76f32b0d9fe4b2cf29.png",
+   "time": "6 Courses",
+   "price": "$100",
+   "tags": [
+    "Advanced",
+    "Certification",
+    "English"
+   ]
+  },
+  "building-basics": {
+   "title": "Building basics",
+   "description": "Get started with Notion by learning how to navigate, create with blocks, build custom databases, and manage knowledge with Wikis.",
+   "image": "/static/official/427096c2d9f21e7c741326a2.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "English"
+   ]
+  },
+  "collaborating-in-notion": {
+   "title": "Sharing & collaboration",
+   "description": "Learn how to share, collaborate, and brainstorm with your team members in Notion - both in person and remotely.",
+   "image": "/static/official/ac612c162d5562aa6f35b418.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "English"
+   ]
+  },
+  "connecting-knowledge-in-notion": {
+   "title": "Connecting knowledge in Notion",
+   "description": "Scale knowledge in Notion by learning to build systems that are consistent, connected, and reliable.",
+   "image": "/static/official/7d32bc069373228dc344b5dd.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "English"
+   ]
+  },
+  "an-issue-tracker-for-any-team": {
+   "title": "An issue tracker for any team",
+   "description": "Learn to build an intake system in Notion using forms, charts, and automations.",
+   "image": "/static/official/8e007c6853d55875199fb640.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "English"
+   ]
+  },
+  "projects-tasks": {
+   "title": "Project management",
+   "description": "Learn how to set up projects & task databases in Notion to give you just the right amount of structure, with the flexibility to make it your own.",
+   "image": "/static/official/f8239c83f3e3788548244ce7.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "English"
+   ]
+  },
+  "desigining-your-workspace": {
+   "title": "Workspace design",
+   "description": "Learn best practices for designing your workspace—from choosing the right blocks for your use case to applying database organization strategies.",
+   "image": "/static/official/53e532cf676cb2cf5b9c46ee.png",
+   "time": "10 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "English"
+   ]
+  },
+  "notion-sites": {
+   "title": "Build a website in Notion",
+   "description": "Learn how to create, share, and customize a website in Notion — including adding your own domain and integrating with google analytics.",
+   "image": "/static/official/7d80366757e879f786faaaec.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "English"
+   ]
+  },
+  "formulas-course": {
+   "title": "Formulas",
+   "description": "Use formulas to automate everyday workflows and create dynamic databases - with some help from Notion AI.",
+   "image": "/static/official/253c61d343bc3f2399455a06.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "English"
+   ]
+  },
+  "database-organization-strategies": {
+   "title": "Database organization strategies",
+   "description": "Choose the right database structure, model your data effectively, connect information across teams, and maintain it with confidence.",
+   "image": "/static/official/f9024d200d4c9d8da2981aab.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "English"
+   ]
+  },
+  "webhook-actions-integrations": {
+   "title": "Webhook actions & integrations",
+   "description": "Use webhooks to extend the power of your databases and automate work smoothly across all the tools you use.",
+   "image": "/static/official/82a9152d6ce7e49daaa762b7.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "English"
+   ]
+  },
+  "path/admin-de": {
+   "title": "Certified Admin-Lernpfad",
+   "description": "Lerne, wie du Notion für jedes Unternehmen mit jedem Plan verwalten und sichern kannst, und hol dir deine Zertifizierung, um das zu beweisen.",
+   "image": "/static/official/3a1f9cf6c2d9c98b0cf1683e.png",
+   "time": "6 Courses",
+   "price": "$100",
+   "tags": [
+    "Advanced",
+    "Certification",
+    "Deutsch"
+   ]
+  },
+  "path/admin-kr": {
+   "title": "인증된 관리자 학습 과정",
+   "description": "요금제와 조직별로 Notion을 관리하고 보안을 강화하는 적합한 방법을 학습하고, 이를 증명할 수 있는 인증서를 획득해 보세요.",
+   "image": "/static/official/081c7d2a022ec7d5acf85c46.png",
+   "time": "6 Courses",
+   "price": "$100",
+   "tags": [
+    "Advanced",
+    "Certification",
+    "한국어"
+   ]
+  },
+  "path/admin-fr": {
+   "title": "Parcours d’Administrateur certifié",
+   "description": "Apprenez à gérer et à sécuriser Notion pour toute organisation, quel que soit son forfait, et obtenez les certifications nécessaires pour le prouver.",
+   "image": "/static/official/408b0515a72d80a8922072c1.png",
+   "time": "6 Courses",
+   "price": "$100",
+   "tags": [
+    "Advanced",
+    "Certification",
+    "Français"
+   ]
+  },
+  "path/admin-ptbr": {
+   "title": "Trilha do Administrador Certificado",
+   "description": "Aprenda a gerenciar e proteger o Notion para qualquer organização, em qualquer plano, e obtenha credenciais para comprovar essa habilidade.",
+   "image": "/static/official/624b94514c530f955f5ece6c.png",
+   "time": "6 Courses",
+   "price": "$100",
+   "tags": [
+    "Advanced",
+    "Certification",
+    "Português"
+   ]
+  },
+  "path/admin-esla": {
+   "title": "Ruta de administrador certificado",
+   "description": "Aprende a administrar y proteger Notion para cualquier organización, en cualquier plan, y obtén las credenciales que lo demuestran.",
+   "image": "/static/official/611de3c25f3b9383a7ba70fa.png",
+   "time": "6 Courses",
+   "price": "$100",
+   "tags": [
+    "Advanced",
+    "Certification",
+    "Español"
+   ]
+  },
+  "path/admin-jp": {
+   "title": "認定管理者プログラム",
+   "description": "組織やプランを問わず、Notionの管理と安全な使用方法を習得し、認定試験に合格することでその知識を証明しましょう。",
+   "image": "/static/official/72f6f7a76ade724866f87327.png",
+   "time": "6 Courses",
+   "price": "$100",
+   "tags": [
+    "Advanced",
+    "Certification",
+    "日本語"
+   ]
+  },
+  "page/advanced-catalogue-fr": {
+   "title": "Parcours Avancé",
+   "description": "Commencez à automatiser vos tâches, apprenez les bonnes pratiques d’architecture de votre espace de travail et exploitez les fonctionnalités plus complexes de Notion.",
+   "image": "/static/official/5f870f3587b6785024a0623d.png",
+   "time": "5 Lessons",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Badged Path",
+    "Français"
+   ]
+  },
+  "page/workflows-catalogue-fr": {
+   "title": "Parcours Flux de travail",
+   "description": "Créez des systèmes connectés qui unissent les équipes et les projets, à l’aide de l’IA.",
+   "image": "/static/official/437fe012431e39e74cca6248.png",
+   "time": "4 Lessons",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Badged Path",
+    "Français"
+   ]
+  },
+  "page/essentials-catalogue-fr": {
+   "title": "Parcours Fondamentaux",
+   "description": "Vous découvrez Notion ? Apprenez à maîtriser les compétences de base pour créer, travailler en équipe et organiser votre travail avec efficacité.",
+   "image": "/static/official/b82d56b777222f5a755d4d8e.png",
+   "time": "3 Lessons",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Badged Path",
+    "Français"
+   ]
+  },
+  "page/notion-ai-path-fr": {
+   "title": "Parcours IA de Notion",
+   "description": "Vous découvrez l’IA de Notion ? Apprenez à utiliser l’agent Notion pour votre productivité personnelle, à créer des agents personnalisés pour votre équipe et à déployer l’IA en toute confiance à l’échelle de votre organisation.",
+   "image": "/static/official/d17f68bf35fc69137047ca6a.png",
+   "time": "3 Lessons",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Badged Path",
+    "Français"
+   ]
+  },
+  "page/essentials-catalogue-de": {
+   "title": "Essentials-Lernpfad",
+   "description": "Neu bei Notion? Erlerne die grundlegenden Fähigkeiten, um deine Arbeit effizient zu gestalten, zusammenzuarbeiten und zu organisieren.",
+   "image": "/static/official/eade88a3c1f9bc2cb3e0bce5.png",
+   "time": "3 Lessons",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Badged Path",
+    "Deutsch"
+   ]
+  },
+  "page/workflows-catalogue-de": {
+   "title": "Workflows-Lernpfad",
+   "description": "Erstelle mithilfe von KI vernetzte Systeme, die Teams und Projekte zusammenbringen.",
+   "image": "/static/official/211e88e43258fed9227f4030.png",
+   "time": "4 Lessons",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Badged Path",
+    "Deutsch"
+   ]
+  },
+  "page/advanced-catalogue-de": {
+   "title": "Advanced-Lernpfad",
+   "description": "Beginne mit der Automatisierung der Arbeit, lerne bewährte Verfahren für die Workspace-Gestaltung und nutze die komplexeren Funktionen von Notion.",
+   "image": "/static/official/18676c0ab5e0a01d198938a3.png",
+   "time": "5 Lessons",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Badged Path",
+    "Deutsch"
+   ]
+  },
+  "page/ai-path-de": {
+   "title": "Notion-KI-Lernpfad",
+   "description": "Lerne, Notion Agent für deine persönliche Produktivität zu nutzen, Custom Agents für dein Team zu erstellen und KI souverän in deinem gesamten Unternehmen zu skalieren.",
+   "image": "/static/official/091aa03a215e67f3180b8967.png",
+   "time": "3 Lessons",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Badged Path",
+    "Deutsch"
+   ]
+  },
+  "page/workflows-catalogue-esla": {
+   "title": "Ruta de Flujos de trabajo",
+   "description": "Crea sistemas conectados que unan equipos y proyectos, con la ayuda de la IA.",
+   "image": "/static/official/257cf15b917dd8b44ff140f4.png",
+   "time": "4 Lessons",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Badged Path",
+    "Español"
+   ]
+  },
+  "page/essentials-catalogue-esla": {
+   "title": "Ruta de Fundamentos",
+   "description": "¿Primera vez en Notion? Adquiere las habilidades básicas para crear, colaborar y organizar tu trabajo de manera eficiente.",
+   "image": "/static/official/0ed28841d73abeab17e3c79a.png",
+   "time": "3 Lessons",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Badged Path",
+    "Español"
+   ]
+  },
+  "page/advanced-catalogue-esla": {
+   "title": "Ruta de Conocimientos avanzados",
+   "description": "Comienza a automatizar el trabajo, aprende las prácticas recomendadas de arquitectura del espacio de trabajo y aprovecha las funcionalidades más avanzadas de Notion.",
+   "image": "/static/official/e9ef77ee0445a8ba55cda172.png",
+   "time": "5 Lessons",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Badged Path",
+    "Español"
+   ]
+  },
+  "page/notion-ai-path-esla": {
+   "title": "Ruta de la IA de Notion",
+   "description": "Aprende a usar el agente de Notion para tu productividad personal, crea agentes personalizados para tu equipo y escala la IA con confianza en toda tu organización.",
+   "image": "/static/official/03b63269d5bf5ca7ec49c756.png",
+   "time": "3 Lessons",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Badged Path",
+    "Español"
+   ]
+  },
+  "page/advanced-catalogue-ptbr": {
+   "title": "Trilha avançada",
+   "description": "Comece a automatizar o trabalho, aprenda as práticas recomendadas de arquitetura do espaço de trabalho e aproveite os recursos mais complexos do Notion.",
+   "image": "/static/official/4d63015433d72d8d146fd323.png",
+   "time": "5 Lessons",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Badged Path",
+    "Português"
+   ]
+  },
+  "page/essentials-catalogue-ptbr": {
+   "title": "Trilha básica",
+   "description": "Chegou agora ao Notion? Adquira as habilidades básicas para criar, colaborar e organizar seu trabalho de forma eficiente.",
+   "image": "/static/official/076337fa61f9bffc773201c2.png",
+   "time": "3 Lessons",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Badged Path",
+    "Português"
+   ]
+  },
+  "page/workflows-catalogue-ptbr": {
+   "title": "Trilha de fluxos de trabalho",
+   "description": "Questionário de fluxos de trabalho do Notion",
+   "image": "/static/official/3d0a49f01ac15829075b5746.png",
+   "time": "4 Lessons",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Badged Path",
+    "Português"
+   ]
+  },
+  "page/notion-ai-path-ptbr": {
+   "title": "Trilha de aprendizagem da IA do Notion",
+   "description": "Aprenda a usar o Agente do Notion para a produtividade pessoal, crie Agentes Personalizados para a sua equipe e expanda a IA com confiança para toda a organização.",
+   "image": "/static/official/04f63e58fd7ebafdc9d5f03b.png",
+   "time": "3 Lessons",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Badged Path",
+    "Português"
+   ]
+  },
+  "page/workflows-catalogue-jp": {
+   "title": "Notionアカデミーワークフロープログラム",
+   "description": "AIを活用して、チームとプロジェクトをつなぎ合わせる連携システムを構築しましょう。",
+   "image": "/static/official/5e3f752118016cd6cb6afdb4.png",
+   "time": "4 Lessons",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Badged Path",
+    "日本語"
+   ]
+  },
+  "page/advanced-catalogue-jp": {
+   "title": "Notionアカデミー上級プログラム",
+   "description": "作業を自動化し、ワークスペースアーキテクチャのベストプラクティスを学び、Notionの一層複雑な機能を活用しましょう。",
+   "image": "/static/official/ec63e304855f91d5017294aa.png",
+   "time": "5 Lessons",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Badged Path",
+    "日本語"
+   ]
+  },
+  "page/essentials-catalogue-jp": {
+   "title": "Notionアカデミー初級プログラム",
+   "description": "Notionは初めてですか？タスクの作成、コラボレーション、整理を効率的に行うための基本的なスキルを身につけましょう。",
+   "image": "/static/official/36b557e4e98118146e0518b1.png",
+   "time": "3 Lessons",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Badged Path",
+    "日本語"
+   ]
+  },
+  "page/notion-ai-path-ja": {
+   "title": "Notion AI学習プログラム",
+   "description": "Notionエージェントを使った、個人の生産性向上、チーム向けカスタムエージェントの構築、さらに組織全体へ普及させるための方法を学びましょう。",
+   "image": "/static/official/acf53e6b2dd8d88327c95ab5.png",
+   "time": "3 Lessons",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Badged Path",
+    "日本語"
+   ]
+  },
+  "page/advanced-catalogue-kr": {
+   "title": "고급 과정",
+   "description": "업무 자동화를 시작하고, 워크스페이스 아키텍처 모범 사례를 학습하며, Notion의 보다 복잡한 기능을 활용하세요.",
+   "image": "/static/official/bd95543d7c427b086bed6a98.png",
+   "time": "5 Lessons",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Badged Path",
+    "한국어"
+   ]
+  },
+  "page/essentials-catalogue-kr": {
+   "title": "기초 과정",
+   "description": "Notion을 처음 사용해 보시나요? 업무를 효율적으로 생성, 협업, 구성하는 데 필요한 기본 역량을 갖춰보세요.",
+   "image": "/static/official/048c2bc53f5e694ae81b23cf.png",
+   "time": "3 Lessons",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Badged Path",
+    "한국어"
+   ]
+  },
+  "page/workflows-catalogue-kr": {
+   "title": "워크플로 학습 과정",
+   "description": "AI의 도움을 받아 팀과 프로젝트를 원활히 연결하는 시스템을 구축해 보세요.",
+   "image": "/static/official/d00d48b3f900802ea0b4a517.png",
+   "time": "4 Lessons",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Badged Path",
+    "한국어"
+   ]
+  },
+  "page/notion-ai-path-ko": {
+   "title": "Notion AI 학습 과정",
+   "description": "개인 생산성을 높이기 위해 Notion 에이전트를 활용하고, 팀과 함께 활용할 수 있는 커스텀 에이전트를 만들고, 조직 전체로 AI를 자신 있게 확장하는 방법을 알아보세요.",
+   "image": "/static/official/757244a8d121aea866e3c5ba.png",
+   "time": "3 Lessons",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Badged Path",
+    "한국어"
+   ]
+  },
+  "custom-agents": {
+   "title": "Custom Agents",
+   "description": "Custom Agents help automate repeat work and reduce everyday busywork for your team. They can run on a schedule or respond to triggers, and work with the tools you already use.",
+   "image": "/static/official/ab35d0d3e7d1a585d726323a.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "English"
+   ]
+  },
+  "sharing-collaboration-fr": {
+   "title": "Partage et collaboration",
+   "description": "Apprenez à partager, à travailler à plusieurs et à échanger des idées avec les membres de votre équipe dans Notion, que vous soyez côte à côte ou à distance.",
+   "image": "/static/official/8e322818aa5c8fdd343d1077.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Français"
+   ]
+  },
+  "an-issue-tracker-for-any-team-fr": {
+   "title": "Un outil de suivi des tickets pour toute équipe",
+   "description": "Apprenez à créer un système de réception dans Notion à l’aide de formulaires, de graphiques et d’automatisations.",
+   "image": "/static/official/8e007c6853d55875199fb640.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "Français"
+   ]
+  },
+  "an-issue-tracker-for-any-team-jp": {
+   "title": "どのチームにも役立つ課題トラッカー",
+   "description": "Notionのフォーム、チャート、オートメーションを活用した受付システムを構築する方法を学びます。",
+   "image": "/static/official/8e007c6853d55875199fb640.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "日本語"
+   ]
+  },
+  "an-issue-tracker-for-any-team-kr": {
+   "title": "모든 팀을 위한 이슈 트래커",
+   "description": "폼, 차트, 자동화를 활용하여 Notion에서 요청 접수 시스템을 구축하는 방법을 알아보세요.",
+   "image": "/static/official/8e007c6853d55875199fb640.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "한국어"
+   ]
+  },
+  "an-issue-tracker-for-any-team-de": {
+   "title": "Ein Issue-Tracker für jedes Team",
+   "description": "Erfahre, wie du mit Formularen, Diagrammen und Automatisierungen ein System zur Erfassung von Arbeitsanfragen in Notion erstellst.",
+   "image": "/static/official/8e007c6853d55875199fb640.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "Deutsch"
+   ]
+  },
+  "an-issue-tracker-for-any-team-ptbr": {
+   "title": "Um rastreador de problemas para qualquer equipe",
+   "description": "Aprenda a criar um sistema de ingestão no Notion usando formulários, gráficos e automações.",
+   "image": "/static/official/8e007c6853d55875199fb640.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "Português"
+   ]
+  },
+  "an-issue-tracker-for-any-team-esla": {
+   "title": "Un registro de incidencias para cualquier equipo",
+   "description": "Aprende a crear un sistema de recepción en Notion utilizando formularios, gráficos y automatizaciones.",
+   "image": "/static/official/8e007c6853d55875199fb640.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "Español"
+   ]
+  },
+  "projects-tasks-fr": {
+   "title": "Gérer des projets",
+   "description": "Apprenez à configurer des bases de données de projets et de tâches dans Notion afin d’obtenir une structure adaptée que vous pourrez personnaliser à votre guise.",
+   "image": "/static/official/f8239c83f3e3788548244ce7.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "Français"
+   ]
+  },
+  "projects-tasks-esla": {
+   "title": "Gestión de proyectos",
+   "description": "Aprende a configurar base de datos de proyectos y tareas en Notion con la estructura necesaria y la flexibilidad de personalizarla.",
+   "image": "/static/official/f8239c83f3e3788548244ce7.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "Español"
+   ]
+  },
+  "projects-tasks-jp": {
+   "title": "プロジェクト管理",
+   "description": "Notionでプロジェクトとタスクのデータベースをセットアップする方法を学びます。適度なレベルで構造化できるだけでなく、柔軟にカスタマイズも可能です。",
+   "image": "/static/official/f8239c83f3e3788548244ce7.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "日本語"
+   ]
+  },
+  "projects-tasks-de": {
+   "title": "Projektmanagement",
+   "description": "Erfahre, wie du Projekte und Aufgabendatenbanken in Notion einrichtest, um dir genau die richtige Menge an Struktur zu geben, mit der Flexibilität, sie zu deinen eigenen zu machen.",
+   "image": "/static/official/f8239c83f3e3788548244ce7.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "Deutsch"
+   ]
+  },
+  "projects-tasks-kr": {
+   "title": "프로젝트 관리",
+   "description": "Notion에서 프로젝트 및 작업 데이터베이스를 설정해 적절한 체계를 확보하면서 자유롭게 나만의 방식으로 활용하는 방법을 알아보세요.",
+   "image": "/static/official/f8239c83f3e3788548244ce7.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "한국어"
+   ]
+  },
+  "projects-tasks-ptbr": {
+   "title": "Gestão de projetos",
+   "description": "Aprenda a configurar bancos de dados de projetos e tarefas no Notion para ter a estrutura certa e flexibilidade para personalizá-la.",
+   "image": "/static/official/f8239c83f3e3788548244ce7.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "Português"
+   ]
+  },
+  "building-basics-fr": {
+   "title": "Les bases de la création",
+   "description": "Apprenez à naviguer dans Notion, à créer avec des blocs, à concevoir des bases de données personnalisées et à gérer vos connaissances avec les wikis.",
+   "image": "/static/official/427096c2d9f21e7c741326a2.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Français"
+   ]
+  },
+  "building-basics-de": {
+   "title": "Lerne die Grundlagen",
+   "description": "Erfahre, wie du dich in Notion zurechtfindest, mit Blöcken arbeitest, individuelle Datenbanken erstellst und Wissen mit Wikis verwaltest.",
+   "image": "/static/official/427096c2d9f21e7c741326a2.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Deutsch"
+   ]
+  },
+  "building-basics-esla": {
+   "title": "Conceptos básicos de creación",
+   "description": "Comienza a usar Notion aprendiendo a navegar por la herramienta, crear con bloques, construir bases de datos personalizadas y gestionar el conocimiento mediante wikis.",
+   "image": "/static/official/427096c2d9f21e7c741326a2.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Español"
+   ]
+  },
+  "building-basics-ptbr": {
+   "title": "Noções básicas de criação",
+   "description": "Comece a usar o Notion e aprenda a navegar, criar usando blocos, criar bases de dados personalizadas e gerenciar o conhecimento com Wikis.",
+   "image": "/static/official/427096c2d9f21e7c741326a2.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Português"
+   ]
+  },
+  "building-basics-jp": {
+   "title": "構築の基本",
+   "description": "操作方法、ブロックの使い方、カスタムデータベースの構築方法、Wikiを使ったナレッジの管理方法などを学び、Notionの利用を開始しましょう。",
+   "image": "/static/official/427096c2d9f21e7c741326a2.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "日本語"
+   ]
+  },
+  "building-basics-kr": {
+   "title": "기본 다지기",
+   "description": "Notion을 탐색하는 방법부터 블록으로 콘텐츠를 만들고, 커스텀 데이터베이스를 구축하며, 위키로 지식을 관리하는 방법까지 차근차근 알아보세요.",
+   "image": "/static/official/427096c2d9f21e7c741326a2.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "한국어"
+   ]
+  },
+  "collaborating-in-notion-kr": {
+   "title": "공유와 공동 작업",
+   "description": "Notion에서 팀원들과 대면 또는 원격으로 공유, 공동 작업, 브레인스토밍하는 방법을 알아보세요.",
+   "image": "/static/official/8e322818aa5c8fdd343d1077.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "한국어"
+   ]
+  },
+  "sharing-collaboration-de": {
+   "title": "Freigabe und Zusammenarbeit",
+   "description": "Erfahre, wie du mit deinen Teammitgliedern in Notion Inhalte teilen, zusammenarbeiten und Ideen sammeln kannst – sowohl persönlich als auch remote.",
+   "image": "/static/official/8e322818aa5c8fdd343d1077.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Deutsch"
+   ]
+  },
+  "sharing-collaboration-esla": {
+   "title": "Compartir y colaborar",
+   "description": "Aprende a compartir, colaborar e intercambiar ideas con los miembros de tu equipo en Notion, tanto de forma presencial como a distancia.",
+   "image": "/static/official/8e322818aa5c8fdd343d1077.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Español"
+   ]
+  },
+  "sharing-collaboration-jp": {
+   "title": "共有とコラボレーション",
+   "description": "対面およびリモートの両方で、Notionを使ってチームメンバーと共有、コラボレーション、ブレインストーミングを行う方法を学びます。",
+   "image": "/static/official/8e322818aa5c8fdd343d1077.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "日本語"
+   ]
+  },
+  "sharing-collaboration-ptbr": {
+   "title": "Compartilhamento e colaboração",
+   "description": "Aprenda a compartilhar, colaborar e fazer brainstorming com os membros da sua equipe no Notion, tanto pessoal quanto remotamente.",
+   "image": "/static/official/8e322818aa5c8fdd343d1077.png",
+   "time": "15 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Português"
+   ]
+  },
+  "connecting-knowledge-in-notion-fr": {
+   "title": "Lier les connaissances dans Notion",
+   "description": "Faites évoluer la base de connaissances dans Notion en créant des systèmes cohérents, reliés et fiables.",
+   "image": "/static/official/7d32bc069373228dc344b5dd.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "Français"
+   ]
+  },
+  "connecting-knowledge-in-notion-de": {
+   "title": "Wissen in Notion verknüpfen",
+   "description": "Skaliere dein Wissen in Notion, indem du lernst, konsistente, vernetzte und zuverlässige Systeme zu erstellen.",
+   "image": "/static/official/7d32bc069373228dc344b5dd.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "Deutsch"
+   ]
+  },
+  "connecting-knowledge-in-notion-kr": {
+   "title": "Notion에서 지식 연결",
+   "description": "일관성 있고 유기적으로 연결되며 신뢰할 수 있는 시스템을 구축하는 방법을 학습하여 Notion에서 지식 관리를 효과적으로 확장하세요.",
+   "image": "/static/official/7d32bc069373228dc344b5dd.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "한국어"
+   ]
+  },
+  "connecting-knowledge-in-notion-esla": {
+   "title": "Conectar el conocimiento en Notion",
+   "description": "Impulsa el desarrollo del conocimiento en Notion mediante la creación de sistemas coherentes, conectados y confiables.",
+   "image": "/static/official/7d32bc069373228dc344b5dd.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "Español"
+   ]
+  },
+  "connecting-knowledge-in-notion-jp": {
+   "title": "Notionで知識をつなぎ合わせる",
+   "description": "一貫性があって連携し合い、高い信頼性を提供できるシステムの構築方法を学び、Notion内でナレッジを広範囲に管理しましょう。",
+   "image": "/static/official/7d32bc069373228dc344b5dd.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "日本語"
+   ]
+  },
+  "connecting-knowledge-in-notion-ptbr": {
+   "title": "Conectando o conhecimento no Notion",
+   "description": "Expanda seu conhecimento no Notion aprendendo a criar sistemas consistentes, conectados e confiáveis.",
+   "image": "/static/official/7d32bc069373228dc344b5dd.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Intermediate",
+    "Lesson",
+    "Português"
+   ]
+  },
+  "formulas-course-jp": {
+   "title": "数式",
+   "description": "Notion AIを活用しながら、数式を使って日常的なワークフローを自動化し、ダイナミックなデータベースを作成しましょう。",
+   "image": "/static/official/253c61d343bc3f2399455a06.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "日本語"
+   ]
+  },
+  "formulas-course-kr": {
+   "title": "수식",
+   "description": "Notion AI의 도움을 기반으로 수식을 활용하여 일상적인 워크플로를 자동화하고 동적인 데이터베이스를 만들어 보세요.",
+   "image": "/static/official/253c61d343bc3f2399455a06.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "한국어"
+   ]
+  },
+  "formulas-br": {
+   "title": "Fórmulas",
+   "description": "Use fórmulas para automatizar os fluxos de trabalho diários e criar bancos de dados dinâmicos, com a ajuda da IA do Notion.",
+   "image": "/static/official/253c61d343bc3f2399455a06.png",
+   "time": "",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Português"
+   ]
+  },
+  "formulas-course-fr": {
+   "title": "Formules",
+   "description": "Automatisez vos flux de travail quotidiens grâce aux formules et créez des bases de données dynamiques, avec l'aide de l'IA de Notion.",
+   "image": "/static/official/253c61d343bc3f2399455a06.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Français"
+   ]
+  },
+  "formulas-course-esla": {
+   "title": "Fórmulas",
+   "description": "Usa fórmulas para automatizar los flujos de trabajo diarios y crear bases de datos dinámicas, con la ayuda de la IA de Notion.",
+   "image": "/static/official/253c61d343bc3f2399455a06.png",
+   "time": "",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Español"
+   ]
+  },
+  "formulas-course-de": {
+   "title": "Formeln",
+   "description": "Verwende Formeln, um alltägliche Workflows zu automatisieren und dynamische Datenbanken zu erstellen – mit Hilfe von Notion-KI.",
+   "image": "/static/official/253c61d343bc3f2399455a06.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Deutsch"
+   ]
+  },
+  "webhook-actions-integrations-kr": {
+   "title": "웹훅 작업 및 통합",
+   "description": "웹훅을 사용하여 데이터베이스의 기능을 확장하고, 사용하는 모든 도구에서 작업을 원활하게 자동화하세요.",
+   "image": "/static/official/257e990ce9591e096f274943.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "한국어"
+   ]
+  },
+  "webhooks-course": {
+   "title": "Webhooks",
+   "description": "Use webhooks para ampliar o poder dos seus bases de dados e automatizar o trabalho sem problemas em todas as ferramentas que você usa.",
+   "image": "/static/official/257e990ce9591e096f274943.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Português"
+   ]
+  },
+  "webhook-actions-integrations-fr": {
+   "title": "Webhooks",
+   "description": "Décuplez la puissance de vos bases de données grâce aux webhooks et automatisez vos tâches en toute fluidité entre tous les outils que vous utilisez.",
+   "image": "/static/official/257e990ce9591e096f274943.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Français"
+   ]
+  },
+  "webhook-actions-integrations-esla": {
+   "title": "Webhooks",
+   "description": "Aprovecha los webhooks para expandir las capacidades de tus bases de datos y automatizar tareas de forma eficiente entre todas tus herramientas.",
+   "image": "/static/official/257e990ce9591e096f274943.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Español"
+   ]
+  },
+  "webhook-actions-integrations-de": {
+   "title": "Webhooks",
+   "description": "Verwende Webhooks, um die Leistungsfähigkeit deiner Datenbanken zu erweitern und die Arbeit über alle Tools hinweg reibungslos zu automatisieren.",
+   "image": "/static/official/257e990ce9591e096f274943.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Deutsch"
+   ]
+  },
+  "webhook-actions-integrations-jp": {
+   "title": "Webhook",
+   "description": "Webhookを使用してデータベースの機能を拡張し、使用しているすべてのツールでスムーズに作業を自動化しましょう。",
+   "image": "/static/official/257e990ce9591e096f274943.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "日本語"
+   ]
+  },
+  "database-organization-strategies-esla": {
+   "title": "Estrategias de organización de bases de datos",
+   "description": "Elige la estructura de base de datos adecuada, modela tus datos de manera efectiva, conecta la información entre los equipos y mantenla con confianza.",
+   "image": "/static/official/f9024d200d4c9d8da2981aab.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Español"
+   ]
+  },
+  "database-organization-strategies-de": {
+   "title": "Strategien zur Datenbankorganisation",
+   "description": "Wähle die richtige Datenbankstruktur, gestalte deine Daten effektiv, verknüpfe Informationen teamübergreifend und behandele sie vertraulich.",
+   "image": "/static/official/f9024d200d4c9d8da2981aab.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Deutsch"
+   ]
+  },
+  "database-organization-strategies-fr": {
+   "title": "Estratégias de organização da base de dados",
+   "description": "Escolha a estrutura de base de dados certa, modele seus dados de forma eficaz, conecte informações entre equipes e armazene seus dados com confiança.",
+   "image": "/static/official/f9024d200d4c9d8da2981aab.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Português"
+   ]
+  },
+  "database-organization-strategies-jp": {
+   "title": "データベースの整理戦略",
+   "description": "適切なデータベース構造を選択し、効果的にデータをモデル化し、チーム間で情報を連携させれば、自信を持ってデータを管理できます。",
+   "image": "/static/official/f9024d200d4c9d8da2981aab.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "日本語"
+   ]
+  },
+  "strategies-dorganisation-de-bases-de-donnees": {
+   "title": "Stratégies d’organisation de bases de données",
+   "description": "Choisissez la bonne structure de base de données, modélisez efficacement vos données, faites circuler les informations entre vos équipes et gérez-le tout en toute sérénité.",
+   "image": "/static/official/f9024d200d4c9d8da2981aab.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Français"
+   ]
+  },
+  "database-organization-strategies-kr": {
+   "title": "데이터베이스 구성 전략",
+   "description": "적절한 데이터베이스 구조를 선택하고, 데이터를 효과적으로 모델링하며, 팀 간에 정보를 연결하고, 안정적으로 데이터베이스를 유지 관리하세요.",
+   "image": "/static/official/f9024d200d4c9d8da2981aab.png",
+   "time": "20 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "한국어"
+   ]
+  },
+  "workspace-design-fr": {
+   "title": "Architecture de l’espace de travail",
+   "description": "Découvrez les bonnes pratiques pour concevoir votre espace de travail, du choix des blocs adaptés à votre cas d’utilisation jusqu’à la mise en place de stratégies efficaces pour organiser vos bases de données.",
+   "image": "/static/official/53e532cf676cb2cf5b9c46ee.png",
+   "time": "10 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Français"
+   ]
+  },
+  "workspace-design-kr": {
+   "title": "워크스페이스 디자인",
+   "description": "사용 사례에 적합한 블록 선택부터 데이터베이스 구성 전략 적용에 이르기까지 워크스페이스 디자인에 대한 모범 사례들을 알아보세요.",
+   "image": "/static/official/53e532cf676cb2cf5b9c46ee.png",
+   "time": "10 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "한국어"
+   ]
+  },
+  "workspace-design-jp": {
+   "title": "ワークスペースのデザイン",
+   "description": "ユースケースに適したブロックの選択からデータベースの整理戦略の適用まで、ワークスペースのデザインに関するベストプラクティスを学びます。",
+   "image": "/static/official/53e532cf676cb2cf5b9c46ee.png",
+   "time": "10 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "日本語"
+   ]
+  },
+  "workspace-design-ptbr": {
+   "title": "Design do espaço de trabalho",
+   "description": "Aprenda as práticas recomendadas para projetar o seu espaço de trabalho, desde a escolha dos blocos certos para o seu caso de uso até a aplicação de estratégias de organização de bases de dados.",
+   "image": "/static/official/53e532cf676cb2cf5b9c46ee.png",
+   "time": "10 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Português"
+   ]
+  },
+  "workspace-design-de": {
+   "title": "Workspace-Design",
+   "description": "Lerne bewährte Verfahren für die Gestaltung deines Workspaces kennen – von der Auswahl der richtigen Blöcke für deinen Anwendungsfall bis hin zur Anwendung von Strategien zur Datenbankorganisation.",
+   "image": "/static/official/53e532cf676cb2cf5b9c46ee.png",
+   "time": "10 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Deutsch"
+   ]
+  },
+  "workspace-design-esla": {
+   "title": "Diseño del espacio de trabajo",
+   "description": "Aprende las mejores prácticas para diseñar tu espacio de trabajo: desde elegir los bloques adecuados para tu caso de uso hasta aplicar estrategias de organización de bases de datos.",
+   "image": "/static/official/53e532cf676cb2cf5b9c46ee.png",
+   "time": "10 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Lesson",
+    "Español"
+   ]
+  },
+  "getting-started-with-notion-ai-ko": {
+   "title": "Notion AI 사용 시작하기",
+   "description": "여러 앱의 정보를 검색하고, 문서 작성에 도움을 받고, 프로젝트를 관리하는 등 다양한 Notion AI 활용법을 알아보세요.",
+   "image": "/static/official/3c77c4893184c739b7d90320.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "한국어"
+   ]
+  },
+  "custom-agents-ko": {
+   "title": "커스텀 에이전트",
+   "description": "커스텀 에이전트는 반복되는 워크플로를 자동화하고, 팀의 일상적인 반복 업무를 덜어줍니다. 일정이나 트리거에 따라 자동으로 실행되며, 이미 사용 중인 도구를 활용해 작업을 수행합니다.",
+   "image": "/static/official/ab35d0d3e7d1a585d726323a.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "한국어"
+   ]
+  },
+  "scale-notion-ai-across-your-organization-ko": {
+   "title": "조직 전체로 Notion AI 확장하기",
+   "description": "신뢰할 수 있는 공식 정보 체계(SoR)를 구축하고, 커스텀 에이전트에 팀의 업무를 맡기고, 이 모든 것을 체계적으로 관리해 Notion AI를 조직 전체로 확장해 보세요.",
+   "image": "/static/official/7ff5b7774dd5d51ba014bcb3.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "한국어"
+   ]
+  },
+  "getting-started-with-notion-ai-ja": {
+   "title": "Notion AIを使ってみる",
+   "description": "Notion AIを活用して、アプリを横断した検索、ドキュメント作成、プロジェクト管理などの方法を学びましょう。",
+   "image": "/static/official/3c77c4893184c739b7d90320.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "日本語"
+   ]
+  },
+  "custom-agents-ja": {
+   "title": "カスタムエージェント",
+   "description": "カスタムエージェントは、繰り返し発生する作業を自動化し、チームの日々の雑務を減らすのに役立ちます。スケジュールに沿った実行やトリガーに応じた実行が可能で、すでに使っているツールと連携して動作します。",
+   "image": "/static/official/ab35d0d3e7d1a585d726323a.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "日本語"
+   ]
+  },
+  "scale-notion-ai-across-your-organization-ja": {
+   "title": "Notion AIを組織全体で活用する",
+   "description": "信頼できるシステムオブレコードを構築し、チームでカスタムエージェントを活用しましょう。全体をしっかり統制しながら、Notion AIを組織全体へスムーズに普及させます。",
+   "image": "/static/official/7ff5b7774dd5d51ba014bcb3.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "日本語"
+   ]
+  },
+  "getting-started-with-notion-ai-de": {
+   "title": "Erste Schritte mit Notion AI",
+   "description": "Lerne, wie du mit Notion-KI über alle Apps hinweg suchst, bessere Dokumente schreibst, Projekte verwaltest und vieles mehr.",
+   "image": "/static/official/3c77c4893184c739b7d90320.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Deutsch"
+   ]
+  },
+  "custom-agents-de": {
+   "title": "Custom Agents",
+   "description": "Custom Agents helfen dabei, wiederkehrende Aufgaben zu automatisieren, und reduzieren die tägliche Routinearbeit für dein Team. Sie können nach Zeitplan laufen oder auf Auslöser reagieren und arbeiten mit den Tools, die du bereits nutzt.",
+   "image": "/static/official/ab35d0d3e7d1a585d726323a.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Deutsch"
+   ]
+  },
+  "scale-notion-ai-across-your-organization-de": {
+   "title": "Notion AI in der gesamten Organisation skalieren",
+   "description": "Skaliere Notion-KI in deinem gesamten Unternehmen: Erstelle ein vertrauenswürdiges Wissensarchiv, nutze Custom Agents für dein Team und steuere alles souverän mit klarer Governance.",
+   "image": "/static/official/7ff5b7774dd5d51ba014bcb3.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Deutsch"
+   ]
+  },
+  "getting-started-with-notion-ai-fr": {
+   "title": "Premiers pas avec l’IA de Notion",
+   "description": "Apprenez à utiliser l’IA de Notion pour effectuer des recherches dans vos applications, rédiger de meilleurs documents, gérer vos projets et bien plus encore.",
+   "image": "/static/official/3c77c4893184c739b7d90320.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Français"
+   ]
+  },
+  "custom-agents-fr": {
+   "title": "Agents personnalisés",
+   "description": "Les agents personnalisés vous aident à automatiser les tâches récurrentes et à alléger le quotidien de votre équipe. Ils peuvent s’exécuter de façon planifiée ou en réaction à des déclencheurs, et fonctionnent avec les outils que vous utilisez déjà.",
+   "image": "/static/official/ab35d0d3e7d1a585d726323a.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Français"
+   ]
+  },
+  "deployez-lia-de-notion-a-lechelle-de-votre-organisation": {
+   "title": "Déployez l’IA de Notion à l’échelle de votre organisation",
+   "description": "Déployez l’IA de Notion à l’échelle de votre organisation : créez un système de référence fiable, mettez les agents personnalisés au service de votre équipe et gouvernez l’ensemble en toute confiance.",
+   "image": "/static/official/7ff5b7774dd5d51ba014bcb3.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Français"
+   ]
+  },
+  "getting-started-with-notion-ai-esla": {
+   "title": "Primeros pasos con la IA de Notion",
+   "description": "Aprende a usar la IA de Notion para hacer búsquedas en todas tus aplicaciones, escribir mejores documentos, gestionar proyectos y más.",
+   "image": "/static/official/3c77c4893184c739b7d90320.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Español"
+   ]
+  },
+  "custom-agents-esla": {
+   "title": "Agentes personalizados",
+   "description": "Los agentes personalizados ayudan a automatizar el trabajo recurrente y a reducir las tareas cotidianas repetitivas de tu equipo. Pueden ejecutarse de forma programada o responder a activadores y funcionan con las herramientas que ya estás usando.",
+   "image": "/static/official/ab35d0d3e7d1a585d726323a.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Español"
+   ]
+  },
+  "scale-notion-ai-across-your-organization-esla": {
+   "title": "Escala la IA de Notion en tu organización",
+   "description": "Escala la IA de Notion en toda tu organización: crea un sistema de referencia confiable, pon a los agentes personalizados a trabajar para tu equipo y gestiona todo los procesos con confianza.",
+   "image": "/static/official/7ff5b7774dd5d51ba014bcb3.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Español"
+   ]
+  },
+  "getting-started-with-notion-ai-ptbr": {
+   "title": "Primeiros passos com a IA do Notion",
+   "description": "Aprenda a usar a IA do Notion para buscar informações em vários apps, melhorar a redação de documentos, gerenciar projetos e muito mais.",
+   "image": "/static/official/3c77c4893184c739b7d90320.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Português"
+   ]
+  },
+  "custom-agents-ptbt": {
+   "title": "Agentes Personalizados",
+   "description": "Os Agentes Personalizados ajudam a automatizar o trabalho repetitivo e a reduzir as tarefas manuais de rotina da sua equipe. Eles podem ser executados de forma programada ou em resposta a gatilhos e funcionam com as ferramentas que você já usa.",
+   "image": "/static/official/ab35d0d3e7d1a585d726323a.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Português"
+   ]
+  },
+  "scale-notion-ai-across-your-organization-ptr": {
+   "title": "Expanda a IA do Notion para toda a sua organização",
+   "description": "Expanda a IA do Notion para toda a sua organização: crie um sistema de registros confiável, coloque os Agentes Personalizados para trabalhar para a sua equipe e governe tudo com confiança.",
+   "image": "/static/official/7ff5b7774dd5d51ba014bcb3.png",
+   "time": "30 min",
+   "price": "",
+   "tags": [
+    "Beginner",
+    "Lesson",
+    "Português"
+   ]
+  },
+  "notion-essentials-quiz": {
+   "title": "Notion Essentials Quiz",
+   "description": "Take the quiz and earn a badge to test your knowledge on Notion essentials.",
+   "image": "/static/official/5defc2ebee3653aa69cca819.png",
+   "time": "",
+   "price": "",
+   "tags": [
+    "Badged Path",
+    "English"
+   ]
+  },
+  "notion-workflows-quiz": {
+   "title": "Notion Workflows Quiz",
+   "description": "Take the quiz and earn a badge to test your knowledge on Notion workflows.",
+   "image": "/static/official/2356a45012e2ac888a33cab8.png",
+   "time": "",
+   "price": "",
+   "tags": [
+    "Badged Path",
+    "English"
+   ]
+  },
+  "notion-advanced-quiz": {
+   "title": "Notion Advanced Quiz",
+   "description": "Take the quiz and earn a badge to test your advanced knowledge of Notion.",
+   "image": "/static/official/369d8b9ad3284cf98d5c5ee3.png",
+   "time": "",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Badged Path"
+   ]
+  },
+  "scale-notion-ai-in-your-org": {
+   "title": "Scale Notion AI in your organization",
+   "description": "Scale Notion AI across your organization by building a trusted system of record, putting Custom Agents to work for your team, and governing it all with confidence.",
+   "image": "/static/official/7ff5b7774dd5d51ba014bcb3.png",
+   "time": "30 min",
+   "price": "",
+   "tags": []
+  },
+  "notion-ai-quiz": {
+   "title": "Notion AI Quiz",
+   "description": "Take this quiz to test your Notion AI knowledge and earn your Notion AI badge.",
+   "image": "/static/official/c13f01fe7627b697547f1bb2.png",
+   "time": "",
+   "price": "",
+   "tags": []
+  },
+  "path/admin/admin-roles-permissions": {
+   "title": "Admin Roles & Permissions",
+   "description": "Learn all about the Notion Admin roles and permissions and how to configure workspace and teamspace settings, tighten sharing and security, and handle billing and customization to drive confident, healthy Notion adoption.",
+   "image": "/static/official/05cd2389079f2db97d19b3c7.png",
+   "time": "50 min",
+   "price": "Not currently available",
+   "tags": []
+  },
+  "path/admin/user-management": {
+   "title": "User Management",
+   "description": "Learn provisioning by plan, set up domain management, SAML SSO, and SCIM, and master day-to-day user and group administration, guest audits, and safe content transfers.",
+   "image": "/static/official/048f176a027ed0ec36c934a7.png",
+   "time": "75 min",
+   "price": "Not currently available",
+   "tags": []
+  },
+  "path/admin/integrations-connectors": {
+   "title": "Integrations & Connectors",
+   "description": "Connect Notion to the rest of your stack securely and at scale by learning to vet integration requests, scope API permissions, set up webhooks, monitor audit logs, maintain an approved list, and equip teams with safe, scalable guidelines.",
+   "image": "/static/official/18f8a72e9bf4b19ce48fed17.png",
+   "time": "70 min",
+   "price": "Not currently available",
+   "tags": [
+    "English"
+   ]
+  },
+  "path/admin/governance-guidelines": {
+   "title": "Governance Guidelines",
+   "description": "Build clear ownership playbooks, set safe publishing and duplication rules, fix access with search, enforce data retention, connect SIEM for monitoring, and run a scalable governance program that keeps your workspace secure.",
+   "image": "/static/official/42eb491ac6c381e92b1261cd.png",
+   "time": "45 min",
+   "price": "Not currently available",
+   "tags": []
+  },
+  "path/admin/optimizing-workspace-performance": {
+   "title": "Optimizing Workspace Performance",
+   "description": "Use Audit Logs and Workspace Analytics to refine policy and architecture, surface stale content, and equip admins and end users with practical training to keep the workspace fast, secure, and well governed.",
+   "image": "/static/official/257e990ce9591e096f274943.png",
+   "time": "75 min",
+   "price": "Not currently available",
+   "tags": []
+  },
+  "path/admin/notion-certified-administrator-exam": {
+   "title": "Notion Certified Admin Exam",
+   "description": "Validate your expertise in managing Notion workspaces at scale, including security, permissions, and content management by passing your proctored Notion Certified Admin exam.",
+   "image": "/static/official/ae2d0d76f32b0d9fe4b2cf29.png",
+   "time": "120 min",
+   "price": "",
+   "tags": [
+    "Advanced",
+    "Certification"
+   ]
+  }
+ },
+ "resources": [
+  [
+   "Help Center",
+   "Get quick answers to your most detailed questions, explore ways to use Notion for every use case, and follow step-by-step how-tos.",
+   "Find answers →",
+   "/zh-cn/help"
+  ],
+  [
+   "Attend a live webinar",
+   "Level up your Notion skills with our live webinars and on-demand sessions, designed to help you make the most out of Notion.",
+   "Register now →",
+   "/academy/webinars"
+  ],
+  [
+   "Join our community",
+   "Connect with Notion users around the world, learn through real stories and events, and get inspired to create your own way.",
+   "Get involved →",
+   "/p/notion/Notion-Community-04f306fbf59a413fae15f42e2a1ab029"
+  ]
+ ]
+}

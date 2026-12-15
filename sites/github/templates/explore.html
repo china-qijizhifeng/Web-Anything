@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block main %}
+{% set explore=true %}
+{% if explore %}<nav class="tabs explore">{% for link in ['Explore','Topics','Trending','Collections','Events'] %}<a href="/{{link|lower}}" class="{{'chosen' if page==link|lower}}">{{link}}</a>{% endfor %}</nav>{% endif %}
+<main class="discover">
+<aside class="box shadow profilecard"><div class="pad">{{avatar(me.login,96)}}<center><h2>{{me.name}}</h2><span class="lead muted">{{me.login}}</span></center></div><a class="line block bold medium" href="/topics">Topics</a><a class="line block bold medium" href="/{{me.login}}?tab=stars">{{stars}} starred repositories</a></aside>
+
+<section>
+
+<h2 class="lead muted">Here's what we found based on your interests…</h2>
+<article class="box gap"><a href="/events" class="feature"><img src="/static/captured/hero.avif" alt="Open source projects"></a><div class="pad"><small class="bold">{{icon('video')}} Rubber Duck Thursdays</small><h2 class="lead"><a href="/events">Hack on open source with us</a></h2>Join us for Rubber Duck Thursdays! A lighthearted and informal stream where we work on some projects and do some live coding.</div></article>
+{% for item in items %}<article class="box gap"><div class="tint pad"><small class="bold">{{icon('telescope')}} Based on {{'repositories you’ve starred' if loop.first else 'your public repository contributions'}}</small><div class="row space10">{{icon('repo')}}<a class="lead grow" href="/{{item.slug}}">{{item.owner}} / <b>{{item.name}}</b></a>{{star(item)}}</div></div><div class="line row"><a class="ink" href="/{{item.slug}}/tree/main">{{icon('code')}} Code</a><a class="ink" href="/{{item.slug}}/issues">{{icon('issue-opened')}} Issues</a><a class="ink" href="/{{item.slug}}/pulls">{{icon('git-pull-request')}} Pull requests</a><small class="grow">　🔵 {{item.language}}</small></div></article>{% endfor %}
+</section><aside><div class="box"><div class="line tint">{{icon('telescope')}} <b>Trending repositories</b> today</div>{% for item in trending %}<div class="trending line"><div class="row">{{icon('repo')}}<a class="medium truncate grow" href="/{{item.slug}}">{{item.owner[:5]}}… / <b>{{item.name}}</b></a>{{icon('star')}} {{item.stars|short}}</div><small>{{item.description}}</small></div>{% endfor %}<a class="line block" href="/trending">See more trending repositories →</a></div>
+<div class="box gap"><div class="line tint bold">{{icon('telescope')}} Trending developers</div>{% for u in ['flaviomartil','pacocartones'] %}<a class="line row" href="/{{u}}">{{avatar(u,52)}}<b>{{u}}</b></a>{% endfor %}</div></aside>
+</main>{% endblock %}

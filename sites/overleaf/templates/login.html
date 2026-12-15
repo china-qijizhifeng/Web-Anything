@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block header %}{% endblock %}{% block bottom %}{% endblock %}
+{% block main %}<main class="content"><img src="/static/captured/green.svg" alt="Overleaf"><h1>Log in</h1><form id="login"><p>Continue as {{user.name}}</p>{% if has_password %}<label>Password<input type="password" name="current" autocomplete="current-password"></label>{% endif %}<button class="green">Log in</button></form></main><script>bindForm('#login','/api/account/login',()=>location.href='/project')</script>{% endblock %}

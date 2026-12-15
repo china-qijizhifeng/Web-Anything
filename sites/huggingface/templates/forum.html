@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block main %}
+<div class="narrow stack">
+<h1>Community discussions</h1>
+{% for x in threads %}<a class="box" href="{{x.item}}/discussions/{{x.id}}">{{x.title}}　<span class="meta">{{x.item}}</span></a>{% endfor %}<h2>Start a discussion</h2>
+{% for x in topics %}<a class="box" href="{{x.path}}/discussions">{{x.title}}</a>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Create folder and reload",
+    "route": "/drive/my-drive",
+    "actions": [
+      { "action": "click", "selector": "#new" },
+      { "action": "click", "selector": "#popup button:has-text('New folder')" },
+      { "action": "fill", "selector": "dialog input", "value": "Project Atlas" },
+      { "action": "click", "selector": "dialog .primary" }
+    ],
+    "expect": { "selector": ".entry:nth-of-type(3) .filename a", "text": "Project Atlas" }
+  },
+  {
+    "name": "Rename document and reload",
+    "route": "/drive/my-drive",
+    "actions": [
+      { "action": "click", "selector": "[data-id='4'] [data-do=more]" },
+      { "action": "click", "selector": "#popup button:has-text('Rename')" },
+      { "action": "fill", "selector": "dialog input", "value": "Retrieval handbook" },
+      { "action": "click", "selector": "dialog .primary" }
+    ],
+    "expect": { "selector": "[data-id='4'] .filename a", "text": "Retrieval handbook" }
+  }
+]

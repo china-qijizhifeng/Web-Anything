@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/static/captured/notion.svg">
+<link rel="stylesheet" href="/static/base.css"><link rel="stylesheet" href="/static/workspace.css">
+<title>{{ state.doc.title if state.doc else heading|default('工作空间') }} | Notion</title></head>
+<body><div id="app">
+{% if not state.public %}<aside>
+  <a href="/">主页</a><a href="/search">搜索</a><a href="/inbox">收件箱</a>
+  {% for p in state.pages if not p.trash %}<a href="/p/{{p.id}}">{{p.title or '无标题'}}</a>{% endfor %}
+  <a href="/templates">模板</a><a href="/settings">设置</a><a href="/trash">垃圾箱</a>
+</aside>{% endif %}
+<div class="work">
+{% if heading %}<main class="section" id="section"><h1>{{heading}}</h1>{% block section %}{% endblock %}</main>
+{% elif state.doc %}<main class="paper"><h1>{{state.doc.title}}</h1>
+{% for b in state.doc.blocks %}<p id="b{{loop.index0}}">{{b.body|striptags}}</p>{% endfor %}</main>{% endif %}
+</div></div><div id="overlay"></div><div id="toast" role="status"></div>
+<script id="state" type="application/json">{{state|tojson}}</script>
+<script defer src="/static/workspace.js"></script><script defer src="/static/editor.js"></script><script defer src="/static/database.js"></script>
+</body></html>

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="{{ language|default('zh-CN') }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/static/captured/notion.svg"><link rel="stylesheet" href="/static/base.css"><link rel="stylesheet" href="/static/public.css">
+{% block extra_head %}{% endblock %}
+<script src="/static/public.js" defer></script><title>{% block title %}{{title}} | Notion{% endblock %}</title></head>
+<body>
+{% block header %}
+<header><div><a href="/zh-cn/product">产品</a><a href="/zh-cn/enterprise">企业版</a><details><summary>资源 ﹀</summary>
+<section><a href="/zh-cn/help">帮助中心</a><a href="/zh-cn/help/guides">使用手册</a><a href="/academy">Notion 学院</a><a href="/developers/guides/notion-api/quick-start">开发者平台</a><a href="/zh-cn/releases">最近更新</a></section></details></div>
+<a class="brand" href="/zh-cn"><img src="/static/captured/notion.svg" width="36" alt="Notion"></a>
+<div><a href="/zh-cn/pricing">价格</a><a href="/zh-cn/contact-sales">申请试用</a><a class="primary" href="/">打开 Notion</a></div></header>
+{% endblock %}
+{% block content %}{% endblock %}
+</body></html>

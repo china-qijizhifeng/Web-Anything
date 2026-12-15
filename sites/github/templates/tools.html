@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block main %}
+<main class="wrap space"><h1>{{title}}</h1>
+<form class="row"><input type="search" name="q" value="{{q}}" placeholder="Search tools"><button>Search</button></form>
+{% for label,desc,url in listings %}<article class="box gap pad"><h2>{{label}}</h2><p>{{desc}}</p><a class="btn" href="{{url}}">Open {{label}}</a>
+{% set key=request.path[1:]+'-'+label.split()[0] %}
+{{preference(key,'no' if pref[key]=='yes' else 'yes','Remove from favorites' if pref[key]=='yes' else 'Add to favorites','btn')}}</article>{% else %}<p>No tools match your search.</p>{% endfor %}</main>
+{% endblock %}

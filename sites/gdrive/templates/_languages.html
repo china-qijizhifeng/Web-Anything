@@ -1,0 +1,4 @@
+<form class="languages" method="post" action="/accounts/locale">
+<input type="hidden" name="origin" value="{{request.path}}">
+{% if family=='accounts' %}<img width="21" height="21" alt="" src="{{marks.language}}">{% endif %}
+<select name="lang" aria-label="Change language">{% for code,label in locales %}<option value="{{code}}" {{'selected' if chosen_language==code}}>{{label}}</option>{% endfor %}</select></form>

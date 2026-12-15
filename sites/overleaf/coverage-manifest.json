@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "site_id": "overleaf",
+  "entry": "/project",
+  "shared_base": [
+    "/",
+    "/project"
+  ],
+  "source_count": 50,
+  "families": [
+    {
+      "id": "latex",
+      "shard": "wave2_a",
+      "depth_tier": "stateful_closed_loop",
+      "source_routes": [
+        "/latex/examples",
+        "/latex/templates",
+        "/latex/templates/a-quick-guide-to-latex/fghqpfgnxggz",
+        "/latex/templates/basic-academic-journal-article-template/hqyvzjmktytm",
+        "/latex/templates/cog-template/prdyrftkczrj",
+        "/latex/templates/example-project/qzykddzqhkwk",
+        "/latex/templates/henriqueslab-biorxiv-template/nyprsybwffws",
+        "/latex/templates/mdpi-article-template/fcpwsspfzsph",
+        "/latex/templates/modern-simple-cv/kwrxbwthgrwr",
+        "/latex/templates/recent/page/2",
+        "/latex/templates/recent/page/3",
+        "/latex/templates/retired-university-of-california-irvine-thesis/bzsqmxszcpny",
+        "/latex/templates/sirnak-universitesi-lisansustu-egitim-enstitusu-tez-yazim-sablonu-latex/sdhjjpqddmnm",
+        "/latex/templates/tagged/academic-journal",
+        "/latex/templates/tagged/bibliography",
+        "/latex/templates/tongjithesis-tongji-university-thesis-template/tfvdvyggqybn",
+        "/latex/templates/ufcirj-metodologia-cientifica/kystktpsjpyz",
+        "/latex/templates/ufcirj-nortese/ymdkyfcqgxzs",
+        "/latex/templates/ufcirj-pratica-de-pesquisa/gtyxjhpccsvm",
+        "/latex/templates/ufcirj-tcc/gsntrnjyqjzd"
+      ],
+      "local_routes": [
+        "/latex/examples",
+        "/latex/templates",
+        "/latex/templates/a-quick-guide-to-latex/fghqpfgnxggz",
+        "/latex/templates/basic-academic-journal-article-template/hqyvzjmktytm",
+        "/latex/templates/cog-template/prdyrftkczrj",
+        "/latex/templates/example-project/qzykddzqhkwk",
+        "/latex/templates/henriqueslab-biorxiv-template/nyprsybwffws",
+        "/latex/templates/mdpi-article-template/fcpwsspfzsph",
+        "/latex/templates/modern-simple-cv/kwrxbwthgrwr",
+        "/latex/templates/recent/page/2",
+        "/latex/templates/recent/page/3",
+        "/latex/templates/retired-university-of-california-irvine-thesis/bzsqmxszcpny",
+        "/latex/templates/sirnak-universitesi-lisansustu-egitim-enstitusu-tez-yazim-sablonu-latex/sdhjjpqddmnm",
+        "/latex/templates/tagged/academic-journal",
+        "/latex/templates/tagged/bibliography",
+        "/latex/templates/tongjithesis-tongji-university-thesis-template/tfvdvyggqybn",
+        "/latex/templates/ufcirj-metodologia-cientifica/kystktpsjpyz",
+        "/latex/templates/ufcirj-nortese/ymdkyfcqgxzs",
+        "/latex/templates/ufcirj-pratica-de-pesquisa/gtyxjhpccsvm",
+        "/latex/templates/ufcirj-tcc/gsntrnjyqjzd"
+      ],
+      "entry": "/latex/examples"
+    },
+    {
+      "id": "learn",
+      "shard": "wave2_a",
+      "depth_tier": "stateful_closed_loop",
+      "source_routes": [
+        "/learn",
+        "/learn/calendar"
+      ],
+      "local_routes": [
+        "/learn",
+        "/learn/calendar"
+      ],
+      "entry": "/learn"
+    },
+    {
+      "id": "blog",
+      "shard": "wave2_a",
+      "depth_tier": "interactive_read",
+      "source_routes": [
+        "/blog"
+      ],
+      "local_routes": [
+        "/blog"
+      ],
+      "entry": "/blog"
+    },
+    {
+      "id": "project",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_routes": [
+        "/project",
+        "/project/68ed047938f9a80eb320e5b5",
+        "/project/owned",
+        "/project/shared",
+        "/project/trashed"
+      ],
+      "local_routes": [
+        "/project",
+        "/project/sample-paper",
+        "/project/owned",
+        "/project/shared",
+        "/project/trashed"
+      ],
+      "entry": "/"
+    },
+    {
+      "id": "user",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_routes": [
+        "/user/settings",
+        "/user/subscription/plans",
+        "/user/subscription/plans?itm_referrer=footer-for-indv",
+        "/user/subscription/plans?plan=group&itm_referrer=footer-for-groups"
+      ],
+      "local_routes": [
+        "/user/settings",
+        "/user/subscription/plans",
+        "/user/subscription/plans?itm_referrer=footer-for-indv",
+        "/user/subscription/plans?plan=group&itm_referrer=footer-for-groups"
+      ],
+      "entry": "/user/settings"
+    },
+    {
+      "id": "about",
+      "shard": "wave2_b",
+      "depth_tier": "interactive_read",
+      "source_routes": [
+        "/about",
+        "/about/ai-features",
+        "/about/customer-stories",
+        "/about/features-overview"
+      ],
+      "local_routes": [
+        "/about",
+        "/about/ai-features",
+        "/about/customer-stories",
+        "/about/features-overview"
+      ],
+      "entry": "/about"
+    },
+    {
+      "id": "gallery",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_routes": [
+        "/gallery"
+      ],
+      "local_routes": [
+        "/gallery"
+      ],
+      "entry": "/gallery"
+    },
+    {
+      "id": "docs",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "source_routes": [
+        "/docs/getting-started/free-and-premium-plans/premium-features",
+        "/docs/getting-started/latex-tutorials",
+        "/docs/writing-and-editing/generating-and-inserting-tables",
+        "/docs/writing-and-editing/inserting-images"
+      ],
+      "local_routes": [
+        "/docs/getting-started/free-and-premium-plans/premium-features",
+        "/docs/getting-started/latex-tutorials",
+        "/docs/writing-and-editing/generating-and-inserting-tables",
+        "/docs/writing-and-editing/inserting-images"
+      ],
+      "entry": "/docs/getting-started/free-and-premium-plans/premium-features"
+    },
+    {
+      "id": "library",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "source_routes": [
+        "/library"
+      ],
+      "local_routes": [
+        "/library"
+      ],
+      "entry": "/library"
+    },
+    {
+      "id": "for",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "source_routes": [
+        "/for/contact-sales-4",
+        "/for/enterprises",
+        "/for/government",
+        "/for/overleaf-mcp",
+        "/for/publishers",
+        "/for/universities"
+      ],
+      "local_routes": [
+        "/for/contact-sales-4",
+        "/for/enterprises",
+        "/for/government",
+        "/for/overleaf-mcp",
+        "/for/publishers",
+        "/for/universities"
+      ],
+      "entry": "/for/contact-sales-4"
+    },
+    {
+      "id": "articles",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "source_routes": [
+        "/articles"
+      ],
+      "local_routes": [
+        "/articles"
+      ],
+      "entry": "/articles"
+    },
+    {
+      "id": "legal",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "source_routes": [
+        "/legal"
+      ],
+      "local_routes": [
+        "/legal"
+      ],
+      "entry": "/legal"
+    }
+  ],
+  "exclusions": [
+    "No live account, OAuth, email, payment, or remote compilation.",
+    "Additional topics beyond the captured guides are limited to local guide search.",
+    "Full archive pagination is bounded to captured pages. Personal project contents and identities are replaced.",
+    "External partner sites and unobserved languages are outside the English capture."
+  ]
+}

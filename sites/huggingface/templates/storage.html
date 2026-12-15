@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block main %}
+<div class="narrow stack">
+<div class="line">
+<h1>Buckets</h1><a class="black push" href="/new-bucket">＋ New bucket</a></div>
+{% for b in buckets %}<a class="box" href="/storage/{{b.id}}">{{b.actor}} / {{b.name}}</a>{% else %}<p>Create a bucket to store files from models and datasets.</p>{% endfor %}{% if bid %}<h2>Files</h2>
+{% for f in files %}<details><summary>{{f.item}} / {{f.file}}</summary>
+<pre>{{f.content}}</pre></details>{% else %}<p>No files yet.</p>{% endfor %}{% endif %}</div>
+{% endblock %}

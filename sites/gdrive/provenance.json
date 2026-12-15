@@ -1,0 +1,274 @@
+{
+  "assets": {
+    "calendar.png": {
+      "pool_file": "7458e07750025062af888a1d.png",
+      "sha256": "7458e07750025062af888a1d0a515b6a74bdd7dbb1c2d8e4b0433a364d3f18e9"
+    },
+    "contacts.png": {
+      "pool_file": "ee19f8b3e814104799369a83.png",
+      "sha256": "ee19f8b3e814104799369a83c5bee97c2c2e8274a2ae58cd08e9547b992cfa0d"
+    },
+    "drive.png": {
+      "pool_file": "aa55574a0e71ee3552a7b882.png",
+      "sha256": "aa55574a0e71ee3552a7b882031695dca75e3d2b10b801e5fdc28358bdc4edeb"
+    },
+    "keep.png": {
+      "pool_file": "0d7247c653bdd2438a1e8169.png",
+      "sha256": "0d7247c653bdd2438a1e8169f574224a07e81349c86862bb40c5521b2507f4d4"
+    },
+    "product.woff2": {
+      "pool_file": "4c96bd46bb0407e655d1a7aa.woff2",
+      "sha256": "4c96bd46bb0407e655d1a7aa9d50a6ce9b1c82b2401a54f36b1a97370d905539"
+    },
+    "sans.woff2": {
+      "pool_file": "36a6ee4c19f779d31f3f8d6d.woff2",
+      "sha256": "36a6ee4c19f779d31f3f8d6dd64a7e8bc5745283b5e9d8f5f32fe36b967cd85d"
+    },
+    "tasks.png": {
+      "pool_file": "cac484c4fcd358588c5fc75b.png",
+      "sha256": "cac484c4fcd358588c5fc75ba86d81a0f94b4ef3b03937b9e375c6d0a5bbc744"
+    },
+    "safer.png": {
+      "pool_file": "002ce560362f54d9cf158b7a.png",
+      "sha256": "002ce560362f54d9cf158b7a28559a3d2ce3f47bb3b7e28878093616a973f843"
+    },
+    "open-light.woff2": {
+      "pool_file": "94a23e7f96fbde62943e5fc9.woff2",
+      "sha256": "94a23e7f96fbde62943e5fc93c59212f68a57d2587fe51f056d20ce802e8249c"
+    },
+    "keep-logo.svg": {
+      "pool_file": "605c78a30fe8aaf835be9a57.svg",
+      "sha256": "605c78a30fe8aaf835be9a571fb53793eb9f2815da7d946bdfd4a4efe6c66646"
+    },
+    "tasks-logo.svg": {
+      "pool_file": "c2d52b6cc604ec98346c4279.svg",
+      "sha256": "c2d52b6cc604ec98346c427974e9f54eeb68b91d8d03a110ebf75f2946a6612e"
+    },
+    "gemini.png": {
+      "pool_file": "287ca92e86804092be19fab9.png",
+      "sha256": "287ca92e86804092be19fab9ff4d97df4890c3651f262cc94b542aa70f42e6b4"
+    },
+    "health.png": {
+      "pool_file": "4ddcc8577834d2407d76082c.png",
+      "sha256": "4ddcc8577834d2407d76082cb8dc6ea2548959284a6c5cde349d442e4b7890c5"
+    },
+    "ca561a9c89b19f76dfbe0221.woff2": {
+      "pool_file": "ca561a9c89b19f76dfbe0221.woff2",
+      "sha256": "ca561a9c89b19f76dfbe02216c3f213149eb3e289106b6d0a2bbd8edf3f15b6c"
+    },
+    "761b5ddf4a09db0d4b2d43ce.woff2": {
+      "pool_file": "761b5ddf4a09db0d4b2d43ce.woff2",
+      "sha256": "761b5ddf4a09db0d4b2d43ce2c86b57a40d6659fcfe801c3635e964c63f3ed12"
+    },
+    "85cca502dff4b9d7984375c4.woff2": {
+      "pool_file": "85cca502dff4b9d7984375c4.woff2",
+      "sha256": "85cca502dff4b9d7984375c48e9960152017412cb9b564e658a8d82def51dbe2"
+    }
+  },
+  "inline_svg_sources": [
+    "drive_home",
+    "drive_my_drive",
+    "drive_shared_with_me",
+    "drive_quota",
+    "drive_settings",
+    "myactivity_product_gemini",
+    "support_googleone",
+    "settings-detail-b2/smart",
+    "settings-detail-b2/workspace"
+  ],
+  "pdfjs": "pdfjs-dist 4.10.38",
+  "seed_sha256": "0055fb16d6e5fb7fb8057248b8b20e98881c2854a568ec0beb867cb678228832",
+  "site_id": "gdrive",
+  "viewport": [
+    1440,
+    1000
+  ],
+  "visual_source": "authorized-browser-export",
+  "workspace_data": "Original synthetic sample records and generated documents",
+  "official_asset_index": "seeds/assets.json",
+  "catalog_sources": {
+    "Drive": "Retained synthetic workspace with captured share-date groups and combined quota.",
+    "history": "100 fictional prompts in ten groups, only counts derived from captured history.",
+    "sections": "Public help, FAQ, benefits, policy and offer fragments from sanitized DOM. No private activity or account data imported."
+  },
+  "capture_index": "coverage-manifest.json",
+  "settings_assets": {
+    "smart-logo-0.svg": {
+      "file": "smart-logo-0.svg",
+      "origin": "https://www.gstatic.com/images/branding/productlogos/gmail_2026/v2/web/192px.svg",
+      "sha256": "0a242131424b796a26247a8edd41d66fa294da6d177897526a19b7e81aedfdb8"
+    },
+    "smart-logo-1.svg": {
+      "file": "smart-logo-1.svg",
+      "origin": "https://www.gstatic.com/images/branding/productlogos/calendar_2026/v2/web/192px.svg",
+      "sha256": "7f55cd877b2261948168db3d2e9468c0cf3f07766789489e853a0f9931dff8ea"
+    },
+    "smart-logo-2.svg": {
+      "file": "smart-logo-2.svg",
+      "origin": "https://www.gstatic.com/images/branding/productlogos/drive_2026/v2/web/192px.svg",
+      "sha256": "60a6496d705d8bf010ce126469be89889db331622b14d8ae1645a38c2aaa23f5"
+    },
+    "smart-logo-3.svg": {
+      "file": "smart-logo-3.svg",
+      "origin": "https://www.gstatic.com/images/branding/productlogos/meet_2026/v2/web/192px.svg",
+      "sha256": "ae2e86aa009fd7e1952082bff7d4fa9eca8f45ff46d0298800d53c5d6bdcb3b4"
+    },
+    "smart-logo-4.svg": {
+      "file": "smart-logo-4.svg",
+      "origin": "https://www.gstatic.com/images/branding/productlogos/gemini_2026/v1/192px.svg",
+      "sha256": "9a29ed5bb1428a000d4b3fa551c6f9fd4201684b46c55de140931d0632517d31"
+    },
+    "workspace-logo-0.svg": {
+      "file": "workspace-logo-0.svg",
+      "origin": "https://www.gstatic.com/myactivity/sticker/spiral-background-lrg-light.svg",
+      "sha256": "4f7f3403ea540d77f2ccd359972b9a99078cc9aca30093e9687168dd5f862289"
+    },
+    "workspace-logo-1.png": {
+      "file": "workspace-logo-1.png",
+      "origin": "https://www.gstatic.com/images/branding/product/2x/googleg_48dp.png",
+      "sha256": "3730780f82acd51907c761bf0da9429d18266a9c6b33a03a515c4dd06819a0d9"
+    },
+    "workspace-empty-0.png": {
+      "file": "workspace-empty-0.png",
+      "origin": "https://www.gstatic.com/myactivity/scene/scene_fp_empty_state_2x-2a9a933751fea985d2d982c1c34d3aa8.png",
+      "sha256": "9c3addec15c06a9ca3a980ab0193c0c88f0f0aff7adc61fe237de09993c1cede"
+    }
+  },
+  "b3_assets": {
+    "Gmail.svg": {
+      "file": "0a242131424b796a26247a8e.svg",
+      "sha256": "0a242131424b796a26247a8edd41d66fa294da6d177897526a19b7e81aedfdb8",
+      "origin": "https://www.gstatic.com/images/branding/productlogos/gmail_2026/v2/web/192px.svg"
+    },
+    "Meet.svg": {
+      "file": "ae2e86aa009fd7e1952082bf.svg",
+      "sha256": "ae2e86aa009fd7e1952082bff7d4fa9eca8f45ff46d0298800d53c5d6bdcb3b4",
+      "origin": "https://www.gstatic.com/images/branding/productlogos/meet_2026/v2/web/192px.svg"
+    },
+    "tasks-empty.svg": {
+      "file": "93bf715fb8e309b8fd37c0c5.svg",
+      "sha256": "93bf715fb8e309b8fd37c0c515935df0afaa1184dc7c6b1e45d4c072a0b0867c",
+      "origin": "https://www.gstatic.com/tasks/empty-tasks-light.svg"
+    }
+  },
+  "benefit_artwork": {
+    "bd3139dd55518e3e54cdf86c.png": {
+      "file": "bd3139dd55518e3e54cdf86c.png",
+      "sha256": "bd3139dd55518e3e54cdf86c078caa9875998a0f1406237b07bb32c2b1729f7d",
+      "url": "https://www.gstatic.com/subscriptions/promotions/YTP_benefit_page_3caf9e507e58a327e43b78c84398a1f2.png",
+      "width": 1236,
+      "height": 540,
+      "bytes": 737489
+    },
+    "240029dfadbcdfcb11fd623f.png": {
+      "file": "240029dfadbcdfcb11fd623f.png",
+      "sha256": "240029dfadbcdfcb11fd623fcdb969b4d9e0d42e7674a2b09d23dfc03b6a939f",
+      "url": "https://www.gstatic.com/subscriptions/benefits/G1_GOOGLE_HEALTH_BENEFIT_PAGE_f35ebd3f7a347b1a78c80162ef027050.png",
+      "width": 1236,
+      "height": 540,
+      "bytes": 583050
+    },
+    "9ce332e9db735ec86b044017.png": {
+      "file": "9ce332e9db735ec86b044017.png",
+      "sha256": "9ce332e9db735ec86b044017d2a74478e04a4059261514f5d51caa869cc484a5",
+      "url": "https://www.gstatic.com/subscriptions/benefits/G1_BDP_NA_US_21_9_US_2x_a8409dcfff1feaa4bf648b7199c1878f.png",
+      "width": 2160,
+      "height": 926,
+      "bytes": 2419404
+    },
+    "de695f9a82154ba49c0dcf4d.png": {
+      "file": "de695f9a82154ba49c0dcf4d.png",
+      "sha256": "de695f9a82154ba49c0dcf4d897d0208e86d013ce8f283c8b4570d82a3e4fd75",
+      "url": "https://www.gstatic.com/subscriptions/geminipro/aurora_BDP_GemPro_1ee0481b5980d6d05e6e1013672a90b2.png",
+      "width": 1920,
+      "height": 824,
+      "bytes": 51488
+    },
+    "36fb6ea0b08cfd12de4ac87f.png": {
+      "file": "36fb6ea0b08cfd12de4ac87f.png",
+      "sha256": "36fb6ea0b08cfd12de4ac87fb02dfa80b82e222cca8d63d8a76310ccfd16c0ee",
+      "url": "https://www.gstatic.com/subscriptions/benefits/G1_BDP_DuetAI_ROW_21x9@1x_6f590a2bb059b405026a083da6bd205f.png",
+      "width": 1080,
+      "height": 463,
+      "bytes": 301344
+    },
+    "23824e9be8c4327fe54b7624.png": {
+      "file": "23824e9be8c4327fe54b7624.png",
+      "sha256": "23824e9be8c4327fe54b7624b8bf73c460fbb9adb4e03711911eba1cb05e8937",
+      "url": "https://www.gstatic.com/subscriptions/benefits/G1_GoogleMeet_BDP_21_9_2x_2392a239f5a2be7422fe28058cdc42cc.png",
+      "width": 1920,
+      "height": 824,
+      "bytes": 748795
+    },
+    "37f2baf496e504ff84a95343.png": {
+      "file": "37f2baf496e504ff84a95343.png",
+      "sha256": "37f2baf496e504ff84a953431fd33364c8d914a7d56a9fff914a1652d5049997",
+      "url": "https://www.gstatic.com/subscriptions/benefits/gPlaypoints-img@1x_64b983569bb0b0e4f95966055563f99d.png",
+      "width": 1080,
+      "height": 648,
+      "bytes": 256330
+    },
+    "486f2d3a5fc0da3baa119d36.png": {
+      "file": "486f2d3a5fc0da3baa119d36.png",
+      "sha256": "486f2d3a5fc0da3baa119d367c5a41af9d2cbbc15e9573eded001a520cc0c3b3",
+      "url": "https://www.gstatic.com/subscriptions/benefits/G1_gStore_BDP_2x_4c50d30698680f5c34c956366d1d5431.png",
+      "width": 1920,
+      "height": 824,
+      "bytes": 574442
+    },
+    "dfcc6379a7adca4caf955fcd.png": {
+      "file": "dfcc6379a7adca4caf955fcd.png",
+      "sha256": "dfcc6379a7adca4caf955fcd42c6a85f9803cca53d45f3979416423dd4070d40",
+      "url": "https://www.gstatic.com/subscriptions/benefits/G1_Benefit_BDP_Calendar_ROW_21_9_8ada3d129cac6f7b483c41753cb22a33.png",
+      "width": 1080,
+      "height": 465,
+      "bytes": 48545
+    },
+    "aa3ceacdd0b85169aaa5513e.png": {
+      "file": "aa3ceacdd0b85169aaa5513e.png",
+      "sha256": "aa3ceacdd0b85169aaa5513ec1c4b3e286032ca639532605c4615561bc9a468e",
+      "url": "https://www.gstatic.com/subscriptions/storefront/GoogleFlow_benefit_page_2080x890_377d326a07708449003c0e9e73130e9e.png",
+      "width": 2080,
+      "height": 890,
+      "bytes": 1359024
+    }
+  },
+  "selection_symbols": {
+    "close": [
+      "panel-selection.svgs.json",
+      34
+    ],
+    "invite": [
+      "panel-selection.svgs.json",
+      35
+    ],
+    "download": [
+      "panel-selection.svgs.json",
+      36
+    ],
+    "move": [
+      "panel-selection.svgs.json",
+      37
+    ],
+    "link": [
+      "panel-selection.svgs.json",
+      38
+    ],
+    "rename": [
+      "panel-selection.svgs.json",
+      44
+    ],
+    "newFolder": [
+      "panel-new.svgs.json",
+      49
+    ],
+    "upload": [
+      "panel-new.svgs.json",
+      50
+    ],
+    "uploadFolder": [
+      "panel-new.svgs.json",
+      51
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{% set inline_view = r.path=='/datasets/harness-hub/UltraTerminal' and not section %}
+{% set board=samples and 'Score' in samples[0] and 'physical-engineerings' in r.path %}<div class="viewer box {{'inline-view' if inline_view}}" data-table>
+<div class="line wrap"><b>{{'▥　Leaderboard' if board else '⊞　Dataset Viewer'}}</b>{% if board %}<small>Official Benchmark</small>{% elif samples and 'Field' in samples[0] %}<small>Dataset metadata</small>{% endif %}<span class="push meta">{{samples|length}} rows</span>{% if inline_view %}<a href="{{r.path}}/viewer" class="pill">Data Studio</a>{% endif %}</div>
+{% if samples %}<div class="line wrap">{% if board %}Parameters Size {% for k in [0,1,3,6,12,32,128,500] %}<button data-size="{{k}}" class="{{'active' if not k}}">{{'< '~k~'B' if k else 'All'}}</button>{% endfor %}{% endif %}{% if inline_view %}<label class="flex flex-col w-full px-1">Split (1)<span>coding</span></label>{% endif %}<input type="search" class="field" placeholder="{{'Search this dataset' if inline_view else 'Search rows'}}"></div>
+<div class="scrolltable">
+<table><thead><tr><th>#</th>
+{% for col in samples[0] if not board or col in ['Model','Score'] %}<th><button data-col="{{col}}">{{col}}</button>{% if inline_view %}<div class="distribution" data-series="{{col}}"></div>{% endif %}</th>{% endfor %}</tr></thead><tbody></tbody></table></div>
+<script type="application/json">{{samples|tojson}}</script>
+<div class="line"><button data-prev>‹ Previous</button><button class="push" data-all>Show all {{samples|length}} {{'models' if board else 'rows'}}</button><button data-next class="push">Next ›</button></div>
+<dialog>
+<pre></pre></dialog>{% else %}<p>There are no rows to display.</p>{% if own %}<a class="pill" href="{{r.path}}/edit/main/data/train.jsonl">Add JSON Lines data</a>{% endif %}{% endif %}</div>
+{% if board %}<div class="box stack">
+<h2>Request access to Physical-Engineering’s Last Exam (PLE)</h2><p>This dataset contains the development tasks and grading verifiers used to evaluate the Physical-Engineering’s Last Exam (PLE) benchmark. Access is gated to protect benchmark integrity.</p></div>{% endif %}

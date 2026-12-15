@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block main %}
+<div class="frame pad stack"><a href="{{'/chat' if request.path.startswith('/chat') else '/endpoints'}}">{{'HuggingChat' if request.path.startswith('/chat') else 'Inference Endpoints'}}</a>
+{% if 'settings' in request.path %}<h1>Settings</h1><button data-pref="theme" class="pill">{{me.theme.title()}} theme</button>
+<a href="/chat/models">Models</a><form method="post" action="/choose"><input type="hidden" name="key" value="model"><button class="black" name="value" value="Omni">Omni</button></form>
+{% else %}<h1>Models</h1><form><input class="field" type="search" placeholder="Search models" name="q" value="{{q}}"></form>
+<div class="gridlist models">{% for x in models %}<div class="box line"><a class="mono ell" href="{{x.path}}">{{x.title}}</a>{% if request.path.startswith('/chat') %}<form method="post" class="push" action="/choose"><input type="hidden" name="key" value="model"><button class="pill" name="value" value="{{x.title}}">{{'Selected' if x.title==prefs.model else 'Select'}}</button></form>{% endif %}</div>{% endfor %}</div>{% endif %}</div>
+{% endblock %}

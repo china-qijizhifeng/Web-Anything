@@ -1,0 +1,7 @@
+{% extends "workspace.html" %}
+{% block section %}
+{% for n in state.inbox %}<div class="notice flex">
+<a href="/p/{{n.page}}">{{'' if n.seen else '🔵 '}}{{n.body}}</a><i></i>
+<button data-do="read:{{n.id}}">{{'标为未读' if n.seen else '标为已读'}}</button></div>
+{% else %}没有新的通知{% endfor %}
+{% endblock %}

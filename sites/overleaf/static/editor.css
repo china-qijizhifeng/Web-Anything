@@ -1,0 +1,570 @@
+body.editor {
+  height: 100dvh;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+}
+.editnav,
+.pdfbar,
+.tabbar,
+.format,
+.compile,
+.codeSwitch,
+#find {
+  display: flex;
+  align-items: center;
+}
+.editnav {
+  height: 40px;
+  gap: 4px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--line);
+}
+.editnav > button:not(.green) {
+  padding: 6px 8px;
+}
+.editnav > button:hover:not(.green),
+.format button:hover:not(.green),
+.file:hover:not(.active),
+#outline button:hover {
+  background: var(--hover);
+  border-radius: 4px;
+}
+.editnav img {
+  display: block;
+  width: 28px;
+}
+.editnav .upgrade {
+  margin-left: 4px;
+}
+#projectName {
+  margin: 0 auto;
+  min-width: 0;
+}
+#projectName b,
+.file span,
+#outline span,
+#filetab span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#split {
+  height: calc(100% - 40px);
+  display: flex;
+  --tree: 209px;
+  --source: 0.5;
+}
+.rail,
+#treePane,
+#sourcePane,
+#previewPane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.rail {
+  width: 40px;
+  flex: none;
+  align-items: center;
+  padding: 4px;
+  gap: 4px;
+  border-right: 1px solid var(--line);
+}
+.rail button {
+  width: 32px;
+  height: 32px;
+}
+.rail button:first-child {
+  background: #185a37;
+  border-bottom: 3px solid white;
+}
+.rail hr {
+  width: 100%;
+  margin: 3px 0;
+}
+.rail div {
+  flex: 1;
+}
+#treePane {
+  width: var(--tree);
+  flex: none;
+}
+#treePane .row {
+  gap: 4px;
+  padding: 0 6px 0 12px;
+  height: 36px;
+  flex: none;
+}
+#tree {
+  flex: 0 1 calc(50% - 39px);
+  overflow: auto;
+  padding: 2px 4px;
+}
+#outline {
+  flex: 1;
+  overflow: auto;
+  padding: 0 4px;
+}
+.file {
+  display: flex;
+  border-radius: 4px;
+  height: 30px;
+  margin-bottom: 2px;
+  align-items: center;
+}
+.file button:first-child,
+#outline button {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 5px;
+}
+.file button:last-child {
+  opacity: 0;
+}
+.file:hover button,
+.file.active button {
+  opacity: 1;
+}
+.file button:last-child {
+  width: 24px;
+}
+.file.active button:last-child,
+.file:hover button:last-child {
+  opacity: 1;
+}
+#outline button {
+  width: 100%;
+  margin-bottom: 2px;
+}
+#outline:empty {
+  padding: 14px;
+}
+.handle {
+  width: 7px;
+  flex: none;
+  background: #495365;
+  cursor: col-resize;
+  position: relative;
+  touch-action: none;
+}
+.handle:before {
+  position: absolute;
+  top: 50%;
+  content: "⠿";
+  color: #a0abbd;
+  font-size: 10px;
+}
+.handle:hover {
+  background: #5475a0;
+}
+#verticalHandle {
+  height: 6px;
+  width: 100%;
+  cursor: row-resize;
+}
+#verticalHandle:before {
+  left: 48%;
+  transform: translateY(-50%) rotate(90deg);
+}
+#sourcePane {
+  flex: 0 0 calc((100% - var(--tree) - 54px) * var(--source));
+  background: var(--panel);
+}
+#previewPane {
+  flex: 1;
+  background: var(--panel);
+}
+#split.noTree {
+  --tree: 0px;
+}
+#split.noTree :is(#treePane, #treeHandle),
+#split[data-layout="pdf"] :is(#sourcePane, #previewHandle),
+#split[data-layout="source"] :is(#previewPane, #previewHandle) {
+  display: none;
+}
+#split[data-layout="source"] #sourcePane {
+  flex: 1;
+}
+.tabbar {
+  height: 36px;
+  flex: none;
+  padding: 2px 8px 0 0;
+}
+#filetab {
+  background: var(--bg);
+  border: 1px solid #465263;
+  height: 34px;
+  max-width: 74%;
+  padding: 0 8px;
+  border-radius: 8px 8px 0 0;
+}
+.format {
+  height: 33px;
+  background: var(--bg);
+  padding: 0 8px;
+  gap: 2px;
+  color: #d8dce2;
+  overflow: auto;
+  flex: none;
+  scrollbar-width: none;
+}
+.format i {
+  height: 22px;
+  border-left: 1px solid #37404c;
+  margin: 0 4px;
+}
+.codeSwitch {
+  background: #495365;
+  border-radius: 16px;
+  padding: 2px;
+  font-weight: 600;
+}
+.codeSwitch button {
+  height: 22px;
+  padding: 0 9px;
+}
+#editing {
+  background: #303c4e;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin: 0 4px;
+}
+#find {
+  padding: 6px;
+  gap: 8px;
+  background: var(--bg);
+}
+#find input {
+  min-width: 0;
+}
+#code {
+  flex: 1;
+  min-height: 0;
+}
+.CodeMirror {
+  height: 100%;
+  font:
+    12.5px/19.2px Menlo,
+    monospace;
+  color: #171717;
+  -webkit-font-smoothing: antialiased;
+}
+.CodeMirror-lines {
+  padding: 0;
+}
+.CodeMirror-gutters {
+  background: #efefef;
+  border: 0;
+}
+.CodeMirror-linenumber {
+  min-width: 31px;
+  padding-right: 10px;
+  color: #464646;
+  font-size: 11px;
+}
+.cm-s-default .cm-tag,
+.cm-s-default .cm-keyword {
+  color: blue;
+}
+.cm-s-default .cm-comment {
+  color: #438857;
+}
+.cm-s-default .cm-atom,
+.cm-s-default .cm-bracket {
+  color: #1594ad;
+}
+.CodeMirror-cursor {
+  border-left-color: black;
+}
+.pdfbar {
+  height: 32px;
+  padding: 4px;
+  flex: none;
+  gap: 2px;
+}
+.compile {
+  background: #098846;
+  border-radius: 18px;
+  color: white;
+  font-weight: 600;
+}
+.compile button {
+  height: 24px;
+  padding: 0 6px;
+}
+.compile button:first-child {
+  width: 103px;
+  border-right: 1px solid #136e41;
+}
+.warn {
+  color: #ffc671;
+}
+#pages {
+  overflow: auto;
+  flex: 1;
+  padding: 8px 0;
+}
+.paper {
+  color: #111;
+  background: white;
+  font:
+    16px/1.34 "Times New Roman",
+    serif;
+  overflow-wrap: anywhere;
+  text-align: justify;
+}
+.paper h1,
+.paper h2,
+.paper h3,
+.paper h4 {
+  color: #111;
+  font-family: inherit;
+  line-height: 1.2;
+  margin: 1em 0 0.5em;
+}
+.paper h1 {
+  text-align: center;
+  font-weight: 400;
+  font-size: 29px;
+}
+.paper h2 {
+  font-size: 23px;
+}
+.paper h3 {
+  font-size: 19px;
+}
+.paper aside {
+  margin: 30px 32px;
+  font-size: 15px;
+}
+.paper p {
+  margin: 8px 0;
+}
+.paper table {
+  margin: 12px auto;
+  border-block: 1px solid black;
+  border-collapse: collapse;
+}
+.paper td {
+  padding: 3px 14px;
+}
+.paper tr:first-child {
+  border-bottom: 1px solid;
+}
+.paper .display {
+  display: block;
+  text-align: center;
+}
+.paper .katex {
+  font-size: 1.04em;
+}
+.paper hr {
+  break-before: page;
+  border: 0;
+}
+#pages .paper {
+  width: 794px;
+  min-height: 1123px;
+  zoom: var(--scale);
+  padding: 85px 94px 100px;
+  margin: 0 auto 16px;
+  box-shadow: 0 2px 7px #0004;
+  position: relative;
+  overflow: hidden;
+}
+#pages .paper:after {
+  content: attr(data-page);
+  position: absolute;
+  bottom: 43px;
+  left: 49%;
+}
+#visual {
+  overflow: auto;
+  flex: 1;
+  padding: 8%;
+}
+#drawer {
+  position: fixed;
+  top: 40px;
+  right: 0;
+  bottom: 0;
+  width: min(350px, 92vw);
+  padding: 16px;
+  z-index: 9;
+  background: var(--bg);
+  overflow: auto;
+  box-shadow: 0 2px 15px #0005;
+  overflow-wrap: anywhere;
+}
+#drawer.left {
+  right: auto;
+  left: 40px;
+}
+#drawer h2 {
+  font-size: 20px;
+}
+#drawer h3,
+dialog h3 {
+  font-size: 16px;
+  margin-top: 20px;
+}
+#drawer .row,
+#drawer p,
+#drawer form,
+#members .row {
+  margin-bottom: 14px;
+}
+.note {
+  margin: 12px 0;
+  border: 1px solid #495365;
+  border-radius: 6px;
+  padding: 14px;
+}
+.note p {
+  margin: 8px 0;
+  white-space: pre-wrap;
+}
+#hits button {
+  white-space: normal;
+  text-align: left;
+  padding: 8px 0;
+  border-bottom: 1px solid #495365;
+}
+#members {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1100px) {
+  .editnav .upgrade,
+  .editnav .menu5,
+  .editnav .menu6 {
+    display: none;
+  }
+  #split {
+    --tree: 178px;
+  }
+  .editnav {
+    gap: 0;
+  }
+}
+@media (max-width: 860px) {
+  #split:not(.showTree) {
+    --tree: 0px;
+  }
+  #split:not(.showTree) :is(#treePane, #treeHandle) {
+    display: none;
+  }
+  .editnav .menu3,
+  .editnav .menu4,
+  .editnav .menu2,
+  .editnav button[title] b {
+    display: none;
+  }
+}
+@media (max-width: 660px) {
+  #split {
+    flex-wrap: wrap;
+    position: relative;
+    padding-left: 36px;
+  }
+  .rail {
+    position: absolute;
+    left: 0;
+    height: 100%;
+    width: 36px;
+  }
+  #split #sourcePane,
+  #split #previewPane {
+    flex: 1 0 100%;
+    height: 50%;
+  }
+  #split[data-layout="source"] #sourcePane,
+  #split[data-layout="pdf"] #previewPane {
+    height: 100%;
+  }
+  #previewHandle,
+  #treeHandle {
+    display: none;
+  }
+  #treePane {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: var(--bg);
+    z-index: 8;
+    width: 210px;
+  }
+  .editnav button:not(.green) {
+    padding: 4px !important;
+  }
+  .editnav .green {
+    padding: 2px 7px;
+  }
+  #drawer.left {
+    left: 0;
+  }
+}
+
+#members select {
+  width: 120px;
+  flex: none;
+}
+.CodeMirror-line {
+  padding-left: 8px !important;
+}
+.editnav > a:first-child {
+  padding-right: 5px;
+}
+#tree {
+  flex-basis: calc(50% - 59px);
+}
+.file button:last-child {
+  width: 22px;
+}
+.editnav .menu1 {
+  display: inline-flex;
+}
+.file.active {
+  background: #195b38;
+}
+@media (max-width: 660px) {
+  .format {
+    height: auto;
+    min-height: 60px;
+    flex-wrap: wrap;
+    padding: 3px 6px;
+    justify-content: center;
+  }
+  .format .push {
+    flex-basis: 100%;
+  }
+  .format i {
+    margin: 0 1px;
+  }
+  .format .tool {
+    width: 24px;
+  }
+  .pdfbar {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #projectName b {
+    text-overflow: ellipsis;
+  }
+}
+
+.paper .published-page {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+#pages .paper:has(> .published-page) {
+  padding: 0;
+  min-height: 0;
+}
+#pages .paper:has(> .published-page)::after {
+  content: none;
+}

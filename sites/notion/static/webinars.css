@@ -1,0 +1,38 @@
+.webinar-page{color:#101010;font-family:NotionInter,Inter,sans-serif;font-size:16px;line-height:1.5}
+.webinar-page :is(h1,h2,h3){letter-spacing:-.04em;font-weight:700;margin:0}
+.webinar-page p{margin:0}
+.webinar-heading{padding:80px 20px 80px;text-align:center}
+.webinar-heading h1{font-size:64px;line-height:68px}
+.webinar-heading p{font-size:20px;line-height:28px;margin-top:8px}
+.webinar-section,.webinar-detail{max-width:1190px;width:88%;margin:0 auto 96px}
+.webinar-section>h2{font-size:54px;line-height:56px;margin-bottom:32px}
+.live-session{display:grid;grid-template-columns:1fr 403px;gap:54px;align-items:start;border-top:1px solid #eee;padding:30px 0;min-height:288px}
+.webinar-page img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+.live-session small{font-size:14px;color:#787774;line-height:20px;display:block}
+.live-session h3{font-size:26px;line-height:32px;margin:8px 0 20px}
+.live-session span,.webinar-end a{display:inline-block;background:#e6f3fe;color:#005ab8;padding:7px 16px;border-radius:8px;margin-top:18px;font-weight:500}
+.live-session:hover h3,.on-demand a:hover h3{text-decoration:underline}
+.on-demand{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 24px}
+.on-demand h3{margin:14px 0 6px;font-size:22px;line-height:28px}
+.on-demand p{color:#787774;font-size:14px}
+.webinar-hero{display:grid;grid-template-columns:7fr 5fr;background:#f9f8f7;align-items:end}
+.webinar-hero>div{padding:62px max(6.5vw,24px)}
+.webinar-hero h1{font-size:56px;line-height:56px;margin-top:8px}
+.webinar-hero img{border-radius:0;aspect-ratio:1.016/1}
+.webinar-detail{max-width:1252px;display:grid;grid-template-columns:minmax(0,1fr) 506px;align-items:start;gap:96px;margin-top:64px}
+.webinar-detail article>p:first-child{font-size:22px;line-height:28px;margin-bottom:32px}
+.webinar-detail article{font-size:18px;line-height:28px}
+.webinar-detail h2{font-size:26px;line-height:32px;margin:24px 0 12px}
+.webinar-detail li{white-space:pre-line}
+.webinar-signup{border-radius:12px;background:#f6f5f4;padding:40px;font-size:14px}
+.webinar-signup h2{margin:0 0 32px}
+.webinar-signup>label{display:block;margin:20px 0}
+.webinar-signup input:not([type=radio],[type=checkbox]){width:100%;padding:10px 12px;background:white;border:1px solid #ddd;border-radius:6px;display:block;margin-top:6px}
+.webinar-times{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:6px}
+.webinar-times label{padding:10px;border-radius:6px;border:1px solid #ddd;white-space:pre-line;font-size:16px;cursor:pointer}
+.webinar-times label:has(:checked){background:white}
+.webinar-times input{float:right;accent-color:#171717}
+.webinar-signup button{border:0;background:#0075de;border-radius:8px;color:white;padding:10px 16px;cursor:pointer}
+.webinar-signup a{color:#0075de}
+.webinar-end{padding:80px 10px;text-align:center;background:#f6f5f4}
+@media(max-width:960px){.webinar-detail,.webinar-hero,.on-demand,.live-session{grid-template-columns:1fr;gap:24px}.webinar-hero h1,.webinar-heading h1,.webinar-section>h2{font-size:36px;line-height:42px}.webinar-signup{padding:20px}.webinar-times{grid-template-columns:1fr}}

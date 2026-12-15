@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block main %}
+<div class="narrow stack"><a href="/papers">Daily Papers / {{r.path.split('/')[-1]}}</a>
+<h1>{{r.title}}</h1>
+<div class="line">{{react(r,'like','▲ Upvote '~r.votes,'▲ Upvoted '~r.votes)}}{{react(r,'save','Bookmark','Bookmarked')}}<span class="meta">Published {{r.updated[:10]}}</span></div><p class="meta">{{r.body}}</p>
+<h2>Abstract</h2><p>{{r.description}}</p>{% if r.image %}<img class="paperimage" src="{{r.image}}" alt="{{r.title}}">{% endif %}<h2 id="community">Community</h2>
+{% include 'comments.html' %}</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends '_academy.html' %}
+{% block learning %}
+<div class="welcome"><div><h1>Welcome to Notion Academy</h1>
+<p>Turn curiosity into capability — learn Notion,<br> build smarter workflows, and validate<br> your skills with badges &amp; certifications.</p>
+<a href="/academy/page/all-learning" class="primary">All Learning</a> <a class="pale" href="/academy/page/earn-credentials">Earn Credentials</a></div><img src="/static/captured/hero.webp" alt=""></div>
+<section id="learning"><h2>Earn badges with Notion</h2>
+<p>Choose a path or take them all--our curated Notion learning paths help you level up and earn badges, all at your own pace.</p>
+<div class="lessons">
+{% for item in courses %}
+<a class="path-tile" href="/academy/{{item.slug}}"><strong>{{item.title}}</strong><span>{{item.description}}</span><small>{{item.duration}}</small></a>
+{% endfor %}</div></section>
+<section id="credentials" class="welcome"><div><h2>Become a Notion Certified Admin</h2><p>Get certified to run Notion at scale — build smarter workspaces, implement security best practices, and get recognized as a certified Notion Admin, for any plan type at any company.</p><a href="/academy/page/become-a-notion-certified-admin" class="primary">Get started</a></div><img src="/static/captured/badges.png" alt="Notion certifications"></section>
+<section class="featured-lessons">
+ <div class="section-head"><h2>Featured Lessons</h2><a href="/academy/page/all-learning" class="primary">View All</a></div>
+ <div class="course-grid">{% for item in lessons %}{% include '_lesson.html' %}{% endfor %}</div>
+</section>
+<section class="recommended"><h2>Still learning?</h2>
+ <div>{% for res in resources %}<a href="{{res.href}}"><h3>{{res.title}}</h3><p>{{res.description}}</p><span>{{res.label}}</span></a>{% endfor %}</div>
+</section>
+{% endblock %}

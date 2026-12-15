@@ -1,0 +1,115 @@
+{
+  "site_id": "github",
+  "scope": "Offline single-user workflows using public and synthetic content",
+  "preflight": {
+    "status": "passed",
+    "routes_checked": 28,
+    "failures": [],
+    "total_broken_imgs": 0,
+    "external_requests_blocked": [],
+    "local_http_errors": [],
+    "page_errors": [],
+    "console_errors": [],
+    "max_overflow_px": 0
+  },
+  "integrity": {
+    "status": "passed",
+    "probed_count": 27,
+    "api_write_http_errors": [],
+    "phantom_write_apis": [],
+    "ephemeral_frontend_only_mutations": []
+  },
+  "destinations": {
+    "status": "passed",
+    "routes_scanned": 28,
+    "distinct_action_destination_collisions": [],
+    "detail_action_parent_fallbacks": []
+  },
+  "anti_laziness_with_runtime": {
+    "no_mega_stub": [
+      "passed",
+      71
+    ],
+    "no_dead_or_collapsed_entry": [
+      "passed",
+      13
+    ],
+    "no_meta_leak": [
+      "passed",
+      13
+    ],
+    "mutation_reload_persistence": [
+      "passed",
+      3
+    ],
+    "no_hardcoded_catalog": [
+      "passed",
+      5
+    ]
+  },
+  "link_audit": {
+    "canonical_routes": 63,
+    "excluded_owner_routes": 10,
+    "checked": 3863,
+    "errors": []
+  },
+  "runtime": {
+    "site_id": "github",
+    "seed_sha256": "f693b333806dcf73ed3edf88c5408c391c7e20203175c04c0af60fb95a09b0fc",
+    "port": 5210,
+    "restarts": [
+      {
+        "pid": 75664,
+        "health": {
+          "ok": true,
+          "site_id": "github"
+        }
+      },
+      {
+        "pid": 75670,
+        "health": {
+          "ok": true,
+          "site_id": "github"
+        }
+      }
+    ],
+    "after_star": "75cfec1f101933554dfe912475ad90dcd380444fa9b77d703538d510fbb3f49a",
+    "post_reset": {
+      "ok": true,
+      "runtime_sha256": "f693b333806dcf73ed3edf88c5408c391c7e20203175c04c0af60fb95a09b0fc",
+      "site_id": "github"
+    },
+    "tables": {
+      "branch_origins": 344,
+      "branches": 40,
+      "comments": 80,
+      "commits": 384,
+      "events": 20,
+      "files": 688,
+      "jobs": 46,
+      "labels": 100,
+      "merged_files": 0,
+      "notifications": 3,
+      "preferences": 0,
+      "releases": 20,
+      "repos": 20,
+      "runs": 23,
+      "subscriptions": 7,
+      "thread_labels": 80,
+      "threads": 80,
+      "topics": 49,
+      "users": 16,
+      "workspaces": 0
+    },
+    "status": "passed"
+  },
+  "screenshots": {
+    "github_verify_pr.png": "85148e68c5d908db9c5165adc905b5e7f7b08fe5a356c687f85d8c7434a579c4",
+    "github_verify_issues.png": "357ecc43d82de1ae533727fbd88c7edaaf57ac17756792d85405ba7724c1d7b0",
+    "github_verify_secondary_view.png": "78e27a2cfc12c43a9c9aa693dbc39451bda012b0a4d9e5cc2227f741934c3102",
+    "github_verify_notes.png": "9a48dd08206986fde3958f8bb3d4f2e5c238a346274339009394742217c6f20f",
+    "github_verify_main_detail_or_editor.png": "4565b6bc50034ed79fda448644539b916fb35935a7b1388c67b60faeb448a485",
+    "github_verify_home.png": "5cf87ba2fb73e1143ff086870f21df925e1d5b4021c7c315357b9b7ffb3a4f85",
+    "github_verify_explore.png": "65ddbc47646a44464497d2078d76a6a35f775a4b426321ab456f79ac984cf200"
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "site_id": "huggingface",
+  "health": {
+    "ok": true,
+    "site_id": "huggingface"
+  },
+  "seed_sha256": "74afbc5c869a82aa20df1193aea1c7f961710286097d4263c14c99f3607b7e57",
+  "runtime_sha256_after_reset": "74afbc5c869a82aa20df1193aea1c7f961710286097d4263c14c99f3607b7e57",
+  "rebuild_identical": true,
+  "reset_methods": [
+    "GET",
+    "POST"
+  ],
+  "port": 5211,
+  "browser_workflows": {
+    "checks": [
+      "global search and Dataset Viewer",
+      "combined task and library",
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214 files, engagement, discussions",
+      "/datasets/harness-hub/UltraTerminal files, engagement, discussions",
+      "/spaces/baidu/Unlimited-SVG files, engagement, discussions",
+      "Space run history",
+      "paper vote and comment",
+      "/new with file history",
+      "/new-dataset with file history",
+      "/new-space with file history",
+      "new dataset JSONL",
+      "collection membership and bucket copy",
+      "settings, profile, notifications, theme and logout",
+      "signed-out write denied, reset bytes, identity restored"
+    ],
+    "counts_before_reset": {
+      "discussions": 3,
+      "comments": 7,
+      "reactions": 7,
+      "events": 33,
+      "runs": 1,
+      "revisions": 3,
+      "copies": 3
+    },
+    "mobile_widths": {
+      "/": 390,
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214": 390,
+      "/datasets/harness-hub/UltraTerminal": 390,
+      "/spaces/baidu/Unlimited-SVG": 390,
+      "/models": 390,
+      "/datasets": 390,
+      "/papers": 390,
+      "/spaces": 390,
+      "/settings/profile": 390,
+      "/new": 390
+    },
+    "errors": [],
+    "ok": true,
+    "runtime_sha256": "74afbc5c869a82aa20df1193aea1c7f961710286097d4263c14c99f3607b7e57",
+    "site_id": "huggingface"
+  },
+  "visual_checks": {
+    "home": {
+      "file": "/tmp/huggingface_verify_home.png",
+      "sha256": "83b27e4d2b1a53f0e688e6200e5748dfc46604bdf8ace10249aa9cc8b4c5c4f9",
+      "reference_sha256": "c473c4a54ea3d0675adf3453e3cd004a38e29c9906a1a209f2f558b4f4db9010",
+      "rgb_mae_0_to_255": 9.333
+    },
+    "models": {
+      "file": "/tmp/huggingface_verify_secondary_view.png",
+      "sha256": "e9e6bedf3fd377c88a60a0c98ffb9f73f9b709e3b6e818240848d93cd8c6ccc7",
+      "reference_sha256": "637448cb2053afc3ef94e25761a90ac710fa7612fcd17de3e4ff003bdd3f8f04",
+      "rgb_mae_0_to_255": 2.899
+    },
+    "deepseek_ai_deepseek_v4_1_flash_1214": {
+      "file": "/tmp/huggingface_verify_main_detail_or_editor.png",
+      "sha256": "3f3184dec9d8c874e2d04756ac23e171df9fcee19f225aca9aab9845b3471ff6",
+      "reference_sha256": "2b312a41184ee58f32914a4f43d98e13d5fb4a6528301a67b55a03b95088e1c1",
+      "rgb_mae_0_to_255": 8.735
+    },
+    "datasets": {
+      "file": "/tmp/huggingface_verify_datasets.png",
+      "sha256": "977de6d6f420d345843ab82805ede7de77d0d071544b8ed73462904bae6b1600",
+      "reference_sha256": "a895c51c65d4016dca20c1907264b278fc76e9c2ddb00c8ce1954b914783a700",
+      "rgb_mae_0_to_255": 1.884
+    },
+    "spaces": {
+      "file": "/tmp/huggingface_verify_spaces.png",
+      "sha256": "c13500846680b2509fd38d606a28d5dfc1a3f7529745bd50f307dc0e6ef14489",
+      "reference_sha256": "345fda1cf0e37656815410b199ba3cabf4e77cb4b565adefc4b797a5b000452d",
+      "rgb_mae_0_to_255": 4.545
+    },
+    "papers": {
+      "file": "/tmp/huggingface_verify_papers.png",
+      "sha256": "464e6bce87253af1739d1b2bf99b8cd315591eaa99a8a7b115de01667c9da36a",
+      "reference_sha256": "ff6208f1818dd3797816906ca5cdc4a2fdf046cd2f0559ca1440974091f27398",
+      "rgb_mae_0_to_255": 1.951
+    },
+    "datasets_google_physical_engineerings_last": {
+      "file": "/tmp/huggingface_verify_ple.png",
+      "sha256": "40b543b823896a5f5af0a96ea30d969bea261f809bc3e0ad988f742ba9b9ac60",
+      "reference_sha256": "24981c4ae51711a3b382245dd6d2ffc644522aa30cd5f6a16873e7365a05c798",
+      "rgb_mae_0_to_255": 8.678
+    }
+  },
+  "preflight": {
+    "status": "passed",
+    "failures": [],
+    "routes_checked": 22,
+    "total_broken_imgs": 0,
+    "external_requests_blocked": [],
+    "local_http_errors": [],
+    "console_errors": [],
+    "page_errors": [],
+    "max_overflow_px": 0,
+    "structural_collapse": {
+      "status": "passed",
+      "routes_scanned": 22,
+      "distinct_action_destination_collisions": [],
+      "detail_action_parent_fallbacks": []
+    },
+    "interaction_integrity": {
+      "status": "passed",
+      "probed_count": 4,
+      "api_write_http_errors": [],
+      "phantom_write_apis": [],
+      "ephemeral_frontend_only_mutations": [],
+      "probed": [
+        {
+          "route": "/papers",
+          "label": "8",
+          "write_responses": [
+            {
+              "method": "POST",
+              "path": "/action/like",
+              "status": 200
+            }
+          ],
+          "db_mutated": true,
+          "opened_dialog": false,
+          "ephemeral_frontend_only": false
+        },
+        {
+          "route": "/papers",
+          "label": "7",
+          "write_responses": [
+            {
+              "method": "POST",
+              "path": "/action/like",
+              "status": 200
+            }
+          ],
+          "db_mutated": true,
+          "opened_dialog": false,
+          "ephemeral_frontend_only": false
+        },
+        {
+          "route": "/papers",
+          "label": "1",
+          "write_responses": [
+            {
+              "method": "POST",
+              "path": "/action/like",
+              "status": 200
+            }
+          ],
+          "db_mutated": true,
+          "opened_dialog": false,
+          "ephemeral_frontend_only": false
+        },
+        {
+          "route": "/papers",
+          "label": "0",
+          "write_responses": [
+            {
+              "method": "POST",
+              "path": "/action/like",
+              "status": 200
+            }
+          ],
+          "db_mutated": true,
+          "opened_dialog": false,
+          "ephemeral_frontend_only": false
+        }
+      ]
+    }
+  },
+  "anti_laziness_static": {
+    "passed": false,
+    "checks": {
+      "no_mega_stub": [
+        "passed",
+        33
+      ],
+      "no_dead_or_collapsed_entry": [
+        "skipped",
+        0
+      ],
+      "no_meta_leak": [
+        "passed",
+        0
+      ],
+      "mutation_reload_persistence": [
+        "skipped",
+        0
+      ],
+      "no_hardcoded_catalog": [
+        "skipped",
+        0
+      ]
+    }
+  },
+  "anti_laziness_live": {
+    "passed": true,
+    "checks": {
+      "no_mega_stub": [
+        "passed",
+        49
+      ],
+      "no_dead_or_collapsed_entry": [
+        "passed",
+        16
+      ],
+      "no_meta_leak": [
+        "passed",
+        16
+      ],
+      "mutation_reload_persistence": [
+        "passed",
+        4
+      ],
+      "no_hardcoded_catalog": [
+        "passed",
+        5
+      ]
+    }
+  },
+  "limits": [
+    "Captured public catalog subset",
+    "Reconstructed files and readmes where source trees were not captured",
+    "Space previews use offline operations",
+    "Model widget searches the model card",
+    "Dataset rows limited to public evidence",
+    "No independent full-site acceptance"
+  ],
+  "artifact_hashes": {
+    "app.py": "bdd89d4cbabffa0cab0a46e1f8ba0cdb14586d2c09c0a8c79b485a7a432e553e",
+    "db.py": "2e77200bc3c45ac333553c2a89dceb866c1db94f028354306d979895a0753435",
+    "catalog.json.gz": "50a64d65dd05d34a07798281e1b7e7ea0245c2833c7329fe2b5244bf390490bb",
+    "design.json": "217c8fa6bba252fec4902ed1d3d36b84b7ef103082e6c8d0ea561a4ebe2959da",
+    "static/site.css": "c557e3c1cc9329ffdf4f41908c50b91f8c8dd77886a1c1c65fede94702f4141c",
+    "static/hub.js": "f7c7eee2ac7713b6fde9a9e66424c7090762706b41ab8349aabbf7f7b6d775a7"
+  }
+}

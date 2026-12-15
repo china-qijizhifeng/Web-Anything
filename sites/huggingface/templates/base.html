@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en" class="{{me.theme}}{{' text-size-normal anon no-touch discourse-no-touch desktop-view not-mobile-device' if key=='discuss'}}"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{r.title if r else title or 'Hub'}} · Hugging Face</title>
+<link rel="icon" href="{{icons.logo}}">
+{% if standalone %}<link rel="stylesheet" href="/static/{{key}}.css">{% else %}
+<link rel="stylesheet" href="/static/hub.css">
+<link rel="stylesheet" href="/static/site.css">
+{% endif %}
+<link rel="stylesheet" href="/static/features.css">
+<script defer src="/static/hub.js"></script><script defer src="/static/features.js"></script></head>
+{% from '_icons.html' import ico,userpic,avatar with context %}{% macro newmenu(label) %}<details class="pop"><summary class="{{'newbtn' if label else 'plus'}}" aria-label="Create new">{{ico('New') if label else '+'}}{{label}}</summary><template>
+<div class="popup">
+{% for p,l in [('new','model'),('new-dataset','dataset'),('new-space','Space'),('new-bucket','bucket'),('new-container','container'),('collections/demo-user/new','collection'),('organizations/new','organization')] %}<a href="/{{p}}">New {{l}}</a>{% endfor %}</div></template></details>
+{% endmacro %}
+
+{% macro react(x,action,label,active,cls='pill') %}{% if me.signed_in %}<button class="{{cls}} {{'selected' if x[{'like':'liked','save':'saved','follow':'following'}.get(action)]}}" data-action="{{action}}" value="{{x.path}}">{{active if x[{'like':'liked','save':'saved','follow':'following'}.get(action)] else label}}</button>{% endif %}{% endmacro %}
+
+{% macro compact(x) %}<a class="box compact" href="{{x.path}}">
+<div class="line">{{avatar(x)}}<span class="{{'mono' if x.kind in ('model','dataset') else 'strong'}} ell">{{x.title}}</span>{% if x.private %}<small>private</small>{% endif %}</div>
+<div class="meta ell">{{x.kind.title()}}　·　{{x.owner}} {% if x.downloads %} · ⇩ {{short(x.downloads)}}{% endif %}　·　♡ {{short(x.votes)}}</div></a>
+{% endmacro %}
+
+{% macro tiles(rows) %}{% for x in rows %}{% if x.card %}{{card(x)}}{% else %}{{compact(x)}}{% endif %}{% else %}<div class="empty">No results found. <a href="{{request.path}}">Clear filters</a></div>{% endfor %}{% endmacro %}
+
+{% macro sort(default='Trending') %}<details class="pop"><summary class="pill">{{ico('Sort')}} Sort: &nbsp;{{request.args.get('sort',default)}}</summary>
+<div class="popup">
+{% for s in orders %}<a href="{{change(sort=s)}}">{{s}}</a>{% endfor %}</div></details>
+{% endmacro %}
+
+{% macro filterbox(hint='Filter by name') %}<form class="searchline" role="search">
+{% for k,v in request.args.items() if k not in ('search','q') %}<input type="hidden" name="{{k}}" value="{{v}}">{% endfor %}<input aria-label="{{hint}}" name="search" value="{{q}}" type="search" placeholder="{{hint}}" autocomplete="off"></form>
+{% endmacro %}
+
+{% macro facetsbar() %}<div class="line wrap">{{filterbox()}}{% for key in ['type','pipeline_tag','library'] if key in facets %}<details class="pop"><summary class="pill">{{request.args.get(key,{'type':'Type','pipeline_tag':'Task','library':'Library'}[key])}} ⌄</summary>
+<div class="popup"><a href="{{change(**{key:None})}}">All</a>
+{% for v in facets[key] %}<a href="{{change(**{key:v})}}">{{v}}</a>{% endfor %}</div></details>{% endfor %}{{sort()}}</div>
+{% endmacro %}
+
+<body data-screen="{{key|default('hub')}}" data-user="{{me.handle if me.signed_in}}" class="{{'source-page' if key else ''}}{{' uc-enable-new-checkbox-style uc-floating-dismiss-topics-on-mobile has-sidebar-page navigation-topics' if key=='discuss'}}">
+{% if not standalone and not standalone_repo %}
+{% include '_header.html' %}{% endif %}<main>
+{% block main %}
+{% endblock %}</main>
+{% if not standalone and not standalone_repo and key!='docs_hub_containers' %}{% include '_footer.html' %}{% endif %}</body></html>

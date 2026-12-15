@@ -1,0 +1,1 @@
+{"schema_version":1,"mode":"default_authenticated","persona_id":"octomori","handle":"octomori","display_name":"Alex Mori","roles":["authenticated","maintainer"],"permissions":["issue:reply","repository:write"],"disclosure":"Deterministic local test identity"}

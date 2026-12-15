@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block main %}<section class="frame pad stack">
+<h1><a href="{{r.path}}">{{r.title}}</a></h1>
+<div class="line"><a href="{{r.path}}/tree/main" class="pill">Files and versions</a> main / <b>{{entry.filename}}</b><button class="pill" data-copy="{{entry.filename}}">Copy path</button></div>
+<p>{{'Directory' if folder else 'File'}} · {{entry.filename}}</p>
+<a href="{{r.path}}/blob/main/README.md">README.md</a><a href="{{r.path}}/discussions">Community</a>
+</section>{% endblock %}

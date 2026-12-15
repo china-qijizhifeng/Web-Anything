@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block main %}
+<section class="narrow stack">
+<h1>👋 Welcome to Hugging Face!</h1><p>{{me.name}}, start building your profile and sharing your work on the Hub.</p><a class="box" href="/settings/profile">{{'✓' if me.bio else '○'}}　Complete your profile</a><a class="box" href="/new">{{'✓' if projects else '○'}}　Publish your first repository</a><a class="box" href="/organizations">Discover organizations</a><a class="box" href="/papers">Find papers to upvote</a></section>
+{% endblock %}

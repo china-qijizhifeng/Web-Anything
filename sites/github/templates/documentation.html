@@ -1,0 +1,39 @@
+{% extends 'base.html' %}{% block main %}
+{% macro breadcrumb(body) %}{% for part in body.split(' > ') %}{{part}}{% if not loop.last %} {{icon('chevron-right',12)}} {% endif %}{% endfor %}{% endmacro %}
+<nav class="docbar row" id="docstart"><a href="/docs/en" class="ink bold medium">{{icon('mark-github',24)}} GitHub Docs</a><span class="divider"></span>
+<span>Select your plan:</span><details class="pop left"><summary class="btn">Free, Pro, &amp; Team {{icon('triangle-down')}}</summary><div class="popup"><a href="/features/copilot/plans">Plans</a><a href="/docs/en?q=Enterprise">Enterprise</a></div></details><span class="grow"></span>
+<form class="row docsearch" action="/docs/en">{{icon("search")}}<input name="q" value="{{q}}" placeholder="Search or ask Copilot"></form>
+<details class="pop"><summary class="btn">{{icon('globe')}} English {{icon('triangle-down')}}</summary><div class="popup"><b class="sideitem">{{icon("check")}} English</b></div></details></nav>
+{% if doc %}
+<nav class="row doccrumb">{{preference('docrail','show' if pref.docrail=='hide' else 'hide',icon('sidebar-expand' if pref.docrail=='hide' else 'sidebar-collapse'),'quiet','Toggle navigation')}} <a class="ink" href="/docs/en">Home</a> / {% if 'search-github' in doc.route %}Search on GitHub　/　GitHub Code Search　/　<b>Code search syntax</b>{% elif 'filtering' in doc.route %}GitHub Issues　/　Issues　/　Using issues　/　<b>Filter and search</b>{% else %}Site policy　/　Privacy Policies　/　<b>{{doc.title}}</b>{% endif %}</nav>
+<div class="docview {{'no-rail' if pref.docrail=='hide'}}"><aside><h3>{{'Search on GitHub' if 'search-github' in doc.route else 'Site policy' if 'site-policy' in doc.route else 'GitHub Issues'}}</h3>
+{% for group,labels in navigation %}<details {{'open' if labels}}><summary class="row"><span class="grow">{{group}}</span>{{icon('triangle-down')}}</summary>
+{% if group=='Issues' %}<details class="subgroup"><summary>{{icon('triangle-down')}} Learning about issues</summary>{% for label in labels[:4] %}<a class="sideitem" href="/docs/en?q={{label|urlencode}}">{{label}}</a>{% endfor %}</details>
+<details class="subgroup" open><summary>{{icon('triangle-down')}} Using issues</summary>{% set labels=labels[4:]+['Link PR to issue','About slash commands','Managing issue types','Managing issue fields','Using issue fields','Status webhooks and workflows'] %}{% endif %}
+{% for label in labels %}{% if label in ['Code search syntax','Filter and search',doc.title] %}<a class="sideitem active" href="#article-title">{{label}}</a>{% else %}<a class="sideitem" href="/docs/en?q={{label|urlencode}}">{{label}}</a>{% endif %}{% else %}<a href="/docs/en?q={{group|urlencode}}" class="sideitem">Search {{group}}</a>{% endfor %}{% if group=='Issues' %}</details><details class="subgroup"><summary>{{icon('triangle-down')}} Administering issues</summary><a class="sideitem" href="/docs/en?q=Administering+issues">Search Administering issues</a></details>{% endif %}</details>{% endfor %}</aside>
+<main><h1 id="article-title">{{doc.title}}</h1>
+{% if 'search-github' in doc.route %}<p>You can build search queries for the results you want with specialized code qualifiers, regular expressions, and boolean operations.</p>{% endif %}
+{% if 'filtering' in doc.route %}<p>To find detailed information about a repository on GitHub, you can filter, sort, and search issues and pull requests that are relevant to the repository.</p>{% endif %}
+<button data-copytext="#contents">Copy markdown {{icon('copy')}}</button>
+{% if 'filtering' in doc.route %}<nav class="tabs gap"><a class="{{'chosen' if request.args.tool=='cli'}}" href="?tool=cli">GitHub CLI</a><a class="{{'chosen' if request.args.tool!='cli'}}" href="{{doc.route}}">Web browser</a></nav>{% endif %}
+<section id="contents" class="reading">
+{% if request.args.tool!='cli' %}{% from '_reading.html' import render with context %}{{render(reading_blocks(doc.route))}}{% else %}
+{% for b in blocks if request.args.tool!='cli' or 'gh ' in b.body or b.tag=='h2' %}
+{% if b.tag in ['h2','h3'] %}<{{b.tag}} id="{{b.anchor}}">{{b.body}} <a class="muted" href="#{{b.anchor}}">{{icon('link')}}</a></{{b.tag}}>
+{% elif b.tag=='pre' %}<pre>{{b.body}}</pre>{% elif b.tag=='li' %}<li>{% if b.body.startswith('field.') %}<button class="quiet" data-clipboard="{{b.body.split(' -- ')[0]}}" aria-label="Copy query">{{b.body.split(' -- ')[0]}} {{icon('copy')}}</button> {{b.body.partition(' -- ')[2]}}{% else %}{{breadcrumb(b.body)}}{% endif %}</li>{% elif b.body in ['Tip','Note','Warning'] %}<b class="success">{{icon('light-bulb')}} {{b.body}}</b>{% else %}<p>{{breadcrumb(b.body)}}</p>{% endif %}
+{% endfor %}{% endif %}</section></main>
+<aside class="toc"><small>IN THIS ARTICLE</small>{% for b in blocks if b.tag=='h2' %}<a href="#{{b.anchor}}" class="block muted">{{b.body}}</a>{% endfor %}</aside></div>
+{% else %}
+<main class="docsfront"><section><h1>GitHub Docs</h1><p>Help for wherever you are on your GitHub journey.</p>
+<form class="row" action="/docs/en"><input name="q" value="{{q}}" placeholder="Search for anything..."><button aria-label="Search" accesskey="/">/</button></form></section>
+{% if q %}<section><h2>Search results for “{{q}}”</h2>{% for a in results %}<h3><a href="{{a.route}}">{{a.title}}</a></h3><p>{{a.body|truncate(220)}}</p>{% else %}<p>No results matched your search.</p>{% endfor %}
+{% for a in articles if a not in results %}<a class="block line" href="{{a.route}}">{{a.title}}</a>{% endfor %}</section>
+{% else %}<section><h2>All docs</h2><div class="docgroups">{% for group,links in groups.items() %}<article><h3>{{group}}</h3>{% for label in links %}<a class="block bold" href="{{ {'Site policy':articles[2].route,'GitHub Issues':articles[0].route,'Pull requests':articles[0].route+'#filtering-issues-and-pull-requests','Search on GitHub':articles[1].route}.get(label,'/docs/en?q='+(label|urlencode)) }}">{{label}}{% if group=='More docs' %} {{icon('link-external')}}{% endif %}</a>{% endfor %}</article>{% endfor %}</div></section>{% endif %}</main>
+{% endif %}
+<footer class="docend"><div class="row">{{icon('mark-github',32)}}<span class="grow"></span><a href="#docstart" class="ink">Back to top {{icon('arrow-up')}}</a></div>
+<div class="board3"><section><h3>Was this Doc helpful?</h3>
+{% set key='feedback-'~(doc.route.split('/')[-1] if doc else 'index') %}
+{% for v in ['Yes','No'] %}{{preference(key,v,v,'small '+('chosen' if pref[key]==v else ''))}}{% endfor %}{% if pref[key] %}<p>Thank you for your feedback!</p>{% endif %}</section>
+<section><h3>Help us make GitHub Docs great!</h3><p>All Docs are open source. See something that's wrong or unclear? Submit a pull request.</p><a class="btn" href="/search?q=docs">Make a contribution</a></section>
+<section><h3>Still need help?</h3><a href="/discussions">Ask the GitHub community</a><br><a href="/help">Contact support</a><br><a href="/docs/en?q=Expert+services">Expert services</a><br><a href="/feed">Blog</a></section></div>
+<div class="legal row"><span class="grow">GITHUB INC. © 2026</span><a href="{{help_articles[2].route}}#github-privacy-statement">Privacy</a><a href="/security">Security</a><a href="/features/copilot/plans">Pricing</a></div></footer>{% endblock %}

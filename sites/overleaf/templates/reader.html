@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{project.name}}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/katex/katex.min.css"><link rel="stylesheet" href="/static/editor.css"><script src="/static/katex/katex.min.js"></script>{% endblock %}
+{% block main %}<main class="content"><h2>{{project.name}}</h2><p>View only</p><article class="paper">{{preview.html|safe}}</article></main>
+<script>for(const f of $$('.formula'))katex.render(f.textContent,f,{displayMode:f.classList.contains('display'),throwOnError:false})</script>{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% block main %}
+{% set view=request.args.tab or 'Overview' %}{% set org='/'+title %}
+<nav class="tabs tint">{% for sym,k,total in [('home','Overview',0),('repo','Repositories',51),('table','Projects',3),('package','Packages',0),('people','Teams',27),('person','People',84)] %}<a class="{{'chosen' if k==view}}" href="{{org}}{{'?tab='+k if not loop.first}}">{{icon(sym)}} {{k}} {% if total %}<span class="badge">{{total}}</span>{% endif %}</a>{% endfor %}</nav>
+<main class="orgmain"><div class="row orgname">{{avatar(title,100)}}<h2 class="grow">{{title}}</h2>{{preference('orgfollow','no' if pref.orgfollow=='yes' else 'yes','Unfollow' if pref.orgfollow=='yes' else 'Follow','btn')}}</div>
+<div class="orgcols"><section>
+{% if view=='Overview' %}
+<div class="medium">Popular repositories</div>
+<div class="pinned">
+{% for pin in pinned %}{% set item=all_repos|selectattr('id','equalto',pin.repo)|first %}
+<article class="box pad" data-card="/{{item.slug}}"><div class="row"><a href="/{{item.slug}}" class="grow bold">{{item.name}}</a><span class="outline {{'archived' if item.name=='NorthCUA-Harness'}}">{{item.visibility}}{{' archive' if item.name=='NorthCUA-Harness'}}</span></div>{% if item.name=='ai-codereviewer' %}<small>Forked from <u>villesau/ai-codereviewer</u></small>{% endif %}<p class="muted smalltext grow">{{item.description}}</p><small>{% if item.language %}<span class="langdot"></span> {{item.language}}　 {% endif %}{{icon('star')}} {{pin.stats.split()[1 if item.language else 0]}}　{% if pin.stats.split()|length>2 %}{{icon('repo-forked')}} {{pin.stats.split()[-1]}}{% endif %}</small></article>
+{% endfor %}</div>
+{% elif view in ['People','Teams'] %}<h2>{{view}}</h2>{% for u in people %}<a href="/{{u.login}}" class="row line">{{avatar(u.login)}} {{u.login}}</a>{% endfor %}
+{% elif view in ['Projects','Packages'] %}<h2>{{view}}</h2>{% for item in items %}<a class="line block" href="/{{item.slug}}/{{'projects' if view=='Projects' else 'releases'}}">{{item.name}} · {{'Projects' if view=='Projects' else 'Releases'}}</a>{% endfor %}
+{% endif %}
+{% if view in ['Overview','Repositories'] %}
+<h3>{{icon('repo')}} Repositories</h3>
+<form class="row" id="repo-search"><input type="hidden" name="tab" value="Repositories"><input name="q" value="{{q}}" placeholder="Find a repository..." class="grow">
+{% for key,options in [('type',['Public','Private']),('language',['Python','Go','TypeScript','Rust','HTML']),('sort',['stars','name'])] %}<select name="{{key}}" data-submit><option value="">{{key|title}}</option>{% for o in options %}<option {{'selected' if request.args[key]==o}}>{{o}}</option>{% endfor %}</select>{% endfor %}
+<a class="btn green" href="/china-qijizhifeng/repositories/new">{{icon('repo')}} New</a></form>
+{% for item in items if pref.orgview=='Member' or item.visibility=='Public' %}{{repo_card(item)}}{% else %}<p>No repositories found.</p>{% endfor %}
+{% endif %}</section>
+<aside><details class="pop left"><summary class="btn">{{icon('eye')}} View as: {{pref.orgview or 'Public'}} {{icon('triangle-down')}}</summary><div class="popup">{% for v in ['Public','Member'] %}{{preference('orgview',v,v)}}{% endfor %}</div></details>
+<p class="muted smalltext">You are viewing the README and pinned repositories as a {{(pref.orgview or 'public')|lower}} user.</p><small>You can <a href="/china-qijizhifeng/readme/new">create a README file</a> visible to anyone.</small><hr><h3>People</h3>
+{% for person in people %}<a href="/{{person.login}}">{{avatar(person.login,36)}}</a>{% endfor %}<p><a href="{{org}}?tab=People">View all</a></p>
+<hr><h3>Top languages</h3>{% for l in ['Python','Go','TypeScript','Rust','HTML'] %}<a class="muted" href="?tab=Repositories&language={{l}}"><span class="langdot"></span> {{l}}</a>　{% endfor %}
+<hr><h3>Most used topics</h3>{% for tag in tags[:6] %}<a class="tag" href="/topics/{{tag.topic}}">{{tag.topic}}</a>{% endfor %}</aside></div>
+</main>{% endblock %}

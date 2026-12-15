@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block main %}
+{% set explore=true %}{% if explore %}<nav class="tabs explore">{% for link in ['Explore','Topics','Trending','Collections','Events'] %}<a href="/{{link|lower}}" class="{{'chosen' if page==link|lower}}">{{link}}</a>{% endfor %}</nav>{% endif %}
+<main class="wrap space"><h1>Collections</h1>
+<div class="board">{% for group in groups %}<a class="box pad" href="/topics/{{group.topic}}"><h3>{{group.topic|title}}</h3>{{group.n}} repositories</a>{% endfor %}</div><h2>Your starred repositories</h2>
+{% for item in items %}{{repo_card(item)}}{% endfor %}</main>{% endblock %}

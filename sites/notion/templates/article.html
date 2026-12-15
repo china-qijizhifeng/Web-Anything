@@ -1,0 +1,98 @@
+{% extends 'public.html' %}
+{% block content %}
+{% set help=path.startswith('/zh-cn/help') %}
+{% set cat='/help/category/' in path %}
+{% set guide='/help/guides' in path %}
+{% set index=path=='/zh-cn/help' %}
+{% set doc=help and not cat and not index and not guide %}
+{% set db=path.endswith('/category/databases') %}
+{% if help %}
+<aside>
+{% if doc %}<button id="hideNav" aria-label="折叠侧边栏">‹</button>{% endif %}
+<input type="search" id="helpSearch" placeholder="搜索" aria-label="搜索">
+<div class="matches" hidden>{% for url,data in library.items() if url.startswith('/zh-cn/help') %}<a href="{{url}}">{{data[0]}}{% if '?' in url %} · {{url.split('=')[-1]}}{% endif %}</a>{% endfor %}<p hidden>无匹配的帮助文档</p></div>
+<nav><small>帮助中心</small>
+{% for name,items in [
+('立即体验',[('Notion 基础知识','category/new-to-notion')]),
+('工作空间基础知识',[('团队协作区','sharing-and-permissions#part4'),('删除与恢复内容','duplicate-delete-and-restore-content')]),
+('创建和格式化页面',[('页面和区块','category/new-to-notion#more'),('使用手册','guides')]),
+('构建数据库',[('数据库','category/databases'),('数据库视图','dashboards')]),
+('共享与协作',[('共享和权限','category/sharing-and-collaboration')]),
+('自动化与连接',[('使用 Cursor','connect-grok-build-to-notion')]),
+('与 Notion AI 协作',[('Notion AI','category/notion-ai'),('Notion 积分','category/notion-credits')]),
+('Notion 中的代理',[('自定义代理','category/custom-agents'),('Claude 代理','use-claude-agents-in-notion')]),
+('管理与安全',[('共享和权限设置','sharing-and-permissions')]),
+('日历和应用',[('日历小组件','dashboards#part5')]),
+('快来市集上探索吧',[('模板','/templates'),('联系顾问','/zh-cn/explore-consultants')]),
+('管理你的方案',[('账单','billing'),('定价','/zh-cn/pricing')]),
+('修复问题',[('恢复内容','duplicate-delete-and-restore-content#part14')]),
+('开发者平台',[('Quickstart','/developers/guides/notion-api/quick-start')])] %}
+<details {% if cat and path.endswith(items[0][1]) and loop.index!=3 %}open{% endif %}><summary>{{name}}</summary>
+{% for label,slug in items %}<a {% if path.endswith(slug) %}class="active"{% endif %} href="{{slug if slug.startswith('/') else '/zh-cn/help/'+slug}}">{{label}}</a>{% endfor %}</details>
+{% endfor %}
+<small>边做边学</small><a href="/zh-cn/help/guides">使用手册与实用教程</a>
+<small>获得认证</small><a href="/academy">Notion 学院</a>
+<small>支持</small><a href="/zh-cn/contact-sales?help_center_source=%2Fhelp&amp;help_center_entrypoint=home_card">与销售人员对话</a>
+<a href="/zh-cn/explore-consultants">与我们交谈</a><a href="/p/notion/Notion-Community-04f306fbf59a413fae15f42e2a1ab029">加入我们的社区</a>
+</nav></aside>
+{% endif %}
+<div class="{{'help' if help else 'product'}}">
+<main class="reading {{'doc' if doc}}">
+{% if help %}<div class="crumb"><a href="/zh-cn/help">帮助中心</a>{% if doc %}　›　<a href="/zh-cn/help/category/{{'databases' if path.endswith('dashboards') else 'new-to-notion'}}">{{'数据库视图' if path.endswith('dashboards') else 'Notion 基础知识'}}</a>{% endif %}</div>{% endif %}
+<h1>{{title}}</h1>
+{% if doc %}
+<small>在此帮助文档中</small>
+<p class="lead">{{blocks[0][1]}}</p>
+{% if '常见问题' in blocks|string %}<a class="border" href="#faq">跳转到常见问题</a>{% endif %}
+<hr>
+<div class="toc"><small>目录</small>
+{% set toc=namespace(done=false,count=0) %}
+{% for kind,s in blocks[1:] %}
+{% if s=='这个资源有帮助吗？' %}{% set toc.done=true %}{% endif %}
+{% if kind in ['h2','h3'] and not toc.done %}
+{% set toc.count=toc.count+1 %}
+<a href="#{{'faq' if s.startswith('常见问题') else 'part'+toc.count|string}}" title="{{s}}" class="{{kind}}"><span>{{s}}</span></a>
+{% endif %}{% endfor %}</div>
+{% elif cat %}
+<p class="lead">{{blocks[0][1]}}</p>
+<div class="topicTitle"><h2>热门主题</h2><a class="border" href="#more">查看全部</a></div>
+<div class="topics">
+{% for kind,s in blocks[2:8] %}
+{% set j=loop.index0 %}
+{% if db %}<a href="#topic{{j}}">{% else %}<div>{% endif %}
+<div class="art art{{j}}">
+{% if j==2 %}<svg viewBox="0 0 100 100"><path d="M8 54l7 24L30 12h58M38 44Q47 22 59 55T84 71M39 73Q48 84 62 53T85 39" stroke="black" stroke-width="3.5" fill="none"/></svg>
+{% elif j==5 %}<svg viewBox="0 0 240 100">{% for n in range(4) %}<g transform="translate({{n*47}},0)"><circle cx="48" cy="32" r="10"/><path d="M26 61l18-24 18 16-23 3M16 74l44-29" stroke="black" stroke-width="2" fill="white"/></g>{% endfor %}<path d="M4 62h226l-31 14H29z"/></svg>
+{% else %}<div class="mini"><b>•　•　•　　　Projects</b><h4>📂 {{['Projects Database','Projects','','Formula','New template'][j]}}</h4>{% for name in ['Brand guidelines','Launch plan','Product updates','Weekly review'] %}<div>▧　{{name}}　　　　 ● In progress</div>{% endfor %}</div>
+{% if j<2 %}<b>Academy</b><strong>{{'Databases' if j==0 else 'Relations & rollups'}}</strong>{% endif %}
+{% endif %}</div><div class="topic"><span>帮助文档</span><h3>{{s}}</h3></div>
+{% if db %}</a>{% else %}</div>{% endif %}
+{% endfor %}</div>
+<section id="more">
+{% if db %}<h2><a href="/zh-cn/help/dashboards#part1">管理面板视图 ↗</a></h2>
+{% for text in ['在新页面中输入 /，选择数据库。每条记录都是可以打开的页面，属性列用于记录状态、人员和日期。','使用关联属性将项目和任务两张表连接。添加汇总属性并选择任务表的工时字段，选择求和即可显示项目总工时。','函数根据已有属性计算新值。使用 if 判断任务是否完成，并根据结果返回不同的标签。','使用 prop("工时") * 60 将小时转换为分钟。用 empty 检查属性是否为空。','点击新建旁边的箭头，选择新建模板。设置默认属性并填写正文，之后创建记录时即可套用。','从数据库菜单启用子项，将大任务拆解为可独立跟踪的步骤。使用依赖项标记先后顺序。'] %}
+<h3 id="topic{{loop.index0}}">{{blocks[loop.index+1][1]}}</h3><p>{{text}}</p>{% endfor %}{% endif %}</section>
+{% elif index %}
+<div class="topics">{% for url,data in library.items() if '/help/category/' in url %}<a href="{{url}}"><div class="topic"><h3>{{data[0]}}</h3><p>{{data[1][0][1][:65]}}</p></div></a>{% endfor %}</div>
+{% elif guide %}
+<div class="filters"><a href="/zh-cn/help/guides">全部</a><a href="/zh-cn/help/guides?role=engineering">工程</a><a href="/zh-cn/help/guides?role=design">设计</a><a href="/zh-cn/help/guides/category/project-management">项目管理</a><a href="/zh-cn/help/guides/category/startup">创业</a></div>
+{% elif path.startswith('/zh-cn/contact-sales') %}
+<p class="lead">了解 Notion 如何帮助你的团队组织知识、管理项目并部署 AI。</p>
+<a class="primary" href="/zh-cn/explore-consultants">查找顾问</a> <a class="border" href="/zh-cn/enterprise">探索企业版</a>
+{% elif path in ['/zh-cn','/zh-cn/product'] %}
+<div class="filters"><a href="/zh-cn/product/all-features">全部功能</a><a href="/zh-cn/product/notetaker">速记员</a><a href="/zh-cn/download">下载</a></div>
+{% endif %}
+{% set ns=namespace(count=0,done=false) %}
+{% for kind,s in blocks[(8 if cat else 1 if doc else 0):] %}
+{% if s=='这个资源有帮助吗？' %}{% set ns.done=true %}{% endif %}
+{% if not ns.done %}
+{% if kind in ('h2','h3') %}{% set ns.count=ns.count+1 %}<{{kind}} id="{{'faq' if s.startswith('常见问题') else 'part'+ns.count|string}}">{{s}}</{{kind}}>
+{% elif kind=='li' %}<li>{{s}}</li>
+{% elif kind in ('summary','h4') %}<h4>{{s}}</h4>
+{% elif kind=='pre' %}<pre>{{s}}</pre>
+{% else %}<p>{{s}}</p>{% endif %}
+{% endif %}{% endfor %}
+{% if guide and 'use-forms' not in path %}<a class="border" href="/zh-cn/help/guides/use-forms-to-collect-organize-and-act-on-responses-in-notion">Use forms to collect, organize, and act on responses ↗</a>{% endif %}
+{% if not help %}<footer><h2>客户案例</h2>{% for url,data in library.items() if '/customers/' in url and url!=path %}<a href="{{url}}">{{url.split('/')[-1]|capitalize}}</a>{% endfor %}</footer>{% endif %}
+</main></div>
+{% endblock %}

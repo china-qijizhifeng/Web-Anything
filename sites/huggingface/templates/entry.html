@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block main %}
+<article class="narrow stack" id="post-body"><div class="line"><a href="{{parent}}">{{heading}}</a>{% if r.owner and r.owner!=r.title %}<span>{{r.owner}}</span>{% endif %}</div>
+<h1>{{r.title}}</h1>
+{% if r.image %}<img class="rounded-lg" style="max-width:100%;width:auto;align-self:start" src="{{r.image}}" alt="">{% endif %}
+{% if sections %}<div class="prose mx-auto">{% for x in sections %}
+{% if x.element=='H2' %}<h2>{{x.content}}</h2>{% elif x.element=='H3' %}<h3>{{x.content}}</h3>{% elif x.element=='PRE' %}<pre>{{x.content}}</pre>{% else %}<p>{{x.content}}</p>{% endif %}
+{% endfor %}</div>{% elif r.description!=r.title %}<p class="preserve">{{r.description}}</p>{% endif %}
+<div class="line">{{react(r,'like','Like','Liked')}}{{react(r,'save','Bookmark','Bookmarked')}}</div>
+{% if r.kind=='task' %}<a class="pill" href="/models?pipeline_tag={{r.path.split('/')[-1]}}">Models</a><a href="/datasets?task_categories={{r.path.split('/')[-1]}}">Datasets</a>
+{% elif r.kind=='chip' %}<form action="/settings/hardware" method="post"><button class="black" name="hardware" value="{{r.title}}">Add to my hardware</button></form>
+{% elif r.kind=='endpoint' %}<a href="/endpoints/catalog">Browse Catalog</a>{% endif %}
+{% for x in related %}{{compact(x)}}{% endfor %}
+<h2 id="community">Community</h2>{% for x in comments %}<p class="box"><b>{{x.actor}}</b> {{x.body}}</p>{% endfor %}
+{% if me.signed_in %}<form class="stack" action="/respond" method="post"><textarea name="body" required placeholder="Write a comment"></textarea><button name="path" value="{{r.path}}" class="black">Comment</button></form>{% endif %}</article>
+{% endblock %}

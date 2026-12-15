@@ -1,0 +1,3 @@
+{% extends 'public_base.html' %}
+{% block title %}{{name}}{% endblock %}
+{% block main %}<main class="container content-page"><h1>{{name}}</h1><p>{{'Yearly' if annual else 'Monthly'}}</p><p><a href="/docs/getting-started/free-and-premium-plans/premium-features">Premium features</a></p><a class="btn btn-primary" href="/user/subscription/plans">Plans and pricing</a> <a class="btn btn-secondary" href="/for/contact-sales-4">Contact sales</a></main>{% endblock %}

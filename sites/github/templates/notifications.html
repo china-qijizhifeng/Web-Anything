@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block main %}
+<div class="workbench notes"><aside class="rail">
+{% for s,label in [('inbox','Inbox'),('bookmark','Saved'),('check','Done')] %}<a href="?view={{label}}" class="sideitem {{'active' if label==view}}">{{icon(s)}} <span class="grow">{{label}}</span>{% if loop.first %}<span class="badge">{{unread}}</span>{% endif %}</a>{% endfor %}<hr>
+<small class="bold">Filters</small>
+{% for sym,label in [('🎯','Assigned'),('💬','Participating'),('✋','Mentioned'),('🙌','Team mentioned'),('👀','Review requested')] %}<a class="sideitem {{'active' if view==label}}" href="?view={{label}}">{{sym}} {{label}}</a>{% endfor %}
+{% for f in filters %}<a class="sideitem" href="?q={{f.value|urlencode}}">{{f.value}}</a>{% endfor %}<button class="quiet" data-open="filter">{{icon('plus')}} Add new filter</button>
+<hr><small class="bold">Repositories</small>{% for n in notes|unique(attribute='slug') %}<a class="sideitem" href="?q={{n.slug}}">{{n.slug}}</a>{% endfor %}<hr><a class="sideitem" href="/settings/notifications">Manage notifications {{icon('triangle-down')}}</a></aside>
+<dialog id="filter"><form class="stack" method="post" action="/preferences/filter-{{filters|length}}"><b>New filter</b><input name="value" placeholder="Filter by repository or title" required><input type="hidden" name="return" value="{{here}}"><button>Save</button></form></dialog>
+<main class="work grow"><form class="row notequery">
+<input type="hidden" name="view" value="{{view}}">
+<div class="row tint"><a class="btn {{'white' if not request.args.unread}}" href="?view={{view}}">All</a><a class="btn {{'white' if request.args.unread}}" href="?view={{view}}&unread=1">Unread</a></div>
+<input type="search" class="grow" name="q" value="{{q}}" placeholder="Search notifications">
+<select name="sort" data-submit><option value="">Sort by: Newest to oldest</option><option value="oldest" {{'selected' if request.args.sort=='oldest'}}>Sort by: Oldest to newest</option></select>
+<select name="group" data-submit><option value="">Group by: Date</option><option value="repository" {{'selected' if request.args.group=='repository'}}>Group by: Repository</option></select></form>
+<form method="post" action="/notifications/update" class="box gap" id="notifications"><input type="hidden" name="return" value="{{here}}">
+<div class="row tint line"><label class="grow"><input type="checkbox" id="all"> Select all</label><div id="bulk" hidden>{% for key,label in [('read','Mark as read'),('unread','Mark as unread'),('unsave' if view=='Saved' else 'save','Unsave' if view=='Saved' else 'Save'),('restore' if view=='Done' else 'done','Move to inbox' if view=='Done' else 'Done')] %}<button class="small" name="action" value="{{key}}">{{label}}</button>{% endfor %}</div></div>
+{% for n in notes %}
+<div class="row line note {{'tint muted' if n.seen else 'unread'}}"><input name="id" type="checkbox" value="{{n.id}}" aria-label="Select notification {{n.id}}">{{icon('x' if n.reason=='ci activity' else 'inbox')}}
+<button class="plain grow" name="action" value="open" data-note="{{n.id}}"><small>{{n.slug}} – {{n.reason}} #{{n.id}}</small><br>{{n.title}}</button><small>{{n.reason}}</small>{{avatar(me.login,24)}}<small>{{n.created}}</small></div>
+{% else %}<div class="empty"><h3>All caught up!</h3>No notifications here.</div>{% endfor %}</form>
+<div class="line row"><small class="grow">{{icon('light-bulb')}} <b>ProTip!</b> Filter by <a href="?unread=1">is:unread</a> to see what's new.</small>{{notes|length}} notifications</div></main></div>{% endblock %}

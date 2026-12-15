@@ -1,0 +1,31 @@
+{% extends "surface.html" %}
+{% set family='one' %}{% set title='Google One Plans' %}
+{% block content %}
+<main class="ai-plans">
+<h1>The best of Google AI in one membership</h1>
+<p>Cancel anytime. By subscribing, you agree to terms for <a href="/one/terms-of-service">Google One</a>, <a href="/youtube/t/terms_paidservice">YouTube</a>, and <a href="/one/offer/specialoffer">offers</a>. See how <a href="/policies/privacy">Google handles data</a>.</p>
+<nav role="radiogroup" aria-label="Billing cycle"><button role="radio" aria-checked="true" data-cycle="monthly">Monthly</button><button role="radio" aria-checked="false" data-cycle="yearly">Annual<small>Save 16%</small></button></nav>
+<div class="ai-tiers">
+{% for plan in plans %}
+<article data-tier="{{plan.tier}}" data-title="{{plan.title}}" data-monthly="{{plan.monthly}}" data-yearly="{{plan.yearly or ''}}" class="{{'recommended' if plan.tier==selected or (not selected and loop.first)}}">
+{% if loop.first %}<small>RECOMMENDED</small>{% endif %}
+<h2>Google AI <span>{{plan.title.split()[-1]}}</span></h2>
+<div class="plan-storage">{{icon('quota',16)}}{{plan.capacity}}</div>
+<div class="ai-price">
+{% if loop.last %}<label>Starting at</label>{% endif %}
+<strong>{{plan.monthly}}</strong><span>/mo</span>
+{% if plan.tier=='pro' %}<del>$19.99</del><div>for 2 months, $19.99/mo after</div>{% endif %}
+<small hidden>{{plan.saving}}</small>
+</div>
+<button class="buy-plan">Get {{plan.title}}</button>
+<h3>{{plan.audience}}</h3>
+{% for feature,description in plan.features %}
+<section>{{icon('check',24)}}<div><b>{{feature}}</b><br>{{description}}</div></section>
+{% endfor %}
+<a href="/one/benefits?plan={{plan.tier}}">Show all benefits across Google</a>
+</article>
+{% endfor %}
+</div>
+<a href="/one/plans">See all Google AI plans</a>
+</main>
+{% endblock %}

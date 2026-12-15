@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block main %}
+<section class="frame pad">
+<div class="line wrap">
+<h1 class="line">{{ico('Spaces')}} Spaces <span> · &nbsp; The AI App Directory</span></h1><a class="pill push" href="/new-space">＋ New Space</a><a class="pill" href="/pro">✦ &nbsp; Get PRO</a><a class="pill" href="/docs/hub">ⓘ &nbsp; Learn more</a></div>
+<form class="bigsearch" role="search"><input name="search" aria-label="Ask anything you want to do with AI" placeholder="✦  Ask anything you want to do with AI" value="{{q}}"></form>
+<div class="categories">
+{% for k in ['Reachy new','Image Generation','Video Generation','Text Generation','Language Translation','Speech Synthesis','3D Modeling','Music Generation','Object Detection','Text Analysis','Image Editing','Data Visualization','Chatbots'] %}<a class="{{'selected' if request.args.pipeline_tag==k}}" href="{{change(pipeline_tag=None if request.args.pipeline_tag==k else k)}}">{{ico(k)}}{{k}}</a>{% endfor %}</div>
+<div class="line wrap spacebar"><b class="banner">🔥 &nbsp; Spaces of the week</b><span class="meta">14 Dec 2026</span>
+<div class="push"></div>{{filterbox()}}<details class="pop"><summary class="pill">▽ &nbsp;Filters ({{1 if request.args.library else 0}})</summary>
+<div class="popup"><strong>SDK</strong>
+{% for v in facets.library %}<a href="{{change(library=v)}}">{{v}}</a>{% endfor %}<a href="/spaces">Clear filters</a></div></details>{{sort('Relevance')}}</div>
+{% if not filtered and not request.args.sort %}<div class="gridlist spaces">{{tiles(results|selectattr('featured')|list)}}</div>
+<div class="line spacebar"><b class="banner">☷ &nbsp;All running apps, trending first</b><span class="push">1,561,993 Spaces</span></div>{% else %}<a href="/spaces">All Spaces</a>{% endif %}
+<div class="gridlist spaces">{{tiles(results if filtered or request.args.sort else running)}}</div></section>
+{% endblock %}

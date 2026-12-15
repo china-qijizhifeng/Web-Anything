@@ -1,0 +1,43 @@
+{% set topic=r.path.split('/')[-1] %}
+{% set guides={
+'huggingface_hub': 'Use HfApi to list repositories, read metadata or manage files. To fetch one file, pass a repository ID and filename to hf_hub_download. Pin a revision when you need repeatable results.',
+'cli':'The hf command groups operations by resource. Use hf download for a repository or a single file. Add --repo-type dataset when working with data.',
+'huggingface.js':'Use the Hub package to discover repositories and the inference package for predictions. Keep private keys on the server when building an application.',
+'inference-providers':'Start with a task and filter the model directory by Inference Available. Open the model card to compare listed providers and inspect the model’s input format.',
+'inference-endpoints':'Select a model revision, accelerator and region. Estimate memory for weights, activations and concurrent requests. Review scale-to-zero behavior before testing latency.',
+'sagemaker':'Choose a container that supports the model’s framework version. Supply a pinned model revision and use the same preprocessing during training and deployment.',
+'text-embeddings-inference':'An embedding model converts passages into vectors. Match the pooling strategy, normalization and query prefix used by the model. Compare documents and queries within one embedding space.',
+'microsoft-azure':'Select a compatible model from the catalog, choose a compute size and deploy a managed endpoint. Validate the scoring schema on a small batch before routing application traffic.',
+'google-cloud':'Match your accelerator, framework and model revision. Package the tokenizer with the weights. Check cold-start time and memory use with a representative input.',
+'transformers':'Start with a pipeline for your task. Use the model ID from a model card and review its tokenizer, chat template and license. AutoModel and AutoTokenizer let you control preprocessing and generation separately.',
+'diffusers':'A diffusion pipeline combines a scheduler, denoising network and input encoders. Compare prompts with a fixed seed to isolate changes. Review the card for the recommended resolution and inference steps.',
+'transformers.js':'Use the pipeline API to run a compatible model directly in a browser. Check which ONNX files are available, then select a precision supported by the device.',
+'tokenizers':'Normalization, pre-tokenization, subword encoding and post-processing form the encoding pipeline. Preserve the vocabulary and special token IDs with the model.',
+'timm':'Choose an image backbone and inspect its training resolution, mean and standard deviation. Use matching transforms when extracting features for a new classifier.',
+'kernels':'Check the supported device architecture and framework version before selecting an optimized kernel. Compare its output to a reference implementation with representative shapes.',
+'peft':'A LoRA adapter learns low-rank updates to selected layers. Record the base model revision, target modules and adapter weights together so the adapter can be loaded again.',
+'accelerate':'Configure the compute environment, prepare the model, optimizer and dataloader with Accelerator, then launch one process per device. Save checkpoints through the distributed training API.',
+'optimum':'Export a small example first and verify output shapes. Compare numerical results with the original model before benchmarking latency on the target hardware.',
+'optimum-neuron':'Choose compiler and runtime versions for the target accelerator. Set the intended batch size and sequence length before compiling the model graph.',
+'optimum-tpu':'Group examples with similar sequence lengths to reduce recompilations. Test the input pipeline and monitor host-to-device transfers before scaling up.',
+'trl':'Prepare conversational examples using the tokenizer’s chat template. Check the supervised tokens, train a short run and inspect generated answers before increasing the training budget.',
+'openenv':'Define observations and actions, implement reset and step, and use termination signals to delimit episodes. Replay a fixed sequence of actions to check repeatability.',
+'safetensors':'Each tensor entry records its shape, data type and byte offsets. Inspect the metadata before loading large weights. Sharded models use an index to map parameter names to files.',
+'bitsandbytes':'Choose a quantization mode that fits your GPU. Set the compute dtype explicitly and check both peak memory and output quality on a small validation set.',
+'lighteval':'A task defines prompts, expected answers and a metric. Fix the split, sampling settings and answer extraction rule before comparing model scores.',
+'trackio':'Group related runs under a project. Log the learning rate, loss and evaluation metrics at consistent steps so training curves can be compared directly.',
+'smolagents':'Define a tool with typed inputs and a clear return value. Give the agent a limited task and review its tool calls and final answer.',
+'lerobot':'Inspect frame timestamps, observation keys and action dimensions in the dataset. Check synchronization across cameras and control signals before policy training.',
+'reachy_mini':'Select the device connection and start with a short motion sequence. Check the starting pose and allowed range before playing back recorded trajectories.',
+'chat-ui':'Configure the model name and chat template. Test single-turn messages first, then verify multi-turn history and streaming responses.',
+'leaderboards':'Select a dataset, define a metric and keep its evaluation split fixed. Record the model revision and score source alongside each entry.',
+'xet':'Large files are split into content-addressed chunks. Shared chunks can be reused across revisions, reducing the amount of data transferred when a file changes.'
+} %}
+<p>{{guides.get(topic,r.description)}}</p>
+{% if topic=='cli' %}<pre>hf download harness-hub/UltraTerminal README.md --repo-type dataset</pre>
+{% elif topic=='huggingface_hub' %}<pre>from huggingface_hub import hf_hub_download
+card = hf_hub_download("Qwen/Qwen4-35B-A3B", "README.md")</pre>
+{% elif topic=='leaderboards' %}<a href="/datasets/google/physical-engineerings-last-exam">Explore the PLE leaderboard →</a>
+{% elif topic=='inference-providers' %}<a href="/models?inference=1">Models with inference providers →</a>
+{% elif topic in ['transformers','diffusers','safetensors'] %}<a href="/models?library={{topic}}">Browse {{r.title}} models →</a>
+{% endif %}

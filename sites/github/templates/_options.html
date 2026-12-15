@@ -1,0 +1,39 @@
+{% for group in options|groupby('section')|sort(attribute='list.0.id') %}
+{% if not (r and r.visibility=='Private' and group.grouper=='Pushes') %}
+<h2>{{group.grouper}}</h2>
+{% if r and group.grouper in ('Pull Requests','Archives','Issues') %}<hr>
+<p class="policy-intro">{{{'Pull Requests':'When merging pull requests, you can allow any combination of merge commits, squashing, or rebasing. At least one option must be enabled. If you have linear history requirement enabled on any protected branch, you must enable squashing or rebasing.', 'Archives':'When creating source code archives, you can choose to include files stored using Git LFS in the archive.', 'Issues':'After merging a pull request, linked issues can be closed automatically.'}[group.grouper]}}</p>{% endif %}
+<section class="box optiongroup">
+{% for option in group.list if not (r and r.visibility=='Private' and (option.title.startswith('Restrict editing') or option.title=='Preserve this repository')) %}
+{% set opt=namespaceid ~ '-' ~ option.id %}
+{% set enabled=pref.get(opt,option.enabled|string)=='1' %}
+{% if r and option.title in ('Always suggest updating pull request branches','Allow auto-merge','Automatically delete head branches') %}</section><p class="policy-intro">{{{'Always suggest updating pull request branches':'Control how and when users are prompted to update their branches if there are new changes available in the base branch.', 'Allow auto-merge':'You can allow setting pull requests to merge automatically once all required reviews and status checks have passed.', 'Automatically delete head branches':'After pull requests are merged, you can have head branches deleted automatically.'}[option.title]}}</p><section class="box optiongroup">{% endif %}
+<div class="line optline {{'wiki-sub' if option.title.startswith('Restrict editing')}} {{'nested' if option.title.startswith('Copilot Spaces Individual')}}"><div class="option-content">
+<div class="row">
+{% if r %}<form method="post" action="/preferences/{{opt}}" class="inline">
+<input type="hidden" name="return" value="{{here}}#option{{option.id}}"><input type="hidden" name="value" value="{{0 if enabled else 1}}">
+<button class="quiet" role="checkbox" aria-checked="{{'true' if enabled else 'false'}}" id="option{{option.id}}">{{icon('check-circle-fill' if enabled else 'dot-fill')}} <b>{{option.title}}</b></button>
+</form>
+{% else %}<b class="grow" id="option{{option.id}}">{{option.title.removesuffix(' Preview')}}{% if option.title.endswith(' Preview') %} <span class="outline success">Preview</span>{% endif %}</b>
+{% if option.editable %}<form method="post" action="/preferences/{{opt}}">
+<input type="hidden" name="return" value="{{here}}#option{{option.id}}">
+<select data-submit name="value" aria-label="{{option.title}}">{% if option.title=='Suggestions matching public code' %}<option value="0" {{'selected' if not enabled}}>Allowed</option><option value="1" {{'selected' if enabled}}>Blocked</option>{% else %}<option value="1" {{'selected' if enabled}}>Enabled</option><option value="0" {{'selected' if not enabled}}>Disabled</option>{% endif %}</select></form>{% else %}{{icon('shield-lock')}} {{'Enabled' if enabled else 'Disabled'}}{% endif %}
+{% endif %}</div><p class="muted">{% set link={'Copilot in the cloud':'Learn more','Semantic indexing for Non-GitHub Repositories':'Semantic indexing for Non-GitHub Repositories','Copilot CLI':'GitHub Copilot for assistance in terminal','Copilot in GitHub Desktop':'GitHub Copilot for assistance in GitHub Desktop','GitHub Copilot app':'GitHub Copilot app','Copilot can search the web':'Microsoft Privacy Statement','Suggestions matching public code':'code suggestions','Allow GitHub to use my data for AI model training':'Privacy Statement'}.get(option.title,'Copilot Spaces' if option.title.startswith('Copilot Spaces') else '') %}{% if link and link in option.description %}{% set parts=option.description.partition(link) %}{{parts[0]}}<a href="{{'/copilot/spaces' if link=='Copilot Spaces' else help_articles[2].route+'#processing-purposes-how-we-use-your-personal-data' if link=='Privacy Statement' else '/docs/en?q='+(link|urlencode)}}">{{link}}</a>{{parts[2]}}{% else %}{{option.description}}{% endif %}</p></div>
+{% if r and option.title=='Wikis' and r.visibility=='Private' %}<div class="wiki-notice">{{icon('book',24)}}<div><b>Upgrade or make this repository public to enable Wikis</b><p>GitHub Wikis is a simple way to let others contribute content. Any GitHub user can edit wikis to add useful documentation, examples, or anything you want.</p><p class="muted">Contact the owner of the repository to enable GitHub Wikis.</p></div></div>
+{% elif r and option.title in ['Issues','Pull requests'] %}
+<div class="creation-permissions"><b>{{'Issue' if option.title=='Issues' else 'Pull request'}} permissions</b>
+<form method="post" action="/preferences/{{opt}}-creation">
+<input type="hidden" name="return" value="{{here}}#option{{option.id}}">
+<select data-submit name="value" aria-label="{{option.title}} creation allowed by">{% for entry in ['All users','Collaborators only'] %}<option value="{{entry}}" {{'selected' if pref[opt+'-creation']==entry}}>Creation allowed by: {{entry}}</option>{% endfor %}</select>
+</form><small>If restricted, {{option.title.lower()}} will still be readable by everyone who can see this repository.</small></div>
+{% if option.title=='Issues' %}<div class="setup-card row"><div class="grow"><b>Get organized with issue templates</b><p>Give contributors issue templates that help you cut through the noise and help them push your project forward.</p></div><a href="{{root}}/new/main?dir=.github/ISSUE_TEMPLATE" class="btn green">Set up templates</a></div>{% endif %}
+{% elif r and option.title=='Sponsorships' %}
+<div class="setup-card row"><div class="grow"><b>Display a “Sponsor” button</b><p>Add links to GitHub Sponsors or third-party methods your repository accepts for financial contributions to your project.</p></div><a class="btn green" href="{{root}}/new/main?dir=.github&filename=FUNDING.yml">Set up sponsor button</a></div>
+{% elif r and option.title=='Discussions' %}<div class="setup-card row"><div class="grow"><b>Get started with Discussions</b><p>Engage your community by having discussions right in your repository, where your community already lives.</p></div>{{preference(opt+'-setup','0' if pref[opt+'-setup']=='1' else '1','Disable' if pref[opt+'-setup']=='1' else 'Submit','green')}}</div>
+{% elif r and option.title in ['Allow merge commits','Allow squash merging'] %}<div class="message-pref"><b>Default commit message</b><small>Presented when merging a pull request with {{'squash' if 'squash' in option.title else 'merge'}}.</small><form method="post" action="/preferences/{{opt}}-message"><input type="hidden" name="return" value="{{here}}#option{{option.id}}"><select name="value" aria-label="Default commit message for {{option.title}}" data-submit>{% for choice in ['Default message','Pull request title','Pull request title and description'] %}<option {{'selected' if pref[opt+'-message']==choice}}>{{choice}}</option>{% endfor %}</select></form></div>
+{% endif %}
+</div>
+{% if r and option.title=='Issues' and r.visibility=='Private' %}<div class="line optline">{{preference(namespaceid+'forking','no' if pref[namespaceid+'forking']=='yes' else 'yes',icon('check-circle-fill' if pref[namespaceid+'forking']=='yes' else 'dot-fill')+' Allow forking')}}<p class="muted">If disabled, existing forks will be unaffected.</p></div>{% endif %}
+{% endfor %}</section>
+{% endif %}
+{% endfor %}

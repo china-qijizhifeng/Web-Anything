@@ -1,0 +1,48 @@
+html{scroll-padding-top:86px}header{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;height:64px;background:#fff;padding:0 48px;font-size:14px;font-weight:500;color:#101010}
+header>div,.topicTitle,.welcome,.filters,footer{display:flex;align-items:center;gap:8px}
+header a,header summary,.filters a,footer a{padding:6px 12px;border-radius:8px}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+a:hover,header summary:hover,aside summary:hover{background:#f6f5f4}
+header section{position:absolute;display:grid;border-radius:10px;background:white;padding:6px;box-shadow:0 4px 20px #0002}
+.brand{position:absolute;left:50%;transform:translateX(-50%);display:flex}
+.primary,.pale,.border{display:inline-block;padding:6px 12px;background:#0075e3;color:white;font-weight:500;border-radius:8px;line-height:1.2}
+.primary:hover{background:#0063c5}.pale{background:#e6f3fe;color:#005ab8}.border{background:white;color:#181818;border:1px solid #e5e5e5;padding:8px 14px}
+aside{width:280px;position:fixed;top:64px;bottom:0;border-right:1px solid #ebebeb;overflow:auto;padding:20px 16px;font-size:15px;background:white}
+aside a,aside summary{display:block;line-height:32px;padding:0 8px;border-radius:6px}aside summary:after{content:'›';float:right;color:#888}aside details[open] summary:after{transform:rotate(90deg)}
+aside details a{padding-left:16px}aside a{color:#686461}.active{color:#101010;font-weight:600}
+aside small{display:block;margin:38px 8px 6px;font-size:12px}aside nav small:first-child{margin-top:26px}
+#hideNav{display:block;margin:-8px 0 10px auto;font-size:33px;line-height:29px;color:#aaa;padding:0}
+.compact aside{width:48px;border:none;height:60px}.compact aside :is(nav,input,.matches){display:none}.compact .help{margin-left:0}
+input[type=search]{width:100%;border:1px solid #e9e9e9;border-radius:9px;height:36px;font-size:14px;padding:0 10px 0 32px;background:no-repeat 7px center / 18px url('/static/search.svg')}
+.help{margin-left:280px}
+.reading{margin:48px auto 180px;max-width:804px;width:calc(100% - 64px);line-height:1.5;overflow-wrap:anywhere}
+.crumb{font-size:14px;margin-bottom:18px}.reading h1{font-size:40px;line-height:1.2;margin:0 0 32px;letter-spacing:-.025em;color:#0d0d0d}
+.reading .lead{font-size:20px;line-height:28px;margin:0 0 17px}
+.reading h2{font-size:25px;margin:42px 0 18px}.reading h3{font-size:21px;margin:24px 0 12px}
+.topicTitle{justify-content:space-between;margin:64px 0 24px}.topicTitle h2{margin:0}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.topics>*{border:1px solid #e5e5e5;border-radius:12px;overflow:hidden}
+.topic{padding:22px 24px 30px}.topic span{color:#787878;font-size:14px}.topic h3{margin:6px 0 0}
+.art{position:relative;aspect-ratio:4/3;overflow:hidden;display:grid;place-items:center;background:#f8f6f5;color:#111}
+.art0{background:#f8b1a6}.art1{background:#cce7fc}.art4{background:#f1ddcf}.art svg{height:49%;width:100%}
+.art>b{position:absolute;top:12px;left:0;font-size:13px}.art>strong{position:absolute;bottom:17%;right:8%;font-size:20px;letter-spacing:-.05em;padding:4px;background:black;color:white}
+.mini{position:absolute;left:15%;top:13%;width:80%;height:76%;background:white;box-shadow:0 2px 6px #0002;font-size:6px;padding:8px}.mini div{border-bottom:1px solid #eee;padding:5px 0}.mini h4{font-size:10px}
+.art0 .mini,.art1 .mini{left:30%;top:6%;height:110%}
+.reading.doc{position:relative;left:-116px;width:min(804px,calc(100% - 300px))}.doc h1{margin-bottom:20px}
+small{color:#777;font-weight:500}.doc small{font-size:11px}.doc .lead{margin-top:7px}.doc hr{border:0;border-top:1px solid #e5e5e5;margin:120px 0 60px}
+.reading p{margin:10px 0}.reading li{margin:4px 0 4px 20px}
+.toc{position:absolute;left:calc(100% + 32px);top:35px;background:white;width:52px}.toc small{display:block;margin-bottom:12px}
+.toc a{display:flex;gap:10px;align-items:center;height:14px}.toc a:before{content:'';display:block;height:2px;width:20px;background:#ccc;flex:none}.toc a.h3:before{width:12px}.toc a:first-of-type:before{background:#0075e3}
+.toc span{display:none}.toc:hover{width:230px;left:calc(100% - 16px);padding:12px;box-shadow:0 2px 10px #0002;max-height:70vh;overflow:auto}.toc:hover span{display:block;font-size:12px}.toc:hover a{height:auto;padding:5px}
+.product main{margin-top:90px}.product h1{font-size:54px}footer,.filters{flex-wrap:wrap;margin:36px 0}footer h2{width:100%}footer a,.filters a{background:#f6f5f4}pre{white-space:pre-wrap;background:#f6f5f4;padding:18px}
+.acad{height:66px;padding:0 24px;justify-content:start;gap:20px;font-weight:400}.acad a{padding:0 2px}.acad img{display:block;margin-right:11px}.acad i{flex:1}.acad input{width:187px;padding:7px;height:32px;border-radius:3px;background-position:right 6px center}.acad .pale{padding:12px 15px}
+.academy{max-width:1032px;margin:63px auto;width:92%;color:#222}
+.welcome{justify-content:space-between;margin-bottom:94px}.welcome>img{width:49%;max-height:300px;object-fit:contain}
+.academy h1,.academy h2{letter-spacing:-.065em;line-height:1;margin:0;font-size:62px}
+.academy h2{font-size:52px}
+.academy p{font-size:16px;line-height:26px;margin:10px 0 40px}
+.welcome p{font-size:20px;line-height:28px;margin:16px 0;letter-spacing:-.025em}
+.welcome a{padding:14px 21px;margin-right:4px}.lessons{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:70px}
+.lessons>*{background:#f6f5f4;border-radius:8px;padding:32px 28px;color:#292f37}.lessons span,.lessons a{display:block;margin:10px 0;line-height:24px}.lessons strong{font-size:22px;letter-spacing:-.04em}.lessons small,.lessons a{color:#566881;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:1050px){.toc{display:none}.reading.doc{width:90%;left:0}.topics{grid-template-columns:repeat(2,1fr)}.academy h1{font-size:44px}.academy h2{font-size:38px}.acad input{width:130px}}
+@media(max-width:800px){aside,header>div:first-child,.acad a[href^="#"]{display:none}.help{margin:0}header{padding:0 10px;justify-content:end}.brand{position:static;transform:none;margin-right:auto}.topics,.lessons{grid-template-columns:1fr}.welcome{display:block}.welcome>img{width:100%}.acad{gap:6px;padding:0 10px}.academy h1,.product h1{font-size:36px}.welcome a{padding:12px}.reading h1{font-size:32px}.reading{width:90%}}

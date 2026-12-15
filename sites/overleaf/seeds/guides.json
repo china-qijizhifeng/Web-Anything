@@ -1,0 +1,1304 @@
+{
+ "/docs/writing-and-editing/inserting-images/advanced-latex-image-topics": [
+  "Advanced LaTeX image topics",
+  [
+   [
+    "h1",
+    "Advanced LaTeX image topics"
+   ],
+   [
+    "h2",
+    "Commonly used LaTeX units and lengths"
+   ],
+   [
+    "p",
+    "When including images using the \\includegraphics command, it is sometimes required to provide measurements and length when adjusting the size or positioning. The table below summarizes some of the most frequently used LaTeX units and lengths."
+   ],
+   [
+    "p",
+    "pt"
+   ],
+   [
+    "p",
+    "the default length unit, about 0.3515mm"
+   ],
+   [
+    "p",
+    "mm"
+   ],
+   [
+    "p",
+    "a millimeter"
+   ],
+   [
+    "p",
+    "cm"
+   ],
+   [
+    "p",
+    "a centimeter"
+   ],
+   [
+    "p",
+    "in"
+   ],
+   [
+    "p",
+    "an inch"
+   ],
+   [
+    "p",
+    "ex"
+   ],
+   [
+    "p",
+    "the height of an x in the current font"
+   ],
+   [
+    "p",
+    "em"
+   ],
+   [
+    "p",
+    "the width of an m in the current font"
+   ],
+   [
+    "p",
+    "\\columnsep"
+   ],
+   [
+    "p",
+    "distance between columns"
+   ],
+   [
+    "p",
+    "\\columnwidth"
+   ],
+   [
+    "p",
+    "width of the column"
+   ],
+   [
+    "p",
+    "\\linewidth"
+   ],
+   [
+    "p",
+    "width of the line in the current environment"
+   ],
+   [
+    "p",
+    "\\paperwidth"
+   ],
+   [
+    "p",
+    "width of the page"
+   ],
+   [
+    "p",
+    "\\paperheight"
+   ],
+   [
+    "p",
+    "height of the page"
+   ],
+   [
+    "p",
+    "\\textwidth"
+   ],
+   [
+    "p",
+    "width of the text"
+   ],
+   [
+    "p",
+    "\\textheight"
+   ],
+   [
+    "p",
+    "height of the text"
+   ],
+   [
+    "p",
+    "\\unitlength"
+   ],
+   [
+    "p",
+    "units of length in the picture environment"
+   ],
+   [
+    "h2",
+    "Compilers and image types"
+   ],
+   [
+    "p",
+    "latex"
+   ],
+   [
+    "p",
+    "When compiling with \"latex\", you can only use EPS images, which are a vector format."
+   ],
+   [
+    "p",
+    "pdflatex"
+   ],
+   [
+    "p",
+    "If you are compiling using \"pdflatex\" to produce a PDF, then you can use a number of image formats:"
+   ],
+   [
+    "pre",
+    "JPG: Best choice to insert photos\n\nPNG: Best choice to insert diagrams (if a vector version could not be generated) and screenshots\n\nPDF: Even though we are used to seeing PDF documents, a PDF can also store images \n\nEPS: EPS images can be included using the epstopdf package (you just need to install the package, you \n\n        don't need to use \\usepackage{} to include it in your document.)"
+   ],
+   [
+    "p",
+    "Vector format or bitmap format?"
+   ],
+   [
+    "p",
+    "Images can be in either vector format or bitmap format. Generally you don't need to worry about it, but if you do happen to know the format the image is in, you can use that information to choose an appropriate image format to include in your LaTeX document. If you have an image in vector format, you should go for PDF or EPS. If you have it in bitmap format, you should go for JPG or PNG, as storing bitmap pictures in PDF or EPS takes a lot of disk space."
+   ],
+   [
+    "p",
+    "Open an images example in Overleaf"
+   ],
+   [
+    "h2",
+    "Providing high-res and low-res images"
+   ],
+   [
+    "p",
+    "So far while specifying the image file name in the \\includegraphics command, we have omitted file extensions. However, that is not necessary, though it is often useful. If the file extension is omitted, LaTeX will search for any supported image format in that directory, and will search for various extensions in the default order (which can be modified)."
+   ],
+   [
+    "p",
+    "This is useful in switching between development and production environments. In a development environment (when the article/report/book is still in progress), it is desirable to use low-resolution versions of images (typically in .png format) for fast compilation of the preview. In the production environment (when the final version of the article/report/book is produced), it is desirable to include the high-resolution version of the images."
+   ],
+   [
+    "p",
+    "This is accomplished by:"
+   ],
+   [
+    "p",
+    "Not specifying the file extension in the \\includegraphics command, and"
+   ],
+   [
+    "p",
+    "Specifying the desired extension in the preamble."
+   ],
+   [
+    "p",
+    "Thus, if we have two versions of an image, venndiagram.pdf (high-resolution) and venndiagram.png (low-resolution), then we can include the following line in the preamble to use the .png version while developing the report:"
+   ],
+   [
+    "pre",
+    "\\DeclareGraphicsExtensions{.png,.pdf}"
+   ],
+   [
+    "p",
+    "The command above will ensure that if two files are encountered with the same base name but different extensions (e.g., venndiagram.pdf and venndiagram.png), then the .png version will be used first, and in its absence the .pdf version will be used. This is also a good idea if some low-resolution versions are not available."
+   ],
+   [
+    "p",
+    "Once the report has been developed, to use the high-resolution .pdf version, we can change the line in the preamble specifying the extension search order to:"
+   ],
+   [
+    "pre",
+    "\\DeclareGraphicsExtensions{.pdf,.png}"
+   ],
+   [
+    "p",
+    "Improving on the technique described in the previous paragraphs, we can also instruct LaTeX to generate low-resolution .png versions of images on the fly while compiling the document if there is a PDF that has not been converted to PNG yet. To achieve that, we can include the following in the preamble after: \\usepackage{graphicx}"
+   ],
+   [
+    "pre",
+    "\\usepackage{epstopdf}\n\n  \\epstopdfDeclareGraphicsRule{.pdf}{png}{.png}{convert #1 \\OutputFile}\n\n  \\DeclareGraphicsExtensions{.png,.pdf}"
+   ],
+   [
+    "p",
+    "If venndiagram2.pdf exists but not venndiagram2.png, the file venndiagram2-pdf-converted-to.png will be created and loaded in its place. The command convert #1 is responsible for the conversion and additional parameters may be passed between convert and #1. For example: convert -density 100 #1."
+   ],
+   [
+    "p",
+    "There are some important things to keep in mind though:"
+   ],
+   [
+    "p",
+    "For the automatic conversion to work, you need to call pdflatex with the --shell-escape option."
+   ],
+   [
+    "p",
+    "For the final production version, you must comment out the \\epstopdfDeclareGraphicsRule, so that only high-resolution PDF files are loaded. You'll also need to change the order of precedence."
+   ],
+   [
+    "p",
+    "Open an images example in Overleaf"
+   ],
+   [
+    "h2",
+    "Further reading"
+   ],
+   [
+    "p",
+    "For more information see:"
+   ],
+   [
+    "p",
+    "Positioning images and tables"
+   ],
+   [
+    "p",
+    "Lists of tables and figures"
+   ],
+   [
+    "p",
+    "Single sided and double sided documents"
+   ],
+   [
+    "p",
+    "Lengths in LaTeX"
+   ],
+   [
+    "p",
+    "floatrow package for advanced caption managing of floating elements (tables and figures)"
+   ],
+   [
+    "p",
+    "sidecap package documentation, for side-figure captions"
+   ],
+   [
+    "p",
+    "epstopdf package documentation (EPS to PDF conversion)"
+   ],
+   [
+    "p",
+    "Last updated 7 months ago"
+   ],
+   [
+    "p",
+    "Was this helpful?"
+   ]
+  ]
+ ],
+ "/docs/writing-and-editing/generating-and-inserting-tables/ai-table-generator": [
+  "AI Table Generator",
+  [
+   [
+    "h1",
+    "AI Table Generator"
+   ],
+   [
+    "p",
+    "We don’t store any of your prompts, images, or text, nor do we use any of your data to train our language models. As this feature uses GPT, your prompts and images will be sent to the OpenAI GPT API. The OpenAI’s API service doesn’t use your data to train its models, unlike some versions of ChatGPT. To learn more, visit OpenAI’s Privacy page (section ‘API Platform FAQ’)."
+   ],
+   [
+    "p",
+    "Our AI can generate LaTeX tables from natural language prompts or an image you upload. You can try this for free. For higher daily use, upgrade to a Standard or Pro plan."
+   ],
+   [
+    "p",
+    "Access this feature by clicking on the table icon in the toolbar."
+   ],
+   [
+    "p",
+    "Enter your table requirements as a prompt or drag and drop a table image."
+   ],
+   [
+    "p",
+    "The image you upload can be a simple screenshot; for example, from a spreadsheet with your own data, or from an existing article."
+   ],
+   [
+    "p",
+    "Click 'Generate'"
+   ],
+   [
+    "p",
+    "Overleaf AI then automatically generates the LaTeX code for your table."
+   ],
+   [
+    "p",
+    "Click ‘Insert’ to add the table to your source code."
+   ],
+   [
+    "p",
+    "If needed, click ‘Regenerate’ to refine the result."
+   ],
+   [
+    "p",
+    "To learn more about how to use the Table generator in your writing, enroll in our free, self-paced course Leveraging Overleaf AI."
+   ],
+   [
+    "p",
+    "Last updated 5 months ago"
+   ],
+   [
+    "p",
+    "Was this helpful?"
+   ]
+  ]
+ ],
+ "/docs/getting-started/best-practices-for-organizing-your-projects": [
+  "Best practices for organizing your projects",
+  [
+   [
+    "h1",
+    "Best practices for organizing your projects"
+   ],
+   [
+    "p",
+    "Some recommendations for project setup, maintenance, and hygiene."
+   ],
+   [
+    "p",
+    "Overleaf gives you a lot of flexibility in how you organize a project. There are sometimes good reasons to do things differently, but these defaults will help keep your projects organized, compiling, and working well within the project limits."
+   ],
+   [
+    "p",
+    "Most of this page is about LaTeX projects. Sections marked LaTeX apply only to LaTeX. Everything else applies to any project."
+   ],
+   [
+    "h2",
+    "At a glance"
+   ],
+   [
+    "p",
+    "Keep one main document per project"
+   ],
+   [
+    "p",
+    "Building several documents in one project"
+   ],
+   [
+    "p",
+    "Keep only files necessary for compilation"
+   ],
+   [
+    "p",
+    "Storing related articles, .docx, or .ppt files"
+   ],
+   [
+    "p",
+    "Split long documents into logical files"
+   ],
+   [
+    "p",
+    "One huge .tex file"
+   ],
+   [
+    "p",
+    "Put your preamble in preamble.tex"
+   ],
+   [
+    "p",
+    "Loading the same package more than once"
+   ],
+   [
+    "p",
+    "Run heavy computation locally"
+   ],
+   [
+    "p",
+    "Generating figures from raw data during compile"
+   ],
+   [
+    "p",
+    "Use history labels for versions"
+   ],
+   [
+    "p",
+    "Keeping an archive folder of old .tex files"
+   ],
+   [
+    "p",
+    "Recompile when you need a PDF"
+   ],
+   [
+    "p",
+    "Uploading compiled PDFs into the project"
+   ],
+   [
+    "h3",
+    "What a well-organized project looks like"
+   ],
+   [
+    "p",
+    "A well-organized Overleaf project has its main document at the root of the project, not in a folder. Smaller LaTeX files are incorporated into the document using \\input or \\include commands. File names do not include special characters or spaces. Content is organized logically using folders."
+   ],
+   [
+    "p",
+    "Projects that have multiple main documents, or a main document in a folder, that have multiple versions of files, that do not use consistent file naming or a logical folder structure can run into problems, either at compile time or during editing and collaboration."
+   ],
+   [
+    "pre",
+    "main.tex\n\npreamble.tex\n\nreferences.bib\n\nsections/\n\n   ├── introduction.tex\n\n   ├── methods.tex\n\n   └── results.tex\n\nfigures/\n\n   ├── workflow.png\n\n   └── results-plot.pdf"
+   ],
+   [
+    "pre",
+    "my-paper/\n├── main.tex\n├── main-old.tex\n├── supplement.tex\n├── paper.pdf\n├── reference-article.pdf\n├── slides.ppt\n└── archive/\n    ├── main-v1.tex\n    └── main-v2.tex"
+   ],
+   [
+    "h2",
+    "Include only what you need to compile"
+   ],
+   [
+    "p",
+    "A project should contain the files needed to produce one document. That means .tex files, .bib files, images, and other files used in the compile."
+   ],
+   [
+    "p",
+    "Leave out PDFs of related articles, .docx or .ppt files, and anything else the compile doesn't use. A project isn't a general file store."
+   ],
+   [
+    "p",
+    "You don't need to upload files created during a compile."
+   ],
+   [
+    "p",
+    "When you compile, LaTeX creates auxiliary files such as .aux, .log, .toc, and .bbl. Overleaf generates these for you each time, so leave them out of your project. Uploading old copies can cause conflicts with the files created by your next compile. If you require the .bbl you can download the file and include it at submission."
+   ],
+   [
+    "p",
+    "Do not user your project for general storage. Overleaf projects are not intended to act as a general research repository. If you do have a larger Git repository for your research that you are also using to track your LaTeX files, please see some recommendations here: Interacting with large Git repositories."
+   ],
+   [
+    "h2",
+    "One project, one document"
+   ],
+   [
+    "p",
+    "Keep one main document per project. You can have many .tex files, but one main file should pull them together."
+   ],
+   [
+    "p",
+    "Need more than one file that compiles?"
+   ],
+   [
+    "p",
+    "If the files are parts of one document, use subfiles or standalone files."
+   ],
+   [
+    "p",
+    "If you need a supplement, rebuttal, or other document that refers to your main document, use the xr package."
+   ],
+   [
+    "p",
+    "For unrelated documents, create separate projects and group them with tags. See Organize related projects."
+   ],
+   [
+    "h2",
+    "Split large LaTeX documents into logical files"
+   ],
+   [
+    "p",
+    "Break long documents into sections, chapters, or other logical files. Short files are easier for you and your collaborators to read and edit."
+   ],
+   [
+    "p",
+    "Learn more about managing larger projects."
+   ],
+   [
+    "h2",
+    "Keep your preamble tidy"
+   ],
+   [
+    "p",
+    "The preamble is everything between \\documentclass and \\begin{document}. It usually holds \\usepackage{} commands, custom commands, and package settings."
+   ],
+   [
+    "p",
+    "Load only the packages you need, and load each one once. Move the preamble to its own file and pull it into your main document:"
+   ],
+   [
+    "pre",
+    "\\documentclass{article}\n\n\\input{preamble}\n\n\n\n\\begin{document}\n\n...\n\n\\end{document}"
+   ],
+   [
+    "p",
+    "Don’t put \\documentclass in preamble.tex. It stays in your main document."
+   ],
+   [
+    "p",
+    "Learn more about document preambles."
+   ],
+   [
+    "h2",
+    "Keep computation and data local"
+   ],
+   [
+    "p",
+    "Each compile runs your LaTeX compiler several times. Extra steps, such as running R code with knitr, make compiles slower and more likely to time out."
+   ],
+   [
+    "p",
+    "Create figures and tables from raw data on your own computer, then add the output to your project. You can push the results to your project with the Git integration."
+   ],
+   [
+    "h2",
+    "Organize related projects"
+   ],
+   [
+    "p",
+    "Including conceptually related pieces of work in the same project can sometimes seem more efficient; unfortunately, this practice can create hard-to-manage projects and lead to compile problems."
+   ],
+   [
+    "p",
+    "Keep independent documents in separate projects, and label them with tags. You can also share common files across projects."
+   ],
+   [
+    "h2",
+    "Use history, not archive folders"
+   ],
+   [
+    "p",
+    "Keeping old versions of .tex files in your project can cause problems:"
+   ],
+   [
+    "p",
+    "A collaborator edits an old version instead of the current one."
+   ],
+   [
+    "p",
+    "An old version gets compiled and produces the PDF."
+   ],
+   [
+    "p",
+    "Compiling files inside a subfolder can cause errors."
+   ],
+   [
+    "p",
+    "Label versions with Overleaf's history feature instead. With history, you can compare versions, download a version, create a new project from a version, or restore an earlier state."
+   ],
+   [
+    "h2",
+    "Generate your PDF when you need it"
+   ],
+   [
+    "p",
+    "The PDF is a compile output, not a source file. It isn't included in the .zip file you get when you download your source files."
+   ],
+   [
+    "p",
+    "A PDF can end up in your project when you upload it, sync with Dropbox or GitHub, or start from a template. This can cause problems:"
+   ],
+   [
+    "p",
+    "After you download the .zip file, the older PDF can make it look like your recent changes are missing."
+   ],
+   [
+    "p",
+    "Large PDFs can cause problems when you export or sync with GitHub."
+   ],
+   [
+    "p",
+    "Keep only source files in your project, and recompile when you need an up-to-date PDF."
+   ],
+   [
+    "p",
+    "Last updated 17 days ago"
+   ],
+   [
+    "p",
+    "Was this helpful?"
+   ]
+  ]
+ ],
+ "/docs/getting-started/free-and-premium-plans": [
+  "Free and premium plans",
+  [
+   [
+    "h1",
+    "Free and premium plans"
+   ],
+   [
+    "p",
+    "Overleaf is free to use and offers essential support for writing LaTeX documents. You can create, edit and share your projects with a quick sign-up and nothing to install. Our free plan includes unlimited projects, sharing with one collaborator per project, and many other features."
+   ],
+   [
+    "p",
+    "We also offer a range of premium plans with advanced features such as Overleaf AI, longer compile time, real-time track changes, additional collaborators, and more. Overleaf premium plans offer access to additional premium features that include integrations, collaboration features, and productivity enhancements."
+   ],
+   [
+    "h2",
+    "Free plan"
+   ],
+   [
+    "p",
+    "Overleaf's free plan offers essential support for writing LaTeX documents."
+   ],
+   [
+    "h2",
+    "Premium plans"
+   ],
+   [
+    "p",
+    "Overleaf's premium plans offer access to additional premium features that include integrations, collaboration features, and productivity enhancements."
+   ],
+   [
+    "p",
+    "Last updated 7 months ago"
+   ],
+   [
+    "p",
+    "Was this helpful?"
+   ]
+  ]
+ ],
+ "/docs/accounts-and-security/overleaf-labs/live-experiments": [
+  "Live Experiments",
+  [
+   [
+    "h1",
+    "Live Experiments"
+   ],
+   [
+    "p",
+    "Current experiments available via the Labs program."
+   ],
+   [
+    "p",
+    "Labs experiments are provided as-is, without any guarantee of stability. We recommend avoiding them for critical or deadline-sensitive projects."
+   ],
+   [
+    "p",
+    "These experiments are not final features and may change or be removed. See our Labs documentation page for more information."
+   ],
+   [
+    "p",
+    "The following documentation may not reflect the experiment in its current form. We try to keep it as up to date as possible but some features change fast!"
+   ],
+   [
+    "p",
+    "Last updated 7 days ago"
+   ],
+   [
+    "p",
+    "Was this helpful?"
+   ]
+  ]
+ ],
+ "/docs/getting-started/free-and-premium-plans/plan-limits": [
+  "Plan limits",
+  [
+   [
+    "h1",
+    "Plan limits"
+   ],
+   [
+    "h2",
+    "Overleaf plan limits"
+   ],
+   [
+    "p",
+    "Overleaf is free to use; however, our range of premium plans provide a number of additional features:"
+   ],
+   [
+    "p",
+    "Compile timeout"
+   ],
+   [
+    "p",
+    "10 seconds"
+   ],
+   [
+    "p",
+    "240 seconds"
+   ],
+   [
+    "p",
+    "Maximum number of files per project"
+   ],
+   [
+    "p",
+    "2000"
+   ],
+   [
+    "p",
+    "2000"
+   ],
+   [
+    "p",
+    "Maximum size of editable material per project"
+   ],
+   [
+    "p",
+    "7 MB"
+   ],
+   [
+    "p",
+    "7 MB"
+   ],
+   [
+    "p",
+    "Maximum size of an individual editable text file"
+   ],
+   [
+    "p",
+    "2 MB*"
+   ],
+   [
+    "p",
+    "2 MB*"
+   ],
+   [
+    "p",
+    "Maximum size of an individual upload"
+   ],
+   [
+    "p",
+    "50 MB"
+   ],
+   [
+    "p",
+    "50 MB"
+   ],
+   [
+    "p",
+    "Maximum size of project"
+   ],
+   [
+    "p",
+    "Unlimited†"
+   ],
+   [
+    "p",
+    "Unlimited†"
+   ],
+   [
+    "p",
+    "Maximum number of projects"
+   ],
+   [
+    "p",
+    "Unlimited"
+   ],
+   [
+    "p",
+    "Unlimited"
+   ],
+   [
+    "p",
+    "AI daily allowance"
+   ],
+   [
+    "p",
+    "Basic (no assistant)"
+   ],
+   [
+    "p",
+    "Plan dependent‡"
+   ],
+   [
+    "p",
+    "*Some larger files may remain editable under certain circumstances. However, to ensure that a file remains editable, you should limit its size to 2 MB or less."
+   ],
+   [
+    "p",
+    "†There's no enforced limit on total project size. However, you may find some technical limitations when working with very large projects. We recommend a maximum project size of 500 MB, or less than 100 MB if using GitHub sync or our Git integration. Users with projects over 4 GB may also experience problems with operations such as project copy. Projects above these sizes may work, but staying within these limits will give you the best experience."
+   ],
+   [
+    "p",
+    "‡See the AI allowance page for information."
+   ],
+   [
+    "h2",
+    "More about our premium plans"
+   ],
+   [
+    "p",
+    "Our premium plans include the Standard, Pro, and Student plans. We also offer plans for groups and organizations. As well as a longer compile timeout, they provide additional features such as project history, track changes and integrations with Git and GitHub, Dropbox, ReadCube, Zotero and Mendeley."
+   ],
+   [
+    "p",
+    "The Standard, Pro and Student plans also allow subscribers to invite more than one collaborator to their projects: 10 for Standard and Student subscriptions, and an unlimited number for Pro subscriptions."
+   ],
+   [
+    "p",
+    "See the plans page for an overview of the available plans, and see our Subscriptions, payments, and billing documentation for information about managing your current plan."
+   ],
+   [
+    "p",
+    "Last updated 4 months ago"
+   ],
+   [
+    "p",
+    "Was this helpful?"
+   ]
+  ]
+ ],
+ "/docs/managing-projects-and-files/uploading-a-project": [
+  "Uploading a project",
+  [
+   [
+    "h1",
+    "Uploading a project"
+   ],
+   [
+    "p",
+    "This page goes over how to create a new project from a .zip file and some common troubleshooting steps."
+   ],
+   [
+    "p",
+    "If you have a set of LaTeX files on a local machine, you can upload the entire set to create an Overleaf project. Local LaTeX documents that require multiple files (.tex, .bib, image files, and others) can be zipped and uploaded to Overleaf to create a project."
+   ],
+   [
+    "p",
+    "For details on uploading .docx or .md files please see Importing and exporting files. For importing from GitHub please refer to Creating a new Overleaf project from a GitHub repository."
+   ],
+   [
+    "h2",
+    "How to upload a project"
+   ],
+   [
+    "p",
+    "In the project dashboard, click the New project button above the projects list on the right side."
+   ],
+   [
+    "p",
+    "Select the Existing project (.zip) option in the dropdown menu:"
+   ],
+   [
+    "p",
+    "Drag or select a .zip file within the Upload Zipped Project modal:"
+   ],
+   [
+    "p",
+    "If the upload is successful, the project will open in Overleaf."
+   ],
+   [
+    "h2",
+    "Uploading large projects"
+   ],
+   [
+    "p",
+    "If you plan to upload large projects, here are some Overleaf resource limits/restrictions you need to be aware of:"
+   ],
+   [
+    "p",
+    "You cannot upload individual files which exceed 50 MB."
+   ],
+   [
+    "p",
+    "Each upload can contain up to 180 files—if you attempt to upload more than that, only 180 files will be uploaded."
+   ],
+   [
+    "p",
+    "Each Overleaf project cannot contain more than 2000 individual files."
+   ],
+   [
+    "p",
+    "If your project’s .zip file exceeds 50 MB you can try this:"
+   ],
+   [
+    "p",
+    "Upload a subset of your files in a .zip file (just to create the project)."
+   ],
+   [
+    "p",
+    "Manually upload the remaining files."
+   ],
+   [
+    "p",
+    "For a .zip file to upload properly:"
+   ],
+   [
+    "p",
+    "It should contain only file types that a LaTeX compiler can process: plain text files and images in .eps, .pdf, .svg and .png formats."
+   ],
+   [
+    "p",
+    "It cannot contain more than 7 MB of material that can be edited on Overleaf (this is the maximum editable data for a project on Overleaf). For further information, please refer to this page."
+   ],
+   [
+    "h2",
+    "Troubleshooting project upload issues"
+   ],
+   [
+    "p",
+    "If a project that compiles on your local machine fails to compile when uploaded to Overleaf, there are a few things you should check before moving on to general LaTeX troubleshooting."
+   ],
+   [
+    "h3",
+    "Ensure that your compiler is the right type for your project"
+   ],
+   [
+    "p",
+    "By default, the compiler will be set to be pdfLaTeX. Some projects and templates may require the use of another compiler type (LaTeX, LuaLaTeX or XeLaTeX). Selecting a TeX Live version and LaTeX compiler"
+   ],
+   [
+    "h3",
+    "Check that your project's TeX Live version is compatible with your LaTeX code"
+   ],
+   [
+    "p",
+    "When you create a new project in Overleaf, the TeX Live version will be set to the latest available version. Some projects and templates may require the use of an older version of TeX Live. Selecting a TeX Live version and LaTeX compiler"
+   ],
+   [
+    "h3",
+    "Select the correct main document"
+   ],
+   [
+    "p",
+    "Overleaf will attempt to automatically detect the main document, but you should check that the correct .tex file has been designated as the main document. The Main document"
+   ],
+   [
+    "h3",
+    "If all files (including your main document) are in a top-level folder, move them out"
+   ],
+   [
+    "p",
+    "Sometimes all the files in a zip are under a top-level folder, which can cause problems for Overleaf's compile process. If all your files are in a folder, move the files (and subfolders) out so that your main document is not in a folder. The Main document"
+   ],
+   [
+    "h3",
+    "If you are still seeing errors"
+   ],
+   [
+    "p",
+    "If your project is using the right compiler, a compatible TeX Live version, and has a correctly specified main document that is not in a folder, you'll have to take a closer look at any remaining errors that are being reported in order to identify the problem that is occurring. Fixing LaTeX errors"
+   ],
+   [
+    "p",
+    "Last updated 4 months ago"
+   ],
+   [
+    "p",
+    "Was this helpful?"
+   ]
+  ]
+ ],
+ "/docs/writing-and-editing/inserting-images/uploading-images": [
+  "Uploading images",
+  [
+   [
+    "h1",
+    "Uploading images"
+   ],
+   [
+    "p",
+    "When editing documents on Overleaf, it's straightforward to upload images. This article explains how to upload images to your projects from your computer or from a URL, and how to include them in your typeset documents."
+   ],
+   [
+    "h3",
+    "Simple image upload"
+   ],
+   [
+    "p",
+    "To upload an image, in the editor go to the upper left corner and click the upload icon\n ."
+   ],
+   [
+    "p",
+    "A dialogue box will pop up for you to upload your files. There you can either drag and drop your files or click either Select files or Select a folder to open a file browser."
+   ],
+   [
+    "p",
+    "Navigate to and select the images to upload. You can upload several files at once."
+   ],
+   [
+    "p",
+    "After the upload process is complete you will see the files in the left panel."
+   ],
+   [
+    "p",
+    "Now you can use your images within your LaTeX file; see the example below."
+   ],
+   [
+    "pre",
+    "\\documentclass{article}\n\n\\usepackage[utf8]{inputenc}\n\n\\usepackage{graphicx}\n\n\n\n\\title{A project with images}\n\n\\author{Overleaf}\n\n\\date{}\n\n\n\n\\begin{document}\n\n\n\n\\maketitle\n\n\n\n\\section{Introduction}\n\n\\begin{figure}[htp]\n\n    \\centering\n\n    \\includegraphics[width=4cm]{InsertingImagesEx5}\n\n    \\caption{An image of a galaxy}\n\n    \\label{fig:galaxy}\n\n\\end{figure}\n\n\n\n\\end{document}"
+   ],
+   [
+    "p",
+    "Notice that only the file name of the image is passed as parameter in \\includegraphics[width=4cm]{InsertingImagesEx5} ."
+   ],
+   [
+    "p",
+    "For more information about picture manipulation in LaTeX see the further reading for links to other documentation pages."
+   ],
+   [
+    "h2",
+    "Uploading images to a folder"
+   ],
+   [
+    "p",
+    "If your project includes several images you might need to put them in a separate folder to keep everything organized."
+   ],
+   [
+    "p",
+    "To create folders in Overleaf, go to the upper left corner of your editor and click the folder icon"
+   ],
+   [
+    "p",
+    "An input box will appear. Set a name for your folder and click Create."
+   ],
+   [
+    "p",
+    "Now you can see the folder in your left panel. You can drag and drop already uploaded files, even between folders in your left panel."
+   ],
+   [
+    "p",
+    "To upload files directly into a folder, click that folder then click on New and follow the instructions in the previous section."
+   ],
+   [
+    "p",
+    "Once you have some files in your folder you can use them within your document, see the example below."
+   ],
+   [
+    "pre",
+    "\\documentclass{article}\n\n\\usepackage[utf8]{inputenc}\n\n\\usepackage{graphicx}\n\n\n\n\\title{A project with images}\n\n\\author{Overleaf}\n\n\\date{}\n\n\n\n\\graphicspath{{Images/}}\n\n\n\n\\begin{document}\n\n\n\n\\maketitle\n\n\n\n\\section{Introduction}\n\n\\begin{figure}[htp]\n\n    \\centering\n\n    \\includegraphics[width=4cm]{InsertingImagesEx5}\n\n    \\caption{An image of a galaxy}\n\n    \\label{fig:galaxy}\n\n\\end{figure}\n\n\n\n\\end{document}"
+   ],
+   [
+    "p",
+    "The command \\graphicspath{ {Images/} } tells LaTeX that the images are stored in Images, now you only have to use the file name instead of the full path in \\includegraphics"
+   ],
+   [
+    "p",
+    "For more information on image management in LaTeX look in further reading for links."
+   ],
+   [
+    "h2",
+    "Quick guide"
+   ],
+   [
+    "h3",
+    "Quick guide to uploading one or more images into your Overleaf project:"
+   ],
+   [
+    "p",
+    "In the top left corner of the editor click on the upload icon, then you can either drag and drop the files or click Select files(s) to browse in your local directories. After the uploading process is complete, you can use these images in your document."
+   ],
+   [
+    "h3",
+    "Quick guide to uploading images into a folder:"
+   ],
+   [
+    "p",
+    "To create a new folder in the editor click the folder icon, set a name for your folder and click create. Now click your newly created folder and follow the process described in the previous paragraph to upload images, or drag and drop already uploaded images into your folder."
+   ],
+   [
+    "h2",
+    "Further reading"
+   ],
+   [
+    "p",
+    "Learn more about image manipulation in LaTeX:"
+   ],
+   [
+    "p",
+    "Positioning images and tables"
+   ],
+   [
+    "p",
+    "Lists of tables and figures"
+   ],
+   [
+    "p",
+    "Last updated 8 months ago"
+   ],
+   [
+    "p",
+    "Was this helpful?"
+   ]
+  ]
+ ],
+ "/docs/writing-and-editing/using-word-count": [
+  "Using Word Count",
+  [
+   [
+    "h1",
+    "Using Word Count"
+   ],
+   [
+    "p",
+    "Overleaf's Word Count feature helps you track the size of your project"
+   ],
+   [
+    "p",
+    "You can obtain a word count which automatically excludes the LaTeX commands by selecting File and then Word Count as demonstrated below:"
+   ],
+   [
+    "p",
+    "This will run the TeXcount utility to count the words in the project's main file and any files imported into your project's main file via \\include and \\input. Note that your project's main document must be on the project's top level (i.e. not within a folder) for TeXcount to work in Overleaf."
+   ],
+   [
+    "h2",
+    "Include references in the word count"
+   ],
+   [
+    "p",
+    "By default, references, headers, captions, floats, displayed math, etc. are not included in the count. To include the citations and references:"
+   ],
+   [
+    "p",
+    "Add %TC:incbib in your .tex file's preamble, and then"
+   ],
+   [
+    "p",
+    "Add a file named latexmkrc (no file extension) in your project, with the following line in it:"
+   ],
+   [
+    "pre",
+    "END { system('cp', 'output.bbl', 'main.tex'); }"
+   ],
+   [
+    "p",
+    "Note that this workaround is only applicable if you are using a manual thebibliography list or BibTeX. TeXcount does not currently support BibLaTeX."
+   ],
+   [
+    "p",
+    "See Run TeXcount with custom parameters for showing word counts for headers, captions, floats, displayed math, etc."
+   ],
+   [
+    "h2",
+    "Ignoring some sections"
+   ],
+   [
+    "p",
+    "At times, you may want to exclude certain sections or regions from the word count. You can place %TC:ignore and %TC:endignore around such regions. For example:"
+   ],
+   [
+    "pre",
+    "%TC:ignore\n\n\\maketitle\n\n\n\n\\begin{abstract}\n\n...So the title page and abstract will not be word-counted...\n\n\\end{abstract}\n\n%TC:endignore"
+   ],
+   [
+    "h2",
+    "Run TeXcount with custom parameters"
+   ],
+   [
+    "p",
+    "If you'd like to use your own set of TeXcount parameters to customize the output, or to perform a character count, or to include captions etc, you can do so by defining a few commands in your project (though this involves using LaTeX commands). For example:"
+   ],
+   [
+    "pre",
+    "\\usepackage{verbatim}\n\n\n\n\\newcommand{\\detailtexcount}[1]{%\n\n  \\immediate\\write18{texcount -merge -sum -q #1.tex output.bbl > #1.wcdetail }%\n\n  \\verbatiminput{#1.wcdetail}%\n\n}\n\n\n\n\\newcommand{\\quickwordcount}[1]{%\n\n  \\immediate\\write18{texcount -1 -sum -merge -q #1.tex output.bbl > #1-words.sum }%\n\n  \\input{#1-words.sum} words%\n\n}\n\n\n\n\\newcommand{\\quickcharcount}[1]{%\n\n  \\immediate\\write18{texcount -1 -sum -merge -char -q #1.tex output.bbl > #1-chars.sum }%\n\n  \\input{#1-chars.sum} characters (not including spaces)%\n\n}"
+   ],
+   [
+    "p",
+    "Note that due to how the Overleaf build process is configured, you must include \"output.bbl\" in the TeXcount command for BibTeX-produced reference lists to be counted as well."
+   ],
+   [
+    "p",
+    "Assuming your file is named main.tex, invoking these commands in your project would then have the following output in the PDF. The output includes breakdown for each (sub)section, as well as for captions, floats, displayed equations, etc."
+   ],
+   [
+    "pre",
+    "% Don't count these!\n\n%TC:ignore\n\n\\quickwordcount{main}\n\n\\quickcharcount{main}\n\n\\detailtexcount{main}\n\n%TC:endignore"
+   ],
+   [
+    "pre",
+    "File: main.tex\n\nEncoding: ascii\n\nSum count: 865\n\nWords in text: 781\n\nWords in headers: 66\n\nWords outside text (captions, etc.): 11\n\nNumber of headers: 14\n\nNumber of floats/tables/figures: 2\n\nNumber of math inlines: 6\n\nNumber of math displayed: 1\n\nSubcounts:\n\n    text+headers+captions (#headers/#floats/#inlines/#displayed)\n\n    2+3+0 (2/0/0/0) _top_\n\n    86+1+0 (1/0/0/0) Section: Introduction\n\n    0+5+0 (1/0/0/0) Section: Some examples to get started\n\n    49+6+0 (1/0/0/0) Subsection: How to create Sections and Subsections\n\n    111+4+8 (1/1/0/0) Subsection: How to include Figures\n\n    23+4+3 (1/1/0/0) Subsection: How to add Tables\n\n    122+7+0 (1/0/0/0) Subsection: How to add Comments and Track Changes\n\n    20+4+0 (1/0/0/0) Subsection: How to add Lists\n\n    37+4+0 (1/0/6/1) Subsection: How to write Mathematics\n\n    122+8+0 (1/0/0/0) Subsection: How to change the margins and paper size\n\n    81+10+0 (1/0/0/0) Subsection: How to change the document language and spell check settings\n\n    78+8+0 (1/0/0/0) Subsection: How to add Citations and a References List\n\n    50+2+0 (1/0/0/0) Subsection: Good luck!\n\nFile: output.bbl\n\nEncoding: ascii\n\nSum count: 0\n\nWords in text: 0\n\nWords in headers: 0\n\nWords outside text (captions, etc.): 0\n\nNumber of headers: 0\n\nNumber of floats/tables/figures: 0\n\nNumber of math inlines: 0\n\nNumber of math displayed: 0"
+   ],
+   [
+    "p",
+    "See the TeXcount documentation for what each runtime flag does. You can see these examples in action here."
+   ],
+   [
+    "p",
+    "\"Words in headers\" and \"headers\" in the section-by-section breakdown is for \\section, \\subsection, etc. but excluding the numbers 1, 1.1, etc. \"Word outside text\" and \"captions\" in the section-by-section breakdown is for \\caption but excluding the prefix \"Table 1\", etc."
+   ],
+   [
+    "p",
+    "By default, inline citations aren't counted. If you want to count them, add these lines to your preamble:"
+   ],
+   [
+    "pre",
+    "%TC:macro \\cite [option:text,text]\n\n%TC:macro \\citep [option:text,text]\n\n%TC:macro \\citet [option:text,text]\n\n% ... and for any other \\cite commands you may use"
+   ],
+   [
+    "p",
+    "Note that each \\citep{ddd} counts only as one word in TeXcount; otherwise, you can artificially bump up word counts tremendously by citing references with multiple authors."
+   ],
+   [
+    "p",
+    "So \\cite{faye1996}, although rendered as \"(Fay, 1996)\", is counted as one word by TeXcount but two words by other word processors."
+   ],
+   [
+    "p",
+    "To include words in tabulars and tables in the \"words in main text\" count, you can add these TeXcount instructions as well:"
+   ],
+   [
+    "pre",
+    "%TC:group table 0 1\n\n%TC:group tabular 1 1"
+   ],
+   [
+    "h2",
+    "Using the \\import command with TeXcount"
+   ],
+   [
+    "p",
+    "By default, TeXcount recognises common commands like \\input and \\include for counting included subfiles. However, the command \\import from the import package is not supported by default."
+   ],
+   [
+    "p",
+    "Therefore if you are using \\import in your document, you may wish to use the more common \\input and \\include commands instead, and TeXcount will work without any further changes."
+   ],
+   [
+    "p",
+    "If you do prefer to continue using \\import, you can add a TeXcount instruction in the preamble so that \\import{foo}{bar} looks like \\include{foo/bar} to TeXcount, so that it'll count the words in the subfiles:"
+   ],
+   [
+    "pre",
+    "%TC:fileinclude \\import dir,file"
+   ],
+   [
+    "p",
+    "Please note that you'll have to do a recompile first after adding this line, before clicking on \"Word count\"."
+   ],
+   [
+    "p",
+    "Last updated 7 months ago"
+   ],
+   [
+    "p",
+    "Was this helpful?"
+   ]
+  ]
+ ],
+ "/docs/getting-started/how-do-i-use-overleaf": [
+  "How do I use Overleaf?",
+  [
+   [
+    "h1",
+    "How do I use Overleaf?"
+   ],
+   [
+    "p",
+    "Overleaf is a powerful yet easy-to use LaTeX editor and collaboration platform that's built for experienced LaTeX users as well as those new to LaTeX."
+   ],
+   [
+    "h2",
+    "LaTeX users"
+   ],
+   [
+    "p",
+    "If you are familiar with LaTeX then using Overleaf couldn’t be simpler because we provide full support for direct LaTeX editing and automatically compile your document for you on our servers—there’s nothing to install! All you need to do is create a document, select the Code Editor and begin writing your LaTeX code:"
+   ],
+   [
+    "h2",
+    "New to LaTeX"
+   ],
+   [
+    "p",
+    "If you are new to LaTeX and need some help to get started, our tutorials page lists a wide range of learning materials to jump-start your LaTeX journey. We’ve also pre-loaded a range of templates and examples into Overleaf to help you create your first document."
+   ],
+   [
+    "p",
+    "Another option for beginners is to start with a sample document using the Visual Editor and use that to explore Overleaf. The Visual Editor lets you write and edit your document using a rich-text, Word-like interface—no need to know or use LaTeX code. It's ideal for those who are new to LaTeX or prefer a more intuitive writing experience."
+   ],
+   [
+    "p",
+    "The Code Editor, on the other hand, is the traditional LaTeX environment where you write and edit your document using LaTeX commands."
+   ],
+   [
+    "p",
+    "We hope you enjoy using Overleaf, and if you have any comments or questions, please get in touch via our contact page."
+   ],
+   [
+    "p",
+    "Last updated 7 months ago"
+   ],
+   [
+    "p",
+    "Was this helpful?"
+   ]
+  ]
+ ]
+}

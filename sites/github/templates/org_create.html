@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block main %}
+<main class="newrepo"><h2>Create a new repository</h2>
+<form method="post" action="/new" class="stack"><input type="hidden" name="owner" value="china-qijizhifeng">
+<div class="row"><b>china-qijizhifeng /</b><input name="name" required value="{{'.github' if readme}}" placeholder="Repository name"></div>
+<label>Description<input name="description" maxlength="350"></label>
+<label>Visibility <select name="visibility"><option>Public</option><option>Private</option></select></label>
+<label><input type="checkbox" name="readme" {{'checked' if readme}}> Add README</label>
+<button class="green">Create repository</button></form></main>{% endblock %}

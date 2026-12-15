@@ -1,0 +1,4 @@
+{% extends 'public_base.html' %}
+{% block title %}{{story.title}}{% endblock %}
+{% block main %}<main class="container content cms-page content-page"><article class="mx-auto col-lg-8"><a class="previous-page-link" href="{{listing}}" onclick="if(document.referrer.startsWith(location.origin+this.pathname)){history.back();return false}">{{'Blog' if listing=='/blog' else 'Customer stories'}}</a>
+{% for tag,body in blocks if tag in ['h1','h2','h3','p','li','blockquote'] %}<{{tag}}>{{body}}</{{tag}}>{% endfor %}</article></main>{% endblock %}

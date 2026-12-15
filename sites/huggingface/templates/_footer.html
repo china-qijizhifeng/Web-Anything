@@ -1,0 +1,13 @@
+{% if key=='pro' %}
+<footer class="frame pro-footer">
+<div>© Hugging Face</div>
+<div><b>Website</b><a href="/models">Models</a><a href="/datasets">Datasets</a><a href="/spaces">Spaces</a><a href="/changelog">Changelog</a><a href="/endpoints">Inference Endpoints</a><a href="/chat">HuggingChat</a></div>
+<div><b>Company</b><a href="/huggingface">About</a><a href="/brand">Brand assets</a></div>
+<div><b>Resources</b><a href="/learn">Learn</a><a href="/docs">Documentation</a><a href="/blog">Blog</a><a href="/discuss">Forum</a></div>
+</footer>
+{% else %}
+<footer class="bottom frame line wrap">
+{% if me.signed_in %}<button data-pref="theme" class="pill">{{ico('Light theme')}} {{me.theme.title()}} theme</button>{% endif %}
+<a href="/huggingface">About</a><a href="/"><img width="26" src="{{icons.logo}}" alt="Hugging Face"></a>
+{% for p in ['models','datasets','spaces','pricing','docs'] %}<a href="/{{p}}">{{p.title()}}</a>{% endfor %}</footer>
+{% endif %}

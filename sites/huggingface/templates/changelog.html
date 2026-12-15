@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block main %}
+<div class="narrow stack">
+<h1>Hugging Face Changelog</h1><a class="box" href="/docs/hub/containers">
+<h2>Enable Container Repos</h2><p>Host Docker and other OCI images next to your models, datasets and Spaces.</p></a>
+<h2>Recent model updates</h2>
+{% for x in updates %}{{compact(x)}}{% endfor %}</div>
+{% endblock %}

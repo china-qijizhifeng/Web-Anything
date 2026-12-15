@@ -135,7 +135,13 @@ def classify_source_snapshot_quality(
 
     text = _extract_snapshot_text(snap)
     title = str(snap.get("title") or "").strip()
-    http_status = int(snap.get("http_status") or snap.get("status") or 0)
+    raw_status = snap.get("http_status")
+    if raw_status is None:
+        raw_status = snap.get("status")
+    try:
+        http_status = int(raw_status) if raw_status is not None else 0
+    except (TypeError, ValueError):
+        http_status = 0
     counts = snap.get("counts") if isinstance(snap.get("counts"), dict) else None
     has_qr_copy = bool(GENERIC_QR_BOUNDARY_RE.search(text)) or bool(GENERIC_QR_BOUNDARY_RE.search(title))
     known_qr = is_known_qr_boundary_url(src_url, site_id=site_id)

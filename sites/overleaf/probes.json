@@ -1,0 +1,5 @@
+[
+ {"name":"project selection","route":"/project","actions":[{"action":"check","selector":"tr[data-id=sample-paper] input"}],"expect":{"selector":"tr[data-id=sample-paper] input","checked":true}},
+ {"name":"account name","route":"/user/settings","actions":[{"action":"fill","selector":"#profile [name=first]","value":"Robin"},{"action":"click","selector":"#profile button"}],"expect":{"selector":"#profile [name=first]","value":"Robin"}},
+ {"name":"editor zoom","route":"/project/sample-paper","actions":[{"action":"click","selector":"[title='Zoom in']"}],"expect":{"selector":"#scale","text":"110%"}}
+]

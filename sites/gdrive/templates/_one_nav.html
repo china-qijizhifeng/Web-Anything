@@ -1,0 +1,7 @@
+<aside class="one-nav">
+<a class="one-up" href="/one/plans"><img src="{{marks.upgrade}}" alt="" width="40">Upgrade</a>
+{% for path,name,ic in one_navigation %}
+{% if loop.last %}<hr>{% endif %}
+<a href="{{path}}" {{'aria-current=page' if request.path==path}}>{% if loop.last %}<i class="g-material">spark</i>{% else %}{{icon(ic,22)}}{% endif %}{{name}}</a>{% endfor %}
+<footer><button data-op="feedback">Send Feedback</button><a href="/policies/privacy">Privacy Policy</a><a href="/one/terms-of-service">Terms of Service</a></footer>
+</aside>

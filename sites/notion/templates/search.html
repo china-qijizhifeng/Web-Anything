@@ -1,0 +1,11 @@
+{% extends "workspace.html" %}
+{% block section %}
+<form role="search" action="/search"><input class="field" id="query" name="q" value="{{state.query}}" autofocus placeholder="搜索页面和内容"></form>
+<div id="results">{% for p in state.pages if not p.trash and state.query|lower in (p.title+p.text)|lower %}
+<a class="line" href="/p/{{p.id}}"><span>{{p.title or '无标题'}}</span><small>{{p.area}}</small></a>{% endfor %}
+{% if state.query %}
+{% for t in state.tasks if state.query|lower in (t.title+t.notes+t.tag+t.assignee+t.status)|lower %}
+<a class="line" href="/p/{{t.page}}?item={{t.block}},{{t.slot}}"><span>{{t.title}}</span><small>{{t.parent}}</small></a>
+{% endfor %}
+{% endif %}</div>
+{% endblock %}

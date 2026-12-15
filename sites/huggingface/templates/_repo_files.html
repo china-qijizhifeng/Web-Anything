@@ -1,0 +1,45 @@
+{% from '_icons.html' import tab_icon %}
+{% macro fileline(name,url,folder,size,note='',age='',download=false) %}
+<div class="file-row" data-file="{{name}}">
+  <a class="file-link" href="{{url}}">{{tab_icon('folder' if folder else 'file')}}<span class="truncate">{{name}}</span></a>
+  <span class="size-label">{{size or ''}}{% if download %}<a href="{{r.path}}/resolve/main/{{name}}" title="Download {{name}}" download="{{name}}">{{tab_icon('download')}}</a>{% endif %}</span>
+  <span class="file-note truncate">{{note}}</span><span class="file-age">{{age}}</span>
+</div>
+{% endmacro %}
+<section class="container repo-files">
+  <div class="flex flex-wrap items-center gap-3 mb-4">
+    <details class="pop"><summary class="btn text-base">{{tab_icon('branch')}}main</summary>
+      <div class="popup"><a href="{{r.path}}/tree/main">main</a></div>
+    </details>
+    <a class="truncate" href="{{r.path}}">{{repo}}</a>
+    {% if latest %}<span class="rounded-md border px-1 font-mono text-xs text-gray-500">{{latest.size_label}}</span>{% endif %}
+    <label class="relative ml-auto">{{tab_icon('search')}}<input class="file-filter" type="search" placeholder="Go to file" aria-label="Go to file"></label>
+    {% if latest %}<button class="hidden lg:flex items-center gap-1.5 px-2 text-xs text-gray-700" data-open="file-history">
+      <img class="size-4 rounded-full" src="{{latest.first_avatar}}" alt=""><img class="size-4 rounded-full -ml-2" src="{{latest.second_avatar}}" alt="">2 contributors</button>
+    <button class="btn rounded-full md:px-4" data-open="file-history">{{tab_icon('history')}}{{latest.history}}</button>
+    <dialog id="file-history"><h2>History</h2>
+      {% for x in remote_index|unique(attribute='change_note') %}<p class="my-4">{{x.change_note}} · {{x.age}}</p>{% endfor %}
+    </dialog>{% endif %}
+    {% if own %}<a class="btn" href="{{r.path}}/edit/main/">+ Add file</a>
+    {% elif me.signed_in %}<details class="pop"><summary class="btn">+ Contribute</summary>
+      <div class="popup"><a href="{{r.path}}/discussions/new?type=pull">New pull request</a><a href="{{r.path}}/discussions/new">New discussion</a></div>
+    </details>{% endif %}
+  </div>
+  <div class="filelist">
+    {% if latest %}<div class="latest-change">
+      {% if latest.avatar %}<img src="{{latest.avatar}}" alt="" class="size-4 rounded-full">{% endif %}
+      <span>{{latest.author}}</span>
+      <span class="font-mono text-gray-500 text-sm truncate">{{latest.note}} <a href="{{r.path}}/discussions/{{latest.thread}}">(#{{latest.thread}})</a></span>
+      <button data-copy="{{latest.commit_hash}}" class="rounded border px-1.5 font-mono text-xs">{{latest.commit_hash}}</button>
+      <span class="ml-auto text-gray-500 hidden sm:block">{{latest.age}}</span>
+    </div>{% endif %}
+    {% for ref in remote_index %}
+      {{fileline(ref.filename,ref.destination,'/tree/' in ref.destination,ref.size_label,ref.change_note,ref.age,ref.filename in entries)}}
+    {% endfor %}
+    {% set listed=remote_index|map(attribute='filename')|list %}
+    {% for name,size in entries.items() if name not in listed %}
+      {{fileline(name,r.path~('/tree/' if size is none else '/blob/')~'main/'~name,size is none,(size|string~' B') if size is not none else '',download=size is not none)}}
+    {% endfor %}
+    <p hidden class="p-4 text-gray-500" data-no-files>No matching files</p>
+  </div>
+</section>

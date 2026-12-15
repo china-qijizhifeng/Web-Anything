@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-theme="{{me.theme}}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ r.slug if r else title }} · GitHub</title>
+<link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/detail.css"><script defer src="/static/app.js"></script></head>
+{% macro avatar(login,size=32) -%}
+<img class="avatar" src="/static/captured/{{users[login].avatar}}{{"" if "." in users[login].avatar else ".png"}}" alt="@{{login}}" width="{{size}}" height="{{size}}">
+{%- endmacro %}
+{% macro preference(key,val,label,style='quiet',tip='') -%}
+<form class="inline" action="/preferences/{{key}}" method="post"><input type="hidden" name="value" value="{{val}}"><input type="hidden" name="return" value="{{here}}"><button class="{{style}}" {% if tip %}aria-label="{{tip}}" title="{{tip}}"{% endif %}>{{label}}</button></form>
+{%- endmacro %}
+{% macro toggle(item,action,label,symbol,count='',style='small') -%}
+<form class="inline" action="/{{item.slug}}/manage/{{action}}" method="post"><input type="hidden" name="return" value="{{here}}"><button class="{{style}}">{{icon(symbol)}} {{label}} {% if count!='' %}<span class="badge">{{count|short}}</span>{% endif %}</button></form>
+{%- endmacro %}
+{% macro star(item) -%}
+{{ toggle(item,'star','Starred' if item.starred else 'Star','star-fill' if item.starred else 'star',item.stars+item.starred) }}
+{%- endmacro %}
+{% macro repo_card(item) %}
+<article class="box pad gap"><div class="row">{{avatar(item.owner,20)}}<a class="grow lead" href="/{{item.slug}}">{{item.owner}} / <span class="bold">{{item.name}}</span></a>{{star(item)}}</div><p>{{item.description}}</p><small><span class="langdot"></span> {{item.language}}　{{icon('star')}} {{(item.stars+item.starred)|short}}　{{icon('repo-forked')}} {{item.forks+item.forked}}</small></article>
+{% endmacro %}
+{% macro ticket(item,full=true) %}
+<div class="line row">{{icon('issue-opened' if item.kind=='issues' else 'git-pull-request-draft' if item.opened and item.number==1 else 'git-pull-request')}}<div class="grow">{% if full and not item.opened %}<small>{{item.slug}}</small><br>{% endif %}<a class="ink bold" href="/{{item.slug}}/{{'issues' if item.kind=='issues' else 'pull'}}/{{item.number}}">{{item.title}}</a>
+{% for l in (item.tags or '').split(',') if l %}<span class="tag" data-topic="{{l}}">{{l}}{{':uv' if l=='python' and item.opened}}</span>{% endfor %}<br><small>{% if item.opened %}{{item.slug if full}}#{{item.number}} · {{item.author}}{{'[bot]' if item.author=='dependabot'}} opened {{item.opened}} {% if not full %}<span class="outline">{{'Bot' if item.author=='dependabot' else 'Member'}}</span>{% endif %}{% if item.checks %} · <a href="/{{item.slug}}/actions" class="muted">{{icon('check',12)}} {{item.checks}}</a>{% endif %}{% else %}#{{item.number}} {{item.state}} · {{item.author}}{% endif %}</small></div>{% if item.replies %}{{icon('comment')}} {{item.replies}}{% endif %}</div>
+{% endmacro %}
+{% macro feed_card(e) %}
+<div class="row line">{{avatar(e.actor,28)}}<div><a class="ink bold" href="/{{e.actor}}">{{e.actor}}</a> <a href="{{e.url}}">{{e.summary}}</a> in <a class="ink bold" href="/{{e.slug}}">{{e.slug}}</a><br><small>{{e.created}}</small></div></div>
+{% endmacro %}
+{% macro side(items,active) %}
+{% for sym,label,url in items %}<a class="sideitem {{'active' if label==active}}" href="{{url}}">{{icon(sym)}} {{label}}</a>{% endfor %}
+{% endmacro %}
+{% set root='/'+r.slug if r else '' %}
+<body>
+{% include '_icons.html' %}
+{% if not docs_shell %}{% include '_header.html' %}{% endif %}
+
+{% if r %}<dialog id="switchrepo"><input autofocus data-filter="#switchrepo a" placeholder="Find a repository…">{% for item in all_repos if item.owner==r.owner %}<a class="sideitem" href="/{{item.slug}}">{{icon('repo')}} {{item.slug}}</a>{% endfor %}</dialog>{% endif %}
+<dialog id="menu" class="drawer"><div class="row">{{icon('mark-github',32)}}<span class="grow"></span><button data-close class="quiet" aria-label="Close">{{icon('x')}}</button></div>
+{{side([('home','Home','/'),('issue-opened','Issues','/issues/assigned'),('git-pull-request','Pull requests','/pulls/inbox'),('table','Projects','/projects'),('comment-discussion','Discussions','/discussions'),('copilot','Copilot','/copilot'),('inbox','Notifications','/notifications')],title)}}<hr>
+{{side([('telescope','Explore','/explore'),('flame','Trending','/trending'),('repo','Repositories','/repos'),('book','GitHub Docs','/docs/en'),('codespaces','Codespaces','/codespaces'),('apps','Marketplace','/marketplace'),('tools','MCP Registry','/mcp'),('shield','Security','/security')],title)}}<hr>
+{% for item in nav_repos %}<a class="sideitem" href="/{{item.slug}}">{{avatar(item.owner,16)}} {{item.slug}}</a>{% endfor %}</dialog>
+<dialog id="account" class="drawer right"><div class="row">{{avatar(me.login)}}<div class="grow"><b>{{me.login}}</b><br>{{me.name}}</div><button class="quiet" data-close aria-label="Close">{{icon('x')}}</button></div><hr>
+{{side([('person','Your profile','/'+me.login),('repo','Your repositories','/'+me.login+'?tab=repositories'),('star','Your stars','/'+me.login+'?tab=stars'),('gear','Settings','/settings/profile'),('paintbrush','Appearance','/settings/appearance'),('book','GitHub Docs','/docs/en')],title)}}</dialog>
+<dialog id="search"><form action="/search" class="row">{{icon('search')}}<input class="grow" name="q" aria-label="Search GitHub" placeholder="Search or jump to…" autofocus><button>Search</button></form><hr><small>Repositories, issues, pull requests, code and users</small><div id="suggestions">{% for doc in help_articles %}<a class="sideitem" href="{{doc.route}}">{{icon("book")}} {{doc.title}}</a>{% endfor %}{% for item in nav_repos %}<a class="sideitem" href="/{{item.slug}}">{{icon('repo')}} {{item.slug}}</a>{% endfor %}</div></dialog>
+<dialog id="choose"><div class="row"><h3 class="grow">Select a repository</h3><button class="quiet" data-close>{{icon('x')}}</button></div><input data-filter="#choices a" placeholder="Find a repository"><div id="choices">{% for item in all_repos %}<a class="sideitem" href="/{{item.slug}}/issues/new">{{icon('repo')}} {{item.slug}}</a>{% endfor %}</div></dialog>
+{% block main %}{% endblock %}
+</body></html>

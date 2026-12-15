@@ -1,0 +1,13 @@
+<header class="sitehead">
+<div class="frame line"><a href="/" class="brand line"><img width="28" src="{{icons.logo}}" alt="">Hugging Face</a>
+<form class="global" action="/search" role="search"><input name="q" aria-label="Search models, datasets, users..." placeholder="Search models, datasets, users..." autocomplete="off"><a href="/search/full-text" class="search-link" title="Full-text search" aria-label="Full-text search">{{ico("Search")}}</a><kbd>⌘K</kbd>
+<div id="suggest" hidden></div></form>
+<nav class="line">
+{% for p,l in [('models','Models'),('datasets','Datasets'),('spaces','Spaces'),('storage','Buckets'),('docs','Docs'),('pricing','Pricing')] %}<a class="line" href="/{{p}}">{{ico(l) if l in icons}}{{l}}</a>{% endfor %}</nav>
+<details class="pop more"><summary aria-label="More">{{ico('More')}}</summary><template>
+<div class="popup">
+{% for p,l in [('models','Models'),('datasets','Datasets'),('spaces','Spaces'),('papers','Daily Papers'),('collections','Collections'),('organizations','Organizations'),('users','Users'),('docs','Docs'),('tasks','Tasks'),('blog','Blog'),('posts','Posts'),('chat','HuggingChat'),('kernels','Kernels'),('endpoints','Inference Endpoints'),('inference/models','Inference Providers'),('discuss','Forum'),('support','Support'),('learn','Learn'),('containers','Container Repos'),('hardware','Hardware'),('languages','Languages'),('enterprise','Enterprise')] %}<a href="/{{p}}">{{ico(l)}} {{l}}</a>{% endfor %}</div></template></details>
+{% if me.signed_in %}{{newmenu('')}}<details class="pop account"><summary aria-label="User menu">{{userpic()}}</summary>
+<template><div class="popup"><strong>{{me.name}}</strong><a href="/demo-user">Profile</a><a href="/demo-user?tab=saved">Bookmarks</a><a href="/notifications">Inbox ({{unread}})</a><a href="/settings/profile">Settings</a><button data-pref="theme">{{me.theme.title()}} theme</button>
+<form method="post" action="/session/logout"><button>Log out</button></form></div></template></details>{% elif not prefs.removed %}<form method="post" action="/session/login"><button class="pill">Log in</button></form>{% endif %}
+</div></header>

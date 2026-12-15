@@ -1,0 +1,1768 @@
+{
+ "blog": [
+  [
+   "/blog/connect-your-ai-agent-to-overleaf",
+   "Connect your AI agent to Overleaf",
+   "December 8, 2026",
+   [
+    "If you write papers with an AI agent, you know the routine. Copy your LaTeX out of Overleaf. Paste it into your agent. Ask for a fix. Copy the answer back. Compile. Hit an error. Do it all again.",
+    "Today that routine ends. Overleaf now connects directly to the agent you already use, starting with Claude, ChatGPT, and Antigravity. Your agent works inside your actual project, compiles it, reads the result, and fixes what breaks. You stay in the tool you like, and your paper lands in Overleaf, compiled and ready to share."
+   ],
+   [
+    "features",
+    "latex",
+    "ai"
+   ]
+  ],
+  [
+   "/blog/twelve-libraries-teach-latex-heres-what-they-have-in-common-overleaf",
+   "Twelve libraries teach LaTeX. Here's what they have in common: Overleaf",
+   "November 23, 2026",
+   [
+    "If you've ever tried to teach someone LaTeX in a single one-hour session, you know the challenge. Local installations, package managers, compiler errors before anyone has typed a word of actual content. It's a lot to ask of a room full of curious but time-pressed researchers.",
+    "A newly published paper in the Journal of eScience Librarianship looks at how academic libraries are solving exactly this problem. \"LaTeX Instruction in Academic Libraries: Section 1\" gathers case studies from librarians at the University of Oklahoma, Princeton University, and King Abdullah University of Science and Technology (KAUST), among others, with more institutions to follow in later installments (del Junco et al. 2026). Here’s what stood out to us."
+   ],
+   [
+    "institutions",
+    "latex"
+   ]
+  ],
+  [
+   "/blog/protect-your-groups-projects-with-a-shared-workspace",
+   "Protect your group's projects with a shared workspace",
+   "November 9, 2026",
+   [
+    "Team members move on. The projects they were working on shouldn't disappear with them. A shared workspace gives Pro groups a shared space where projects are accessible to everyone on the group subscription, not just to whomever created them."
+   ],
+   [
+    "features",
+    "guides"
+   ]
+  ],
+  [
+   "/blog/bridging-the-accessibility-gap-why-latexs-native-pdf-tagging-matters-now",
+   "Bridging the accessibility gap: Why LaTeX's native PDF tagging matters now",
+   "October 14, 2026",
+   [
+    "The pressure is imminent. The European Accessibility Act took effect in June 2025. The U.S. ADA Title II update requires initial compliance by April 2027. Publishers are tightening their own standards. And institutions everywhere face the same uncomfortable truth: they don't have a scalable path to meet these mandates.",
+    "Before TeX Live 2025, the workarounds were complex. Buying expensive proprietary software to retroactively tag PDFs. Or manually add tags after the fact — hundreds of hours per document. At Iowa State, graduate students were literally sitting in an administrator's office learning what a \"tag\" is for the first time after completing their dissertations.",
+    "Then TeX Live 2025 shipped with native support for automatically tagged PDFs. It changed everything."
+   ],
+   [
+    "accessibility",
+    "latex",
+    "institutions",
+    "stem",
+    "compliance",
+    "webinar"
+   ]
+  ],
+  [
+   "/blog/overleaf-server-pro-6-3-is-available",
+   "Overleaf Server Pro 6.3 is available",
+   "August 31, 2026",
+   [
+    "We are pleased to announce Overleaf Server Pro 6.3! This release introduces improvements to document editing workflows, institutional theming capabilities, and updates to the LaTeX compilation environment and security infrastructure. You can read the full release notes here ."
+   ],
+   [
+    "Server Pro",
+    "product update",
+    "enterprise"
+   ]
+  ]
+ ],
+ "stories": [
+  [
+   "/about/customer-story/cuair",
+   "Customer Stories: CUAir | Overleaf",
+   [
+    [
+     "h1",
+     "Ivy League aerospace engineering team increases efficiency with Overleaf"
+    ],
+    [
+     "p",
+     "Undergraduates at New York’s Cornell University collaborated easily and efficiently on a global competition entry after switching to Overleaf’s collaborative LaTeX editor."
+    ],
+    [
+     "blockquote",
+     "Overleaf truly embraces a collaborative culture, and we’re proof of that. We’ll still be using Overleaf for next year’s journal paper; we’ve loved using Overleaf."
+    ],
+    [
+     "p",
+     "—Sheel Yerneni, Design and Operations Team, CUAir"
+    ],
+    [
+     "li",
+     "A complicated writing process"
+    ],
+    [
+     "li",
+     "Teamwork made easier"
+    ],
+    [
+     "li",
+     "A successful competition"
+    ],
+    [
+     "h3",
+     "At a glance"
+    ],
+    [
+     "p",
+     "As part of their entry into a prominent research competition, students at Cornell University Unmanned Air Systems (CUAir) needed to submit a 15-page technical document detailing the design and manufacture of an autonomous unmanned aircraft. CUAir had previously used Microsoft Word to create the document but found the program didn’t lend itself well to collaborative writing. Team members often had to email different versions of the document to each other for input. Such challenges made the process time-consuming and frustrating."
+    ],
+    [
+     "p",
+     "By using Overleaf, all team members were able to view and edit the paper simultaneously, working either in LaTeX Code Editor or Visual Editor according to individual preference. The team no longer had to battle version confusion or waste time waiting for edits via email. Instead, they were all able to work simultaneously on the same document, which was automatically compiled on the Overleaf servers. Overleaf enabled CUAir to simplify a complicated process and create an impressive document swiftly and effectively."
+    ],
+    [
+     "p",
+     "Overleaf Pro group"
+    ],
+    [
+     "h3",
+     "A complicated writing process"
+    ],
+    [
+     "p",
+     "Cornell University Unmanned Air Systems (CUAir) is a team of undergraduates who create and operate custom search-and-rescue drones. Every year the team takes part in the global Student Unmanned Air Systems (SUAS) competition in which more than 50 teams compete to design, build, and fly an autonomous unmanned aircraft."
+    ],
+    [
+     "p",
+     "The competition requires teams to submit a 15-page technical document detailing the design and manufacture of their aircraft. CUAir had previously used Microsoft Word to write this paper but found the program unhelpful for collaborative writing. Team members often had to email different versions of the document to each other for input and the process would quickly become messy and confusing."
+    ],
+    [
+     "p",
+     "Overleaf ‘O’ logo on wing of CUAir unmanned aircraft"
+    ],
+    [
+     "p",
+     "The CUAir team comprises 60 students from the fields of Computer Science, Electrical Engineering, Mechanical and Aerospace Engineering, Mathematics, and Physics. For the competition, the team was split into seven sub-teams, each working on a different element of the aircraft, a fully composite design that they named Orion. Each sub-team needed to contribute to the technical document, making it even more urgent to find a writing platform that could support dozens of people working on a paper simultaneously."
+    ],
+    [
+     "p",
+     "Some members of the CUAir team had previously used Overleaf to create technical documentation and recommended trialing it for the competition."
+    ],
+    [
+     "h3",
+     "Teamwork made easier"
+    ],
+    [
+     "p",
+     "Using Overleaf meant that team members could view, edit, and comment on the same document at the same time. The option to work either in LaTeX Code Editor or Visual Editor allowed people to contribute easily, whether or not they were familiar with LaTeX."
+    ],
+    [
+     "p",
+     "The track changes functionality enabled members to view any edits being made across the document and accept or reject them as necessary. Individuals were also able to leave comments in the document without delaying overall progress."
+    ],
+    [
+     "p",
+     "“Overleaf truly embraces a collaborative culture, and we’re proof of that,” said Sheel Yerneni, a member of the Design and Operations Team. “We’ll still be using Overleaf for next year’s journal paper; we’ve loved using Overleaf.”"
+    ],
+    [
+     "h3",
+     "A successful competition"
+    ],
+    [
+     "p",
+     "By using Overleaf, the team streamlined a process that had previously been cumbersome, allowing them to create a well-designed 15-page technical paper quickly and easily. Even better, they ranked in the top ten at the competition and were awarded Best Flight Readiness for their paper."
+    ],
+    [
+     "h2",
+     "Read more customer stories"
+    ],
+    [
+     "p",
+     "The leading UK university more than quadrupled the number of institutions with which it collaborates and saw a 310% jump in new projects."
+    ],
+    [
+     "p",
+     "Ontario Tech’s Vialab group saves ‘significant’ time writing, editing, and collaborating."
+    ],
+    [
+     "p",
+     "Time spent on formatting and reviewing was dramatically reduced after Overleaf was adopted by the leading American public research university."
+    ],
+    [
+     "h2",
+     "Discover Overleaf for organizations"
+    ],
+    [
+     "p",
+     "Join over 8,900 leading businesses and research institutions writing smarter with Overleaf."
+    ]
+   ]
+  ],
+  [
+   "/about/customer-story/symplectic",
+   "Customer Stories: Symplectic | Overleaf",
+   [
+    [
+     "h1",
+     "A lasting solution: technical documentation simplified with Overleaf"
+    ],
+    [
+     "p",
+     "Find out how Symplectic’s flagship research information management system went from strength to strength with Overleaf’s ‘flexible, scaleable’ authoring platform."
+    ],
+    [
+     "blockquote",
+     "With Overleaf, working with large complex documents is no longer a daunting task. We now have a process for developing technical documentation which has virtually eliminated the time required to properly format and layout documents, allowing us to focus on the creation of the technical content."
+    ],
+    [
+     "p",
+     "—Andrew Bennet, Software Architect at Symplectic"
+    ],
+    [
+     "li",
+     "The choice of leading research institutions"
+    ],
+    [
+     "li",
+     "A customizable tool for technical documentation"
+    ],
+    [
+     "li",
+     "Improved workflows, satisfied clients"
+    ],
+    [
+     "h3",
+     "At a glance"
+    ],
+    [
+     "p",
+     "Software development and service company Symplectic needed an authoring tool for their flagship product, Elements. None of the previous platforms the team tried had proved successful and maintaining up-to-date documentation remained labor-intensive. They needed a tool everyone liked, which offered a suitable scope for customization and configuration to meet both current and future requirements."
+    ],
+    [
+     "p",
+     "Because Overleaf harnesses the full potential of LaTeX and compiles typeset documents in real-time, the Symplectic team was able to create and configure a document-production environment tailored to their specific requirements. The result was high-quality typeset documentation, perfectly formatted and ready for end-users."
+    ],
+    [
+     "p",
+     "Overleaf Cloud"
+    ],
+    [
+     "h3",
+     "The choice of leading research institutions"
+    ],
+    [
+     "p",
+     "UK-based Symplectic specializes in the capture, management, and reuse of research information data by the world’s leading research institutions. Its flagship product is Elements, a research information management system that records, analyzes, and showcases research that is used by renowned research institutions including the University of Oxford, Carnegie Mellon University, and the UK’s Natural History Museum."
+    ],
+    [
+     "p",
+     "High-quality documentation is essential to the success of Symplectic Elements. However, keeping software documentation updated was time-consuming for the team and the previous authoring and management tools they tested had proved complex or inefficient. They needed a better way to manage and produce technical documentation for their clients."
+    ],
+    [
+     "h3",
+     "A customizable tool for technical documentation"
+    ],
+    [
+     "p",
+     "The team chose Overleaf because it provided the easy-to-use, flexible, and scalable solution they wanted. Overleaf enabled them to create and maintain complex technical documentation and keep it up-to-date. The power of LaTeX’s packages and macros, combined with Overleaf’s real-time compilation of typeset documents meant the Symplectic team was able to create and configure a document-production environment tailored to their specific requirements."
+    ],
+    [
+     "p",
+     "“One of our main requirements for a documentation solution was to improve the experience of working with snippets of syntax-highlighted code and markup, such as XML, and to make it easier to maintain formatting consistency,” explained Symplectic Senior Developer Andrew Bennet. “We initially attempted to use Markdown, but since it was primarily designed for the web we found that the tools to generate formatted PDF documents were extremely limited."
+    ],
+    [
+     "p",
+     "“With Overleaf, we discovered we could easily use LaTeX packages and define macros tailored to our formatting needs; the editing processes were also significantly simplified by the cloud-based collaborative editing features.”"
+    ],
+    [
+     "blockquote",
+     "With Overleaf, we discovered we could easily use LaTeX packages and define macros tailored to our formatting needs; the editing processes were also significantly simplified by the cloud-based collaborative editing features."
+    ],
+    [
+     "p",
+     "—Andrew Bennet, Software Architect at Symplectic"
+    ],
+    [
+     "h3",
+     "Improved workflows, satisfied clients"
+    ],
+    [
+     "p",
+     "Some of the team initially had reservations about using the platform because of concerns that using LaTeX might be a barrier for those who were not already familiar with it. However, the option for users to write either in LaTeX Code Editor or Visual Editor, which provides a ‘word processor’ type environment, meant their concerns were unfounded and Overleaf was widely adopted by the team."
+    ],
+    [
+     "p",
+     "With Overleaf, the Symplectic team finally found a solution that stuck. They’ve been using it since January 2018 and have seen many improvements to their technical documentation workflows, with well-maintained and up-to-date information routinely delivered on time to satisfied clients."
+    ],
+    [
+     "h2",
+     "Read more customer stories"
+    ],
+    [
+     "p",
+     "Discover how Overleaf is powering thousands of collaborations at one of the world’s foremost research organizations."
+    ],
+    [
+     "p",
+     "Ontario Tech’s Vialab group saves ‘significant’ time writing, editing, and collaborating."
+    ],
+    [
+     "p",
+     "The leading UK university more than quadrupled the number of institutions with which it collaborates and saw a 310% jump in new projects."
+    ],
+    [
+     "h2",
+     "Discover Overleaf for organizations"
+    ],
+    [
+     "p",
+     "Join over 8,900 leading businesses and research institutions writing smarter with Overleaf."
+    ]
+   ]
+  ],
+  [
+   "/about/customer-story/purdue-university",
+   "Customer Stories: Purdue University | Overleaf",
+   [
+    [
+     "h1",
+     "Purdue Graduate School improves its thesis writing process with Overleaf"
+    ],
+    [
+     "p",
+     "Time spent on formatting and reviewing was dramatically reduced after Overleaf was adopted by the leading American public research university."
+    ],
+    [
+     "blockquote",
+     "We provide students with customized Overleaf thesis and dissertation templates—it provides a quick and easy way for students to write in the correct format which saves our department huge amounts of time. Overleaf submissions come in beautifully formatted and ready to go!"
+    ],
+    [
+     "p",
+     "—Mark D. Jaeger, Manager, Thesis / Dissertation, Purdue University"
+    ],
+    [
+     "li",
+     "Addressing formatting challenges"
+    ],
+    [
+     "li",
+     "How Overleaf helped"
+    ],
+    [
+     "li",
+     "Impressive results"
+    ],
+    [
+     "h3",
+     "At a glance"
+    ],
+    [
+     "p",
+     "Purdue University, in Indiana, US, needed a tool that would streamline the thesis writing and submission process. Graduate students intimidated by using LaTeX were choosing to write in Word. As a result, faculty was spending ‘a huge amount of time’ cleaning up submissions that had been formatted incorrectly. The graduate school wanted to overcome LaTeX accessibility issues and simplify the writing process for everyone."
+    ],
+    [
+     "p",
+     "As an intuitive, easy-to-use authoring platform, Overleaf was able to solve the issues Purdue faced. Students now simply open a template on the website and start to write in either LaTeX Code Editor or Visual Editor — which offers a word-processor style environment for students unfamiliar with LaTeX. The platform automatically composes the document as they write, and it can then be downloaded as either a zip file or PDF. Where students use Overleaf to write their theses, workload and review times are significantly reduced — from five or more staff and student meetings per thesis to as few as two."
+    ],
+    [
+     "p",
+     "Overleaf Commons"
+    ],
+    [
+     "h3",
+     "Addressing formatting challenges"
+    ],
+    [
+     "p",
+     "Purdue University, in Indiana, US, is a world-renowned public research university that advances discoveries in science, technology, engineering, and math. Around 12,000 students are enrolled at its graduate school, with an average of 1,400 theses submitted each year."
+    ],
+    [
+     "p",
+     "All theses must follow specific formatting requirements to be accepted for submission, so the school provides LaTeX templates that automatically format documents and minimize the need for manual formatting."
+    ],
+    [
+     "p",
+     "However, students intimidated by the programming language and the challenges of installing the software were choosing not to use the templates. Instead, they wrote in Word, which requires users to compose and format documents manually. This was rarely done correctly, meaning the faculty was spending a huge amount of time working with students on reformatting and cleaning up their documents."
+    ],
+    [
+     "h3",
+     "How Overleaf helped"
+    ],
+    [
+     "p",
+     "The school decided to try Overleaf to discover how it could streamline the process. Overleaf provided Purdue with a custom institutional web portal that gave students and faculty a URL through which they could easily enroll for the service and access multiple templates, including those for theses."
+    ],
+    [
+     "p",
+     "Students were able to write in either LaTeX Code Editor or Visual Editor, which offers a word-processor style environment often preferred by users unfamiliar with LaTeX. The platform automatically formats the document, and it can then be downloaded as either a zip file or PDF."
+    ],
+    [
+     "p",
+     "“I looked at several different LaTeX authoring tools and Overleaf was by far the best,” explains Andy Hughes, manager of web and multimedia services, within the electrical engineering department. “It was easy to use, very intuitive, with nothing to install—just open and write. And the ability to have our template loaded onto their site and ready for students to use made it a perfect fit.”"
+    ],
+    [
+     "blockquote",
+     "It was easy to use, very intuitive, with nothing to install—just open and write. And the ability to have our template loaded and ready for students to use made it a perfect fit."
+    ],
+    [
+     "p",
+     "—Andy Hughes, Manager of Web and Multimedia Services, Electrical Engineering Department, Purdue University"
+    ],
+    [
+     "h3",
+     "Impressive results"
+    ],
+    [
+     "p",
+     "The school considered the trial to have been a great success. In cases where students used Overleaf to write their theses, workload and review times were significantly reduced—from five or more staff and student meetings per thesis to as few as two. Submissions come in correctly formatted and ready to go, which allows staff to work with students on content rather than formatting."
+    ],
+    [
+     "p",
+     "The feedback from students and faculty has been overwhelmingly positive. Many have praised Overleaf’s ease of use and accessibility and voiced appreciation for a tool that is not only useful for writing theses but for a myriad of other authoring and class projects as well."
+    ],
+    [
+     "h2",
+     "Read more customer stories"
+    ],
+    [
+     "p",
+     "The leading UK university more than quadrupled the number of institutions with which it collaborates and saw a 310% jump in new projects."
+    ],
+    [
+     "p",
+     "Ontario Tech’s Vialab group saves ‘significant’ time writing, editing, and collaborating."
+    ],
+    [
+     "p",
+     "Undergraduates at New York’s Cornell University collaborated easily and efficiently on a global competition entry after switching to Overleaf’s collaborative LaTeX editor."
+    ],
+    [
+     "h2",
+     "Discover Overleaf for organizations"
+    ],
+    [
+     "p",
+     "Join over 8,900 leading businesses and research institutions writing smarter with Overleaf."
+    ]
+   ]
+  ],
+  [
+   "/about/customer-story/f1000research",
+   "Customer Stories: F1000 Research | Overleaf",
+   [
+    [
+     "h1",
+     "Publisher F1000Research attracts target authors with Overleaf"
+    ],
+    [
+     "p",
+     "Customized LaTeX templates and a simplified submission process make it even easier to publish on the innovative open research platform."
+    ],
+    [
+     "blockquote",
+     "Many bioinformaticians and biologists who use computational models have told us that they generally prefer using the LaTeX format over [Microsoft] Word. By working with Overleaf, we can offer this group of authors an alternative to Word, and this helps improve their overall experience with F1000Research."
+    ],
+    [
+     "p",
+     "—Michaela Torkar, Editorial Director, F1000 Research"
+    ],
+    [
+     "li",
+     "Improving the submission experience for authors"
+    ],
+    [
+     "li",
+     "An integrated editorial process"
+    ],
+    [
+     "li",
+     "The LaTeX tool of choice"
+    ],
+    [
+     "h3",
+     "At a glance"
+    ],
+    [
+     "p",
+     "F1000Research is an open research publishing platform for scientists, scholars, and clinicians that offers rapid publication of articles without editorial bias. Its authors typically use LaTeX to format articles, yet it was challenging for F1000 to accept submissions in this format. The platform did not provide LaTeX templates and had limited LaTeX author support. F1000 wanted to improve the process and make it more user-friendly for authors."
+    ],
+    [
+     "p",
+     "Overleaf developed custom LaTeX article templates for F1000Research that authors can easily access from the F1000Research website. This allows authors to write in the correct style and format, collaborate with colleagues through Overleaf’s cloud-based authoring tool and then submit their finished article with one click to F1000Research. Now, approximately 10 to 15% of all F1000’s submissions come in via the Overleaf template and submission link."
+    ],
+    [
+     "p",
+     "Overleaf Link"
+    ],
+    [
+     "h3",
+     "Improving the submission experience for authors"
+    ],
+    [
+     "p",
+     "F1000Research publishes articles and other outputs on scientific, scholarly, translational and clinical research across physical and life sciences, engineering, medicine, social sciences, and humanities. Its author-led process involves rapid publication of research with peer review of articles conducted after publication."
+    ],
+    [
+     "p",
+     "Scholars from the fields of bioinformatics and genomics have particularly embraced F1000’s unique publishing model. However, prior to using Overleaf, it was difficult for F1000Research to accept LaTeX as a form of submission. Knowing that their users generally prefer LaTeX to format articles and do graphical notation, F1000’s editorial team wanted to improve author experience for LaTeX users."
+    ],
+    [
+     "h3",
+     "An integrated editorial process"
+    ],
+    [
+     "p",
+     "Overleaf is now offered to authors to ease the writing and submission process to F1000Research. Overleaf developed custom LaTeX article templates for the publisher that authors can quickly and easily open from within the F1000Research author guidelines website. This allows authors to effortlessly write in the correct style and format, collaborate with colleagues through Overleaf, and then submit their finished article directly from Overleaf to F1000Research."
+    ],
+    [
+     "p",
+     "From there, Overleaf is integrated into the F1000Research editorial process, allowing editors to efficiently review and update the article, submit changes back to the author with one click, and collaborate with the author on suggested article updates and changes."
+    ],
+    [
+     "p",
+     "F1000Research uses an author-led process, publishing all scientific research within a few days. Open, invited peer review of articles is conducted after publication, focusing on scientific soundness rather than novelty or impact."
+    ],
+    [
+     "p",
+     "The publishing workflow is as follows: An author submits an article for publication. The editors check the submission against F1000Research editorial criteria and then they work with the author to get the article into the correct format to be published. For most LaTeX submissions, this is done through the Overleaf editorial workflow."
+    ],
+    [
+     "p",
+     "The peer review process begins once the article has been published. The F1000 team checks that the methods are described sufficiently for referees to assess them and to confirm that the source data supporting the presented results is included. The team also ensures that the article metadata is correct. The metadata is transferred automatically from Overleaf during the submission process, meaning no new data entry is required."
+    ],
+    [
+     "p",
+     "“Many bioinformaticians and biologists who use computational models have told us that they generally prefer using the LaTeX format over [Microsoft] Word,” said Michaela Torkar, Editorial Director, F1000 Research. “By working with Overleaf, we can offer this group of authors an alternative to Word, and this helps improve their overall experience with F1000Research.”"
+    ],
+    [
+     "blockquote",
+     "We don’t promote one [LaTeX] tool over the other, but our authors typically choose Overleaf."
+    ],
+    [
+     "p",
+     "—Michaela Torkar, Editorial Director, F1000 Research"
+    ],
+    [
+     "h3",
+     "The LaTeX tool of choice"
+    ],
+    [
+     "p",
+     "F1000Research now has a customized LaTeX article template, a simple LaTeX submission and editorial process, and even LaTeX author technical support. They receive 10 to 15% of all submissions via the Overleaf submission link."
+    ],
+    [
+     "p",
+     "F1000’s editorial director Michaela Torkar says they also offer authors the option to submit articles through another cloud-based LaTeX tool, but they have received very few submissions this way. She adds: “We don’t promote one tool over the other, but our authors typically choose Overleaf.”"
+    ],
+    [
+     "h2",
+     "Read more customer stories"
+    ],
+    [
+     "p",
+     "Discover how Overleaf is powering thousands of collaborations at one of the world’s foremost research organizations."
+    ],
+    [
+     "p",
+     "The leading UK university more than quadrupled the number of institutions with which it collaborates and saw a 310% jump in new projects."
+    ],
+    [
+     "p",
+     "Ontario Tech’s Vialab group saves ‘significant’ time writing, editing, and collaborating."
+    ],
+    [
+     "h2",
+     "Discover Overleaf for organizations"
+    ],
+    [
+     "p",
+     "Join over 8,900 leading businesses and research institutions writing smarter with Overleaf."
+    ]
+   ]
+  ],
+  [
+   "/blog/bridging-the-accessibility-gap-why-latexs-native-pdf-tagging-matters-now",
+   "Bridging the accessibility gap: Why LaTeX's native PDF tagging matters now",
+   [
+    [
+     "h1",
+     "Bridging the accessibility gap: Why LaTeX's native PDF tagging matters now"
+    ],
+    [
+     "p",
+     "On September 17, 2026, we held a webinar featuring Kristin Terrill (Iowa State University) and Sara Gonzalez (Overleaf) on making STEM research accessible without expensive workarounds. This is a high-level summary, and you can watch the full webinar video here."
+    ],
+    [
+     "p",
+     "The pressure is imminent. The European Accessibility Act took effect in June 2025. The U.S. ADA Title II update requires initial compliance by April 2027. Publishers are tightening their own standards. And institutions everywhere face the same uncomfortable truth: they don't have a scalable path to meet these mandates."
+    ],
+    [
+     "p",
+     "Before TeX Live 2025, the workarounds were complex. Buying expensive proprietary software to retroactively tag PDFs. Or manually add tags after the fact — hundreds of hours per document. At Iowa State, graduate students were literally sitting in an administrator's office learning what a \"tag\" is for the first time after completing their dissertations."
+    ],
+    [
+     "p",
+     "Then TeX Live 2025 shipped with native support for automatically tagged PDFs. It changed everything."
+    ],
+    [
+     "h2",
+     "The old way didn't scale"
+    ],
+    [
+     "p",
+     "Kristin Terrill, Senior Program Specialist in the Graduate College at Iowa State, tried distributing Adobe Acrobat Pro licenses to every LaTeX-using graduate student. On paper, reasonable. In practice, a nightmare."
+    ],
+    [
+     "p",
+     "\"There were a lot of dissertations that could not be remediated with Adobe Acrobat Pro,\" Terrill recalls. When the automated tagging tool hit incompatible packages, and Iowa State's legacy templates had many, it would insert what she called \"gunk\": nonsensical tags that made the document unusable. Fixing it meant going in and manually adding tags bit by bit. For a 200-page dissertation, that's not a sustainable solution."
+    ],
+    [
+     "p",
+     "\"When TeX Live 2025 shipped with native tagged PDF support, it was the light at the end of the tunnel,\" Terrill says. Here was a way to stop doing emergency remediation and start preventing the problem entirely."
+    ],
+    [
+     "h2",
+     "How it works now"
+    ],
+    [
+     "p",
+     "An accessible PDF has up to four components:"
+    ],
+    [
+     "li",
+     "A structure tree, which is metadata that tells a screen reader what's a heading, paragraph, table, and the reading order."
+    ],
+    [
+     "li",
+     "Alternative text for figures to describe any data points."
+    ],
+    [
+     "li",
+     "High contrast colors that make text and figures easier to read and account for colorblindness."
+    ],
+    [
+     "li",
+     "Equations tagged with MathML so they can be correctly interpreted by a screen reader."
+    ],
+    [
+     "p",
+     "LaTeX now generates the structure tree automatically when you compile with TeX Live 2025. You get semantic markup built in — the same way Microsoft Word has for years. A graduate student using a modern template gets an accessible PDF by default. No extra steps. No proprietary software."
+    ],
+    [
+     "p",
+     "But LaTeX doesn't write your alt text. That still requires author judgment. When you embed a figure from Python or R, you decide what it means and why it matters. Terrill, puts it plainly: \"Alt text is a situation that needs interpretation. You need to be in control of what your audience understands this image is doing within your argument.\""
+    ],
+    [
+     "h2",
+     "What institutions need to do"
+    ],
+    [
+     "p",
+     "At Iowa State, Terrill and colleagues spent two years rebuilding their thesis template from scratch. It shipped in September 2026. First semester results: no emergency remediation, no confused students, no manual workarounds."
+    ],
+    [
+     "p",
+     "If you're an administrator or librarian, here's what she recommends doing in the case of theses/dissertations:"
+    ],
+    [
+     "li",
+     "Inventory your templates. If they haven't been updated in the last year, they're likely incompatible with modern tagging. In some cases, you may benefit from creating a brand new template rather than trying to fix an existing one."
+    ],
+    [
+     "li",
+     "Ensure you’re using TeX Live 2026. Overleaf projects created before TeX Live 2026 was released default to the TeX Live instance they last used rather than changing with each release."
+    ],
+    [
+     "li",
+     "Tag your templates in Overleaf's gallery with \"accessible PDF.\" This signals to researchers that they're tested and compliant. This will be added during the approval process for your newly submitted template."
+    ],
+    [
+     "li",
+     "Develop training for your authors. Short videos on alt text, table structure, and equation notation will cover 80% of questions. (A new Overleaf Learning course on this topic is forthcoming.)"
+    ],
+    [
+     "li",
+     "Test before you mandate. Make sure your support infrastructure is ready before telling all graduate students they must produce accessible PDFs."
+    ],
+    [
+     "h2",
+     "The mindset shift"
+    ],
+    [
+     "p",
+     "Approximately one in 90 students has vision loss requiring assistive technology. In a classroom of 300, that's three people. In an institution with thousands of graduate students, that's hundreds of researchers whose ability to participate depends on the availability of accessible resources."
+    ],
+    [
+     "p",
+     "The best way to start the road to compliance is to start now. You want to avoid remediating 10 years of legacy content, and ensuring everything new is built accessible from the start."
+    ],
+    [
+     "p",
+     "Download a PDF with a list of accessibility resources"
+    ],
+    [
+     "h2",
+     "How Overleaf can help"
+    ],
+    [
+     "p",
+     "If you’d like to find out more about how Overleaf Commons AI can further help support users at your university create new or convert existing Overleaf projects to make them accessible, get in touch with our friendly sales team."
+    ],
+    [
+     "h2",
+     "Popular Tags"
+    ],
+    [
+     "p",
+     "\\begin{now}"
+    ],
+    [
+     "p",
+     "Discover why over 30 million people worldwide trust Overleaf with their work."
+    ],
+    [
+     "p",
+     "Explore all plans"
+    ]
+   ]
+  ],
+  [
+   "/about/customer-story/vialab",
+   "Customer Stories: Vialab | Overleaf",
+   [
+    [
+     "h1",
+     "Overleaf solves authoring challenges at Canadian computer science lab"
+    ],
+    [
+     "p",
+     "Ontario Tech’s Vialab group saves ‘significant’ time writing, editing, and collaborating."
+    ],
+    [
+     "blockquote",
+     "Overleaf is indispensable for us. We use it all the time, and we’ve found it makes life so much easier. We use it in our research, thesis writing, project proposals, and manuscripts for publication. When it comes to writing, it’s our main tool."
+    ],
+    [
+     "p",
+     "—Dr. Christopher Collins, Vialab Director, Associate Professor, and Canada Research Chair in Linguistic Information Visualization"
+    ],
+    [
+     "li",
+     "Strengthening research collaboration"
+    ],
+    [
+     "li",
+     "An authoring setup that wasn’t working"
+    ],
+    [
+     "li",
+     "The smart solution"
+    ],
+    [
+     "li",
+     "Time saved every day"
+    ],
+    [
+     "h3",
+     "At a glance"
+    ],
+    [
+     "p",
+     "Vialab, a computer science research group at Canada’s Ontario Tech University and its collaborators were using various, often incompatible, versions of LaTeX, resulting in issues compiling documents. In addition, the group managed its repository using Subversion and ran a local installation of LaTeX using the MiKTeX distribution and package manager. The entire setup ran off an internal server, a system that required lots of maintenance."
+    ],
+    [
+     "p",
+     "Overleaf immediately solved the problems Vialab faced, eliminating the need to work across multiple LaTeX environments—users simply go to the website, open up a template, and start to write. Vialab no longer needs to maintain its own repository since Overleaf runs the TeX Live distribution on its servers and handles the entire process. What’s more, it can be used anywhere—whether in the lab or at a global conference—and its intuitive design means new lab students can easily pick it up. The group now says it couldn’t manage without it."
+    ],
+    [
+     "p",
+     "Overleaf Cloud"
+    ],
+    [
+     "h3",
+     "Strengthening research collaboration"
+    ],
+    [
+     "p",
+     "Information Visualization Lab (Vialab) is a computer science research group at Ontario Tech University. The lab’s research focuses on information visualization, with special attention to text and document analysis. Other research themes include human-computer interaction, interactive surface and tabletop display interaction and applications research, and computer-supported learning."
+    ],
+    [
+     "p",
+     "The lab members write and collaborate primarily in LaTeX to create influential conference papers, research proposal documentation, research notes, theses, and manuscripts for publications."
+    ],
+    [
+     "p",
+     "The lab maintains a range of collaborations with other academic researchers both at Ontario Tech and beyond, as well as industrial collaborations."
+    ],
+    [
+     "h3",
+     "An authoring setup that wasn’t working"
+    ],
+    [
+     "p",
+     "Prior to using Overleaf, the lab was experiencing complications and delays related to its existing authoring setup. Vialab authors were all using different versions of LaTeX, leading to compilation issues further down the line. Collaborators had to work individually offline and leave inline comments for each other that would then appear on the rendered document, sometimes altering the layout or flow."
+    ],
+    [
+     "p",
+     "In addition, the need for the lab to manage a repository and run a local installation of LaTeX required a great deal of maintenance—both to make sure the server was backed up, and to ensure that each collaborator had a suitable Integrated Development Environment (IDE) set up as a frontend to the compiler."
+    ],
+    [
+     "p",
+     "The group wanted to find an alternative setup that would eliminate the need to work across multiple LaTeX environments and that could easily deal with packages relevant to the lab’s specialist typesetting requirements. They needed a solution that allowed them to work anywhere in the world, and with anyone in the world, and importantly, one that new lab students could work with straight away."
+    ],
+    [
+     "h3",
+     "The smart solution"
+    ],
+    [
+     "p",
+     "Overleaf answered all the lab’s key challenges. The platform is easy to set up and use—users go to the website, open one of more than 4,000 available templates, and start to write. There’s nothing to download or install. Users can write either in LaTeX Code Editor or Visual Editor, which provides a ‘word processor’ type environment for those new to LaTeX."
+    ],
+    [
+     "p",
+     "“It’s so easy to get the students up and running,” explained Dr Christopher Collins, Director of Vialab and Associate Professor and Canada Research Chair in Linguistic Information Visualization. “They simply have to get an account, I can share my project with them, and we are up and running. Before this, I’d have had to give them a long tutorial about compiler setup and the package repository. With Overleaf, all that is already taken care of.”"
+    ],
+    [
+     "p",
+     "Overleaf allows Vialab and its collaborators to comment, respond, and resolve issues in real-time. By commenting directly within the platform, comments no longer interrupt the design of the paper or alter the page numbering and word count. In addition, Vialab does not need to maintain its own repository since Overleaf handles that."
+    ],
+    [
+     "p",
+     "As well as enhancing collaboration within the lab, Overleaf has enabled easier external collaboration. Vialab has used Overleaf in collaborations with Napier University and St. Andrews University in Scotland, among others. The lab regularly collaborates with institutions around the US using Overleaf, and also with research centers such as SRI International, an independent nonprofit that helps take the most advanced R&D from the lab to the marketplace."
+    ],
+    [
+     "blockquote",
+     "I think it saves us significant time. If we want to start a new project from an existing one, all we have to do is duplicate it and share it with our collaborators, and it’s done."
+    ],
+    [
+     "p",
+     "—Dr Christopher Collins, Vialab Director, Associate Professor, and Canada Research Chair in Linguistic Information Visualization"
+    ],
+    [
+     "h3",
+     "Time saved every day"
+    ],
+    [
+     "p",
+     "Vialab now uses Overleaf daily. Students love the platform for writing theses, while the lab uses it for research and to write the papers it publishes for conferences."
+    ],
+    [
+     "p",
+     "The ability to find, open and easily write using Overleaf conference templates is ‘incredibly helpful’, added Dr Collins. “We are writing collaboratively right up until the last minute. We are faced with deadlines all the time and Overleaf gives us the ability to polish right up until the last possible second.”"
+    ],
+    [
+     "p",
+     "Not only does Overleaf help the lab produce their papers more collaboratively, but it’s also increased efficiency."
+    ],
+    [
+     "p",
+     "“I think it saves us significant time,” confirmed Dr Collins. “If we want to start a new project from an existing one, all we have to do is duplicate it and share it with our collaborators, and it’s done. Previously I would have had to duplicate the project myself, add it to the repository, and then send an email to everyone with the new link, something that often took upwards of 20 minutes. With Overleaf, I was able to duplicate and share in less than two minutes.”"
+    ],
+    [
+     "p",
+     "It’s no wonder Overleaf has become ‘indispensable’ to the Vialab team."
+    ],
+    [
+     "h2",
+     "Read more customer stories"
+    ],
+    [
+     "p",
+     "Discover how Overleaf is powering thousands of collaborations at one of the world’s foremost research organizations."
+    ],
+    [
+     "p",
+     "The leading UK university more than quadrupled the number of institutions with which it collaborates and saw a 310% jump in new projects."
+    ],
+    [
+     "p",
+     "Find out how Symplectic’s flagship research information management system went from strength to strength with Overleaf’s ‘flexible, scaleable’ authoring platform."
+    ],
+    [
+     "h2",
+     "Discover Overleaf for organizations"
+    ],
+    [
+     "p",
+     "Join over 8,900 leading businesses and research institutions writing smarter with Overleaf."
+    ]
+   ]
+  ],
+  [
+   "/about/customer-story/cern",
+   "Customer Stories: CERN | Overleaf",
+   [
+    [
+     "h1",
+     "CERN accelerates global collaboration with Overleaf"
+    ],
+    [
+     "p",
+     "Discover how Overleaf is powering thousands of collaborations at one of the world’s foremost research organizations."
+    ],
+    [
+     "blockquote",
+     "The launch of Overleaf at CERN has been a huge success, with usage in the first year and a half growing by over 800% to include more than 3,600 CERN members across many different departments and specialties."
+    ],
+    [
+     "p",
+     "—Nikos Kasioumis, Software Engineer in the IT department at CERN and leader of the CERN authoring trial"
+    ],
+    [
+     "li",
+     "A global, collaborative research effort"
+    ],
+    [
+     "li",
+     "Challenges of writing and publishing at CERN"
+    ],
+    [
+     "li",
+     "Putting Overleaf to the test"
+    ],
+    [
+     "li",
+     "Accelerating successful adoption with Overleaf Commons"
+    ],
+    [
+     "h2",
+     "At a glance"
+    ],
+    [
+     "p",
+     "Cooperation between nations, universities, and scientists is the driving force behind CERN’s research. However, the process of writing reports and research papers collaboratively was proving unnecessarily slow and complex, with researchers and staff working in a variety of different tools and formats. CERN wanted to find an authoring tool that would work for their large and varied collaborative projects, and help consolidate different writing styles and formats."
+    ],
+    [
+     "p",
+     "Following an extensive trial against direct competitors, Overleaf was selected as the tool of choice for CERN. It offered all the key features requested by CERN staff and researchers, including efficient LaTeX editing, collaborative writing, and version control. Following the launch of Overleaf, use grew by over 800% during the first 18 months (from 411 users to 3,600)."
+    ],
+    [
+     "p",
+     "Overleaf Commons (Cloud)"
+    ],
+    [
+     "h2",
+     "A global, collaborative research effort"
+    ],
+    [
+     "p",
+     "CERN, established in 1954, is one of the most famous research organizations in the world and has become a prime example of international research collaboration. Since its founding, it’s been at the forefront of the creation, development, and adoption of new technology to help uncover what the universe is made of and how it works. CERN brings together people from all over the world to push forward the boundaries of human knowledge, helping to inspire and train the next generation of scientists and engineers in the process."
+    ],
+    [
+     "p",
+     "As of 2017, more than 17,500 people were involved in CERN’s research, with staff members numbering around 2,500. Data is gathered for a vast community of users, comprising over 12,200 scientists of 110 nationalities, from institutes in more than 70 countries."
+    ],
+    [
+     "h3",
+     "Challenges of writing and publishing at CERN"
+    ],
+    [
+     "blockquote",
+     "When writing LaTeX locally everyone had a different environment, sharing was not easy, and rendering was unpredictable. Versioning and figuring out which file was the right one to edit was also a problem."
+    ],
+    [
+     "p",
+     "—Stefanie van de Sandt, PhD student, CERN"
+    ],
+    [
+     "p",
+     "In 2016, CERN wanted to adopt a single, collaborative authoring tool for their researchers. This new tool would enable CERN to enhance efficiency and collaboration in its long-established publishing process."
+    ],
+    [
+     "p",
+     "This process dates back to January 1955 when the first ever CERN Report was published. More than 1,000 CERN Reports, often called CERN Yellow Reports, have since followed, including school proceedings, monographs, and conference proceedings."
+    ],
+    [
+     "p",
+     "CERN wanted to increase the efficiency and automation of report production, but they identified several issues with the existing authoring process, including varied formats and inefficient collaboration."
+    ],
+    [
+     "p",
+     "The critical requirements identified by users who spoke to the team at CERN included:"
+    ],
+    [
+     "li",
+     "LaTeX—in the fields CERN researchers typically work in (such as high-energy physics), LaTeX is the standard tool for writing research."
+    ],
+    [
+     "li",
+     "Efficiency and ease of use—authors should be able to focus on writing, rather than having to take a lot of time wrestling with software during the writing process."
+    ],
+    [
+     "li",
+     "Collaboration—for CERN projects, smooth collaboration during research and writing is essential."
+    ],
+    [
+     "li",
+     "Versioning—researchers wanted to see who had written what and when, with an easily accessible version history for documents."
+    ],
+    [
+     "p",
+     "The problems facing researchers were neatly summed up by PhD student Stefanie van de Sandt: “When writing LaTeX locally everyone had a different environment, sharing was not easy, and rendering was unpredictable. Versioning and figuring out which file was the right one to edit was also a problem.”"
+    ],
+    [
+     "h3",
+     "3,600"
+    ],
+    [
+     "p",
+     "Overleaf users at CERN"
+    ],
+    [
+     "h3",
+     "800%"
+    ],
+    [
+     "p",
+     "growth in users in first 18 months"
+    ],
+    [
+     "h3",
+     "70"
+    ],
+    [
+     "p",
+     "countries collaborating"
+    ],
+    [
+     "h3",
+     "Putting Overleaf to the test"
+    ],
+    [
+     "p",
+     "To assess which tool would be the right one for them, CERN set up a trial that included a broad cross-section of different types of users. The trial provided access to three authoring platforms, with the users trying them out for test cases as well as their own projects. It ran for a year, allowing users to try the tools in real collaborations."
+    ],
+    [
+     "p",
+     "Following this extensive testing, the recommendation was that Overleaf should be the tool provided to CERN researchers and staff."
+    ],
+    [
+     "p",
+     "“Anybody can just log in and start working and versioning right away with Overleaf,” explained Markus Aicheler, Engineer at the Compact Linear Collider (CLIC) at CERN. “Overall, it changed the way we approached the document and it took away a lot of the workload, especially when it comes to collaborative editing."
+    ],
+    [
+     "p",
+     "When I want a colleague to see my project, I just give them the appropriate access rights—I don’t have to share a PDF with them over email.”"
+    ],
+    [
+     "blockquote",
+     "It changed the way we approached the document and it took away a lot of the workload, especially when it comes to collaborative editing."
+    ],
+    [
+     "p",
+     "—Markus Aicheler, Engineer at the Compact Linear Collider (CLIC) at CERN"
+    ],
+    [
+     "h3",
+     "Accelerating successful adoption with Overleaf Commons"
+    ],
+    [
+     "p",
+     "Once Overleaf was chosen as CERN’s preferred tool, they were able to use Overleaf Commons to provide quick and easy access to their staff and researchers. This option allows any person with a CERN email address to register with Overleaf and immediately receive access to all premium features, including unlimited collaborators on projects, real-time track changes, project history, and more."
+    ],
+    [
+     "p",
+     "The launch and uptake were incredibly successful, with the use of Overleaf growing by over 800% in the first 18 months—from 411 users in early 2018 to 3,600 by mid-2019."
+    ],
+    [
+     "p",
+     "“I’ve used Overleaf for several projects this year [2018],” said Steinar Stapnes, Linear Collider Study Leader in the Accelerators and Technology (AT) sector. “There was one where 20 people collaborated to write 100 pages, another one with more than 250 pages. What I find particularly useful is the history feature—you can go back and check who has made a change and when, and that helps you when things go wrong. Especially when there are many people working on the same project.”"
+    ],
+    [
+     "p",
+     "“We’ve seen the number of CERN users and projects on Overleaf grow steadily,” concluded Nikos Kasioumis, Software Engineer in the IT department at CERN and leader of the CERN authoring trial. “It’s become a standard part of the CERN authoring workflow.”"
+    ],
+    [
+     "h2",
+     "Read more customer stories"
+    ],
+    [
+     "p",
+     "The leading UK university more than quadrupled the number of institutions with which it collaborates and saw a 310% jump in new projects."
+    ],
+    [
+     "p",
+     "Ontario Tech’s Vialab group saves ‘significant’ time writing, editing, and collaborating."
+    ],
+    [
+     "p",
+     "Find out how Symplectic’s flagship research information management system went from strength to strength with Overleaf’s ‘flexible, scaleable’ authoring platform."
+    ],
+    [
+     "h2",
+     "Discover Overleaf for organizations"
+    ],
+    [
+     "p",
+     "Join over 8,900 leading businesses and research institutions writing smarter with Overleaf."
+    ]
+   ]
+  ],
+  [
+   "/blog/connect-your-ai-agent-to-overleaf",
+   "Connect your AI agent to Overleaf",
+   [
+    [
+     "h1",
+     "Connect your AI agent to Overleaf"
+    ],
+    [
+     "p",
+     "If you write papers with an AI agent, you know the routine. Copy your LaTeX out of Overleaf. Paste it into your agent. Ask for a fix. Copy the answer back. Compile. Hit an error. Do it all again."
+    ],
+    [
+     "p",
+     "Today that routine ends. Overleaf now connects directly to the agent you already use, starting with Claude, ChatGPT, and Antigravity. Your agent works inside your actual project, compiles it, reads the result, and fixes what breaks. You stay in the tool you like, and your paper lands in Overleaf, compiled and ready to share."
+    ],
+    [
+     "h2",
+     "Why we built it"
+    ],
+    [
+     "p",
+     "Researchers told us they were already working with AI tools. In our 2025 product survey, 62% of Overleaf users said they use an outside AI tool, and until now they've had to move text by hand. We've also seen a steady stream of projects arriving in Overleaf as uploaded LaTeX files, which tells us plenty of writing already starts somewhere else."
+    ],
+    [
+     "p",
+     "Some people have bridged the gap with unofficial connectors, and we're glad they did. But those usually mean pasting access tokens into config files, and that's a lot to ask when the thing on the other end is your thesis. So we built the official route: you sign in with your Overleaf account, and that's it."
+    ],
+    [
+     "p",
+     "Put simply: your agent should come to your paper, not the other way round."
+    ],
+    [
+     "h2",
+     "What your agent can do"
+    ],
+    [
+     "p",
+     "Once you've connected your AI agent (Claude, ChatGPT, and Antigravity; more agents are on the way in 2027), it can work with the projects you own. It can:"
+    ],
+    [
+     "li",
+     "Read the files in your projects"
+    ],
+    [
+     "li",
+     "Create and edit files"
+    ],
+    [
+     "li",
+     "Create a new project"
+    ],
+    [
+     "li",
+     "Compile your project and read the result, so it can check its own work"
+    ],
+    [
+     "p",
+     "Everything it makes is a normal Overleaf project. Your co-authors and supervisor open it in Overleaf, and live co-editing works exactly as it does today."
+    ],
+    [
+     "h2",
+     "Three things to try first"
+    ],
+    [
+     "li",
+     "\"Fix the compile errors in my thesis and tell me what you changed.\""
+    ],
+    [
+     "li",
+     "\"Turn results.csv into a table that matches the others in section 4.\""
+    ],
+    [
+     "li",
+     "\"Start a new project from these notes.\""
+    ],
+    [
+     "p",
+     "The best uses so far are the jobs that eat your evenings without moving the science forward: untangling a broken compile, switching to a journal's template, cleaning up a .bib file, formatting a table. Let the agent handle the typesetting. The ideas are yours."
+    ],
+    [
+     "h2",
+     "You stay in control"
+    ],
+    [
+     "p",
+     "We kept the first release deliberately tight."
+    ],
+    [
+     "p",
+     "You sign in through Overleaf, so you can see what you're agreeing to before anything connects. The agent only sees projects you own. It can't delete a project, share a project or change collaborators, change project or account settings, use comments or accept/reject tracked changes, or read or restore version history."
+    ],
+    [
+     "p",
+     "We'd rather ship something you can trust and widen it than ship everything and ask you to take it on faith."
+    ],
+    [
+     "h2",
+     "Who gets it today"
+    ],
+    [
+     "p",
+     "Agent access is included in individual Student, Standard and Professional plans, on projects you own. There's nothing extra to buy."
+    ],
+    [
+     "p",
+     "It isn't available yet on free accounts, group plans, Commons AI or on projects someone else owns. Group plans and Overleaf Commons AI are planned for 2027, and we're working on bringing editors on shared projects in as well."
+    ],
+    [
+     "p",
+     "It works with Claude, ChatGPT, and Antigravity at launch. We know many of you use other agents and chat apps, and support for more of them is on our list."
+    ],
+    [
+     "h2",
+     "Moving from Prism?"
+    ],
+    [
+     "p",
+     "If you've been using Prism, you'll know it closes on 1 January 2027. You can export your projects and bring them to Overleaf, where you get cloud compiles with nothing to install, and live co-editing with the people you write with. As more agents are supported, we'll say so here."
+    ],
+    [
+     "h2",
+     "Try it"
+    ],
+    [
+     "p",
+     "Connect Claude, ChatGPT, or Antigravity, ask it to do something small in a project you don't mind experimenting on, and watch the change arrive in your Overleaf editor. Then tell us what you'd like it to do next. We read everything."
+    ],
+    [
+     "h2",
+     "Popular Tags"
+    ],
+    [
+     "p",
+     "\\begin{now}"
+    ],
+    [
+     "p",
+     "Discover why over 30 million people worldwide trust Overleaf with their work."
+    ],
+    [
+     "p",
+     "Explore all plans"
+    ]
+   ]
+  ],
+  [
+   "/about/customer-story/university-of-manchester",
+   "Customer Stories: University of Manchester | Overleaf",
+   [
+    [
+     "h1",
+     "The University of Manchester sees international collaboration thrive with Overleaf"
+    ],
+    [
+     "p",
+     "The leading UK university more than quadrupled the number of institutions with which it collaborates and saw a 310% jump in new projects."
+    ],
+    [
+     "blockquote",
+     "[Overleaf] is the gold standard in scientific publishing at the moment and essential for distributed collaborations in which there are many authors from many different countries and institutes."
+    ],
+    [
+     "p",
+     "—User survey response, University of Manchester"
+    ],
+    [
+     "li",
+     "Supporting people at the forefront of research"
+    ],
+    [
+     "li",
+     "Streamlining processes"
+    ],
+    [
+     "li",
+     "One unified platform"
+    ],
+    [
+     "h3",
+     "At a glance"
+    ],
+    [
+     "p",
+     "The University of Manchester is globally recognized for its research and the pioneering collaborations it fosters with organizations and other academic institutions around the world. In 2020, its Research Lifecycle Programme identified a need to simplify the way LaTeX was being used within the university. With multiple LaTeX editors in use, collaboration was limited and the IT department was finding maintenance challenging. The university needed a streamlined solution to remove administrative and technological barriers, and better enable collaboration."
+    ],
+    [
+     "p",
+     "The university embarked on a trial of Overleaf Commons—a campus-wide solution—as a way to unify the different systems in use and to improve collaboration processes. Within 18 months, the introduction of Overleaf resulted in a dramatic jump in research output, including a 420% rise in the number of institutions with which the university was working and a 310% increase in new projects."
+    ],
+    [
+     "p",
+     "Overleaf Commons"
+    ],
+    [
+     "h3",
+     "Supporting people at the forefront of research"
+    ],
+    [
+     "p",
+     "The University of Manchester is the UK’s third largest university, with an international reputation for the highest level of research and teaching. It ranks first in Europe and second in the world for social and environmental impact."
+    ],
+    [
+     "p",
+     "In June 2020, the university’s Research Lifecycle Programme decided to trial Overleaf Commons across the institution as part of its ongoing work to support its researchers through reducing administrative and technological barriers, and facilitating collaboration."
+    ],
+    [
+     "p",
+     "The majority of the university’s postgraduate research students and researchers were using LaTeX and some were already using Overleaf. However, most were using the free version of Overleaf, with limited functionality. Others were using various setups of LaTeX software that involved individual installation and version control systems."
+    ],
+    [
+     "p",
+     "The different LaTeX setups presented numerous challenges including:"
+    ],
+    [
+     "li",
+     "Collaboration difficulties.Collaborators mainly shared documents via email, leading to delays and confusion around renamed documents. Staff were also running into LaTeX compilation issues due to poor integration between certain versions of the software. Collaborating in this way was time consuming and prone to error."
+    ],
+    [
+     "li",
+     "Time lost to installation and maintenance.Different versions of LaTeX require different installation and maintenance approaches and researchers were reporting frustration and delays in managing these processes."
+    ],
+    [
+     "li",
+     "Onboarding complications.Collaborating with those new to LaTeX was proving complex. Tasks such as the install procedure and choice of TeX editor often involved a steep learning curve that was overwhelming for some."
+    ],
+    [
+     "h3",
+     "310%"
+    ],
+    [
+     "p",
+     "Increase in new projects"
+    ],
+    [
+     "h3",
+     "420%"
+    ],
+    [
+     "p",
+     "growth in number of external collaborations"
+    ],
+    [
+     "h3",
+     "4537"
+    ],
+    [
+     "p",
+     "Overleaf users"
+    ],
+    [
+     "h3",
+     "One unified platform"
+    ],
+    [
+     "p",
+     "Overleaf Commons was the clear solution to these challenges, providing Postgraduate Researchers (PGRs), faculty, and staff with one, easy-to-use platform through which multiple authors can work together to produce beautifully formatted publications."
+    ],
+    [
+     "p",
+     "The Overleaf Commons package includes a branded, point-of-presence web portal where any university member can sign in, or sign-up for, an Overleaf account. University of Manchester users are automatically given access to all of Overleaf’s premium features, including unlimited collaborations, Dropbox and GitHub integration, full document history and versioning, and crucially, priority support. This ensures subscribers receive the quickest possible response from the Overleaf support team so any questions or issues are swiftly resolved."
+    ],
+    [
+     "p",
+     "“Users also benefit from zero install time—Overleaf Commons offers a complete LaTeX environment and editor accessible through any web browser—as well as a collaborative interface that makes it easy to invite new collaborators to a project, upload files, or organize them into folders."
+    ],
+    [
+     "p",
+     "Fiona Treacy, Research Community Engagement Officer at The University of Manchester, describes how administrators were supported by Overleaf during setup, including upgrading existing Overleaf users, developing the custom online portal, and helping train PGRs, faculty, and staff in using Overleaf:"
+    ],
+    [
+     "p",
+     "\"Ryan [Overleaf Customer Services Director] has been fantastic in hosting UoM specific webinars. We designed one called ‘Using Overleaf for Literature Reviews’ because that's what incoming postgraduate researchers would be focusing on straight away. So it has made it more accessible in a way that they can actually see how they can use Overleaf not just for their lit review but going forward and using it as a tool to collaborate on their thesis or research papers as well.\""
+    ],
+    [
+     "blockquote",
+     "The ability to work on one document and assure version control has been a real advantage, without mailing documents back and forth."
+    ],
+    [
+     "p",
+     "—User survey response, University of Manchester"
+    ],
+    [
+     "h3",
+     "Swift, tangible results"
+    ],
+    [
+     "p",
+     "The results speak for themselves. Over the first 17 months, Overleaf registration at the university rose by 194%, from 1,538 to 4,537, helping to build a communal workspace where teams can work together seamlessly and collaborate on the preparation and publication of research, reports, journal papers, and more."
+    ],
+    [
+     "p",
+     "There was also strong growth in the number of external institutions whose members collaborate with the university via Overleaf. Between 2020 and 2022, this number increased from 143 institutions to 743—a jump of 420%. There was also a 310% increase in new projects, which grew from 633 to 2,597."
+    ],
+    [
+     "p",
+     "Reports from subscribers have been similarly positive, with praise for Overleaf’s fast compilation times, simple web interface, and seamless integration with other platforms."
+    ],
+    [
+     "p",
+     "For any institution to invest in new services for its community there needs to be tangible, and often measurable, benefits. The rapid growth in Overleaf's adoption and use at the University of Manchester suggests that it can contribute to institutional objectives by supporting the needs of staff, PGRs, and researchers."
+    ],
+    [
+     "h2",
+     "Read more customer stories"
+    ],
+    [
+     "p",
+     "Discover how Overleaf is powering thousands of collaborations at one of the world’s foremost research organizations."
+    ],
+    [
+     "p",
+     "Ontario Tech’s Vialab group saves ‘significant’ time writing, editing, and collaborating."
+    ],
+    [
+     "p",
+     "Time spent on formatting and reviewing was dramatically reduced after Overleaf was adopted by the leading American public research university."
+    ],
+    [
+     "h2",
+     "Discover Overleaf for organizations"
+    ],
+    [
+     "p",
+     "Join over 8,900 leading businesses and research institutions writing smarter with Overleaf."
+    ]
+   ]
+  ],
+  [
+   "/blog/overleaf-server-pro-6-3-is-available",
+   "Overleaf Server Pro 6.3 is available",
+   [
+    [
+     "h1",
+     "Overleaf Server Pro 6.3 is available"
+    ],
+    [
+     "p",
+     "We are pleased to announce Overleaf Server Pro 6.3! This release introduces improvements to document editing workflows, institutional theming capabilities, and updates to the LaTeX compilation environment and security infrastructure. You can read the full release notes here."
+    ],
+    [
+     "h2",
+     "What’s new?"
+    ],
+    [
+     "li",
+     "Read the TeX Live 2026 blog post for details on what’s different."
+    ],
+    [
+     "li",
+     "Check the documentation for TeX Live upgrade instructions."
+    ],
+    [
+     "li",
+     "Multi-tab Editor: Files can now be opened in different tabs within the editor, enabling users to switch between multiple files without losing their workspace context. This improvement reduces friction when working on multi-file projects."
+    ],
+    [
+     "li",
+     "Theme-Specific Branding: New configuration options OVERLEAF_HEADER_IMAGE_URL_LIGHT and OVERLEAF_HEADER_IMAGE_URL_DARK allow separate header logo images for light and dark interface themes. This enables organizations to maintain consistent branding across different user preferences."
+    ],
+    [
+     "h2",
+     "Security updates"
+    ],
+    [
+     "p",
+     "Security updates to the base image and all installed packages"
+    ],
+    [
+     "h2",
+     "How do I update Server Pro?"
+    ],
+    [
+     "p",
+     "If you’re an existing Overleaf Server Pro customer you can learn how to update Overleaf Server Pro here."
+    ],
+    [
+     "h2",
+     "Interested in purchasing Server Pro?"
+    ],
+    [
+     "p",
+     "Start with our open-source, on-premises Community Edition solution, which can be freely self-installed. It will allow your organization to test the installation process and setup prior to purchasing Server Pro."
+    ],
+    [
+     "p",
+     "We’d be happy to provide more information and demos on Overleaf Server Pro, our on-premises solution. Please contact us to start the conversation."
+    ],
+    [
+     "h2",
+     "Popular Tags"
+    ],
+    [
+     "p",
+     "\\begin{now}"
+    ],
+    [
+     "p",
+     "Discover why over 30 million people worldwide trust Overleaf with their work."
+    ],
+    [
+     "p",
+     "Explore all plans"
+    ]
+   ]
+  ],
+  [
+   "/blog/protect-your-groups-projects-with-a-shared-workspace",
+   "Protect your group's projects with a shared workspace",
+   [
+    [
+     "h1",
+     "Protect your group's projects with a shared workspace"
+    ],
+    [
+     "p",
+     "Team members move on. The projects they were working on shouldn't disappear with them. A shared workspace gives Pro groups a shared space where projects are accessible to everyone on the group subscription, not just to whomever created them."
+    ],
+    [
+     "h2",
+     "What is a shared workspace?"
+    ],
+    [
+     "p",
+     "In the shared workspace, every member of your group subscription can find and work on projects together without needing to invite all members of the group individually."
+    ],
+    [
+     "p",
+     "Any member can create a project directly in the workspace, or move an existing project they own from their personal workspace. Once a project moves into the workspace, ownership transfers to the workspace management, so it stays accessible even if the original owner leaves."
+    ],
+    [
+     "h2",
+     "Who can use the shared workspace?"
+    ],
+    [
+     "p",
+     "The shared workspace is available on Pro group plans, but group admins have the option to disable it. Once it's on, all members of the subscription can add projects to the workspace. If you’d like to upgrade to Pro for this feature, get in touch with our friendly sales team."
+    ],
+    [
+     "h3",
+     "Why teams use the shared workspace:"
+    ],
+    [
+     "li",
+     "Simplify teamwork and project hand off: Rather than needing to invite everyone on a team to a project individually, moving a project to the shared workspace means everyone on the team can automatically see it."
+    ],
+    [
+     "li",
+     "Reduce admin work to protect your intellectual property and maintain continuity: If someone leaves the organization, projects in the workspace stay accessible under group management instead of leaving with the person who created them."
+    ],
+    [
+     "li",
+     "Build a central place for core documents: Add documents that everyone should be able to access with ease to the workspace, including templates, standard operating procedures, and new joiner onboarding."
+    ],
+    [
+     "h3",
+     "Things worth noting:"
+    ],
+    [
+     "p",
+     "Everyone on the subscription sees everything in the workspace"
+    ],
+    [
+     "p",
+     "If your subscription covers people across departments or research groups who don't actually collaborate, workspaces might not be the right fit for you."
+    ],
+    [
+     "p",
+     "How to turn workspaces on (or off)"
+    ],
+    [
+     "p",
+     "The group admin can go to Subscription settings → Feature Controls and enable/disable the Shared Workspace feature. If it's disabled after projects have been added, those projects return to their original owner's individual project list, and affected project owners get a notification."
+    ],
+    [
+     "p",
+     "What does the workspace look like?"
+    ],
+    [
+     "p",
+     "When the shared workspace is enabled, group members will see an option in the left menu for ‘Your group’. This is where all projects that are moved into or created in the shared workspace will live."
+    ],
+    [
+     "h2",
+     "How do I use it?"
+    ],
+    [
+     "h3",
+     "How to move a project into the workspace"
+    ],
+    [
+     "p",
+     "Once the group workspace is on, any member of the subscription can move a project into the shared workspace. Doing so transfers ownership of the project to the workspace managers. If the person who created a project leaves the organization, the project they created that is in the group workspace will stay accessible to the wider group. Group admins can invite additional collaborators, and control sharing permissions."
+    ],
+    [
+     "p",
+     "Go to your projects list, right click on the project you want to share. A dropdown menu will appear with the option to move the project into the shared workspace."
+    ],
+    [
+     "h3",
+     "How is this different from Managed Users?"
+    ],
+    [
+     "p",
+     "Managed Users and a shared workspace can work in tandem or independently, and serve different purposes. Managed Users is owned by the group admin, who controls user accounts and ownership of projects as a whole; Shared workspaces makes it the decision of the project owner to increase the visibility of and transfer specific projects."
+    ],
+    [
+     "li",
+     "Managed Users allows the group admin to govern a group member’s Overleaf account: whether they can delete it, change their email, join another subscription, or use AI features. Continuity requires action by the group admin. The admin deletes the user's managed account and manually reassigns ownership of all of their projects. Nothing is shared or visible to the whole team."
+    ],
+    [
+     "li",
+     "Workspaces allows a member to voluntarily move an individual project into the shared workspace, and from that point on it’s visible to the whole group immediately. There's no invite/accept step per member and no admin decision about who to reassign to; the project is already shared and accessible before anyone leaves."
+    ],
+    [
+     "p",
+     "For more detail, see our help center documentation and FAQs on Workspaces."
+    ],
+    [
+     "li",
+     "For group admins"
+    ],
+    [
+     "li",
+     "For group members"
+    ],
+    [
+     "h2",
+     "Tell us what you think"
+    ],
+    [
+     "p",
+     "As always, we want your feedback on this feature and how we can keep improving it. Get in touch to let us know what you think."
+    ],
+    [
+     "h2",
+     "Popular Tags"
+    ],
+    [
+     "p",
+     "\\begin{now}"
+    ],
+    [
+     "p",
+     "Discover why over 30 million people worldwide trust Overleaf with their work."
+    ],
+    [
+     "p",
+     "Explore all plans"
+    ]
+   ]
+  ],
+  [
+   "/blog/twelve-libraries-teach-latex-heres-what-they-have-in-common-overleaf",
+   "Twelve libraries teach LaTeX. Here's what they have in common: Overleaf",
+   [
+    [
+     "h1",
+     "Twelve libraries teach LaTeX. Here's what they have in common: Overleaf"
+    ],
+    [
+     "p",
+     "If you've ever tried to teach someone LaTeX in a single one-hour session, you know the challenge. Local installations, package managers, compiler errors before anyone has typed a word of actual content. It's a lot to ask of a room full of curious but time-pressed researchers."
+    ],
+    [
+     "p",
+     "A newly published paper in the Journal of eScience Librarianship looks at how academic libraries are solving exactly this problem. \"LaTeX Instruction in Academic Libraries: Section 1\" gathers case studies from librarians at the University of Oklahoma, Princeton University, and King Abdullah University of Science and Technology (KAUST), among others, with more institutions to follow in later installments (del Junco et al. 2026). Here’s what stood out to us."
+    ],
+    [
+     "h2",
+     "Overleaf shows up everywhere"
+    ],
+    [
+     "p",
+     "Every single contributor to the paper across the 12 institutions uses Overleaf in their teaching. The reason? When you’re running a workshop, the last thing you want is to spend half the session on setup. The paper points to Overleaf’s role in one-shot teaching specifically, describing it as essential for removing a major barrier new users face, getting a working LaTeX environment up and running at all. Overleaf essentially lets learners jump straight into writing."
+    ],
+    [
+     "p",
+     "A few of the case studies in this installment back that up with specifics:"
+    ],
+    [
+     "li",
+     "At the University of Oklahoma, the LaTeX program has used Overleaf in every workshop since it began, running a short demo alongside a three-hour, Carpentries-style curriculum offered each fall and spring since 2019."
+    ],
+    [
+     "li",
+     "Princeton University’s Engineering Library runs its workshops primarily in Overleaf, with instruction handled by an undergraduate peer LaTeX trainer, a model the authors credit with freeing up staff time while giving a student a genuinely useful skill to teach others."
+    ],
+    [
+     "li",
+     "At KAUST, the library’s Overleaf subscription was the direct catalyst for its LaTeX program. As author Marcelo Garcia describes it, once the library subscribed to Overleaf, he volunteered to offer training and it was the first LaTeX training the library itself had provided."
+    ],
+    [
+     "h2",
+     "It's more than just for STEM"
+    ],
+    [
+     "p",
+     "One theme running through the case studies is that Overleaf doesn’t just make LaTeX easier to teach. It changes who shows up to learn it. The Oklahoma team notes that their workshops draw in students from political science, business, and philosophy alongside the expected engineering and STEM crowd."
+    ],
+    [
+     "p",
+     "That range matters. LaTeX has a reputation as a tool for mathematicians, physicists and computer scientists, and the paper is refreshingly candid on this point: several contributors had no LaTeX experience at all before they were asked to teach it, and the authors argue that expertise isn’t really the prerequisite people assume it is. Knowing the basics and helping people find their own answers gets you most of the way there. Lowering the barrier on the editor side seems to lower it on the instructor side too."
+    ],
+    [
+     "h2",
+     "Consultations matter as much as workshops"
+    ],
+    [
+     "p",
+     "Several contributors mentioned that one-off workshops are only part of the picture. At Princeton, the consultation service, where students get one-on-one troubleshooting help, is described as one of the most valued parts of the library's LaTeX support, particularly for undergraduates writing senior theses. Oklahoma offers similar drop-in help for LaTeX users working through problems on their own timeline."
+    ],
+    [
+     "p",
+     "Teaching a tool isn't the same as supporting the people using it, and Overleaf's browser-based setup helps with both. When a student's whole project already lives in the cloud, a consultation can start with \"share your project link\" instead of \"let's debug your local TeX distribution.\""
+    ],
+    [
+     "p",
+     "Not mentioned in the paper, it’s worth noting that Overleaf provides additional free resources through the recently launched Overleaf Learning Center, which provides guided paths to develop proficiency at various levels of expertise and provides certificates of completion as well as a library of LaTeX documentation."
+    ],
+    [
+     "h2",
+     "Read the full paper"
+    ],
+    [
+     "p",
+     "If you're thinking about starting a LaTeX program at your own institution, the full paper is open access and includes teaching materials shared under a CC BY-SA license through an Open Science Framework repository."
+    ],
+    [
+     "p",
+     "Read the paper: del Junco, C., et al. 2026. \"LaTeX Instruction in Academic Libraries: Section 1.\" Journal of eScience Librarianship 15 (2): e1191."
+    ],
+    [
+     "p",
+     "If your institution is exploring a subscription to support a program like these, our friendly Overleaf sales team can help you figure out what fits. Get in touch at editor@local.invalid"
+    ],
+    [
+     "p",
+     "Reference: del Junco, Cay, Kayleigh Bohémier, Willow Dressel, Amanda Schilling, Wes Honeycutt, Mark Laufersweiler, Jerry Zhu, Marcelo Garcia, Samantha Teplitzky, Misha Coleman, and Brian Quigley. 2026. \"LaTeX Instruction in Academic Libraries: Section 1.\" Journal of eScience Librarianship 15 (2): e1191. https://doi.org/10.7191/jeslib.1191."
+    ],
+    [
+     "h2",
+     "Popular Tags"
+    ],
+    [
+     "p",
+     "\\begin{now}"
+    ],
+    [
+     "p",
+     "Discover why over 30 million people worldwide trust Overleaf with their work."
+    ],
+    [
+     "p",
+     "Explore all plans"
+    ]
+   ]
+  ]
+ ],
+ "tags": [
+  "publishers",
+  "events",
+  "latex",
+  "tech",
+  "press",
+  "features",
+  "guides",
+  "institutions",
+  "case studies",
+  "advisors"
+ ]
+}

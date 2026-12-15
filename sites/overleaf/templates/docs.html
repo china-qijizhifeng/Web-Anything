@@ -1,0 +1,15 @@
+<!doctype html>
+<html class="rounded-corners theme-clean no-tint sidebar-filled sidebar-list-pill links-accent depth-subtle font-NotoSans sheet-open:gutter-stable os-mac hydrated light" lang="en" style="color-scheme:light;--ai-chat-width:384px;--toc-top-offset:109px;--toc-list-top:133px;--outline-top-offset:109px;--toc-height:calc(100vh - 109px);--outline-height:calc(100vh - 109px)">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{title}} | Overleaf docs</title><link rel="icon" href="/static/captured/mark.svg"><link rel="stylesheet" href="/static/captured/docs.css">
+<style>
+[hidden]{display:none!important}button[data-chosen]{color:#087b40!important;background:#dbf3df!important}
+#guide-search{border:1px solid #d6dfd9;border-radius:12px;padding:22px;width:min(560px,90vw);margin:auto;background:Canvas;color:CanvasText;box-shadow:0 8px 26px #1113}
+#guide-search::backdrop{background:#22352e55}#guide-search a{display:block;padding:10px 6px;color:#098846}#guide-search input{border:1px solid #b2bdb7;border-radius:5px;width:90%;padding:8px}
+#guide-search button{float:right}aside .page-group-item > div[hidden]{display:none!important}
+</style></head>
+<body class="site-background sheet-open:overflow-hidden" data-rating="{{rating}}" data-theme="{{docs_theme}}">
+{% include '_docs_header.html' %}
+{% if page_name in ['guide','index'] %}{% include '_guide_article.html' %}{% else %}{% include 'guides/'+page_name+'.html' %}{% endif %}
+<dialog id="guide-search"><button aria-label="Close" onclick="this.parentElement.close()">Close</button><input type="search" placeholder="Search…" aria-label="Search guides"><section></section></dialog>
+<script>const guides={{docs|tojson}}</script><script src="/static/docs.js"></script>
+</body></html>

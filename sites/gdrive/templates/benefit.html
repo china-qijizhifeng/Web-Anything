@@ -1,0 +1,21 @@
+{% extends 'surface.html' %}{% set family='one' %}{% set title=offer.title if offer else item.heading %}
+{% block content %}
+{% if not offer %}<main class="lost-benefit"><h1>Benefit was not found</h1><p>This benefit may no longer be available</p></main>{% else %}
+<main class="offer-page">
+<div class="benefit-art" role="img" aria-label="{{offer.title}}" style="background-image:url('/static/official/{{offer.artwork}}')"></div>
+<div class="offer-columns">
+<article>
+<h1>{{offer.title}}</h1>
+{% if offer.intro %}<div class="offer-intro">{{offer.intro|safe}}</div>{% endif %}
+<section>{{offer.body|safe}}</section>
+</article>
+<aside>
+<img width="36" height="36" alt="Google One" src="{{marks.upgrade}}">
+<div class="eligibility"><i class="g-material" aria-hidden="true">lock</i>{{offer.eligibility}}</div>
+{% if offer.note %}<p>{{offer.note}}</p>{% endif %}
+<a class="get-offer" href="/one/ai?tier={{'plus' if 'Plus' in offer.eligibility else 'pro'}}&amp;benefit={{offer.slug}}">{{offer.action}}</a>
+{% if offer.terms %}<div class="offer-terms">{{offer.terms|replace('Google One','<a href="/one/terms-of-service">Google One</a>')|replace('our terms','<a href="/one/terms-of-service">our terms</a>')|replace('YouTube','<a href="/youtube/t/terms_paidservice">YouTube</a>')|replace('offers','<a href="/one/offer/specialoffer">offers</a>')|replace('Google handles data','<a href="/policies/privacy">Google handles data</a>')|safe}}</div>{% endif %}
+</aside>
+</div></main>
+{% endif %}
+{% endblock %}

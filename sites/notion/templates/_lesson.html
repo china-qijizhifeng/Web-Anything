@@ -1,0 +1,8 @@
+<a class="coursebox" href="/academy/{{ item.slug }}" data-tags="{{ item.tags }}">
+  <img src="{{item.image}}" alt="" width="240" height="135" loading="lazy">
+  <div><h3>{{item.title}}</h3>
+    <p>{{item.description}}</p>
+    {% if item.price %}<small>{{item.price}}</small>{% endif %}
+    {% if item.duration %}<small>{{item.duration}}</small>{% endif %}
+  </div>
+</a>

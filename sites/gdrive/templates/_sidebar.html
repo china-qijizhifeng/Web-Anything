@@ -1,0 +1,22 @@
+{% if page=='settings' %}
+<aside id="sidebar" class="settings-nav">
+{% for label in ['General','Privacy','Notifications','Manage apps'] %}<a href="?tab={{loop.index}}" {% if request.args.get('tab','1')==loop.index|string %}aria-current="page"{% endif %}>{{label}}</a>{% endfor %}
+</aside>{% else %}
+<aside id="sidebar">
+<button id="new" data-do="new">{{ic('add',24)}}New</button>
+<input type="file" hidden multiple id="upload"><input type="file" webkitdirectory multiple hidden id="upload-directory">
+<nav>
+{% for id,label in nav.items() %}
+{% set active=id==page %}
+{% set branch='tree' if id=='my-drive' else 'computers' %}
+<div class="navrow {{'active' if active}}">
+{% if id in ['my-drive','computers'] %}<button class="treebtn" aria-label="Toggle {{label}} folders" aria-expanded="{{'true' if p[branch]=='open' else 'false'}}" data-do="{{branch}}">{{ic('caret',12)}}</button>{% endif %}
+<a href="/drive/{{id}}" {{'aria-current=page' if active}}>{{ic(id+('On' if active else ''))}}{{label}}</a>
+</div>
+{% if id in ['my-drive','computers'] and p[branch]=='open' %}
+{% for folder in folders if folder.owner==1 and (folder.source=='Computer')==(id=='computers') %}<a class="treeitem" style="padding-left:{{34+folder.path.count(' / ')*14}}px" href="/drive/folders/{{folder.id}}">{{ic('folder',16)}}<span>{{folder.name}}</span></a>{% endfor %}{% endif %}
+{% endfor %}
+</nav>
+<div class="meter"><div class="bar"><i style="width:{{100*used/capacity}}%"></i></div><a class="usage" aria-label="Storage Summary: {{used|size}} of 15 GB used" href="/drive/quota">{{used|size}} of 15 GB used</a>
+<a href="/one/dynamic-plans">Get more storage</a></div>
+</aside>{% endif %}

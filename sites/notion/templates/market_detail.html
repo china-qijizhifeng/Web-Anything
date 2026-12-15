@@ -1,0 +1,10 @@
+{% extends 'public.html' %}
+{% block content %}
+<main style="max-width:min(92%,940px);margin:48px auto">
+<a href="/zh-cn/explore-templates">模板</a>
+<h1 style="font-size:36px;margin:26px 0 10px">{{title}}</h1>
+<p>{{item.description}}</p>
+<button class="primary" style="margin:16px 0" id="applyTemplate" data-id="{{item.id}}">使用模板</button>
+{% if item.image %}<img src="{{item.image}}" alt="{{title}}" style="display:block;max-width:100%;border-radius:10px">{% endif %}
+</main>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'surface.html' %}{% set family='one' %}{% set title='Google One Storage' %}
+{% block content %}{% include '_one_nav.html' %}
+<div class="one-pane"><main class="one-storage">
+<h1>You've got 15 GB of storage</h1><p>Your storage is shared across Google Photos, Google Drive, and Gmail</p>
+<a class="blue-action" href="/one/plans">Get more storage</a> <a class="blue-action" href="/drive/quota">Clean up space</a>
+<section><h2>{{'%.2f'|format(used/1073741824)}} GB of 15 GB used<button data-op="storageInfo" aria-label="Storage information">{{icon("info",22)}}</button></h2><progress value="{{used}}" max="16106127360"></progress>
+<h3>My storage</h3>
+{% for name,path,amount in services %}
+<a class="storage-row" href="{{path}}">{{name}}<span>{{'%.2f'|format(amount/1073741824) if amount/1073741824 >= 0.005 else '0'}} GB {{icon('launch',20)}}</span></a>{% endfor %}</section>
+<div class="upgrade-block"><small>Recommended</small><h2>Upgrade to 100 GB for $1.99/mo</h2><a class="blue-action" href="/one/plans">Upgrade</a><p>Your Google Account gives you 15 GB of storage, which is included as part of the total storage offered in other Google One plans. Cancel anytime. By subscribing, you agree to terms for <a href="/one/terms-of-service">Google One</a>, which may include cooling off rights and trader details. See how <a href="/policies/privacy">Google handles data</a>.</p></div>
+</main></div>
+{% endblock %}

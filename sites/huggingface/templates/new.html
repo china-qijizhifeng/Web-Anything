@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block main %}
+<div class="narrow create stack">
+<h1>{{'Create a new '+('Space' if kind=='space' else kind)}}</h1><p>Host your {{kind}} on the Hub.</p>{% if error %}<p class="error">{{error}}</p>{% endif %}<form method="post" class="stack">
+<div class="line">
+<label>Owner<select class="field"><option>{{me.handle}}</option></select></label> / <label class="grow">{{kind.title()}} name<input name="name" required class="field" autocomplete="off" value="{{request.form.name}}"></label></div>
+<label>Description<textarea name="description">{{request.form.description}}</textarea></label>
+{% if kind in ['model','dataset','space'] %}<label>License<select name="license" class="field"><option value="">Select a license</option>
+{% for l in ['mit','apache-2.0','cc-by-4.0','openrail','other'] %}<option>{{l}}</option>{% endfor %}</select></label>
+<label>Task<input class="field" name="pipeline_tag" placeholder="text-generation"></label>
+<label>{{'Space SDK' if kind=='space' else 'Library'}}<select class="field" name="library">
+{% for l in (['gradio','docker','static'] if kind=='space' else ['datasets','pandas','polars'] if kind=='dataset' else ['transformers','pytorch','diffusers','gguf']) %}<option>{{l}}</option>{% endfor %}</select></label>{% endif %}
+{% if kind in ['model','dataset','space','collection'] %}<label class="box"><input type="radio" name="visibility" value="public" checked>　Public <p class="meta">Anyone can see this {{kind}}.</p></label>
+<label class="box"><input type="radio" name="visibility" value="private">　Private <p class="meta">Only you can see this {{kind}}.</p></label>{% endif %}<button class="black">{{'Create '+('Space' if kind=='space' else kind)}}</button></form></div>
+{% endblock %}

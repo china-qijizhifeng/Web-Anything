@@ -1,0 +1,118 @@
+{
+  "coherelabs_cohere_transcribe_2_0": [
+    {
+      "src": "/static/captured/f6a3a80cb7969b7eb91d3591.png",
+      "alt": "Benchmark summary",
+      "width": "",
+      "css": ""
+    },
+    {
+      "src": "/static/captured/a2562f00398c06ffd2cf2adf.png",
+      "alt": "Open ASR Leaderboard accuracy vs. speed Pareto frontier",
+      "width": "",
+      "css": ""
+    },
+    {
+      "src": "/static/captured/3a1c3024f8b30da95eee3735.png",
+      "alt": "vLLM online serving throughput",
+      "width": "",
+      "css": ""
+    },
+    {
+      "src": "/static/captured/8b9f249237cb33387fa02a29.png",
+      "alt": "Pairwise human preference evaluations",
+      "width": "",
+      "css": ""
+    },
+    {
+      "src": "/static/captured/eff43ab3af6eb1d45e5f77e3.png",
+      "alt": "Auto vs. explicit language WER difference by utterance duration",
+      "width": "",
+      "css": ""
+    }
+  ],
+  "datasets_harness_hub_ultraterminal": [
+    {
+      "src": "/static/captured/d3e1876fae59bb7dff04d179.png",
+      "alt": "UltraTerminal Hard infographic. 2,326 hard terminal tasks for RL, built for Terminal-Bench 4.1: 2,226 for training and a 100-task held-out dev panel, across 7 domains, with no task from Terminal-Bench 4.1 or 2.1. Left: six Qwen4-35B-A3B harness adapters, trained with RL on 1,103 of the tasks, change output tokens on Terminal-Bench 2.1 by −54% in Oh My Pi, −47% in Pi, −44% in DeepSeek Harness, −35% in OpenCode, −13% in Hermes Agent, −7% in Codex. No solve-rate difference is significant. Right: of 978 tasks with four graded attempts from both Qwen3.8-27B and GLM-5.3, 64% have mixed outcomes for at least one model. Below that: 23,000+ sandboxes on Hugging Face Jobs, 2,326 tasks pinned to an image digest, and 21,569 task files in one dataset.",
+      "width": "",
+      "css": ""
+    },
+    {
+      "src": "/static/captured/aaedce5788649ab0615fa12d.png",
+      "alt": "Original three-split release composition before the hard split was added. coding has 885 tasks (871 coding_baseline and 14 coding_additions), cyber has 1,000 cyber_authorization tasks, and knowledge_work has 712 tasks (502 knowledge_work with nine-point review and 210 business_automation with three-test review).",
+      "width": "",
+      "css": ""
+    },
+    {
+      "src": "/static/captured/c5980620a14de967f0f6c003.png",
+      "alt": "Two routes into one pipeline. Tasksmith turns merged GitHub PRs into 38 tasks, and 847 SWE-smith and SWE-Gym tasks are converted. Both become 885 Harbor bundles, pass OpenEnv checks, then go to model rollouts and a training canary.",
+      "width": "",
+      "css": ""
+    },
+    {
+      "src": "/static/captured/d569bd67eeb70ec5564b1b90.png",
+      "alt": "Anatomy of task tasksmith-a7e859277e7a from numpy-financial PR #108. The instruction and the repository with the fix removed go to an agent sandbox with no network. The 12 tests run in a separate verifier, which gives reward 1 only if exactly those tests pass. The reference solution scores 1, a no-op scores 0 and a replay scores 1.",
+      "width": "",
+      "css": ""
+    },
+    {
+      "src": "/static/captured/804349c2b6a908db825e9a29.png",
+      "alt": "Outcome matrix for the 466 coding tasks graded by both Qwen3.8-27B and Qwen3.8-Flash-Next. 116 tasks are mixed for both models. 61 of Qwen3.8-27B's 177 mixed tasks are all-pass or all-fail for Flash-Next, and 88 other tasks become mixed for Flash-Next.",
+      "width": "",
+      "css": ""
+    }
+  ],
+  "deepseek_ai_deepseek_v4_1_flash_1214": [
+    {
+      "src": "/static/captured/53ec0bf0ac208bce6575d096.png",
+      "alt": "Performance vs. wall-clock time Pareto frontier on DeepSWE v1.1 and Terminal-Bench 4.1",
+      "width": "90%",
+      "css": ""
+    }
+  ],
+  "docs_hub_containers": [
+    {
+      "src": "/static/captured/a06d8a438badd25278b6d9a6.png",
+      "alt": "The vLLM container repository showing image tags, supported architectures, and a Docker pull command.",
+      "width": "",
+      "css": "block dark:hidden"
+    },
+    {
+      "src": "/static/captured/9aafa2e7ae3b608a88da8f4c.png",
+      "alt": "The vLLM container repository showing image tags, supported architectures, and a Docker pull command.",
+      "width": "",
+      "css": "hidden dark:block"
+    }
+  ],
+  "learn": {
+    "/learn/llm-course": "/static/captured/3cc8bada979d8efc800dd6bf.png",
+    "/learn/context-course": "/static/captured/52eaa0e93db6393b2205870c.png",
+    "/learn/training-agents-course": "/static/captured/2fe03cd124175e1144ec3acf.png",
+    "/learn/robotics-course": "/static/captured/89a85b7e62b2af1a36f07e51.png",
+    "/learn/smol-course": "/static/captured/6efefc34c7c384bff7783367.png",
+    "/learn/agents-course": "/static/captured/1744cb14aa2865ee918a6d2b.png",
+    "/learn/deep-rl-course": "/static/captured/b95098d72db9fd157d543dc4.png",
+    "/learn/computer-vision-course": "/static/captured/923bc7467b2114e964224566.png",
+    "/learn/audio-course": "/static/captured/ca8ff2387dd4d797a4d9f015.png",
+    "/learn/cookbook": "/static/captured/296d4bc0ec8d75fe0618e5c1.png",
+    "/learn/ml-games-course": "/static/captured/d246b107496eeed99aef6c7f.png",
+    "/learn/diffusion-course": "/static/captured/ebf769b20c59239d6dffa221.jpg",
+    "/learn/ml-for-3d-course": "/static/captured/f8a6562e8df443150eadc803.png"
+  },
+  "nanbeige_nanbeige4_3_3b": [
+    {
+      "src": "/static/captured/c1bb2a0ff847de0df7d26542.png",
+      "alt": "Nanbeige Logo",
+      "width": "220",
+      "css": ""
+    },
+    {
+      "src": "/static/captured/8394bd5e6edb7dbfbb72cc63.png",
+      "alt": "Performance comparison between Nanbeige4.3-3B and open-weight baselines",
+      "width": "1000",
+      "css": ""
+    }
+  ],
+  "topography": "/static/captured/a55b3d581074d61da26d0124.svg"
+}

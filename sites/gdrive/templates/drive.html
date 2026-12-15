@@ -1,0 +1,91 @@
+{% extends "base.jinja" %}
+{% block content %}
+{% set home=page=='home' %}{% set shared=page=='shared-with-me' and not parent %}{% set recent=page=='recent' %}{% set bin=page in ('trash','spam') %}{% set storage=page=='quota' %}
+{% macro search() %}
+<form class="searchbar" action="/drive/search" role="search">
+<button aria-label="Search Google Drive" class="round">{{ic('search',24)}}</button>
+<input name="q" autocomplete="off" aria-label="Search in Drive" placeholder="Search in Drive" value="{{request.args.get('q','')}}">
+{% if not home %}{{btn('advanced','Advanced search','advanced',24)}}{% endif %}
+</form>
+{% endmacro %}
+{% macro toggle() %}<div class="toggle">{% for v in ['list','grid'] %}<button data-do="{{v}}" title="{{v.title()}} view" aria-label="{{v.title()}} view" aria-pressed="{{'true' if p.view==v else 'false'}}">{% if p.view==v %}{{ic('check',18)}}{% endif %}{{ic(v)}}</button>{% endfor %}</div>{% endmacro %}
+{% include "_header.html" %}
+<div class="workspace">
+{% include "_sidebar.html" %}
+<main class="{{page}} {{'homeview' if home}}">
+{% if page=='settings' %}{% include '_settings.html' %}
+{% else %}
+<div class="heading">
+{% if home %}<h1>Welcome to Drive</h1>
+{% elif crumbs %}<div class="crumbs"><a href="/drive/{{page}}">{{nav[page]}}</a>{% for f in crumbs %}{{ic('right')}}{% if loop.last %}<button data-do="folderMenu">{{f.name}}{{ic('down',24)}}</button>{% else %}<a href="/drive/folders/{{f.id}}">{{f.name}}</a>{% endif %}{% endfor %}</div>
+{% elif page=='my-drive' %}<h1><button data-do="new">{{title}}{{ic('down',24)}}</button></h1>
+{% else %}<h1>{{title}}</h1>{% endif %}
+<div class="spacer"></div>
+{% if storage %}<a href="/drive/backups" class="link">Backups</a>{% elif not home and page not in ["computers","spam"] %}{{toggle()}}{% endif %}
+{{btn('details','View details','info')}}
+</div>
+{% if home %}{{search()}}{% endif %}
+{% if page not in ["computers","spam"] or parent %}<div class="filters">
+{% for key,label,icon in [('type','Type','file'),('owner','People','person'),('days','Modified','date'),('location' if home else 'source','Location' if home else 'Source','folderLine')] if not (key=='owner' and (bin or storage)) %}
+<button class="chip {{'on' if request.args.get(key)}}" data-filter="{{key}}">{% if home %}{{ic(icon,18)}}{% endif %}{{label}}{{ic('down',18)}}</button>
+{% endfor %}
+{% if request.query_string and request.args.keys()|list|length > (1 if request.args.get('q') else 0) %}<button class="link" data-do="clear">Clear filters</button>{% endif %}
+</div>
+{% endif %}{% if home %}<div class="suggest"><button data-do="suggested" class="{{'folded' if p.suggested=='closed'}}">{{ic('expand',22)}}Suggested files</button><div class="spacer"></div>{{toggle()}}</div>{% endif %}
+<div id="selection" hidden></div>
+<section class="scroll" {{'hidden' if home and p.suggested=='closed'}}>
+{% if storage %}<div class="storage"><h2>{{used|size}} of 15 GB used</h2><div class="bar large"><i style="width:{{100*used/capacity}}%"></i></div><p>Files using Drive storage</p></div>{% endif %}
+{% if bin %}<div class="notice">{{'Items in trash' if page=='trash' else 'Items marked as spam'}}{% if items %}<button class="link" data-do="empty">{{'Empty trash' if page=='trash' else 'Delete all spam'}}</button>{% endif %}</div>{% endif %}
+{% set grid=p.view=='grid' and not storage %}
+<div class="files {{'tiles' if grid}} {{'sharedlist' if shared}}">
+{% if not grid and items %}
+<div class="line labels">
+{% macro sort(key,label) %}<button data-sort="{{key}}">{{label}}{% if order.lstrip('-')==key and not home and not recent and key!='opened' %}<span class="arrow {{'reverse' if order.startswith('-')}}">{{ic('up',25)}}</span>{% endif %}</button>{% endmacro %}
+{{sort('name','Name')}}
+{% if home %}<span>Reason suggested</span><span>Location</span><span></span>
+{% elif shared %}<span>Shared by</span>{{sort('modified','Date shared')}}<button data-do="sort">{{ic('sort',18)}}Sort</button>
+{% else %}
+{% if recent %}<span></span>{% endif %}<span>Owner</span>{% if not recent %}{{sort('modified','Date modified' if not bin else 'Date moved')}}{% endif %}
+{{sort('size','Storage used' if storage else 'File size')}}{% if recent %}<span>Location</span>{% endif %}
+{% if not recent %}<button title="Sort" aria-label="Sort" data-do="sort">{{ic('sort',18)}}</button>{% else %}<span></span>{% endif %}{% endif %}
+</div>
+
+{% endif %}
+{% for f in (items[:5] if home else items) %}
+{% if not grid and (shared or recent) and loop.changed((f.opened if recent else f.date_shared)[:4]) %}<div class="group-label">{{'Earlier this year' if (f.opened if recent else f.date_shared)[:4]==year else 'Older'}}</div>{% endif %}
+{% set folder=f.kind=='folder' %}{% set linked=folders|selectattr('id','equalto',f.parent)|first %}
+<div class="line entry" tabindex="0" data-id="{{f.id}}" draggable="{{'false' if f.state!='live' else 'true'}}">
+<div class="filename">{{ic(('folderShared' if f.shared else 'folder') if folder else ('file' if f.kind in ('text','binary') else f.kind),24 if folder else 16)}}
+{% if f.state!='live' %}<button data-do="binmenu"><span>{{f.name}}</span></button>{% else %}<a href="/drive/{{'folders' if folder else 'file'}}/{{f.id}}" title="{{f.name}}" {% if f.kind=='pdf' and p.pdf=='New tab' %}target='_blank'{% endif %}>{{f.name}}</a>{% endif %}
+{% if f.shared and not folder %}{{ic('shared',16)}}{% endif %}{% if f.starred %}{{ic('starredOn',16)}}{% endif %}</div>
+{% if grid %}<div class="thumbnail">{% if f.kind=='image' %}<img src="/media/{{f.id}}" alt="{{f.name}}">
+{% elif f.excerpt %}<div class="excerpt">{{f.excerpt}}</div>
+{% elif f.cells %}<table class="mini">{% for row in f.cells %}<tr>{% for val in row %}<td>{{val}}</td>{% endfor %}</tr>{% endfor %}</table>
+{% elif f.cover and f.cover[0] %}<div class="cover"><strong>{{f.cover[0]}}</strong><small>{{f.cover[1]}}</small></div>
+{% else %}{{ic(f.kind if f.kind in ['folder','doc','sheet','slide','pdf','zip'] else 'file',54)}}{% endif %}</div>
+{% else %}
+{% if home %}<div>You opened • {{f.opened|date}}</div>
+{% else %}
+{% if recent %}<div>{{f.opened|date}}</div>{% endif %}
+<div class="owner"><span class="avatar" style="background:{{'#f9ab00' if f.owner==1 else f.color}}">{{'A' if f.owner==1 else f.person[0]}}</span><span>{{'me' if f.owner==1 else f.email}}</span></div>
+{% if not recent %}<div>{{(f.date_shared if shared else f.modified)|date}}</div>{% endif %}
+{% if not shared %}<div>{{'—' if folder else f.size|size}}</div>{% endif %}{% endif %}
+{% if home or recent %}<div class="location">{{ic('folder' if linked else ('group' if f.owner!=1 else 'location'),18)}}<span>{{linked.name if linked else ('Shared with me' if f.owner!=1 else 'My Drive')}}</span></div>{% endif %}
+{% endif %}
+{% if f.state=='live' and not grid %}
+<div class="quick-actions">
+{{btn('quickshare','Share','shared')}}{% if not folder %}{{btn('quickdownload','Download','download')}}{% endif %}{{btn('quickrename','Rename','rename')}}{{btn('quickstar','Remove from Starred' if f.starred else 'Add to Starred','starredOn' if f.starred else 'starred')}}
+</div>{% endif %}
+{{btn('more','More actions','more',18)}}</div>
+{% else %}<div class="blank">{{ic('search' if page=='search' else ('folderLine' if parent else page),64)}}<h2>{{{'trash':'Trash is empty','spam':'No spam','starred':'No starred files','recent':'No recent files','search':'No results found'}.get(page,'No files here')}}</h2>
+<p>{{'Try different keywords or filters' if page=='search' else 'Use New to create or upload a file' if page=='my-drive' else ''}}</p></div>
+{% endfor %}</div>
+{% if home %}<a class="link viewmore" href="/drive/recent?from=home">View more</a>{% endif %}
+</section>
+{% endif %}
+</main>
+<aside id="drawer" hidden></aside>
+{% include "_rail.html" %}
+</div>
+{% endblock %}
+{% block js %}<script src="/static/panels.js"></script><script src="/static/drive.js"></script>{% endblock %}

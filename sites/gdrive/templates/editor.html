@@ -1,0 +1,58 @@
+{% extends 'base.jinja' %}
+{% set kind=item.kind %}
+{% set preview=kind in ['pdf','image','binary','zip'] %}
+{% block head %}<link rel="stylesheet" href="/static/editor.css">{% endblock %}
+{% block content %}
+<div class="editor {{kind}} {{'preview' if preview}}">
+<div class="edithead">
+{{btn('exit','Back to Drive','back',24)}}{{ic('file' if kind in ['binary','text'] else kind,30)}}
+<input aria-label="File name" id="title" value="{{item.name}}" maxlength="255">
+{% set starLabel='Remove from Starred' if item.starred else 'Add to Starred' %}
+<button class="round {{'is-starred' if item.starred}}" data-action="star" aria-label="{{starLabel}}" title="{{starLabel}}" aria-pressed="{{'true' if item.starred else 'false'}}">{{ic('starredOn' if item.starred else 'starred')}}</button>
+<details class="filemenu">
+<summary>File {{ic('down',18)}}</summary>
+<section>
+<h3>File information</h3>
+<p>{{item.name}}</p><p>Owner · {{item.person}}</p><p>File size · {{item.size|size}}</p>
+<p>Created on {{item.created|date}}</p><p>Last modified on {{item.modified|date}}</p>
+<p>General access · {{item.access}}</p>
+<hr>
+<button data-do="copy">{{ic('copy')}}Make a copy</button>
+<button data-do="share">{{ic('group')}}Manage access</button>
+<button data-do="download">{{ic('download')}}Download file</button>
+<a href="/drive/{{'folders/' ~ item.parent if item.parent else ('shared-with-me' if item.owner!=1 else 'my-drive')}}">{{ic('folderLine')}}Show file location</a>
+</section></details>
+<small id="saved" role="status">Saved to Drive</small><div class="spacer"></div>
+{{btn("download","Download","download")}}
+{% if kind not in ['binary','zip'] %}<button class="secondary" data-do="save">Save</button>{% endif %}
+<button data-do="share" class="primary">{{ic('group')}}Share</button><span class="avatar big">a</span>
+</div>
+{% if kind=='doc' %}
+<div class="tools">
+<button data-format="undo" title="Undo">↶</button><button data-format="redo" title="Redo">↷</button>
+<select aria-label="Paragraph styles" id="style"><option value="p">Normal text</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option></select>
+<button data-format="bold" aria-label="Bold"><b>B</b></button><button data-format="italic" aria-label="Italic"><i>I</i></button><button data-format="underline" aria-label="Underline"><u>U</u></button>
+<button data-format="insertUnorderedList">• List</button><button data-format="insertOrderedList">1. List</button><button data-format="removeFormat">Clear formatting</button>
+<div class="spacer"></div><button data-do="smaller">−</button><span id="zoom">100%</span><button data-do="larger">+</button></div>
+<div class="canvas"><article id="paper" aria-label="Document" role="textbox" contenteditable="true"></article></div>
+{% elif kind=='sheet' %}
+<div class="tools"><button data-do="addrow">+ Row</button><button data-do="addcol">+ Column</button><button data-do="sum">Σ Sum</button><button data-do="deleteRow">Delete row</button></div>
+<div class="formula"><span id="cellName">A1</span><i>fx</i><input id="formula" aria-label="Formula"></div>
+<div class="canvas"><table id="sheet"></table></div>
+{% elif kind=='slide' %}
+<div class="tools"><button data-do="addslide">+ New slide</button><button data-do="duplicate">Duplicate</button><button data-do="removeSlide">Delete slide</button>
+<select id="theme" aria-label="Slide theme"><option value="blue">Midnight</option><option value="green">Forest</option><option value="sand">Sand</option><option value="white">White</option></select><div class="spacer"></div><button data-do="present">Slideshow</button></div>
+<div class="deck"><div id="pages"></div><div class="canvas"><section id="slide">
+<textarea id="headline" aria-label="Slide title" placeholder="Click to add title"></textarea><textarea id="caption" aria-label="Slide text" placeholder="Click to add text"></textarea>
+</section></div></div>
+{% elif kind=='text' %}
+<textarea aria-label="Text file" id="text">{{content.body}}</textarea>
+{% elif kind in ['image','pdf'] %}
+<div class="tools">{% if kind=='pdf' %}<button data-do="prev">Previous</button><span id="page"></span><button data-do="next">Next</button>{% endif %}
+<button data-do="smaller" aria-label="Zoom out">−</button><span id="zoom">100%</span><button data-do="larger" aria-label="Zoom in">+</button><button data-do="rotate">Rotate</button><button data-do="notes">Notes</button></div>
+<div class="viewer"><div class="canvas">{% if kind=='pdf' %}<canvas id="pdf"></canvas>{% else %}<img id="picture" src="/media/{{item.id}}" alt="{{item.name}}">{% endif %}</div>
+<aside id="notes" hidden><h3>Notes</h3><textarea aria-label="Notes" placeholder="Add a note">{{content.body}}</textarea></aside></div>
+{% else %}<section class="blank">{{ic('zip' if kind=='zip' else 'file',60)}}<h2>{{item.name}}</h2><p>Preview unavailable for this file type</p><button class="primary" data-do="download">Download file</button></section>{% endif %}
+</div>
+{% endblock %}
+{% block js %}<script src="/static/editor.js"></script>{% endblock %}

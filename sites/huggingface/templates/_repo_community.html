@@ -1,0 +1,51 @@
+{% from '_icons.html' import tab_icon %}
+{% set mode=request.args.get('type','all') %}
+{% set closed=request.args.get('closed')=='1' %}
+{% set ordering=request.args.get('order','recent') %}
+{% set order_names={'recent':'Recently created','oldest':'Oldest','replies':'Most comments'} %}
+<div class="container grid gap-6 md:gap-12 pt-8 pb-20 md:grid-cols-4 repo-community">
+  <aside>
+    {% if me.signed_in %}
+    <div class="flex flex-wrap gap-2 md:flex-col items-start">
+      <a class="btn font-semibold" href="{{r.path}}/discussions/new">{{tab_icon('newdiscussion')}}New discussion</a>
+      <a class="btn font-semibold" href="{{r.path}}/discussions/new?type=pull">{{tab_icon('newpr')}}New pull request</a>
+    </div>
+    {% endif %}
+    <div class="mt-7 hidden md:block space-y-2">
+      <h2 class="font-semibold mb-3">Resources</h2>
+      {% for url,label in [('/docs/hub/repositories-pull-requests-discussions','PR & discussions documentation'),('/code-of-conduct','Code of Conduct'),('/docs/hub','Hub documentation')] %}
+      <a class="flex items-center hover:underline" href="{{url}}">{{tab_icon('resource')}}{{label}}</a>
+      {% endfor %}
+    </div>
+  </aside>
+  <section class="md:col-span-3 min-w-0">
+    <div class="flex items-center flex-wrap gap-3 mb-6">
+      <nav class="flex items-center gap-2">
+        {% for kind,label in [('all','All'),('discussion','Discussions'),('pull','Pull requests')] %}
+          <a href="{{change(type=kind)}}" class="px-2 rounded-lg {{'bg-black text-white font-semibold' if mode==kind else 'text-gray-500 hover:text-gray-800'}}">{{label}}</a>
+        {% endfor %}
+      </nav>
+      <label class="relative">{{tab_icon('filter')}}<input class="topic-filter" type="search" aria-label="Filter by title" placeholder="Filter by title"></label>
+      {% if me.signed_in %}<button type="button" class="ml-auto text-sm line" data-action="watch" value="{{r.path}}" aria-pressed="{{'true' if watching else 'false'}}"><span class="mark"></span>Watch all activity</button>{% endif %}
+      <a href="{{change(closed=none if closed else '1')}}" class="text-sm line" aria-pressed="{{'true' if closed else 'false'}}"><span class="mark"></span>View closed ({{board|selectattr('closed')|list|length}})</a>
+      <details class="pop"><summary class="btn text-sm h-7">{{tab_icon('sort')}}Sort: &nbsp;{{order_names.get(ordering,order_names.recent)}}</summary>
+        <div class="popup">{% for k,v in order_names.items() %}<a href="{{change(order=k)}}">{{v}}</a>{% endfor %}</div>
+      </details>
+    </div>
+    <div class="space-y-3.5">
+      {% for x in board if (x.closed==closed) and (mode=='all' or (mode=='pull')==x.is_pull) %}
+        <a data-topic="{{x.title}}" href="{{x.path}}" class="group flex h-16 items-stretch rounded-lg border border-gray-100">
+          <div class="bg-linear-to-br flex w-16 flex-none items-center justify-center border-r border-gray-50 {{'from-green-50' if x.is_pull else 'from-blue-50'}} to-transparent">{{tab_icon('pull' if x.is_pull else 'discussion')}}</div>
+          <div class="flex-1 min-w-0 px-4 pt-2.5">
+            <h4 class="truncate font-semibold group-hover:underline">{{x.title}}</h4>
+            <div class="flex items-center gap-1 text-gray-500 text-sm truncate">#{{x.path.split('/')[-1]}} {{'closed' if x.closed else 'opened'}} {{x.age}} by
+              {% if x.avatar %}<img class="size-3 rounded-full" alt="" src="{{x.avatar}}">{% endif %}<span class="underline">{{x.author}}</span>
+            </div>
+          </div>
+          {% if x.replies %}<div class="mt-2.5 mr-2.5 flex self-start items-center rounded-md border bg-gray-50 px-1 text-sm text-gray-500">{{tab_icon('replies')}}{{x.replies}}</div>{% endif %}
+        </a>
+      {% else %}<p class="empty">No discussions yet.</p>{% endfor %}
+      <p hidden data-no-topics class="empty">No matching discussions</p>
+    </div>
+  </section>
+</div>

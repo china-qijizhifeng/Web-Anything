@@ -1,0 +1,24 @@
+<div class="stack metadata">
+  <h2>Repository details</h2>
+  <dl class="box">
+    <dt>Owner</dt><dd><a href="/{{r.owner}}">{{r.owner}}</a></dd>
+    {% if r.updated %}<dt>Updated</dt><dd>{{r.updated[:10]}}</dd>{% endif %}
+    {% if r.size %}<dt>{{'Parameters' if model else 'Rows'}}</dt><dd>{{'{:,}'.format(r.size)}}</dd>{% endif %}
+    <dt>Likes</dt><dd>{{'{:,}'.format(r.votes)}}</dd>
+    {% for key,vs in tags.items() %}
+    <dt>{{key.replace('_',' ').title()}}</dt><dd>{{vs|join(', ')}}</dd>
+    {% endfor %}
+  </dl>
+  {% if model %}<h2>Usage</h2>
+<pre>from huggingface_hub import snapshot_download
+
+snapshot_download(repo_id="{{rid}}")</pre>
+  {% else %}<h2>Load dataset</h2>
+<pre>from datasets import load_dataset
+
+data = load_dataset("{{rid}}")</pre>{% endif %}
+  {% if linked %}<h2>Collections including {{repo}}</h2>
+{% for x in linked %}{{compact(x)}}{% endfor %}{% endif %}
+  {% if siblings %}<h2>More from {{r.owner}}</h2>
+{% for x in siblings %}{{compact(x)}}{% endfor %}{% endif %}
+</div>

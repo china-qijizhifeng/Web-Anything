@@ -1,0 +1,38 @@
+{% extends "public_base.html" %}
+{% block head %}<script src="/static/katex/katex.min.js"></script>{% endblock %}
+{% block title %}{{title}}{% endblock %}
+{% macro filters() %}<nav class="gallery-filters"><span>Filters:</span>{% for url,text,k in [('/gallery','All',''),('/latex/templates','Templates','template'),('/latex/examples','Examples','example'),('/articles','Community articles','article')] %}{% if not loop.first %}<span aria-hidden="true">/</span>{% endif %}<a class="{{'active' if kind==k}}" href="{{url}}{{'/tagged/'~category if category}}">{{text}}</a>{% endfor %}</nav>{% endmacro %}
+{% macro page_link(n) %}{{ page_base if category and n==1 else page_base~'/page/'~n }}{% endmacro %}
+{% macro pagination() %}<nav aria-label="Pagination"><ul class="pagination">
+{% if page>1 %}<li><a href="{{page_link(page-1)}}" rel="prev">&lt; Prev</a></li>{% endif %}
+{% for n in range(1,page_count+1) %}<li class="{{'active' if n==page}}">{% if n==page %}<span aria-current="page">{{n}}</span>{% else %}<a href="{{page_link(n)}}">{{n}}</a>{% endif %}</li>{% endfor %}
+{% if page<page_count %}<li><a href="{{page_link(page+1)}}" rel="next">Next &gt;</a></li>{% endif %}</ul></nav>{% endmacro %}
+{% block main %}
+<main class="content content-page {{'gallery gallery-tagged' if category else 'gallery-page'}}" id="main-content">
+<div class="container {{'gallery' if not category}}">
+{% if category %}<div class="tagged-header-container"><div class="row"><div class="col-xl-6 col-lg-5"><a class="previous-page-link" href="{{prefix}}"><span class="material-symbols">arrow_left_alt</span>Back to all templates</a></div><div class="col-xl-6 col-lg-7">{{filters()}}</div><div class="col-md-12"><h1 class="gallery-title">{{title}}</h1></div></div><div class="row"><div class="col-lg-8"><p class="gallery-summary">{{summary}}</p></div></div></div>
+{% else %}<div class="row"><div class="col-md-12">{{filters()}}</div></div>
+<div class="gallery-header"><div class="row"><div class="col-md-12"><h1 class="gallery-title"><span class="eyebrow-text">{overleaf template gallery}</span>{{title}}</h1></div></div>
+<div class="row"><div class="col-md-12"><p class="gallery-summary">{{summary}}</p></div></div></div>
+<div class="row"><div class="col-md-12"><div class="gallery-search" id="gallery-search"><div class="row"><div class="col-xs-12"><form id="algolia-search-form" role="search" action="{{prefix}}">
+<div class="form-control-wrapper"><span class="form-control-start-icon"><span class="material-symbols">search</span></span><input class="form-control-offset-start form-control" id="algolia-search" name="q" aria-label="Search templates" value="{{q}}"></div>
+<button class="d-inline-grid btn btn-primary btn-lg" type="submit"><span class="button-content">Search</span></button></form></div></div></div></div></div>
+{% if page==1 and not q and '/recent/page/' not in path %}<div class="popular-tags"><h2>Categories</h2><div class="row popular-tags-list">{% for slug,cat in cats.items() %}<article class="gallery-thumbnail col-12 col-md-6 col-lg-4"><a href="{{prefix}}/tagged/{{slug}}"><div class="thumbnail-tag"><img src="/static/captured/{{slug}}.svg" alt="{{cat.title}}"></div><span class="caption-title">{{cat.title}}</span></a><p>{{cat.summary}}</p></article>{% endfor %}</div></div>{% endif %}{% endif %}
+{% for section,items in sections.items() %}
+{% if category %}<div class="row recent-docs"><div class="col-md-12"><h2>Recent</h2></div></div>{% else %}<div class="{{section|lower}}-docs">{% if page==1 and not q and '/recent/page/' not in path %}<h2>{{section}}</h2>{% endif %}{% endif %}
+<div class="row gallery-container">{% for item in items %}<article class="gallery-thumbnail col-12 col-md-6 col-lg-4"><a href="{{item.path}}"><div class="thumbnail">{% if item.cover %}<img src="{{item.cover}}" alt="{{item.name}}">{% else %}{% include '_preview.html' %}{% endif %}</div><span class="gallery-list-item-title"><span class="caption-title">{{item.name}}</span><span class="badge-container">{% if item.official %}<span class="badge bg-info" title="This template has been approved by the publisher"><span class="badge-content">Official</span></span>{% endif %}</span></span></a><div class="caption"><p class="caption-description">{{item.description or cats[item.category].summary}}</p><div class="author-name"><div>{{item.author or user.name}}</div></div></div></article>
+{% else %}<p>No results found. <a href="{{prefix}}">Clear filters</a></p>{% endfor %}</div>
+{% if page_count>1 and loop.first %}{{pagination()}}{% endif %}{% if not category %}</div>{% endif %}{% endfor %}
+{% if category %}
+<div class="row related-tags-header"><div class="col"><h2>Related Tags</h2></div></div>
+<div class="row"><div class="col"><ul class="related-tags badge-link-list" id="related-tags">
+{% for tag in related or cats.values() if tag.slug!=category %}<li><a class="badge-link badge-link-light col-auto" href="{{prefix}}/tagged/{{tag.slug}}"><span class="badge text-dark bg-light" style="max-width:none"><span class="badge-content">{{tag.label or tag.title}}</span></span></a></li>{% endfor %}
+</ul></div></div>
+<div class="row show-more-tags" id="more-tags-container"><div class="col-auto"><button aria-controls="related-tags" aria-expanded="false" class="btn btn-sm btn-secondary" id="more-tags">Show more</button></div></div>
+<script>
+const tagList=$('#related-tags'),toggleTags=$('#more-tags');
+toggleTags.onclick=()=>{const open=tagList.classList.toggle('all-tags');toggleTags.textContent=open?'Show less':'Show more';toggleTags.setAttribute('aria-expanded',String(open))};
+document.fonts.ready.then(()=>$('#more-tags-container').hidden=tagList.scrollHeight<=tagList.clientHeight);
+</script>
+{% endif %}
+{% include '_begin.html' %}</div></main>{% endblock %}

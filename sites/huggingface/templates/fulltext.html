@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block main %}
+<form class="frame ft-search" role="search" action="/search/full-text">
+<aside class="stack">
+<h1 class="line">{{ico('Search')}} Full-text search</h1>
+<input type="hidden" name="types" value="1">
+<fieldset><legend>Search in</legend>
+{% for kind in ['model','dataset','space'] %}
+<label class="line"><input type="checkbox" name="kind" value="{{kind}}" {{'checked' if kind in chosen}}>{{ico(kind.title()+'s')}}{{kind.title()}}s</label>
+{% endfor %}</fieldset>
+<label>Scope to owner or repo<input class="field mt-2" name="scope" value="{{scope}}" placeholder="eg: MiniMaxAI/MiniMax-M2.1"></label>
+</aside>
+<section class="stack">
+<div class="line ft-field"><button aria-label="Search">{{ico('Search')}}</button>
+<input name="q" type="search" value="{{q}}" autofocus autocomplete="off" placeholder="Search inside model cards, dataset cards, and app.py files"><kbd>⌘K</kbd></div>
+{% if not q or not results %}<div class="ft-empty"><div class="line justify-center mb-4">{{ico('Models')}} {{ico('Datasets')}} {{ico('Spaces')}}</div>
+<p>{{"We index all model cards, dataset cards, and Spaces' app.py files." if not q else 'No results found.'}}</p></div>
+{% else %}
+{% for r in results %}<article class="box stack"><a href="{{r.path}}" class="line">{{ico(r.kind.title()+'s')}} {{r.title}}</a>
+<a href="{{r.path}}/blob/main/{{r.name}}"><b>{{r.name}}</b><pre class="whitespace-pre-wrap break-words">{{r.excerpt}}</pre></a></article>{% endfor %}
+{% endif %}</section></form>
+{% endblock %}

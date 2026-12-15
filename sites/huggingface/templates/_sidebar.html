@@ -1,0 +1,6 @@
+<aside class="leftnav">{% if me.signed_in %}{{newmenu(' New')}}<h3>{{prefs.get('username',me.handle)}}</h3>
+<a class="welcome" href="/welcome">👋 &nbsp; Welcome to Hugging Face!</a>
+<a href="/demo-user">{{ico('Profile')}}Profile</a><a href="/notifications">{{ico('Inbox')}}Inbox ({{unread}})</a><a href="/settings/jobs">{{ico('Jobs')}}Jobs</a><a href="/settings/profile">{{ico('Settings')}}Settings</a><a href="/settings/billing">{{ico('Billing')}}Billing</a><a href="/pro">{{ico('Get PRO')}}Get PRO</a>
+<h3><a href="/organizations">Organizations</a></h3><a href="/organizations/new">{{ico('Create New')}}Create New</a>{% endif %}
+<h3>Resources</h3><a href="/docs/hub">{{ico('Getting Started')}}Getting Started</a><a href="/docs">{{ico('Documentation')}}Documentation</a><a href="/discuss">{{ico('Forum')}}Forum</a><a href="/tasks">{{ico('Tasks')}}Tasks</a><a href="/learn">{{ico('Learn')}}Learn</a>
+{% if me.signed_in %}<button class="pill" data-pref="theme">{{ico('Light theme')}}{{me.theme.title()}} theme</button>{% endif %}</aside>

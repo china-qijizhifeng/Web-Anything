@@ -1,0 +1,16 @@
+<div class="repohead space-bar line wrap">
+<div class="line repotitle">
+<a href="/spaces" class="line"><img src="{{icons.logo}}" width="20" alt=""><b>Spaces</b></a>
+<a class="line" href="/{{r.owner}}">{{avatar(owner or r)}} {{r.owner}}</a><span>/</span><a class="mono" href="{{r.path}}">{{repo}}</a>
+<button data-copy="{{rid}}" aria-label="Copy repository name">{{ico('Copy')}}</button></div>
+<div class="line like">{{react(r,'like','Like','Liked','tiny')}} <small>{{short(r.votes)}}</small></div>
+<a class="pill" href="/docs/hub/en/agents-cli">{{ico('Agents')}} Agents</a>
+<span class="runtime-badge">Running</span>
+<div class="line push repotabs">
+<a class="current" href="{{r.path}}">{{ico('App')}} App</a>
+<a href="{{r.path}}/tree/main">{{ico('Files')}} Files</a>
+<a href="{{r.path}}/discussions">{{ico('Community')}} Community <b>{{threads|length if threads}}</b></a>
+{{react(r,'save','Bookmark','Bookmarked')}}<details class="pop"><summary class="pill" aria-label="More actions">{{ico('More')}}</summary><div class="popup">
+<button data-open="collect">Add to collection</button><a href="{{r.path}}/blob/main/README.md">README.md</a></div></details>
+{% if me.signed_in %}{{newmenu('')}}<a href="/demo-user" aria-label="Profile">{{userpic()}}</a>{% endif %}</div>
+</div>

@@ -1,0 +1,20 @@
+<header>
+<div class="bar row">
+<button class="square" data-open="menu" aria-label="Open global navigation menu">{{icon('three-bars')}}</button>
+<a href="/" class="brand ink" aria-label="Homepage">{{icon('mark-github',32)}}</a>
+<div class="grow crumb">{% if r %}<a class="ink" href="/{{r.owner}}">{{r.owner}}</a>　/　<button class="plain" data-open="switchrepo">{% if r.visibility=='Private' %}{{icon('lock',12)}} {% elif r.parent or upstream %}{{icon('repo-forked',12)}} {% endif %}<b>{{r.name}}</b> {{icon("triangle-down")}}</button>{% else %}<b>{{title}}</b>{% endif %}</div>
+<button class="searchbtn" data-open="search" aria-label="Search or jump to">{{icon('search')}}<span>Type <kbd>/</kbd> to search</span><i>{{icon('command-palette')}}</i></button>
+{% if pref['show-copilot']!='Disabled' %}<a class="btn compact" href="/copilot" title="Copilot">{{icon('copilot')}} {{icon('triangle-down')}}</a><span class="divider"></span>{% endif %}
+<details class="pop"><summary class="btn" aria-label="Create new">{{icon('plus')}} {{icon('triangle-down')}}</summary><div class="popup">
+<a href="/new">{{icon('repo')}} New repository</a><button class="quiet" data-open="choose">{{icon('issue-opened')}} New issue</button><a href="/projects">{{icon('project')}} Projects</a></div></details>
+{% for sym,label,url in [('issue-opened','Issues','/issues'),('git-pull-request','Pull requests','/pulls'),('repo','Repositories','/repos'),('inbox','Notifications','/notifications')] %}
+<a class="btn square {{'compact' if not loop.last}} {{'dot' if loop.last and unread}}" href="{{url}}" aria-label="{{label}}" title="{{label}}">{{icon(sym)}}</a>{% endfor %}
+<button class="plain" data-open="account" aria-label="Open user navigation menu">{{avatar(me.login)}}</button>
+</div>
+{% if r %}
+<nav class="tabs">{% for key,sym,label in [('code','code','Code'),('issues','issue-opened','Issues'),('pulls','git-pull-request','Pull requests'),('agents','agent','Agents'),('discussions','comment-discussion','Discussions'),('actions','play','Actions'),('projects','table','Projects'),('security','shield','Security and quality'),('graphs/commit-activity','graph','Insights'),('settings','gear','Settings')] %}
+{% if not project or (key!='discussions' and (key!='settings' or project.can_admin)) %}
+<a class="{{'chosen' if tab==key.split('/')[0]}}" href="{{root}}{{'/'+key if key!='code' else ''}}">{{icon(sym)}} {{label}} {% if key in ['issues','pulls'] and counts[key] %}<span class="badge">{{counts[key]}}</span>{% endif %}</a>
+{% endif %}{% endfor %}</nav>
+{% endif %}
+</header>

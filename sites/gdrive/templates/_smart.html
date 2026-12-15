@@ -1,0 +1,28 @@
+{% macro toggle(key, label) -%}
+<label>{{label}}<input type="checkbox" role="switch" name="{{key}}" {{'checked' if p[key]=='open'}}>
+<span>{{ic('smart-on',16)}}{{ic('smart-off',16)}}</span></label>
+{%- endmacro %}
+{% macro example(mark) -%}
+<div class="smart-example">{{ic('smart-'+mark)}}<div>{{caller()}}</div></div>
+{%- endmacro %}
+<dialog id="smart-settings" aria-labelledby="smart-title">
+<form>
+<div class="smart-body">
+<div class="smart-logos">{% for idx in range(5) %}<img alt="" src="/static/official/smart-logo-{{idx}}.svg" width="24" height="24">{% endfor %}</div>
+<h2 id="smart-title">Google Workspace smart features</h2>
+{{toggle('workspace_smart','Smart features in Google Workspace')}}
+<p>When you turn this setting on, you agree to let Google Workspace use your Workspace content and activity to personalize your experience across Workspace. Workspace includes apps for businesses and schools, such as Gmail, Chat, Meet, Drive, and more. To learn more, visit the <a href="/myactivity/product/workspace">Workspace website</a>. Smart features include:</p>
+{% call example('date') %}Show events from Gmail in Calendar (such as flight itineraries and invitations){% endcall %}
+{% call example('search') %}Personalized search (such as keyword suggestions, file suggestions, and more relevant results){% endcall %}
+{% call example('ai') %}Ask Gemini to summarize content, create drafts, and find key information, along with other <a href="/support/gemini/answer/13278668">Gemini for Workspace features</a>{% endcall %}
+{{toggle('other_smart','Smart features in other Google products')}}
+<p>When you turn this setting on, you agree to let Google use your Workspace content and activity to personalize your experience in other Google products. Smart features include:</p>
+{% call example('map') %}Restaurant reservations and to-go orders in Maps{% endcall %}
+{% call example('wallet') %}Suggested tickets, loyalty cards, and other passes in Wallet{% endcall %}
+{% call example('assistant') %}Answers and reminders in Google Assistant{% endcall %}
+{% call example('ai') %}Suggestions and answers in the Gemini app{% endcall %}
+<a href="/policies/privacy#infocollect">Learn more about these smart features</a>
+</div>
+<footer><button type="button" data-do="cancelSmart" class="secondary">Cancel</button><button class="primary">Save</button></footer>
+</form>
+</dialog>

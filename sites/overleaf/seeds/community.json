@@ -1,0 +1,65 @@
+[
+ [
+  "Information Theory Seminar Notes",
+  "Alex Morgan",
+  "A four-symbol alphabet illustrates how uncertainty changes with sample size.",
+  "Research question",
+  "We begin with a discrete channel. The sender emits one of four symbols with equal probability. How many bits do we need to describe a message?"
+ ],
+ [
+  "Estimating Entropy from Small Samples",
+  "Alex Morgan",
+  "We compare empirical and bias-corrected entropy estimates for short sequences. Across three sample sizes, a first-order correction reduces error without changing the underlying alphabet.",
+  "Research question",
+  "Rare events are often missing from a short trace. This leads to a systematic underestimate of uncertainty. We examine the size of this effect using a source with known entropy."
+ ],
+ [
+  "Adaptive Coding for Sensor Networks",
+  "Alex Morgan",
+  "A battery-powered sensor must transmit observations under a strict bit budget. We estimate the gain from adapting code lengths to recent observations.",
+  "Research question",
+  "Fixed-length codes waste bandwidth when a sensor repeatedly reports the same state. We use a sliding window to characterize changes in traffic."
+ ],
+ [
+  "Language Modeling Lab Report",
+  "Alex Morgan",
+  "Token frequencies provide a baseline for comparing predictive models on short documents.",
+  "Research question",
+  "We group tokens into four frequency bands and measure the uncertainty of the next band. This baseline ignores word order."
+ ],
+ [
+  "Calibration of Patch Classifiers in Aerial Imagery",
+  "Taylor Lin",
+  "We study whether a patch classifier trained on summer scenes can signal uncertainty when the same fields are surveyed after harvest.",
+  "Seasonal shift",
+  "We hold out one season at a time and compute reliability curves for vegetation and bare soil. Each observation is grouped by survey flight before splitting to avoid overlap between adjacent patches."
+ ],
+ [
+  "Energy Costs of Distributed Training with Intermittent Workers",
+  "Riley Shah",
+  "A stalled worker can leave an entire accelerator pool idle. We compare the energy cost of waiting for all gradients with the cost of recomputing missing updates on a spare worker.",
+  "Accounting for idle time",
+  "We record the start and finish of each collective operation. Energy is integrated separately over computation, waiting, and checkpoint recovery. The resulting estimates are normalized by the number of accepted updates."
+ ],
+ [
+  "A Short Note on Sampling Irregular Time Series with Missing Observations",
+  "Sam Rivera",
+  "We compare interpolation and masking when observations are absent in contiguous intervals rather than at isolated time points.",
+  "Mask construction",
+  "We draw the beginning of a gap uniformly over each series. The length of each gap follows the empirical distribution of interruptions in the training set."
+ ],
+ [
+  "When Do Small Vision Models Benefit from Multiple Views of the Same Scene?",
+  "Jordan Tan",
+  "A second view can disambiguate occluded objects. We test how camera separation and resolution affect instance recognition under a fixed inference budget.",
+  "Study design",
+  "The evaluation uses paired views at three angular separations. We compare late fusion of the two feature vectors with a single image containing the same number of pixels."
+ ],
+ [
+  "Reproducible Evaluation of Retrieval Systems for Long Documents with Repeated Evidence",
+  "Casey Brown",
+  "We examine how repeated passages influence retrieval scores when multiple documents describe the same event.",
+  "Passage selection",
+  "We group equivalent passages by document and time. We then score the number of distinct events covered by the first ten passages, keeping the relevance labels fixed."
+ ]
+]

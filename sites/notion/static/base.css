@@ -1,0 +1,6 @@
+@font-face{font-family:NotionInter;font-weight:400;font-style:normal;src:url(/static/captured/400.woff2)}
+@font-face{font-family:NotionInter;font-weight:500;font-style:normal;src:url(/static/captured/500.woff2)}
+@font-face{font-family:NotionInter;font-weight:600;font-style:normal;src:url(/static/captured/600.woff2)}
+@font-face{font-family:NotionInter;font-weight:700;font-style:normal;src:url(/static/captured/700.woff2)}
+@font-face{font-family:NotionInter;font-weight:400;font-style:italic;src:url(/static/captured/italic.woff2)}
+*{box-sizing:border-box}body{font-family:NotionInter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;color:#191919;-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit;color:inherit;background:transparent;border:0;outline:none;min-width:0}button,select,summary{cursor:pointer}button,a{touch-action:manipulation}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #2383e2}img{max-width:100%}svg{width:19px;height:19px;fill:currentColor;flex:none;vertical-align:middle}

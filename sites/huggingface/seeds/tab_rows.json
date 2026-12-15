@@ -1,0 +1,618 @@
+{
+  "files": [
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/main/assets",
+      "",
+      "Release DeepSeek-V4.1-Flash-1214",
+      "about 18 hours ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/main/encoding",
+      "",
+      "Release DeepSeek-V4.1-Flash-1214",
+      "about 18 hours ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/main/inference",
+      "",
+      "Release DeepSeek-V4.1-Flash-1214",
+      "about 18 hours ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/.gitattributes",
+      "1.6 kB",
+      "Release DeepSeek-V4.1-Flash-1214",
+      "about 18 hours ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/LICENSE",
+      "1.08 kB",
+      "Release DeepSeek-V4.1-Flash-1214",
+      "about 18 hours ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/README.md",
+      "5.78 kB",
+      "Update README.md (#17)",
+      "about 15 hours ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/chat_template.jinja",
+      "17.1 kB",
+      "Release DeepSeek-V4.1-Flash-1214",
+      "about 18 hours ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/config.json",
+      "3.31 kB",
+      "Release DeepSeek-V4.1-Flash-1214",
+      "about 18 hours ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00001-of-00048.safetensors",
+      "148 MB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00002-of-00048.safetensors",
+      "1.32 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00003-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00004-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00005-of-00048.safetensors",
+      "7.43 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00006-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00007-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00008-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00009-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00010-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00011-of-00048.safetensors",
+      "7.43 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00012-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00013-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00014-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00015-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00016-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00017-of-00048.safetensors",
+      "7.43 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00018-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00019-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00020-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00021-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00022-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00023-of-00048.safetensors",
+      "7.43 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00024-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00025-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00026-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00027-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00028-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00029-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00030-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00031-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00032-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00033-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00034-of-00048.safetensors",
+      "7.42 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00035-of-00048.safetensors",
+      "7.4 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00036-of-00048.safetensors",
+      "7.39 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00037-of-00048.safetensors",
+      "7.39 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00038-of-00048.safetensors",
+      "7.39 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00039-of-00048.safetensors",
+      "7.4 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00040-of-00048.safetensors",
+      "7.39 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00041-of-00048.safetensors",
+      "7.39 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/model-00042-of-00048.safetensors",
+      "7.39 GB",
+      "Add files using upload-large-folder tool",
+      "1 day ago"
+    ]
+  ],
+  "latest": [
+    "/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "/static/captured/f02549cf477f33d71c5139b3.svg",
+    "doubility123",
+    "Update README.md",
+    "17",
+    "1589eba",
+    "about 15 hours ago",
+    "510 GB",
+    "History: 4 commits",
+    "/static/captured/f02549cf477f33d71c5139b3.svg",
+    "/static/captured/58c0546028446494f513e170.svg"
+  ],
+  "community": [
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/23",
+      "shujun111",
+      "about 3 hours ago",
+      "/static/captured/14b578d9dd6a35b0ffd2709b.svg",
+      0,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/22",
+      "huzpsb",
+      "about 10 hours ago",
+      "/static/captured/3c992e1aa31deac16e40b0d7.webp",
+      8,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/21",
+      "MaaaxLimit",
+      "about 12 hours ago",
+      "/static/captured/b79e6196b4367915a7d71f37.webp",
+      1,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/20",
+      "gynchi",
+      "about 14 hours ago",
+      "/static/captured/8cff2db88357abaf7dea0ab2.webp",
+      0,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/19",
+      "user12user125",
+      "about 14 hours ago",
+      "/static/captured/b141167e925ea4e3a6bd7e4c.svg",
+      0,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/18",
+      "aaron-newsome",
+      "about 15 hours ago",
+      "/static/captured/a1bc61168695e4c4dc5f61d0.svg",
+      0,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/15",
+      "leo009",
+      "about 16 hours ago",
+      "/static/captured/1a2eb650c4d89d09a10e0d4e.webp",
+      0,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/14",
+      "WbjuSrceu",
+      "about 16 hours ago",
+      "/static/captured/55daded8e8ec5ec4b111c519.webp",
+      10,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/13",
+      "Jahaz",
+      "about 16 hours ago",
+      "/static/captured/9792dc18dd6c2d5df4b83659.svg",
+      0,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/12",
+      "SuperLogic",
+      "about 17 hours ago",
+      "/static/captured/ff16753069d0321a0b56b40c.svg",
+      4,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/11",
+      "maternion",
+      "about 17 hours ago",
+      "/static/captured/08a81abbaa8be71b80919e5c.webp",
+      0,
+      1
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/10",
+      "BokingChen",
+      "about 17 hours ago",
+      "/static/captured/0baf61e2d7108f4bb0562660.svg",
+      0,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/9",
+      "Vahegalstyann",
+      "about 17 hours ago",
+      "/static/captured/1bd836b814d3a1ce2a6199bd.svg",
+      11,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/8",
+      "eidolon08",
+      "about 18 hours ago",
+      "/static/captured/1453ebaa29a63c9f5b56cf60.svg",
+      0,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/7",
+      "nielsr",
+      "about 18 hours ago",
+      "/static/captured/df063f7c6bb61b7bf4dcb1cd.webp",
+      0,
+      1
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/6",
+      "Lexi-0311",
+      "about 18 hours ago",
+      "/static/captured/0f6f5d66a1a09564a15521ea.webp",
+      1,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/5",
+      "lanesun",
+      "about 18 hours ago",
+      "/static/captured/0b64199586156a7b1922f449.svg",
+      0,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/4",
+      "xiezirock",
+      "about 18 hours ago",
+      "/static/captured/20a92972166b9bdc66b0a886.svg",
+      0,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/2",
+      "zhaozachs",
+      "about 18 hours ago",
+      "/static/captured/237dab736204622bbd973cce.svg",
+      1,
+      0
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/1",
+      "lyphilip",
+      "about 18 hours ago",
+      "/static/captured/0b431bbe4b8f22e4c4d13f4f.svg",
+      16,
+      0
+    ]
+  ],
+  "conduct": [
+    [
+      "H1",
+      "Contributor Covenant Code of Conduct"
+    ],
+    [
+      "P",
+      "💡 This Code of Conduct outlines the expected behavior and standards for our community members, and is designed to work in conjunction with our Content Policy, which provides guidelines for the types of content allowed on our platform."
+    ],
+    [
+      "P",
+      "🗓 Effective Date: June 10, 2025"
+    ],
+    [
+      "H2",
+      "Our Pledge"
+    ],
+    [
+      "P",
+      "We as members, contributors, and leaders pledge to make participation in our community a harassment-free experience for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, religion, or sexual identity and orientation."
+    ],
+    [
+      "P",
+      "We pledge to act and interact in ways that contribute to an open, welcoming, diverse, inclusive, and healthy community."
+    ],
+    [
+      "H2",
+      "Our Standards"
+    ],
+    [
+      "P",
+      "Examples of behavior that contributes to a positive environment for our community include:"
+    ],
+    [
+      "LI",
+      "Demonstrating empathy and kindness toward other people;"
+    ],
+    [
+      "LI",
+      "Being respectful of differing opinions, viewpoints, and experiences;"
+    ],
+    [
+      "LI",
+      "Giving and gracefully accepting constructive feedback;"
+    ],
+    [
+      "LI",
+      "Accepting responsibility and apologizing to those affected by our mistakes, and learning from the experience;"
+    ],
+    [
+      "LI",
+      "Focusing on what is best not just for us as individuals, but for the overall community;"
+    ],
+    [
+      "LI",
+      "Assuming good faith: recognizing that you're interacting with a global community and communication styles and norms may vary."
+    ],
+    [
+      "P",
+      "Examples of unacceptable behavior include:"
+    ],
+    [
+      "LI",
+      "The use of sexualized language or imagery, and sexual attention or advances of any kind;"
+    ],
+    [
+      "LI",
+      "Trolling, insulting or derogatory comments, and personal or political attacks;"
+    ],
+    [
+      "LI",
+      "Public or private harassment;"
+    ],
+    [
+      "LI",
+      "Other conduct which could reasonably be considered inappropriate in a professional setting;"
+    ],
+    [
+      "LI",
+      "Any other behavior that violates applicable laws and regulations, our Terms of Service and/or all of our policies, including but not limited to our Content Policy."
+    ],
+    [
+      "H2",
+      "Enforcement Responsibilities"
+    ],
+    [
+      "P",
+      "Repository owners have the right to:"
+    ],
+    [
+      "LI",
+      "Remove, edit, or reject commits and pull requests;"
+    ],
+    [
+      "LI",
+      "Edit discussion titles and community comments;"
+    ],
+    [
+      "LI",
+      "Hide community comments;"
+    ],
+    [
+      "LI",
+      "Tag content as \"Not For All Audiences\" (NFAA);"
+    ],
+    [
+      "LI",
+      "Gate access to repositories, allowing owners to manually review and approve/reject access to their ML artifacts;"
+    ],
+    [
+      "LI",
+      "Make repositories private, restricting access to only the owner or members of their organization."
+    ],
+    [
+      "H2",
+      "Attribution"
+    ],
+    [
+      "P",
+      "This Code of Conduct is adapted from the [Contributor Covenant][homepage], version 2.0, available at https://www.contributor-covenant.org/version/2/0/code_of_conduct.html."
+    ]
+  ],
+  "closed": [
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/17",
+      "Update README.md",
+      "#17 opened about 15 hours ago by doubility123"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/16",
+      "Update README.md",
+      "#16 opened about 15 hours ago by kaidong"
+    ],
+    [
+      "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions/3",
+      "at least 40+ on AA,,  share your number guys",
+      "#3 opened about 18 hours ago by gopi87"
+    ]
+  ]
+}

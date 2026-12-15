@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block main %}
+<main class="wrap space"><h1>Security and quality</h1><h2>Failed checks</h2>
+{% for run in runs %}<a href="/{{run.slug}}/actions/runs/{{run.id}}" class="row line">{{icon('x-circle-fill')}} {{run.slug}} · ci #{{run.id}} · {{run.created}}</a>{% endfor %}
+<h2>Dependency manifests</h2>{% for item in all_repos %}<a class="line block" href="/{{item.slug}}/network/dependencies">{{item.slug}}</a>{% endfor %}</main>
+{% endblock %}

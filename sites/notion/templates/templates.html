@@ -1,0 +1,6 @@
+{% extends "workspace.html" %}
+{% block section %}<a class="line" href="/zh-cn/explore-templates">探索模板</a>
+<div class="cards">{% for t in state.templates %}
+<button class="template" data-do="template:{{loop.index0}}"><div>{{['📄','🚀','📝','📋','📚','🌱','🛠️'][loop.index0]}}</div>
+<strong>{{t}}</strong><small>使用模板</small></button>{% endfor %}</div>
+{% endblock %}

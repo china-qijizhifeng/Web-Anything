@@ -1,0 +1,16 @@
+<!doctype html>
+<html class="{{'hcfe' if family=='support'}}" lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title><link rel="icon" href="/static/captured/drive.png">
+{% if page %}<link rel="stylesheet" href="/static/official/{{page.sheet}}.css">{% endif %}
+<link rel="stylesheet" href="/static/surface.css"><link rel="stylesheet" href="/static/reading.css"></head>
+<body class="{{page.classes if page}} surface {{family}}" data-surface="{{family}}" data-product="{{product}}">
+{% include 'icons.jinja' %}
+{% macro icon(name,size=24) %}<svg width="{{size}}" height="{{size}}" fill="currentColor" aria-hidden="true"><use href="#i-{{name}}"/></svg>{% endmacro %}
+{% macro account() %}<a class="person-link" href="/accounts/SignOutOptions" aria-label="Google Account">{{profile.display_name[0]|lower}}</a>{% endmacro %}
+{% if family!='accounts' %}
+{% include '_surface_header.html' %}
+{% endif %}
+{% block content %}{% endblock %}
+<dialog id="surface-modal"><form method="dialog"><button class="dismiss" aria-label="Close">{{icon('dismiss')}}</button></form><div id="dialog-view"></div></dialog>
+<script id="options" data-offer="{{marks.offer}}" type="application/json">{{opts|default({})|tojson}}</script><script src="/static/surface.js"></script><script src="/static/menus.js"></script></body></html>

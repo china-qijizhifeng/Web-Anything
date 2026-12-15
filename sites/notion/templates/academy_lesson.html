@@ -1,0 +1,19 @@
+{% extends '_academy.html' %}
+{% block learning %}
+<article class="lesson-view" data-course="{{lesson.slug}}">
+ <div class="course-heading"><div><h2>{{lesson.title}}</h2>
+ {% if lesson.duration %}<small>{{lesson.duration}}</small>{% endif %}
+ <h3>Overview</h3><p>{{lesson.description}}</p></div><img src="{{lesson.image}}" alt=""></div>
+ <div class="lesson-controls"><a class="pale" href="/academy/{{parent.slug if parent else 'page/all-learning'}}">Exit</a>
+ <strong>{{lesson.title}}</strong>
+ {% if not lesson.price and not lesson.slug.startswith('path/') %}
+ <button class="primary" disabled data-activity="complete" data-on="Completed" data-off="Complete" aria-pressed="{{'true' if 'complete' in activity else 'false'}}">{{'Completed' if 'complete' in activity else 'Complete'}}</button>
+ {% else %}<a class="primary" href="/academy/path/admin">Certified Admin Path</a>{% endif %}</div>
+</article>
+{% if related %}
+<section class="lesson-neighbors">
+  <h3><a href="/academy/{{parent.slug}}">{{parent.title}}</a></h3>
+  <div class="course-grid">{% for item in related %}{% include '_lesson.html' %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

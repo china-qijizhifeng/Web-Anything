@@ -1,0 +1,417 @@
+{
+  "schema_version": 1,
+  "site_id": "huggingface",
+  "routes": [
+    {
+      "local_route": "/",
+      "shard": "base",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_019"
+    },
+    {
+      "local_route": "/?activityType=update-model&feedType=for-you",
+      "shard": "base",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_020"
+    },
+    {
+      "local_route": "/?activityType=update-dataset&feedType=for-you",
+      "shard": "base",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_021"
+    },
+    {
+      "local_route": "/notifications",
+      "shard": "base",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_041"
+    },
+    {
+      "local_route": "/datasets",
+      "shard": "wave2_a",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_007"
+    },
+    {
+      "local_route": "/datasets/google/physical-engineerings-last-exam",
+      "shard": "wave2_a",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_008"
+    },
+    {
+      "local_route": "/datasets/harness-hub/UltraTerminal",
+      "shard": "wave2_a",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_009"
+    },
+    {
+      "local_route": "/datasets/demo-user/research-data",
+      "shard": "wave2_a",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_010"
+    },
+    {
+      "local_route": "/datasets/Vyber07/cyber-security",
+      "shard": "wave2_a",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_011"
+    },
+    {
+      "local_route": "/Nanbeige/Nanbeige4.3-3B",
+      "shard": "wave2_a",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_035"
+    },
+    {
+      "local_route": "/posts",
+      "shard": "wave2_a",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_046"
+    },
+    {
+      "local_route": "/stepfun-ai",
+      "shard": "wave2_a",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_059"
+    },
+    {
+      "local_route": "/inference/models",
+      "shard": "wave2_a",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_025"
+    },
+    {
+      "local_route": "/kernels",
+      "shard": "wave2_a",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_026"
+    },
+    {
+      "local_route": "/endpoints",
+      "shard": "wave2_a",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_016"
+    },
+    {
+      "local_route": "/new-container",
+      "shard": "wave2_a",
+      "depth_tier": "boundary_shell",
+      "source_id": "tpl_038"
+    },
+    {
+      "local_route": "/new-space",
+      "shard": "wave2_a",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_040"
+    },
+    {
+      "local_route": "/chat",
+      "shard": "wave2_a",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_002"
+    },
+    {
+      "local_route": "/languages",
+      "shard": "wave2_a",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_027"
+    },
+    {
+      "local_route": "/new-dataset",
+      "shard": "wave2_a",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_039"
+    },
+    {
+      "local_route": "/support",
+      "shard": "wave2_a",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_061"
+    },
+    {
+      "local_route": "/ideogram-ai/Ideogram-4.6-dev",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_022"
+    },
+    {
+      "local_route": "/ideogram-ai/Ideogram-4.6-dev-Comfy",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_023"
+    },
+    {
+      "local_route": "/spaces",
+      "shard": "wave2_b",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_054"
+    },
+    {
+      "local_route": "/spaces/baidu/Unlimited-SVG",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_055"
+    },
+    {
+      "local_route": "/spaces/CohereLabs/cohere-transcribe-2.0",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_056"
+    },
+    {
+      "local_route": "/spaces/harness-hub/harness-leaderboard",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_057"
+    },
+    {
+      "local_route": "/spaces/hugging-apps/bfs-best-face-swap",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_058"
+    },
+    {
+      "local_route": "/settings/account",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_049"
+    },
+    {
+      "local_route": "/settings/billing",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_050"
+    },
+    {
+      "local_route": "/settings/hardware",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_051"
+    },
+    {
+      "local_route": "/settings/jobs",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_052"
+    },
+    {
+      "local_route": "/settings/profile",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_053"
+    },
+    {
+      "local_route": "/demo-user",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_034"
+    },
+    {
+      "local_route": "/IndexTeam",
+      "shard": "wave2_b",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_024"
+    },
+    {
+      "local_route": "/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_012"
+    },
+    {
+      "local_route": "/discuss",
+      "shard": "wave2_b",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_013"
+    },
+    {
+      "local_route": "/mariagrandury",
+      "shard": "wave2_b",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_029"
+    },
+    {
+      "local_route": "/meta-llama",
+      "shard": "wave2_b",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_030"
+    },
+    {
+      "local_route": "/new",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_036"
+    },
+    {
+      "local_route": "/storage",
+      "shard": "wave2_b",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_060"
+    },
+    {
+      "local_route": "/learn",
+      "shard": "wave2_b",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_028"
+    },
+    {
+      "local_route": "/pricing",
+      "shard": "wave2_b",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_047"
+    },
+    {
+      "local_route": "/tasks",
+      "shard": "wave2_b",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_062"
+    },
+    {
+      "local_route": "/docs",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_014"
+    },
+    {
+      "local_route": "/docs/hub/containers",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_015"
+    },
+    {
+      "local_route": "/models",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_031"
+    },
+    {
+      "local_route": "/models?pipeline_tag=audio-text-to-text",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_032"
+    },
+    {
+      "local_route": "/models?pipeline_tag=image-text-to-image",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_033"
+    },
+    {
+      "local_route": "/papers/date/2026-12-15",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_044"
+    },
+    {
+      "local_route": "/papers/2611.22790",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_045"
+    },
+    {
+      "local_route": "/CohereLabs/cohere-transcribe-2.0",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_003"
+    },
+    {
+      "local_route": "/collections",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_004"
+    },
+    {
+      "local_route": "/collections/demo-user/new",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_005"
+    },
+    {
+      "local_route": "/blog",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_001"
+    },
+    {
+      "local_route": "/welcome",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_064"
+    },
+    {
+      "local_route": "/Yuliang",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_065"
+    },
+    {
+      "local_route": "/hardware",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_018"
+    },
+    {
+      "local_route": "/enterprise",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_017"
+    },
+    {
+      "local_route": "/organizations",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_042"
+    },
+    {
+      "local_route": "/organizations/new",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_043"
+    },
+    {
+      "local_route": "/containers",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_006"
+    },
+    {
+      "local_route": "/new-bucket",
+      "shard": "wave2_c",
+      "depth_tier": "stateful_closed_loop",
+      "source_id": "tpl_037"
+    },
+    {
+      "local_route": "/pro",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_048"
+    },
+    {
+      "local_route": "/users",
+      "shard": "wave2_c",
+      "depth_tier": "interactive_read",
+      "source_id": "tpl_063"
+    },
+    {
+      "local_route": "/search/full-text",
+      "depth_tier": "interactive_read",
+      "shard": "base",
+      "source_id": "targeted-search-b2"
+    },
+    {
+      "local_route": "/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/main",
+      "shard": "wave2_b",
+      "source_id": "targeted-tabs-b3/files",
+      "depth_tier": "interactive_read"
+    },
+    {
+      "local_route": "/deepseek-ai/DeepSeek-V4.1-Flash-1214/discussions",
+      "shard": "wave2_b",
+      "source_id": "targeted-tabs-b3/community",
+      "depth_tier": "stateful_closed_loop"
+    }
+  ],
+  "frontier": "Bounded to captured routes and linked public metadata. No binaries, uncaptured result pages, or external services.",
+  "source_quality": "ok",
+  "private_data": "virtual account and synthetic private dataset"
+}

@@ -1,0 +1,1028 @@
+[
+ {
+  "slug": "demo-meet-notion",
+  "title": "Meet Notion",
+  "description": "Meet Notion, the connected workspace where you, your agents, and your team can write, plan, and organize.  It’s modern productivity software for all your docs and notes, knowledge, project workflows, and so much more, with AI built-in.",
+  "tag": "每隔一个星期三的 GMT+8 02:00",
+  "detail": "Meet Notion",
+  "body": [
+   [
+    "P",
+    "Meet Notion, the connected workspace where you, your agents, and your team can write, plan, and organize. It’s modern productivity software for all your docs and notes, knowledge, project workflows, and so much more, with AI built-in."
+   ],
+   [
+    "P",
+    "Join us for this tour of Notion to see why millions love Notion for increasing productivity, reducing costs, and empowering everyone to do their best work."
+   ],
+   [
+    "H2",
+    "You'll learn how Notion can:"
+   ],
+   [
+    "LI",
+    "Capture your team’s knowledge in one connected workspace, from docs and projects to meeting notes and team hubs"
+   ],
+   [
+    "LI",
+    "Find answers across Notion and connected tools like Slack, Google Drive, and Microsoft apps with cited sources and company context"
+   ],
+   [
+    "LI",
+    "Automate busywork with Notion AI and custom agents, turning feedback into docs, tasks, reports, and routed workflows"
+   ],
+   [
+    "H2",
+    "演讲人"
+   ],
+   [
+    "LI",
+    "Anya Carion\nDigital Marketing, Notion"
+   ]
+  ],
+  "cover": "/static/official/95453978ec8c331c131e17ec.png",
+  "hero": "/static/official/18333bb013551efbc6c31d97.webp",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [
+   "12月16日周三\nGMT+8 02:00",
+   "12月30日周三\nGMT+8 02:00"
+  ],
+  "preview": "/static/official/dc60780d448d42faf3923441.webp",
+  "width": 640
+ },
+ {
+  "slug": "amer-custom-agents-101",
+  "title": "Custom Agents 101",
+  "description": "What if your AI could handle the busywork so your team could focus on what actually matters? Join us for this workshop to learn more about Custom Agents in just 15 minutes.",
+  "tag": "12月17日星期四，GMT+8 02:00",
+  "detail": "Custom Agents 101",
+  "body": [
+   [
+    "P",
+    "What if your AI could handle the busywork so your team could focus on what actually matters? Join us for this workshop to learn more about Custom Agents in just 15 minutes."
+   ],
+   [
+    "P",
+    "We’ll show you how Custom Agents can automate your most repetitive workflows, keep your team aligned in real time, and surface the right information exactly when you need it, all without writing a single line of code."
+   ],
+   [
+    "H2",
+    "You'll learn how to:"
+   ],
+   [
+    "LI",
+    "Build a Custom Agent in Notion"
+   ],
+   [
+    "LI",
+    "Set up always-on automations that work for your team 24/7"
+   ],
+   [
+    "LI",
+    "Identify the highest-impact use cases for Custom Agents at your organization"
+   ],
+   [
+    "H2",
+    "演讲人"
+   ],
+   [
+    "LI",
+    "Anya Carion\nDigital Marketing, Notion"
+   ]
+  ],
+  "cover": "/static/official/fb9191fcd258e3dc2f087370.png",
+  "hero": "/static/official/6849e85783d9a02c00eeca79.png",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [
+   "12月17日周四\nGMT+8 02:00"
+  ],
+  "preview": "/static/official/b4602a49590ef8d92d760db8.webp",
+  "width": 640
+ },
+ {
+  "slug": "notion-for-builders",
+  "title": "Notion for Builders",
+  "description": "Build a scalable Notion workspace that brings knowledge, workflows, and AI together in one connected system. You’ll learn how to create trusted context that makes collaboration more effective and unlocks the full potential of Notion AI, Skills, and Agents. Leave with practical patterns to help your teams work faster, stay aligned, and confidently scale in Notion",
+  "tag": "星期五 GMT+8 02:00 和 9 个后续会话",
+  "detail": "Notion for Builders ",
+  "body": [
+   [
+    "P",
+    "Build a scalable Notion workspace that brings knowledge, workflows, and AI together in one connected system. You’ll learn how to create trusted context that makes collaboration more effective and unlocks the full potential of Notion AI, Skills, and Agents. Leave with practical patterns to help your teams work faster, stay aligned, and confidently scale in Notion"
+   ]
+  ],
+  "cover": "/static/official/87d43a5d3b5bb25c23d96b1c.png",
+  "hero": "/static/official/bb5e1c8ac00a678369f3c61e.png",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [
+   "12月18日周五\nGMT+8 02:00",
+   "1月13日周三\nGMT+8 18:00",
+   "1月21日周四\nGMT+8 02:00",
+   "2月10日周三\nGMT+8 18:00",
+   "2月18日周四\nGMT+8 02:00",
+   "3月16日周二\nGMT+8 18:00",
+   "3月25日周四\nGMT+8 01:00",
+   "4月14日周三\nGMT+8 17:00",
+   "5月12日周三\nGMT+8 17:00",
+   "6月9日周三\nGMT+8 17:00"
+  ],
+  "preview": "/static/official/d3c7a5a683691a403624b968.webp",
+  "width": 640
+ },
+ {
+  "slug": "notion-for-teams-or-getting-started",
+  "title": "Notion for teams: Getting started",
+  "description": "Whether you’re the first in your organization to try Notion, or you’re joining a well-defined workspace, we’re here to help with a few tips and tricks that will set you up for success - learn how to create pages and content, how to collaborate with your team members, and how to navigate in your Notion workspace.",
+  "tag": "星期三 GMT+8 18:00 和 8 个后续会话",
+  "detail": "Notion for teams: Getting started",
+  "body": [
+   [
+    "P",
+    "Whether you’re the first in your organization to try Notion, or you’re joining a well-defined workspace, we’re here to help with a few tips and tricks that will set you up for success - learn how to create pages and content, how to collaborate with your team members, and how to navigate in your Notion workspace."
+   ]
+  ],
+  "cover": "/static/official/a32b212fade8cba912519c2a.jpg",
+  "hero": "/static/official/835dd4b34e13226bee81212e.jpg",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [
+   "1月6日周三\nGMT+8 18:00",
+   "1月14日周四\nGMT+8 02:00",
+   "2月3日周三\nGMT+8 18:00",
+   "2月11日周四\nGMT+8 02:00",
+   "3月10日周三\nGMT+8 18:00",
+   "3月18日周四\nGMT+8 01:00",
+   "4月7日周三\nGMT+8 17:00",
+   "5月5日周三\nGMT+8 17:00",
+   "6月2日周三\nGMT+8 17:00"
+  ],
+  "preview": "/static/official/2a82677dfc05c95982c56f79.webp",
+  "width": 640
+ },
+ {
+  "slug": "meet-notion-notetaker",
+  "title": "Notion Notetaker: Meetings that move work forward",
+  "description": "Most meeting tools stop at the summary. You get a transcript, a recap, and then the real work begins: chasing down what was decided, rebuilding context in project plans, and re-explaining the call to everyone who wasn't in it.",
+  "tag": "点播网络研讨会",
+  "detail": "Notion Notetaker: Meetings that move work forward",
+  "body": [
+   [
+    "P",
+    "Most meeting tools stop at the summary. You get a transcript, a recap, and then the real work begins: chasing down what was decided, rebuilding context in project plans, and re-explaining the call to everyone who wasn't in it."
+   ],
+   [
+    "P",
+    "Notion Notetaker keeps the record of the meeting where the work already lives. Notes are captured, summarized, and filed alongside the projects, customers, and docs they inform, so your team and your agents can pick up from the conversation instead of starting over.\n\nJoin us for a walkthrough of how teams use Notion Notetaker to stay present in the meeting and still leave with a clear next step."
+   ],
+   [
+    "H2",
+    "你将学到什么"
+   ],
+   [
+    "LI",
+    "How Notion Notetaker captures notes, transcripts, and summaries so your team can stay present in the conversation"
+   ],
+   [
+    "LI",
+    "How full-page meeting notes and auto-filing keep every meeting with the project, customer, or recurring series it belongs to"
+   ],
+   [
+    "LI",
+    "How Custom Agents can begin post-meeting work once a note finishes summarizing"
+   ],
+   [
+    "LI",
+    "How teams cut tool sprawl and cost by keeping meetings inside the workspace they already use"
+   ],
+   [
+    "H2",
+    "演讲人"
+   ],
+   [
+    "LI",
+    "Jonathan Urbina\nDigital Marketing Manager, Notion"
+   ],
+   [
+    "LI",
+    "Ian McClanan\nProduct Evangelist , Notion"
+   ],
+   [
+    "LI",
+    "Natalie Bahmandeji\nProduct Manager, Notion"
+   ]
+  ],
+  "cover": "/static/official/1f4221bc106084b7876db7b9.png",
+  "hero": "/static/official/1f4221bc106084b7876db7b9.png",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [],
+  "preview": "/static/official/723fa67886b246749a13efbb.webp",
+  "width": 640
+ },
+ {
+  "slug": "talk-notion-episode-31-a-new-shape-for-work",
+  "title": "Talk Notion - Episode 31: A new shape for work",
+  "description": "30 分钟",
+  "tag": "点播网络研讨会",
+  "detail": "Talk Notion - Episode 31: A new shape for work",
+  "body": [
+   [
+    "P",
+    "Context, agents and collaboration - the best bits of Talk Notion this year, in 30 minutes."
+   ],
+   [
+    "P",
+    "A year of Talk Notion in one sitting. Join us for a 30-minute highlight reel of the moments that mattered most this year: giving your team's knowledge a home with the layers of Notion, bringing agents like Claude into the work through Notion MCP, turning context into action with agents, and what teams should check before connecting more of their work."
+   ],
+   [
+    "H2",
+    "你将学到什么"
+   ],
+   [
+    "LI",
+    "How the layers of Notion fit together, and why giving your team's knowledge a home comes first."
+   ],
+   [
+    "LI",
+    "What it takes to bring an existing agent like Claude into shared Notion context through MCP."
+   ],
+   [
+    "LI",
+    "Why trust comes before scale, and what to check before connecting more of your work."
+   ],
+   [
+    "H2",
+    "演讲人"
+   ],
+   [
+    "LI",
+    "Saoirse Trought\nProduct Storytelling, Notion"
+   ],
+   [
+    "LI",
+    "Jack Condon\nForward Deployed Architect, Notion"
+   ],
+   [
+    "LI",
+    "Carl Albuquerque\nSolutions Consultant, Notion"
+   ],
+   [
+    "LI",
+    "Alice Doran\nSolutions Consultant, Notion"
+   ]
+  ],
+  "cover": "/static/official/28eace53b54cb893e4eabc3b.png",
+  "hero": "/static/official/841587d77c0d6fc753ad2e1e.png",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [],
+  "preview": "/static/official/8ed18eab581377fa402eee76.webp",
+  "width": 1920
+ },
+ {
+  "slug": "lets-cook-with-flipdish-a-real-engineering-workflow-in-notion",
+  "title": "Let's Cook with Flipdish: a real engineering workflow in Notion",
+  "description": "41 分钟",
+  "tag": "点播网络研讨会",
+  "detail": "Let's Cook with Flipdish: a real engineering workflow in Notion",
+  "body": [
+   [
+    "P",
+    "Inside Flipdish's software factory: how one engineering team ships code changes end-to-end in Notion."
+   ],
+   [
+    "P",
+    "AI tools had already made individual work faster at Flipdish, but the harder problem sat between people: teams were agreeing on intent too late, and work changed hands without the context to carry it.\n\nJoin Ruairí Burke, Solutions Consultant at Notion, in conversation with Andy Norton, VP of Engineering at Flipdish, and Toli Apostolidis, Lead Architect at Flipdish. They'll dive into the software factory they built in response to siloed tools - how custom agents enrich engineering tickets and the corresponding Notion Kanban board where agents draft acceptance criteria, explainer docs and proposed changes.\n\nWe will walk through how the factory came about, how it has been iterated on and how each team has tailored it to the way they work."
+   ],
+   [
+    "H2",
+    "你将学到什么"
+   ],
+   [
+    "LI",
+    "How to know what *could* be automated in a workflow."
+   ],
+   [
+    "LI",
+    "Tips for mapping the workflow and identifying pain points before automating anything."
+   ],
+   [
+    "LI",
+    "Best practices for what work should stay with your team and what should sit with agents."
+   ],
+   [
+    "H2",
+    "演讲人"
+   ],
+   [
+    "LI",
+    "Ruairí Burke\nSolutions Consultant, Notion"
+   ],
+   [
+    "LI",
+    "Andy Norton\nVP of Engineering, Flipdish"
+   ],
+   [
+    "LI",
+    "Toli Apostolidis\nLead Architect, Flipdish"
+   ]
+  ],
+  "cover": "/static/official/5c61b6312f433e4353b68522.png",
+  "hero": "/static/official/c01e2f9e74b1c591be305496.png",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [],
+  "preview": "/static/official/a4fc7d038c931aedcb2f64d2.webp",
+  "width": 1920
+ },
+ {
+  "slug": "talk-notion-episode-30-secure-your-connected-workspace",
+  "title": "Talk Notion - Episode 30: Secure your connected workspace",
+  "description": "32 分钟",
+  "tag": "点播网络研讨会",
+  "detail": "Talk Notion - Episode 30: Secure your connected workspace",
+  "body": [
+   [
+    "P",
+    "Who can access what? Get clear, practical answers on workspace permissions from Notion’s governance, risk and compliance team."
+   ],
+   [
+    "P",
+    "Join us for Talk Notion with Danny Emerson, Governance, Risk and Compliance at Notion, for a 30-minute conversation about the security questions that come with connecting more of your work to Notion.\n\nWe'll explain what happens in a security review, how to think about permissions as your workspace grows and what to ask about controls when evaluating connected tools. You’ll leave with practical next steps - whether you’re already using Notion or considering it."
+   ],
+   [
+    "H2",
+    "你将学到什么"
+   ],
+   [
+    "LI",
+    "Know what to expect from a security review."
+   ],
+   [
+    "LI",
+    "See how an anonymised customer example can help clarify a security concern."
+   ],
+   [
+    "LI",
+    "Find Notion’s current, approved security information for your own evaluation."
+   ],
+   [
+    "H2",
+    "演讲人"
+   ],
+   [
+    "LI",
+    "Saoirse Trought\nProduct Storytelling, Notion"
+   ],
+   [
+    "LI",
+    "Danny Emerson\nGovernance, Compliance & Risk, Notion"
+   ]
+  ],
+  "cover": "/static/official/6d21ecc8663e767764b9a9d8.png",
+  "hero": "/static/official/1bb37ccb185242f10afb1e8e.png",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [],
+  "preview": "/static/official/1b713b03d3ba5a0662d79516.webp",
+  "width": 1920
+ },
+ {
+  "slug": "getting-the-most-out-of-ai-credits-and-controls",
+  "title": "Getting the most out of AI Credits and Controls for Admins",
+  "description": "32 分钟",
+  "tag": "点播网络研讨会",
+  "detail": "Getting the most out of AI Credits and Controls for Admins",
+  "body": [
+   [
+    "P",
+    "More capable AI, with clearer ways to manage usage."
+   ],
+   [
+    "P",
+    "As AI takes on more complex work, admins need visibility into how it’s used—and controls to manage workspace spending. Join Notion product leaders for a practical look at the new AI credit system and AI Command Center, including ways to understand usage, manage credit allocation, and help your team get more from Notion AI. ⁠⁠"
+   ],
+   [
+    "H2",
+    "你将学到什么"
+   ],
+   [
+    "LI",
+    "How Standard, Select, and Notion Credits work"
+   ],
+   [
+    "LI",
+    "How to use the new AI Command Center to understand workspace usage and manage credits"
+   ],
+   [
+    "LI",
+    "How Auto balances quality, speed, and cost—and can help your members' credits go further"
+   ],
+   [
+    "LI",
+    "Answers to common questions from workspace admins"
+   ],
+   [
+    "H2",
+    "演讲人"
+   ],
+   [
+    "LI",
+    "Shir Yehoshua\nHead of Product Engineering and AI"
+   ],
+   [
+    "LI",
+    "Theresa Wenzel\nProduct Manager"
+   ],
+   [
+    "LI",
+    "Ivan Hu\nProduct Manager, Notion"
+   ],
+   [
+    "LI",
+    "Jonathan Urbina\nDigital Marketing Manager, Notion"
+   ]
+  ],
+  "cover": "/static/official/05fd0f539b4dd6a113de3464.png",
+  "hero": "/static/official/96c98bcd0e32da43d29e7683.png",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [],
+  "preview": "/static/official/a91e9961e7340fb54aabcd42.webp",
+  "width": 1920
+ },
+ {
+  "slug": "inside-the-research-what-changes-when-agents-do-the-busywork",
+  "title": "Where AI Pays Off: Measuring the ROI of Agents",
+  "description": "36 分钟",
+  "tag": "点播网络研讨会",
+  "detail": "Where AI Pays Off: Measuring the ROI of Agents",
+  "body": [
+   [
+    "P",
+    "AI investment is growing, but usage alone doesn’t tell us whether it’s improving how work gets done."
+   ],
+   [
+    "P",
+    "Join Notion for an inside look at new research examining what happens when Custom Agents take on context-heavy work. We’ll share findings from a controlled study of 218 participants, including the impact on task success, speed, confidence, and satisfaction.⁠⁠\n\nGo behind the data to understand where agents created value, where they fell short, and what the results mean for teams moving from AI experimentation to measurable impact."
+   ],
+   [
+    "H2",
+    "What you’ll learn:"
+   ],
+   [
+    "LI",
+    "Where agents delivered the strongest improvements in speed and successful task completion"
+   ],
+   [
+    "LI",
+    "Which context-heavy workflows make strong starting points for agent adoption"
+   ],
+   [
+    "LI",
+    "Why trust, transparency, and human review matter for lasting adoption"
+   ],
+   [
+    "LI",
+    "How to measure agent impact beyond usage alone"
+   ],
+   [
+    "H2",
+    "演讲人"
+   ],
+   [
+    "LI",
+    "Makenna Lowe\nHead of Market Research, Notion"
+   ]
+  ],
+  "cover": "/static/official/7450b1c09444c0df70fcc086.png",
+  "hero": "/static/official/3c92b38fde31e774e8e908b9.png",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [],
+  "preview": "/static/official/a08f50be2858cd79f88e8347.webp",
+  "width": 1920
+ },
+ {
+  "slug": "less-upkeep-better-answers-meet-the-wiki-that-builds-itself",
+  "title": "Self-improving answers: Meet the answer bot that gets smarter over time",
+  "description": "61 分钟",
+  "tag": "点播网络研讨会",
+  "detail": "Self-improving answers: Meet the answer bot that gets smarter over time",
+  "body": [
+   [
+    "P",
+    "Your team already has the knowledge it needs. But when someone tries to find it, they end up digging through docs, searching old threads, and eventually bugging someone else on the team for an answer."
+   ],
+   [
+    "P",
+    "Join Notion for a practical look at the self-improving answer bot, a ready-to-use workflow powered by Notion Custom Agents. See how an agent can search trusted sources, answer questions in Slack, and help you continuously update your knowledge base.\n\nYou’ll hear from the team at Baseten about how they built this loop to enable their team while saving hours per week on wiki management. By the end, you’ll have practical guidance for adapting this workflow to your team"
+   ],
+   [
+    "H2",
+    "What you’ll learn"
+   ],
+   [
+    "LI",
+    "How to turn scattered company context into a centralized, up-to-date wiki."
+   ],
+   [
+    "LI",
+    "How to handle repeat Slack questions with a useful Notion Custom Agent."
+   ],
+   [
+    "LI",
+    "How to scale quality company context with a human-and-AI workflow."
+   ],
+   [
+    "H2",
+    "演讲人"
+   ],
+   [
+    "LI",
+    "Jordan Miller\nCustomer Content Marketing, Notion"
+   ],
+   [
+    "LI",
+    "Bradford Jordan\nHead of Enablement & Productivity, Baseten"
+   ]
+  ],
+  "cover": "/static/official/2414b94e8f3802e06fa9e2de.png",
+  "hero": "/static/official/1610d3fab92939ef427d56a4.png",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [],
+  "preview": "/static/official/34e92f29886585f931c318e5.webp",
+  "width": 1920
+ },
+ {
+  "slug": "lets-cook-the-wiki-that-builds-itself",
+  "title": "Let's Cook with Equals: the wiki that builds itself",
+  "description": "32 分钟",
+  "tag": "点播网络研讨会",
+  "detail": "Let's Cook with Equals: the wiki that builds itself",
+  "body": [
+   [
+    "P",
+    "How Equals build a self-maintaining context layer using Notion Custom Agents."
+   ],
+   [
+    "P",
+    "Every team knows the problem: the wiki is accurate the week it's written, and out of date a month later.\n\nIn this 30-minute session, Jake Clarke, Product Marketing & Ops Lead at Equals, joins Saoirse Trought, EMEA Digital Programs at Notion, to walk through how Equals uses Notion Custom Agents to keep its documentation current.\n\nBuilt for product, engineering, design and knowledge management teams who maintain the context everyone else relies on."
+   ],
+   [
+    "H2",
+    "你将学到什么"
+   ],
+   [
+    "LI",
+    "How Equals built a wiki that stays current instead of going stale."
+   ],
+   [
+    "LI",
+    "Why documentation upkeep usually breaks down and where Notion Custom Agents can take it on."
+   ],
+   [
+    "LI",
+    "What it takes to package this kind of workflow so your own team's context stays reliable."
+   ],
+   [
+    "H2",
+    "演讲人"
+   ],
+   [
+    "LI",
+    "Saoirse Trought\nProduct Storytelling, Notion"
+   ],
+   [
+    "LI",
+    "Jake Clarke\nHead of GTM Ops, Equals"
+   ]
+  ],
+  "cover": "/static/official/59f84ca6cb0a3213d39a2fc1.png",
+  "hero": "/static/official/2c48f11fae9d0d2a1df9644d.png",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [],
+  "preview": "/static/official/f30bf0fbdb8230a8fd5c17fc.webp",
+  "width": 1920
+ },
+ {
+  "slug": "your-notion-migration-playbook",
+  "title": "Your data migration playbook: Move your databases to Notion without rebuilding your workflows",
+  "description": "30 分钟",
+  "tag": "点播网络研讨会",
+  "detail": "Your data migration playbook: Move your databases to Notion without rebuilding your workflows",
+  "body": [
+   [
+    "P",
+    "When your databases live apart from the docs, projects, and workflows that actually drive your business, that gap makes even simple work harder to coordinate."
+   ],
+   [
+    "P",
+    "Join this webinar to see how you can migrate your data and workflows into Notion with confidence, then build on that foundation with Notion AI to automate the processes that matter most."
+   ],
+   [
+    "H2",
+    "You'll learn how to:"
+   ],
+   [
+    "LI",
+    "Sync data into Notion while preserving the workflow logic your team relies on."
+   ],
+   [
+    "LI",
+    "Bring databases, docs, projects, and decisions together in one connected workspace."
+   ],
+   [
+    "LI",
+    "Turn operational data into a foundation for practical, context-aware AI workflows."
+   ],
+   [
+    "H2",
+    "演讲人"
+   ],
+   [
+    "LI",
+    "Eric Goldman\nProduct Manager, Notion"
+   ],
+   [
+    "LI",
+    "Sandra Lukac\nSolutions Engineer, Notion"
+   ],
+   [
+    "LI",
+    "Carter Pedersen\nSoftware Engineer, Notion"
+   ],
+   [
+    "LI",
+    "Katie McNeill\nEnterprise Product Marketing Manager, Notion"
+   ]
+  ],
+  "cover": "/static/official/3effdf3b8f01d3fdc7b42400.png",
+  "hero": "/static/official/75d537c0e044c99df6d13e3f.png",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [],
+  "preview": "/static/official/bf3690b80ebdaf79035eadd9.webp",
+  "width": 1920
+ },
+ {
+  "slug": "talk-notion-episode-29-wait-notion-mcp-can-do-that",
+  "title": "Talk Notion - Episode 29: Wait, Notion MCP can do that?",
+  "description": "30 分钟",
+  "tag": "点播网络研讨会",
+  "detail": "Talk Notion - Episode 29: Wait, Notion MCP can do that?",
+  "body": [
+   [
+    "P",
+    "In this episode of Talk Notion, join Notion's Carl Albuquerque for a 30 minute look at what an MCP is and what it can do in Notion."
+   ],
+   [
+    "P",
+    "\"MCP\" comes up in every AI conversation but what it actually does for your team is less clear.\n\nJoin Carl Albuquerque, Solution Consultant at Notion and Saoirse Trought for a conversation about what an MCP actually is and what it can do for you in Notion once it's connected to your other tools.\n\nCarl will walk through a live Notion MCP demo, then take questions from the audience."
+   ],
+   [
+    "H2",
+    "你将学到什么"
+   ],
+   [
+    "LI",
+    "What an MCP actually is, explained without the jargon."
+   ],
+   [
+    "LI",
+    "Why connecting Notion to your other tools changes what you can get done in a single workspace."
+   ],
+   [
+    "LI",
+    "How Claude and Notion MCP work together in practice, from a live demo you can follow along with."
+   ],
+   [
+    "H2",
+    "演讲人"
+   ],
+   [
+    "LI",
+    "Saoirse Trought\nProduct Storytelling, Notion"
+   ],
+   [
+    "LI",
+    "Carl Albuquerque\nSolutions Consultant, Notion"
+   ]
+  ],
+  "cover": "/static/official/4880d9665e31ad8148c25226.png",
+  "hero": "/static/official/ce94a08dcdd61d62b0cb26d1.png",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [],
+  "preview": "/static/official/ab93e73a1de4717f0f9ad5f5.webp",
+  "width": 1920
+ },
+ {
+  "slug": "au-webinar-the-state-of-ai-transformation",
+  "title": "Inside the research: The state of AI transformation in Australia",
+  "description": "45 分钟",
+  "tag": "点播网络研讨会",
+  "detail": "Inside the research: The state of AI transformation in Australia",
+  "body": [
+   [
+    "P",
+    "Every organisation is under pressure to move faster with AI. But where does yours actually stand?"
+   ],
+   [
+    "P",
+    "Notion surveyed more than 500 Australian AI Decision Makers and Knowledge Workers, and over 6,000 globally, to cut through the noise and map the real state of AI transformation—from early experimentation to AI-native operations.\n\nThe results show the conversation has outrun reality: most organisations are just starting, leaders and workers experience adoption differently, and the biggest unlock isn’t more tools, it’s trust, governance, and workflow integration.\n\nJoin Notion for a deep dive into the findings, followed by a conversation with experts on what it takes to translate insight into real-world workflow change."
+   ],
+   [
+    "H2",
+    "What you’ll learn:"
+   ],
+   [
+    "LI",
+    "How Australia compares to the rest of the world on AI transformation maturity, and the universal challenges that every business is facing"
+   ],
+   [
+    "LI",
+    "Where most organisations actually are in their AI transformation journey—and why “early” is the baseline, not the exception"
+   ],
+   [
+    "LI",
+    "How the value of AI shifts as organisations mature—from speed to entirely new capabilities"
+   ],
+   [
+    "LI",
+    "The questions every leader should bring back to their team"
+   ],
+   [
+    "H2",
+    "演讲人"
+   ],
+   [
+    "LI",
+    "Louisa McSpedden\nMarketing Lead, ANZ, SEA & India, Notion"
+   ],
+   [
+    "LI",
+    "Adam Pino\nForward Deployed Architect Manager, Notion"
+   ],
+   [
+    "LI",
+    "Tom Karemacher\nGeneral Manager, ANZ, Notion"
+   ]
+  ],
+  "cover": "/static/official/1d9c704e1bbecfd3d5172b2f.png",
+  "hero": "/static/official/a57a751d801f38d47b838cf5.png",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [],
+  "preview": "/static/official/6dfca6c19bab801b489bf897.webp",
+  "width": 1920
+ },
+ {
+  "slug": "build-your-first-custom-agent",
+  "title": "Build your first Custom Agent",
+  "description": "60 分钟",
+  "tag": "点播网络研讨会",
+  "detail": "Build your first Custom Agent",
+  "body": [
+   [
+    "P",
+    "Join us for a live, hands-on workshop where we'll walk you through your very first Notion Custom Agent."
+   ],
+   [
+    "P",
+    "You’ll learn how custom agents can help automate recurring work across your docs, databases and team processes by following a guided build to create an agent you can use in your own workspace.\n\nBy the end of the session, you’ll understand how to move from using AI as a one-off assistant to building an AI teammate that can answer questions, route tasks, summarize progress, and help keep work moving."
+   ],
+   [
+    "H2",
+    "你将学到什么"
+   ],
+   [
+    "LI",
+    "Identifying the right use cases for a custom agent."
+   ],
+   [
+    "LI",
+    "How to give your agent clear context, instructions and guardrails."
+   ],
+   [
+    "LI",
+    "Ways to connect your agent to the workflows your team already runs in Notion pages, databases and other team knowledge."
+   ],
+   [
+    "H2",
+    "演讲人"
+   ],
+   [
+    "LI",
+    "Sarah Collins\nOutcomes Architect UKI, Notion"
+   ],
+   [
+    "LI",
+    "Katie Latchford\nOutcomes Architect UKI, Notion"
+   ]
+  ],
+  "cover": "/static/official/27204a299c15e01fc4acdac3.png",
+  "hero": "/static/official/c61165a89625a6433edb9cbb.png",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [],
+  "preview": "/static/official/7c0090033f2c4d77218685c1.webp",
+  "width": 1920
+ },
+ {
+  "slug": "context-is-king-how-to-build-a-system-of-context-for-ai",
+  "title": "Context is King: How to build a system of context for AI",
+  "description": "45 分钟",
+  "tag": "点播网络研讨会",
+  "detail": "Context is King: How to build a system of context for AI",
+  "body": [
+   [
+    "P",
+    "AI agents are only as effective as the context they can access."
+   ],
+   [
+    "P",
+    "Yet critical organizational knowledge often remains fragmented across data, docs, workflows, permissions, and tribal knowledge. The result is AI that may be active, but isn’t accurate, trusted, or equipped to deliver meaningful business impact.\n\nJoin experts from Notion, Snowflake, and The Leverage to learn what organizational context really means and how to make it accessible to AI. You’ll leave with a practical framework for connecting structured data with the knowledge and workflows that help your organization operate."
+   ],
+   [
+    "H2",
+    "You'll learn:"
+   ],
+   [
+    "LI",
+    "Why missing context, not model capability, is often the biggest barrier to effective AI"
+   ],
+   [
+    "LI",
+    "How structured data and human knowledge work together to give AI meaning"
+   ],
+   [
+    "LI",
+    "Where to start building the foundation for AI that can move into production"
+   ],
+   [
+    "H2",
+    "演讲人"
+   ],
+   [
+    "LI",
+    "David Tibbitts\nProduct Marketer, Notion"
+   ],
+   [
+    "LI",
+    "Evan Armstrong\nFounder, The Leverage"
+   ],
+   [
+    "LI",
+    "Rajhans Samdani\nPrincipal Software Engineer, Snowflake"
+   ]
+  ],
+  "cover": "/static/official/3b899c6346dbd29dd3f38959.png",
+  "hero": "/static/official/8af03b67b81fe298fe13a4c2.png",
+  "fields": [
+   "工作电子邮件",
+   "名字",
+   "姓氏",
+   "公司名称",
+   "工作职位",
+   "公司规模",
+   "国家或地区",
+   "我同意接收关于 Notion 的营销信息（可选）"
+  ],
+  "times": [],
+  "preview": "/static/official/4379e7b75200f732f0f0de46.webp",
+  "width": 1920
+ }
+]

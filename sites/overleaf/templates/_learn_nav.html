@@ -1,0 +1,24 @@
+<section class="learning-nav" id="learningLabNav">
+<div class="nav-inner">
+<div class="learninglab-wrap">
+
+<span class="learninglab-title"><a href="/learn">Learning Center </a></span>
+</div>
+<button aria-expanded="false" aria-label="Toggle navigation" class="ll-nav-hamburger" type="button">
+<span></span><span></span><span></span>
+</button>
+<nav class="nav-links">
+<a href="/learn/calendar">Live training</a>
+<a href="/latex/templates">LaTeX templates</a>
+<a href="/learn#my-learning">My learning</a>
+</nav>
+{% if path!='/learn/calendar' %}<div class="ll-nav-search"><div class="search-container" role="search">
+<div class="catalog-search-input-group" id="catalog-search-box">
+<input aria-label="Search" class="catalog-search-input" id="catalogSearchInput" placeholder="Search" style="" type="text"/>
+<span class="catalog-search-input-button-wrapper">
+<button aria-labelledby="catalogSearchInput" class="catalog-search-input-button" title="Search" type="button">
+<i aria-hidden="true" class="fa fa-search"></i>
+</button>
+</span>
+</div>
+</div></div>{% endif %}</div></section>

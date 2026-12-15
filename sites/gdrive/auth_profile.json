@@ -1,0 +1,1 @@
+{"schema_version":1,"mode":"default_authenticated","persona_id":"alex","display_name":"Alex Morgan","email":"alex@local.invalid","handle":"alex","roles":["authenticated","owner"],"permissions":["drive:write","drive:share"]}

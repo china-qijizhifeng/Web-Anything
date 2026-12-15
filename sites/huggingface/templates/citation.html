@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block main %}
+<article class="narrow stack"><a href="{{record.origin}}">Back to {{record.origin.split('/')[1]|title}}</a>
+<h1>{{record.label}}</h1><code>{{record.citation}}</code><button class="pill" data-copy="{{record.citation}}">Copy reference</button></article>
+{% endblock %}

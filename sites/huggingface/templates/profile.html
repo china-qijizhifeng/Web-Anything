@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block main %}
+<div class="frame profile-grid">
+<aside class="stack">
+<div class="bigpic">{{avatar(r)}}</div><h1>{{r.title}}</h1><p class="meta">{{prefs.get('username', me.handle) if r.path=='/demo-user' else r.path[1:]}}</p>
+{% if r.path=='/demo-user' %}<span>{{me.location}}</span>{% if me.signed_in %}<a class="pill" href="/settings/profile">Edit profile</a>{% endif %}{% else %}{{react(r,'follow','Follow','Following','black')}}{% endif %}
+<h3>AI &amp; ML interests</h3><p>{{r.description}}</p><h3>Recent Activity</h3>
+{% for e in activity %}<a href="{{e.item or '/'}}">{{e.verb}} {{e.title or e.detail}}</a>{% endfor %}
+{% for x in papers %}<a href="{{x.path}}">Authored a paper<br>{{x.title}}<br><span class="meta">26 days ago</span></a>{% endfor %}
+<h3><a href="/organizations">Organizations</a></h3></aside>
+<section class="stack"><div class="tabs wrap">
+{% for k in ['overview','model','dataset','space','collection']+(['liked','saved','following'] if r.path=='/demo-user' and me.signed_in else []) %}<a class="{{'active' if tab==k}}" href="{{change(tab=k)}}">{{'Bookmarks' if k=='saved' else k.title()}}</a>{% endfor %}</div>
+{% if tab=='overview' and r.path=='/demo-user' %}
+{% for k in ['space','model','dataset','collection'] %}{% set entries=content|selectattr('kind','equalto',k)|list %}
+{% if entries or k in ('space','model','dataset') %}<h2 class="line">{{ico(k.title()+'s')}} {{k.title()}}s <span class="meta">{{entries|length}}</span></h2>
+<div class="gridlist models">{% for x in entries %}{{compact(x)}}{% else %}{% if me.signed_in %}<a class="pill" href="{{'/new' if k=='model' else '/new-'+k}}">{{ico('New')}} New {{k}}</a>{% endif %}{% endfor %}</div>{% endif %}{% endfor %}
+{% else %}{% for x in content %}{{compact(x)}}{% else %}<p class="empty">No repositories to show.</p>{% endfor %}{% endif %}</section></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block main %}
+<div class="narrow stack">
+<h1>{{'Full-text search' if 'full-text' in request.path else 'Search'}}</h1>
+<form><input class="field" type="search" name="q" value="{{q}}" placeholder="Search models, datasets, users...">{% if kind %}<input type="hidden" name="kind" value="{{kind}}">{% endif %}</form>
+<div class="tabs wrap"><a href="{{change(kind=None)}}">All</a>
+{% for k,v in kinds.items() %}<a href="{{change(kind=v)}}" class="{{'active' if kind==v}}">{{k.title()}}</a>{% endfor %}</div>
+<h2>{{results|length}} results</h2>
+{% for x in results %}{{compact(x)}}{% if x.path in excerpts %}{% set name,excerpt=excerpts[x.path] %}<a class="box" href="{{x.path}}/blob/main/{{name}}"><b>{{name}}</b><p class="preserve">{{excerpt}}</p></a>{% endif %}{% endfor %}</div>
+{% endblock %}

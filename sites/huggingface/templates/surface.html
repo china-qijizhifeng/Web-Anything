@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block main %}
+{% if error %}<p class="error frame">{{error}}</p>{% endif %}
+{% if request.args.saved %}<p class="frame">Changes saved</p>{% endif %}
+{% if key.startswith('home') or key=='posts' %}
+{% set sidebar %}{% include '_sidebar.html' %}{% endset %}
+{% set activity %}{% for e in events %}<div class="activity"><div class="line">{{userpic()}} <a href="/demo-user">{{me.handle}}</a>{{e.verb}} <span class="meta">{{e.created}}</span></div>
+<div class="box">{% if e.item %}<a href="{{e.item}}">{{e.title}}</a>{% endif %} {{e.detail}}</div></div>{% endfor %}{% endset %}
+{% set private %}<div class="activity"><div class="line">{{userpic()}} <a href="/demo-user">{{me.handle}}</a> updated a dataset <span class="meta">14 days ago</span></div>{{compact(personal) if personal}}</div>{% endset %}
+{% set creators %}<div class="box creators"><div class="line"><b>Follow your favorite AI creators</b><button class="push meta" data-pref="people">{{ico('Refresh')}} Refresh List</button><button data-pref="suggestions">×</button></div>
+{% for person in people %}<div class="line">{{avatar(person)}}<a href="{{person.path}}">{{person.owner}}</a><span class="meta ell">· {{person.title}}</span>{{react(person,'follow','Follow','Following','push black')}}</div>{% endfor %}</div>{% endset %}
+{% set shell = shell|replace('%%SIDEBAR%%',sidebar)|replace('%%PERSONAL%%',private)|replace('%%CREATORS%%',creators) %}
+{% if events %}{% set shell=shell|replace('data-list="0">', ('data-list="0">'|safe) ~ activity,1) %}{% endif %}
+<dialog id="post"><form method="post" action="/post" class="stack"><h2>New Post</h2><textarea name="body" required placeholder="What’s on your mind?"></textarea><button class="black">Post</button></form></dialog>
+{% endif %}
+{% if key=='papers_2611_22790' %}
+{% set vote %}{{react(r,'like','Upvote '~r.votes,'Upvoted '~r.votes,'paper-like')}}{% endset %}
+{% set comments_panel %}<div>{% for name,value in prefs.items() if name.startswith('paper_') %}<p>{{name[6:]}}　{{value}}</p>{% endfor %}{% include 'comments.html' %}</div>{% endset %}
+{% set shell=shell|replace('%%VOTE%%',vote)|replace('%%COMMENTS%%',comments_panel) %}
+{% endif %}
+{% if owned %}<div class="frame line wrap pad">{% for x in owned %}{{compact(x)}}{% endfor %}</div>{% endif %}
+{% if runs %}<div class="frame pad">{% for run in runs %}<a class="box" href="{{run.item}}">{{run.prompt}}</a>{% endfor %}</div>{% endif %}
+<div id="surface">{{shell}}</div>
+<script id="ui-state" type="application/json">{{dict(active=active,preferences=prefs,theme=me.theme)|tojson}}</script>
+{% if messages %}<div id="messages">{% for msg in messages %}<article><b>{{msg.actor}}</b><p>{{msg.body}}</p></article>{% endfor %}</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{% for page in range(1, document.pages + 1) -%}
+{% if not loop.first %}<hr>{% endif %}
+<img class="published-page" alt="{{ document.name }} — {{ page }} / {{ document.pages }}"
+     src="{{ document.cover if page == 1 else url_for('static', filename='documents/' ~ document.filename[:-4] ~ '-' ~ page ~ '.webp') }}"
+     width="{{ document.width }}" height="{{ document.height }}" {% if page > 2 %}loading="lazy"{% endif %}>
+{%- endfor %}

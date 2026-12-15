@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block main %}
+<div class="narrow stack"><a href="/collections">Collections / {{r.owner}}</a>
+<div class="line">
+<h1>{{r.title}}</h1>{{react(r,'like','▲ '~r.votes,'▲ '~r.votes)}}{{react(r,'save','Bookmark','Bookmarked')}}</div><p>{{r.description}}</p>
+{% for x in content %}{{compact(x)}}{% endfor %}{% if r.owner==me.handle and me.signed_in %}<h2>Add items</h2>
+<form><input name="q" class="field" placeholder="Search repositories" value="{{request.args.q}}"></form>
+{% for x in choices if x.kind in ['model','space','dataset','paper'] %}<form action="/add" method="post" class="line"><input type="hidden" name="collection" value="{{r.path}}">{{x.title}}<button name="path" value="{{x.path}}" class="push pill">{{'Remove' if x in content else 'Add'}}</button></form>{% endfor %}{% endif %}</div>
+{% endblock %}

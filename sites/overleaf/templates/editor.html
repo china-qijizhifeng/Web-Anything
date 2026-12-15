@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{project.name}}{% endblock %}
+{% block theme %}editor{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/static/cm/codemirror.css">
+<link rel="stylesheet" href="/static/katex/katex.min.css">
+<link rel="stylesheet" href="/static/editor.css">
+<script src="/static/cm/codemirror.js"></script><script src="/static/cm/stex.js"></script><script src="/static/cm/searchcursor.js"></script><script src="/static/katex/katex.min.js"></script>
+{% endblock %}
+{% block header %}
+<header class="editnav">
+<a href="/project" title="Back to your projects"><img height="24" alt="Overleaf" src="/static/captured/mark.svg"></a>
+{% for label in ['File','Edit','Insert','View','Format','Help'] %}<button class="menu{{loop.index}}" onclick="editorMenu(this,'{{label}}')">{{label}}</button>{% endfor %}
+<a class="upgrade" href="/user/subscription/plans">Upgrade</a>
+<button id="projectName" onclick="renameProject()"><b>{{project.name}}</b>{{icon('caret-down',14)}}</button>
+<button onclick="historyPanel()" title="History">{{icon('clock-counter-clockwise')}}<b>History</b></button>
+<button onclick="layoutMenu(this)" title="Layout">{{icon('layout')}}<b>Layout</b></button>
+<button onclick="share()" class="green small">{{icon('user-plus')}}Share</button>
+</header>{% endblock %}
+{% block main %}
+<main id="split">
+<div class="rail">{{tool('file-text','File tree','toggleTree()')}}{{tool('magnifying-glass','Search in project','searchProject()')}}{{tool('brackets-curly','Bibliography','citations()')}}{{tool('note-pencil','Review','review()')}}{{tool('chats','Comments','review(true)')}}<hr>{{tool('sparkle','Writing statistics','stats()')}}<div></div>{{tool('question','Help','menu(this,helpLinks)')}}{{tool('gear','Project settings','editorSettings()')}}</div>
+<aside id="treePane">
+<div class="row"><button onclick="toggleSection('#tree')">{{icon('caret-down',14)}}<b>File tree</b></button><span class="push"></span>
+{{tool('plus','Add files','newMenu(this)')}}{{tool('sort-ascending','Sort files','sortFiles()')}}{{tool('x','Close file tree','toggleTree()')}}</div>
+<div id="tree"></div>
+<div id="verticalHandle" class="handle"></div>
+<div class="row"><button onclick="toggleSection('#outline')">{{icon('caret-down',14)}}<b>File outline</b></button></div><div id="outline"></div>
+</aside>
+<div id="treeHandle" class="handle"></div>
+<section id="sourcePane">
+<div class="tabbar"><button id="filetab" onclick="fileMenu(this,current)"></button><small id="saved" class="push"></small></div>
+<div class="format">
+{% if user.ai %}{{tool('robot','Check writing','checkWriting()')}}<i></i>{% endif %}{{tool('arrow-u-up-left','Undo','cm.undo()')}}{{tool('arrow-u-up-right','Redo','cm.redo()')}}<i></i>
+<button title="Section" onclick="sections(this)">{{icon('text-t')}}{{icon('caret-down',12)}}</button><i></i>
+{{tool('text-b','Bold',"wrap('textbf')")}}{{tool('text-italic','Italic',"wrap('emph')")}}<i></i>
+{{tool('quotes','Insert citation','citations()')}}<button class="tool" title="Insert equation" onclick="equation()">Ω</button><i></i>
+{{tool('dots-three','More options',"editorMenu(this,'Insert')")}}<span class="push"></span>
+<div class="codeSwitch"><button class="green" onclick="visual(false)">Code</button><button onclick="visual(true)">Visual</button></div>
+<button id="editing" onclick="menu(this,{'Editing':()=>readOnly(false),'Viewing':()=>readOnly(true),'Review comments':()=>review()})">{{icon('pencil-simple',14)}} Editing {{icon('caret-down',12)}}</button><i></i>{{tool('magnifying-glass','Find in file','findText()')}}
+</div>
+<div id="find" hidden><input placeholder="Find"><button onclick="findNext()">Next</button><input placeholder="Replace"><button onclick="replaceText()">Replace</button>{{tool('x','Close find',"toggleSection('#find')")}}</div>
+<div id="code"></div><div id="visual" class="paper" hidden></div></section>
+<div id="previewHandle" class="handle"></div>
+<section id="previewPane"><div class="pdfbar">
+<div class="compile"><button onclick="compileDoc()" id="recompile">Recompile</button><button title="Recompile options" onclick="compileOptions(this)">{{icon('caret-down',14)}}</button></div>
+{{tool('file-text','Logs and output files','logs()')}}<button class="tool" title="Download PDF" onclick="location.assign(location.pathname+'/output.pdf')">{{icon('download-simple')}}</button>
+<span class="push"></span>{{tool('minus','Zoom out','zoom(-10)')}}<button id="scale" onclick="zoom(100-project.zoom)"></button>{{tool('plus','Zoom in','zoom(10)')}}
+</div>
+<div id="pages"><article class="paper">{{preview.html|safe}}</article></div>
+</section></main>
+<aside id="drawer" hidden></aside>
+<input hidden type="file" id="upload" accept=".tex,.txt,.bib,.sty,.cls,.csv,.md,.bbl">
+<script>let project={{project|tojson}},files={{files|tojson}},output={{preview|tojson}},refs={{refs|tojson}}</script>
+<script src="/static/editor.js"></script>
+{% endblock %}
+{% block bottom %}{% endblock %}

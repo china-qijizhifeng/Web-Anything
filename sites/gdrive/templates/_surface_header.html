@@ -1,0 +1,38 @@
+{% macro notify(count) %}
+<div class="notify-wrap">
+<button class="notifications" aria-label="Notifications" data-op="notifications" aria-haspopup="dialog">{{icon('bell')}}</button>
+<div class="tip"><span>You have {{count}} new notification{{'s' if count!=1}}</span><button aria-label="Close" data-op="closeTip">{{icon('dismiss',22)}}</button></div>
+</div>{% endmacro %}
+<div class="surface-top">
+{% if family=='support' %}
+<button aria-label="Main menu" data-op="index">{{icon('menu')}}</button>{% if article and article.title.split(' - ')[-1]!=origin.title.split(' - ')[-1] %}<button class="product-name" data-op="relatedHelp">{{title.split(' - ')[-1]}}</button>{% else %}<a class="product-name" href="{{'/support/'~product}}">{{title.split(' - ')[-1]}}</a>{% endif %}
+{% if request.path!='/support/googleone' and not guide %}<form class="support-form"><button aria-label="Search Help Center">{{icon('hc-search')}}</button><input aria-label="Search Help Center" type="search" placeholder="Describe your issue" name="q"></form>{% endif %}
+{% elif family=='one' %}{% if item and item.slug %}<a href="/one/benefits" class="back-link">{{icon('back')}} Benefits</a>{% else %}<a href="/one/home"><img src="{{marks.one}}" width="120" alt="Google One"></a>{% endif %}
+{% else %}<a href="/drive/home"><img src="{{marks.large if family=='research' else marks.google}}" alt="Google"></a>
+{% if family=='privacy' %}<span>Privacy &amp; Terms</span>{% endif %}
+{% endif %}
+<div class="surface-actions">
+{% if guide %}{{notify(3)}}{% endif %}
+{% if workspace %}<button data-op="workspaceMore" aria-label="More">{{icon("history-more")}}</button>{% endif %}
+{% if family=='one' %}
+<a href="/support/googleone" aria-label="Help">{{icon('help')}}</a><a href="/one/settings" aria-label="Settings"><i class="g-material">settings</i></a>
+{% endif %}
+{% if family!='research' and signed|default(1) %}<button popovertarget="app-links" aria-label="Google apps">{{icon('apps')}}</button>{{account()}}{% endif %}
+</div></div>
+{% if family=='support' and not guide %}
+<div class="support-tabs">
+{% if product not in ('product-documentation','flow') %}
+<a class="current-tab" href="/support/{{product}}">Help Center</a>
+<a href="/support/{{product}}/community">Community</a>
+{% if product=='gemini' %}<a href="/support/gemini/announcements/15294201">Privacy Hub</a>{% endif %}
+{{notify(3 if product=='accounts' else 1)}}
+{% endif %}
+<a class="product-link" href="{{{'gemini':'/gemini','googleone':'/one/home','meet':'/support/meet/answer/14925782#article','accounts':'/accounts/ManageAccount','product-documentation':'/support/product-documentation','flow':'/one/benefits/593d6a84831e'}[product]}}" aria-label="{{title.split(' - ')[-1].replace(' Help','')}} (Open in a new window)">{{title.split(' - ')[-1].replace(' Help','')}}{{icon('launch')}}</a></div>
+{% endif %}
+
+{% if family!='research' and signed|default(1) %}
+<nav id="app-links" popover aria-label="Google apps">
+{% for href,label,mark in [('/accounts/ManageAccount','Account','person'),('/drive/home','Drive','my-drive'),('/one/home','Google One','quota'),('/gemini','Gemini Apps','smart-ai'),('/myactivity/product/gemini','Gemini History','history-more'),('/research/colaboratory/faq.html','Colaboratory','file'),('/workspace/marketplace','Google Workspace Marketplace','apps'),('/one/storage','Storage','quotaOn'),('/support/googleone','Google One Help','help')] %}
+<a href="{{href}}">{% if label in ('Drive','Google One','Gemini Apps') %}<img width="30" height="30" src="{{{'Drive':'/static/captured/drive.png','Google One':marks.upgrade,'Gemini Apps':'/static/captured/gemini.png'}[label]}}" alt="">{% else %}{{icon(mark,28)}}{% endif %}{{label}}</a>
+{% endfor %}</nav>
+{% endif %}

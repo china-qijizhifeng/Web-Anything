@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block main %}
+<main class="wrap space">
+<div class="row"><h2 class="grow">{{icon('milestone')}} Milestones</h2><a class="btn" href="{{root}}/labels">Labels</a><button class="green" data-open="new-milestone">New milestone</button></div>
+<dialog id="new-milestone"><form method="post" class="stack"><label>Title<input name="title" required autofocus></label><button class="green">Create milestone</button></form></dialog>
+<section class="box">{% for m in items %}<div class="line row"><a class="grow bold" href="{{root}}/pulls?q=milestone:{{m.id}}">{{m.title}}</a><span>{{m.state|capitalize}}</span><form method="post"><button name="toggle" value="{{m.id}}">{{'Close' if m.state=='open' else 'Reopen'}}</button></form></div>{% else %}<div class="empty">{{icon('milestone',24)}}<h3>No milestones</h3></div>{% endfor %}</section></main>
+{% endblock %}

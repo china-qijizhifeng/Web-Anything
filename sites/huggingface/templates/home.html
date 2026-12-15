@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% block main %}
+<div class="home frame">
+{% include '_sidebar.html' %}<section class="stream">
+<div class="line">
+<details class="pop"><summary class="strong">{{ico("Home")}} Home ⌄</summary>
+<div class="popup"><a href="/">For you</a><a href="/demo-user?tab=following">Following</a><a href="/demo-user?tab=liked">Likes</a></div></details>{% if me.signed_in %}<button class="pill push" data-open="post">{{ico("New Post")}} New Post</button>
+<dialog id="post">
+<form method="post" action="/post" class="stack">
+<h2>New Post</h2>
+<textarea name="body" required placeholder="What’s on your mind?"></textarea><button class="black">Post</button></form></dialog>{% endif %}</div>
+<div class="tabs wrap">
+{% for k,l in [('all','All'),('model','Models'),('dataset','Datasets'),('space','Spaces'),('paper','Papers'),('collection','Collections'),('commented on','Community'),('posted','Posts'),('upvoted','Upvotes'),('liked','Likes')] %}<a class="{{'active' if section==k}}" href="{{change(activityType=k)}}">{{l}}</a>{% endfor %}<a href="/blog">Articles</a></div>
+{% if not prefs.news|default(0)|int %}<div class="box news line">
+<img class="newsart" src="{{icons.news}}" alt="Container Repos"><div><a href="/docs/hub/containers" class="strong">Enable Container Repos</a>{% if me.signed_in %}<button class="float-right" data-pref="news" aria-label="Dismiss">×</button>{% endif %}<p class="clamp"><a href="/containers">Container Repos</a> host Docker and other OCI images on the Hub, next to your models, datasets, and Spaces, and are served through the registry.</p>
+<div class="meta"><a class="orange" href="/changelog">▤ &nbsp;Hugging Face Changelog</a><span class="float-right">△ 240　·　10 days ago</span></div></div></div>{% endif %}
+{% for e in events %}<div class="activity">
+<div class="line">{{userpic()}}<a href="/demo-user">{{me.handle}}</a> {{e.verb}} <span class="meta">{{e.created}}</span></div>
+<div class="box">{% if e.item %}<a href="{{e.item}}">{{e.title}}</a>{% endif %} {{e.detail}}</div></div>{% endfor %}
+{% for x in feed %}<div class="activity">
+<div class="line">{{avatar(x)}} <span>{{x.owner}} {{'published a paper' if x.kind=='paper' else 'updated a '+x.kind}}</span> <span class="meta">{{x.updated[:10]}}</span></div>{{compact(x)}}</div>
+{% if loop.index==3 and me.signed_in and not prefs.suggestions|default(0)|int %}<div class="box creators">
+<div class="line"><small class="orange">NEW</small><b>Follow your favorite AI creators</b><button class="push meta" data-pref="people">⟳ &nbsp; Refresh List</button><button data-pref="suggestions">×</button></div>
+{% for person in people %}<div class="line">{{avatar(person)}}<a href="{{person.path}}">{{person.owner}}</a> <span class="meta ell">· {{person.title}}</span> {{react(person,'follow','Follow','Following','push black')}}</div>{% endfor %}</div>{% endif %}
+{% else %}{% if not events %}<p class="empty">No activity yet.</p>{% endif %}{% endfor %}</section>
+<aside class="trends">
+<div class="line"><b>{{ico("Trending")}} Trending</b> <span class="meta">last 7 days</span></div>
+<div class="tabs">
+{% for k in ['all','model','dataset','space'] %}<a class="{{'active' if trend==k}}" href="{{change(trend=k)}}">{{k.title()}}{{'s' if k!='all'}}</a>{% endfor %}</div>
+{% for x in trending %}{% if x.kind=='space' %}<a href="{{x.path}}" class="minispace"><b>{{x.title}}</b><span class="float-right">♡ {{short(x.votes)}}</span>
+<div class="ell">{{x.description}}</div></a>{% else %}{{card(x)}}{% endif %}{% endfor %}</aside></div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block main %}
+<div class="narrow stack">
+<div class="line">
+<h1>{{'🚌 Organizations' if kind=='organization' else 'Users'}}</h1><a class="pill push" href="/organizations/new">＋ New organization</a><a href="/{{'users' if kind=='organization' else 'organizations'}}">{{'Users' if kind=='organization' else 'Organizations'}}</a></div>{% if kind=='organization' %}<p>Companies, universities and non-profits are an essential part of the Hugging Face community.</p>{% endif %}{{facetsbar()}}<div class="gridlist people">{{tiles(results)}}</div></div>
+{% endblock %}

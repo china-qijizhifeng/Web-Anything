@@ -1,0 +1,7 @@
+{% for c in comments %}<div class="box stack"><b>{{c.actor}}　<small>{{c.created}}</small></b><p class="preserve">{{c.body}}</p></div>{% endfor %}{% if me.signed_in and not (thread and thread.closed) %}<form class="stack {{'paper-editor' if key=='papers_2611_22790'}}" method="post" action="/comment"><input type="hidden" name="path" value="{{r.path}}">{% if thread %}<input type="hidden" name="thread" value="{{thread.id}}">{% endif %}{% if key=='papers_2611_22790' %}
+<div class="editor-box">
+<div class="line"><button class="selected" type="button" data-edit>Edit</button><button type="button" data-preview>Preview</button></div>
+<div class="p-4"><textarea name="body" placeholder="Start discussing about this paper" required></textarea><div class="preview-text preserve" hidden></div></div>
+</div>
+<button class="btn btn-large">Comment</button>
+{% else %}<textarea name="body" placeholder="Write a comment" required></textarea><button class="black">Comment</button>{% endif %}</form>{% endif %}

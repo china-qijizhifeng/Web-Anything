@@ -1,0 +1,20 @@
+{% extends "public.html" %}
+{% block title %}Notion Community | Notion{% endblock %}
+{% block header %}<a href="/" style="display:flex;gap:13px;align-items:center;margin:24px;font-weight:500"><img src="/static/captured/notion.svg" width="22" alt="">Notion</a>{% endblock %}
+{% block content %}
+<main style="position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);width:min(330px,90%);text-align:center;font-size:14px;color:#787774">
+{% include '_offline.html' %}
+<h3 style="color:#292929;margin:10px 0 6px">你已离线</h3>
+<p style="margin:0 0 24px">此页面不可离线操作。请检查你的网络连接，然后重试。</p>
+<form method="get"><button style="padding:5px 12px;border:1px solid #e7e6e4;border-radius:6px;background:white">刷新</button></form>
+</main><div style="position:absolute;bottom:44px;text-align:center;width:100%;font-size:14px;color:#787774">以 <a href="/settings">{{email}}</a> 身份登录 · <button id="support">向支持团队发送信息</button></div>
+<dialog id="contactSupport" style="margin:auto;border:1px solid #ddd;border-radius:12px;padding:25px;width:min(420px,94vw)">
+<form method="dialog"><button style="float:right">关闭</button></form>
+<h2>向支持团队发送信息</h2>
+<p>{{email}}</p>
+{% for message in messages %}<p>{{message}}</p>{% endfor %}
+<form id="ticket"><label>消息<textarea name="body" required maxlength="4000" style="display:block;width:100%;margin:15px 0;border:1px solid #ddd" rows="4"></textarea></label>
+<button class="primary">发送</button></form>
+<p><a href="/zh-cn/help">帮助中心</a> · <a href="/zh-cn/help/category/new-to-notion">Notion 基础知识</a></p>
+</dialog>
+{% endblock %}

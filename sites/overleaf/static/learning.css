@@ -1,0 +1,17 @@
+[hidden]{display:none!important}
+#my-learning{display:none;padding:2rem}#my-learning:target{display:block}
+
+#calendar.compact-view table{table-layout:fixed;width:100%;border-collapse:collapse;margin:0}
+#calendar.compact-view td,#calendar.compact-view th{border:1px solid #ddd;font:14px "Noto Sans",sans-serif;padding:4px;text-align:right;vertical-align:top;background:white}
+#calendar.compact-view td{height:120px}#calendar.compact-view th{text-align:center;background:#f5f5f5;font-weight:bold}
+#calendar.compact-view .today{background:#fcf8e3}#calendar.compact-view .other{color:#bdbdbd}
+#calendar.compact-view a{padding:3px;background:#246f48;color:white;display:block;text-align:left}
+#calendar-view .button-group li{cursor:pointer}
+#calendar-view .calendar-header-html img{width:100%;height:auto}
+#header [aria-expanded=true] .header-dropdown{display:block;visibility:visible;opacity:1}
+.ll-featured-card,.ll-card{position:relative}.ll-featured-card a:after,.ll-card a:after{content:"";position:absolute;inset:0}
+#learningLabNav .nav-links.open{display:flex}
+
+.learninglab-wrap{padding-left:26px!important}.ll-card{padding-top:44px!important}
+
+.ll-card-body .course-lead{margin:.5rem 0;font-size:1.25rem;font-weight:700;display:block}

@@ -1,0 +1,38 @@
+{% from '_icons.html' import dataset_icon as icon %}
+<header class="repo-heading bg-linear-to-t border-b border-gray-100 pt-6 sm:pt-9 from-gray-50-to-white via-white dark:via-gray-950">
+  <div class="container relative">
+    <h1 class="flex flex-wrap items-center max-md:leading-tight mb-3 gap-y-1.5 text-lg md:text-xl">
+      <a href="/datasets" class="group flex items-center">{{icon('datasets')}}<span class="mr-2.5 font-semibold text-gray-400 group-hover:text-gray-500 max-sm:hidden">Datasets:</span></a>
+      <div class="group flex flex-none items-center">
+        <a href="/{{r.owner}}" class="mr-1 flex items-center text-gray-400 hover:text-blue-600">{{userpic()}}{{r.owner}}</a>
+        <div class="mx-0.5 text-gray-300">/</div>
+      </div>
+      <div class="max-w-full">
+        <a href="{{r.path}}" class="break-words font-mono font-semibold hover:text-blue-600">{{repo}}</a>
+        <button class="text-sm mr-4 inline-flex cursor-pointer items-center mx-0.5 text-gray-600" data-copy="{{rid}}" aria-label="Copy repository name">{{icon('copy')}}</button>
+      </div>
+      {% if r.private %}<div class="inline-flex h-5 items-center rounded-sm border border-gray-200 px-1.5 text-xs leading-none text-gray-500 mr-2">private</div>{% endif %}
+    </h1>
+    <div class="mb-3 flex flex-wrap md:mb-4"></div>
+    <div class="flex flex-col-reverse lg:flex-row lg:items-center lg:justify-between">
+      <div class="-mb-px flex h-12 items-center overflow-x-auto overflow-y-hidden">
+        <a class="tab-alternate {{'active' if not section}}" href="{{r.path}}">{{icon('card')}}Dataset card</a>
+        <a class="tab-alternate {{'active' if section in ['tree/main','edit/main','blob/main']}}" href="{{r.path}}/tree/main">
+          {{icon('files')}}<span class="xl:hidden">Files</span><span class="hidden xl:inline">Files and versions</span>
+          <span class="shadow-purple-500/10 ml-2 inline-flex -translate-y-px items-center gap-0.5 rounded-md border bg-white px-1 py-0.5 align-middle text-xs font-semibold leading-none text-gray-800 shadow-sm">{{icon('xet')}}xet</span>
+        </a>
+        <a class="tab-alternate {{'active' if section=='discussions'}}" href="{{r.path}}/discussions">{{icon('community')}}Community{% if threads %} {{threads|length}}{% endif %}</a>
+        <button class="tab-alternate" data-open="dataset-visibility">{{icon('settings')}}Settings</button>
+      </div>
+    </div>
+  </div>
+</header>
+<dialog id="dataset-visibility">
+  <form class="stack" action="/dataset/visibility" method="post">
+    <input type="hidden" name="path" value="{{r.path}}">
+    <h2>Dataset visibility</h2>
+    <label class="box"><input type="radio" name="visibility" value="public" {{'checked' if not r.private}}> Public <p class="meta">Anyone can see this dataset.</p></label>
+    <label class="box"><input type="radio" name="visibility" value="private" {{'checked' if r.private}}> Private <p class="meta">Only you can see this dataset.</p></label>
+    <button class="black" type="submit">Save changes</button>
+  </form>
+</dialog>

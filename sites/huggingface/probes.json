@@ -1,0 +1,6 @@
+[
+{"name":"model like","route":"/deepseek-ai/DeepSeek-V4.1-Flash-1214","actions":[{"action":"click","selector":"button[data-action=like]"}],"expect":{"selector":"button[data-action=like]","text":"♥ Liked"}},
+{"name":"dataset bookmark","route":"/datasets/harness-hub/UltraTerminal","actions":[{"action":"click","selector":"button[data-action=save]"}],"expect":{"selector":"button[data-action=save]","text":"★ Bookmarked"}},
+{"name":"profile bio","route":"/settings/profile","actions":[{"action":"fill","selector":"textarea","value":"Machine learning researcher"},{"action":"click","selector":"form button.black"}],"expect":{"selector":"textarea","value":"Machine learning researcher"}},
+{"name":"paper vote","route":"/papers/2612.18501","actions":[{"action":"click","selector":"[data-action=like]"}],"expect":{"selector":"[data-action=like]","text":"▲ Upvoted 23"}}
+]

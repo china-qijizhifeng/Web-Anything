@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block main %}
+<div class="frame">
+<div class="paperpromo"> <small>NEW</small>　Get trending papers in your email inbox once a day!　{% if me.signed_in %}<button class="pill" data-pref="digest">{{'Unsubscribe' if me.digest else 'Subscribe'}}</button>{% endif %}</div>
+<div class="line wrap papernav">
+<div>
+<div class="line">
+<h1>Daily Papers</h1><a class="chip" href="/papers/submit">+ Submit a paper</a></div><span>by 🌐 AK and the research community</span></div>
+{{filterbox('Search any paper with AI')}}<div class="tabs">
+{% for k in ['daily','weekly','monthly'] %}<a class="{{'active' if request.args.get('period','daily')==k}}" href="/papers?period={{k}}">{{k.title()}}</a>{% endfor %}<a href="{{change(sort='Most likes')}}" title="Most upvotes">⭐</a></div>
+<details class="pop"><summary class="pill">{{date or 'Dec 15'}} ⌄</summary>
+<div class="popup"><a href="/papers/date/2026-12-15">Dec 15</a><a href="/papers/date/2026-11-17">Nov 17</a><a href="{{change(sort='Most likes')}}">Most upvotes</a><a href="{{change(sort='Recently updated')}}">Recently updated</a></div></details></div>
+<div class="gridlist papers">{{tiles(results)}}</div></div>
+{% endblock %}

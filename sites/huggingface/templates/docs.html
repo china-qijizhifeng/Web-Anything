@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block main %}
+<div class="frame pad stack">
+<h1>Documentation</h1><p>Guides, references, and API docs for the Hugging Face ecosystem.</p>{{facetsbar()}}<div class="gridlist triples">
+{% for x in results %}<a class="box stack" href="{{x.path}}"><b>🟨 &nbsp; {{x.title}}</b><p class="meta">{{x.description}}</p></a>{% endfor %}</div></div>
+{% endblock %}

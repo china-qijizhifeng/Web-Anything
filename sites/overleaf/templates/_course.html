@@ -1,0 +1,5 @@
+{% if course.kind=='featured' %}<article class="ll-featured-card">
+<div class="ll-featured-image-wrap">{% if course.image %}<img alt="" class="ll-featured-img" src="{{course.image}}">{% endif %}</div>
+<h3 class="ll-featured-title">{{course.title}}</h3><p class="ll-featured-body">{{course.description}}</p>
+<div class="ll-featured-meta"><span class="time"></span><a class="cta" href="/learn/course/{{course.slug}}">Get started ›</a></div><div aria-hidden="true" class="ll-featured-banner"></div></article>
+{% else %}<article class="ll-card"><h3 class="ll-card-title">{{course.title}}</h3><p class="ll-card-body"><span class="course-lead">{{course.lead}}</span> {{course.description.removeprefix(course.lead).strip()}}</p><div class="ll-card-meta"><span></span><a class="ll-card-cta" href="/learn/course/{{course.slug}}">View courses ›</a></div></article>{% endif %}

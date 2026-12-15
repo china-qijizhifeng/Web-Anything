@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block main %}
+<div class="narrow stack create">
+<h1>New Storage Bucket</h1><p>Store and organize files under {{me.handle}}.</p>
+<form class="stack" method="post">
+<label>Bucket name<input name="name" class="field" required></label><p class="error">{{error}}</p><button class="black">Create bucket</button></form></div>
+{% endblock %}

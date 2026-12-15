@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Overleaf Learning Center</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/static/captured/mark.svg">
+<link rel="stylesheet" href="/static/captured/learn.css">{% if path=='/learn/calendar' %}<link rel="stylesheet" href="/static/captured/1c3163bea22d5dd8d6ed310c.css"><link rel="stylesheet" href="/static/captured/36dd638dc6fb063a4818bf41.css"><link rel="stylesheet" href="/static/captured/5880fa017cd4bc59f91db0e2.css"><link rel="stylesheet" href="/static/captured/3551edd586adc2154ced3953.css">{% endif %}<link rel="stylesheet" href="/static/learning.css">
+<script src="/static/ui.js"></script></head>
+<body class="v1 sj-nested-header-links sj-nested-footer-links {{'sj-page-other' if path=='/learn/calendar' else 'sj-page-catalog sj-page-catalog-root'}}">
+{% if not user.consent %}{% include '_learn_cookie.html' %}{% endif %}
+<div class="storefront search-location-header_right no-tags no-catalog-filters" id="main-container">
+{% include '_learn_header.html' %}{% include '_learn_nav.html' %}
+<div class="{{'grey-bg-d05 white-bg-v2' if path=='/learn'}}" id="skilljar-content">
+{% if path=='/learn/calendar' %}{% include '_calendar.html' %}
+<script>const events={{events|tojson}},clock={{clock}};</script>
+{% elif course %}<main class="ll-container"><section class="ll-panel"><div class="ll-hero"><a href="/learn#courses">Learning Center</a><h1>{{course.title}}</h1><p class="ll-lead">{{course.description}}</p>
+<div class="ll-hero-actions"><button class="ll-hero-btn ll-hero-btn--primary" onclick='post("/api/account/course",{name:{{course.title|tojson}}}).then(reload)'>{{'Cancel registration' if course.title in registered else 'Register'}}</button>
+<a class="ll-hero-btn ll-hero-btn--secondary" href="{{docs.keys()|list|first if course.kind=='featured' else '/docs/getting-started/latex-tutorials'}}">Overleaf docs</a></div></div></section></main>
+{% else %}<div class="top-row sj-courseboxes-v2"><div class="catalog-center-width one-col-full"><div class="catalog-header">{% include '_learn_main.html' %}</div></div></div>
+<section id="my-learning" class="ll-container"><h2>My learning</h2>{% for c in courses if c.title in registered %}<p><a href="/learn/course/{{c.slug}}">{{c.title}}</a></p>{% else %}<a href="#courses">Browse all courses</a>{% endfor %}</section>
+{% endif %}</div>
+{% include '_learn_footer.html' %}</div>
+<dialog id="modal"></dialog><div id="popup" hidden></div><div id="toast" hidden></div>
+<script src="/static/learning.js"></script>
+</body></html>

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% block main %}
+<main class="wrap space">
+{% set pr=tab=='pulls' %}
+{% macro labelpicker() %}
+<b>Assignees</b><label class="line"><input name="assign" type="checkbox" {{'checked' if t and t.assignee==me.login}}> Assign yourself</label><hr>
+<b>Labels</b>{% for l in labels %}<label class="line"><input name="label" type="checkbox" value="{{l.name}}" {{'checked' if t and l.name in (t.tags or '').split(',')}}> <span class="chip" style="background:#{{l.color}}"></span> {{l.name}}</label>{% endfor %}
+{% endmacro %}
+{% if not t %}
+<h1>{{title}}</h1><form class="repo-layout" method="post"><div class="stack">
+{% if pr %}<label>base: main　←　compare <select name="head" required>{% for branch in branches %}<option>{{branch.name}}</option>{% endfor %}</select></label>{% if not branches %}<a href="{{root}}/branches">Create a branch first</a>{% endif %}{% endif %}
+<label>Add a title<input name="title" placeholder="Title" required></label>{% if milestones %}<label>Milestone<select name="milestone"><option value="">No milestone</option>{% for m in milestones %}<option value="{{m.id}}">{{m.title}}</option>{% endfor %}</select></label>{% endif %}
+<label>Add a description<textarea rows="12" name="body" placeholder="Type your description here…"></textarea></label>
+<button class="green">{{'Create pull request' if pr else 'Create issue'}}</button></div><aside>{{labelpicker()}}</aside></form>
+{% else %}
+{% set url=root+('/pull/' if pr else '/issues/')+t.number|string %}
+<h1>{{t.title}} <span class="muted">#{{t.number}}</span></h1>
+<p><span class="state {{t.state}}">{{t.state|capitalize}}</span> <b>{{t.author}}</b> {{'wants to merge '+head+' into main' if pr and head else 'opened this pull request' if pr else 'opened this issue'}} · {{comments|length}} comments</p>
+{% if pr %}<nav class="tabs"><a class="{{'chosen' if here==url}}" href="{{url}}">Conversation</a><a class="{{'chosen' if here.endswith('/files')}}" href="{{url}}/files">Files changed <span class="badge">{{changes|length}}</span></a></nav>{% else %}<hr>{% endif %}
+<div class="repo-layout space"><section class="stack">
+{% if t.body and not here.endswith('/files') %}<article class="box"><div class="line tint">{{avatar(t.author,20)}} <b>{{t.author}}</b> commented</div><div class="pad">{{t.body|md}}</div></article>{% endif %}
+{% if pr %}{% for change in changes %}<div class="box"><div class="line tint bold">{{change.path}}</div><pre class="diff">{% for line in change.diff %}<span class="{{'add' if line.startswith('+') else 'remove' if line.startswith('-') else ''}}">{{line}}</span>{% endfor %}</pre></div>{% endfor %}
+{% if t.state=='open' %}{% if conflicts %}<p>Conflicts in {{conflicts|join(', ')}}</p>{% elif changes %}<form class="box pad" method="post" action="{{url}}"><p>This branch has no conflicts with the base branch.</p><button class="green" name="action" value="merge">Merge pull request</button></form>{% else %}<p>There are no changes to merge.</p>{% endif %}{% endif %}{% endif %}
+{% for c in comments %}<article class="box"><div class="line tint">{{avatar(c.author,20)}} <b>{{c.author}}</b> · {{c.verdict}} · {{c.created}}</div><div class="pad">{{c.body|md}}</div></article>{% endfor %}
+<form class="stack" method="post" action="{{url}}"><b>{{'Review changes' if pr else 'Add a comment'}}</b><textarea rows="6" name="body" placeholder="Leave a comment" required></textarea>
+<div class="row">{% if pr %}<select name="verdict"><option>Comment</option><option>Approve</option><option>Request changes</option></select>{% endif %}<span class="grow"></span>
+{% if t.state!='merged' %}<button name="action" value="{{'close' if t.state=='open' else 'reopen'}}" formnovalidate>{{'Close' if t.state=='open' else 'Reopen'}} {{'pull request' if pr else 'issue'}}</button>{% endif %}
+<button name="action" value="comment" class="green">{{'Submit review' if pr else 'Comment'}}</button></div></form>
+</section><aside><form method="post" action="{{url}}">{{labelpicker()}}<button name="action" value="labels">Save changes</button></form></aside></div>
+{% endif %}</main>{% endblock %}

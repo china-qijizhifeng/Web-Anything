@@ -1,0 +1,1 @@
+{"schema_version":1,"mode":"default_authenticated","persona_id":"lin","handle":"lin","display_name":"林夏","email":"lin@local.invalid","roles":["authenticated","owner"],"permissions":["page:write","page:share","comment:write"],"disclosure":"Deterministic local test identity"}

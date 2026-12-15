@@ -1,0 +1,92 @@
+{% from '_icons.html' import dataset_icon as icon %}
+{% set total=inventory|sum(attribute='bytes') %}
+{% macro heading(level,anchor,title) %}
+<h{{level}} id="{{anchor}}" class="relative group flex items-baseline">
+  <a class="block pr-1.5 text-lg md:absolute md:p-1.5 md:opacity-0 md:group-hover:opacity-100 md:right-full" aria-label="Link to {{title}}" href="#{{anchor}}"><span class="header-link">{{icon('anchor')}}</span></a>
+  <span>{{title}}</span>
+</h{{level}}>
+{% endmacro %}
+<div class="hub-repo dataset owned-dataset" data-path="{{r.path}}">
+  <div class="container relative flex flex-col md:grid md:space-y-0 w-full md:grid-cols-12 md:flex-1 md:grid-rows-full space-y-4 md:gap-6">
+    <section class="pt-6 border-gray-100 md:col-span-8 pb-24 relative break-words copiable-code-container">
+      <div class="absolute -left-12 bottom-0 top-0 z-30 card-outline">
+        <details class="sticky top-4 flex pop">
+          <summary class="h-7 pt-[0.175rem] select-none text-gray-400 hover:text-gray-800" aria-label="Table of contents">{{icon('toc')}}</summary>
+          <div class="popup">
+            <a href="#dataset-card">{{repo}}</a>
+            <a href="#file-inventory">Full File Inventory</a>
+            <a href="#dataset-structure">Dataset structure</a>
+          </div>
+        </details>
+      </div>
+      {% if r.private %}
+      <div class="mb-10">
+        <div class="mb-6 rounded-lg border border-gray-100 bg-gray-50 p-3 italic text-gray-700 dark:bg-gray-900 dark:ring-gray-800 max-sm:text-sm">
+          <p>The Dataset Viewer for private datasets is only available to <a class="underline decoration-gray-400 hover:decoration-gray-600" href="/pricing#pro">PRO</a> users and <a class="underline decoration-gray-400 hover:decoration-gray-600" href="/enterprise">Team or Enterprise</a> organizations.</p>
+          <p><a class="underline decoration-gray-400 hover:decoration-gray-600" href="/pro">Subscribe to PRO</a> to activate the dataset viewer on your private datasets.</p>
+        </div>
+      </div>
+      {% else %}{% include 'viewer.html' %}{% endif %}
+      <article class="2xl:pr-6">
+        <div class="prose pl-6 -ml-6 copiable-code-container">
+          {{heading(1,'dataset-card',repo)}}
+          <p class="preserve">{{r.description}}{% if samples and samples[0] and samples[0]|length <= 8 %} The {{samples|length}} records use the fields {% for field in samples[0] %}<code>{{field}}</code>{{', ' if not loop.last}}{% endfor %}.{% if 'split' in samples[0] %} Splits: {% for split in samples|selectattr('split','defined')|map(attribute='split')|map('string')|unique|list %}<code>{{split}}</code>{{', ' if not loop.last}}{% endfor %}.{% endif %}{% endif %}</p>
+          {{heading(2,'file-inventory','Full File Inventory (' ~ inventory|length ~ ' files, ' ~ total ~ ' B)')}}
+          <div class="max-w-full overflow-auto">
+            <table class="w-full">
+              <thead><tr><th>File</th><th class="whitespace-nowrap">Size</th></tr></thead>
+              <tbody>
+                {% for f in inventory %}<tr><td><a href="{{r.path}}/blob/main/{{f.name|urlencode}}"><code>{{f.name}}</code></a></td><td class="whitespace-nowrap"><a href="{{r.path}}/resolve/main/{{f.name|urlencode}}" aria-label="Download {{f.name}}" title="Download {{f.name}}" download>{{f.bytes}} B</a></td></tr>{% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {{heading(2,'dataset-structure','Dataset structure')}}
+          <ol>
+            {% for f in inventory %}
+              <li><strong><code>{{f.name}}</code></strong>
+                <ul>
+                  {% if f.name=='.gitattributes' %}<li>Git attributes for tracked files</li>
+                  {% elif f.name=='README.md' %}<li>Dataset card in Markdown</li>
+                  {% elif f.name.endswith('.jsonl') %}
+                    <li>{{samples|length}} records in JSON Lines format</li>
+                    {% if samples %}<li>Columns: {% for key in samples[0] %}<code>{{key}}</code>{{', ' if not loop.last}}{% endfor %}</li>{% endif %}
+                  {% elif f.name=='dataset_info.json' %}<li>Dataset metadata in JSON format</li>
+                  {% else %}<li>{{f.bytes}} bytes</li>{% endif %}
+                </ul>
+              </li>
+            {% endfor %}
+          </ol>
+        </div>
+      </article>
+    </section>
+    <section class="pt-6 border-gray-100 md:pb-24 md:pl-6 md:w-64 lg:w-80 xl:w-96 flex-none order-first md:order-none md:border-l pt-5! md:pt-6!">
+      <div class="flex flex-row flex-wrap gap-2">
+        <button class="btn text-sm flex-1" data-open="bucket">{{icon('bucket')}}Copy to bucket</button>
+        <div class="flex flex-row gap-x-2 flex-1">
+          <a class="btn flex-1 text-sm" href="{{r.path}}/edit/main/README.md">{{icon('edit')}}Edit dataset card</a>
+          <details class="pop">
+            <summary class="btn px-1.5 py-1.5" aria-label="More actions" title="More actions">{{icon('more')}}</summary>
+            <div class="popup">
+              <button data-open="collect">Add to collection</button>
+              {{react(r,'save','Bookmark','Bookmarked','')}}
+              {{react(r,'like','Like','Liked','')}}
+              <a href="{{r.path}}/viewer">Data Studio</a>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div class="divider-column-vertical"></div>
+      <dl class="flex items-baseline justify-between">
+        <dt class="text-sm text-gray-500">Downloads last month</dt><div class="mx-4 flex-1 border-b border-dotted"></div>
+        <dd class="font-semibold">{{'{:,}'.format(r.downloads)}}</dd>
+      </dl>
+      <div class="divider-column-vertical"></div>
+      <div class="flex flex-col flex-wrap xl:flex-row">
+        <a href="{{r.path}}/tree/main" class="bg-linear-to-r group mb-1.5 flex max-w-full flex-col overflow-hidden rounded-lg border border-gray-100 from-white via-white to-white px-2 py-1 hover:from-gray-50 dark:from-gray-900 dark:to-gray-925 md:mr-1.5">
+          <div class="truncate text-xs text-gray-400">Total file size:</div>
+          <div class="truncate text-sm">{{total}} B</div>
+        </a>
+      </div>
+    </section>
+  </div>
+</div>

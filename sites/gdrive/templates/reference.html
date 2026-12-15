@@ -1,0 +1,22 @@
+{% extends 'surface.html' %}
+{% set family='one' if request.path=='/one/ai' else 'reference' %}
+{% set title=item.title %}
+{% block content %}
+{% if family=='one' %}{% include '_one_nav.html' %}{% endif %}
+<main class="reference-copy {{'one-copy' if family=='one'}}">
+<button class="back-link" data-op="referenceBack" aria-label="Go back">{{icon('back')}} {{item.host}}</button>
+<h1>{{item.title}}</h1>
+{% if request.path.startswith('/policies/') %}<nav><a href="/policies/privacy">Privacy Policy</a><a href="/policies/terms">Terms of Service</a><a href="/policies/technologies">Technologies</a><a href="/policies/faq">FAQ</a></nav>{% endif %}
+{% if request.path=='/accounts/ManageAccount' %}<p>{{profile.display_name}}<br>{{profile.email}}</p>
+<a href="/one/storage">Storage</a> <a href="/myactivity/product/workspace">Google Workspace search history</a> <a href="/myactivity/product/gemini">Gemini History</a>
+{% elif family=='one' %}<a href="/one/plans">See the plans</a>
+{% elif request.path=='/gemini' %}<a href="/support/gemini/answer/13278668">What you need to sign in to Gemini Apps</a>
+{% elif request.path=='/workspace/marketplace' %}<a href="/drive/settings?tab=4">Manage apps connected to Drive</a>{% endif %}
+{% for entry in blocks if entry[1]!=title %}
+{% set tag=entry[0] %}{% set text=entry[1] %}
+{% if tag=='source' %}<section id="topic-{{text}}"><h2>{{entry[2]}}</h2><p>{{entry[3]}}</p></section>
+{% elif tag in ['h1','h2','h3'] %}<h2{% if text=='Supported languages' %} id="supported-languages"{% elif text=='What uses your storage space' %} id="storage-usage"{% endif %}>{{text}}</h2>{% elif tag=='blockquote' %}<blockquote>{{text}}</blockquote>{% elif tag=='li' %}<ul><li>{{text}}</li></ul>{% else %}<p>{{text}}</p>{% endif %}
+{% endfor %}
+{% for link in links %}<p><a href="{{link.route}}">{{link.title}}</a></p>{% endfor %}
+</main>
+{% endblock %}

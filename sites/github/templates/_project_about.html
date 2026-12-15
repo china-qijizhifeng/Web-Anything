@@ -1,0 +1,33 @@
+<aside class="about project-about">
+{% if project.can_admin %}<button class="settings-gear quiet" data-open="project-details" aria-label="Edit repository details">{{icon('gear')}}</button>
+<dialog id="project-details"><div class="row"><h3 class="grow">Edit repository details</h3><button class="quiet" data-close aria-label="Close">{{icon('x')}}</button></div>
+<form class="stack" method="post" action="{{root}}/setup/description"><label>Description<textarea name="description" maxlength="350">{{r.description}}</textarea></label><button class="green">Save changes</button></form>
+<hr><button class="btn" data-open="access-panel">Manage access</button></dialog>{% endif %}
+<h2>About</h2>
+{% if r.description %}<p>{{r.description}}</p>{% else %}<p class="muted"><i>No description, website, or topics provided.</i></p>{% endif %}
+{% if file %}<a href="#readme">{{icon('book')}} Readme</a>{% endif %}
+{% for sym,label,filename in [('law','License','LICENSE'),('people','Contributing','CONTRIBUTING.md'),('shield','Security policy','SECURITY.md')] if filename in files|map(attribute='path')|list %}
+<a href="{{root}}/blob/{{ref}}/{{filename}}">{{icon(sym)}} {{label}}</a>
+{% endfor %}
+<a href="{{root}}/commits">{{icon('pulse')}} Activity</a>
+{% if project.custom_fields %}<button class="plain properties" data-open="custom-properties">{{icon('tasklist')}} Custom properties</button>
+<dialog id="custom-properties"><div class="row"><h3 class="grow">Custom properties</h3><button class="quiet" data-close aria-label="Close">{{icon('x')}}</button></div>
+<p>No custom properties set.</p></dialog>{% endif %}
+<a href="{{root}}/stargazers">{{icon('star')}} <b>{{r.stars+r.starred}}</b> stars</a>
+<a href="{{root}}/watchers">{{icon('eye')}} <b>{{r.watchers+r.watching}}</b> watching</a>
+<a href="{{root}}/forks">{{icon('repo-forked')}} <b>{{r.forks+r.forked}}</b> forks</a>
+<section><h2><a class="ink" href="{{root}}/releases">Releases</a></h2>
+{% set current=releases|selectattr('id','gt',project.release_base)|list %}
+{% if current %}<a href="{{root}}/releases/tag/{{current[0].tag}}">{{icon('tag')}} {{current[0].title}}</a>
+{% else %}<div>No releases published</div>{% if project.can_admin %}<a href="{{root}}/releases/new">Create a new release</a>{% endif %}{% endif %}</section>
+<section><h2><button class="plain" data-open="project-packages">Packages</button></h2><div>No packages published</div>
+{% if project.can_admin %}<a href="/docs/en?q=GitHub+Packages">Publish your first package</a>{% endif %}
+<dialog id="project-packages"><div class="row"><h3 class="grow">{{icon('package')}} Packages</h3><button class="quiet" data-close aria-label="Close">{{icon('x')}}</button></div>
+<p>No packages published</p><a href="/docs/en?q=Packages">GitHub Packages documentation</a></dialog></section>
+<section><h2><a class="ink" href="{{root}}/commits?view=contributors">Contributors <span class="badge">{{contributors|length}}</span></a></h2>
+{% for author in contributors %}<a class="ink" href="{{root}}/commits?author={{author|urlencode}}" title="Commits by {{author}}">{{avatar(author,32)}} {% if contributors|length==1 %}<b>{{author}}</b> {{users[author].name}}{% endif %}</a> {% endfor %}</section>
+{% if project.show_languages and r.language %}
+<section><h2>Languages</h2><div class="language-bar" data-language="{{r.language}}"></div>
+<span class="ink"><span class="langdot" data-language="{{r.language}}"></span> {{r.language}}</span></section>
+{% endif %}
+</aside>

@@ -1,0 +1,16 @@
+{% extends 'public_base.html' %}
+{% macro badges(tags) %}<div class="tags"><ul class="badge-link-list">{% for t in tags %}<li><a class="badge-link badge-link-light" href="/blog/tagged/{{t|urlencode}}"><span class="badge text-dark bg-light"><span class="badge-content">{{t}}</span></span></a></li>{% endfor %}</ul></div>{% endmacro %}
+{% block title %}Blog{% endblock %}
+{% block main %}<main class="content cms-page content-page" id="main-content"><div class="container blog-container">
+<div class="row section-row"><div class="col-sm-12"><h1>{% if tag %}<a href="/blog">Blog</a> / {{tag}}{% else %}Blog{% endif %}</h1></div></div>
+<div class="blog"><div class="row section-row"><div class="col-sm-12 col-lg-8"><ul class="blog-list">
+{% for p in posts %}<li class="blog-post"><small class="blog-date">{{p.published}}</small><h2 class="blog-post-title-link"><a href="{{p.path}}">{{p.title}}</a></h2>
+<div class="row blog-content-preview"><div class="col-sm-12">{% for text in p.summary %}<p>{{text}}</p>{% endfor %}</div></div>
+<div class="row blog-tags"><div class="col-sm-12">{{badges(p.tags)}}</div></div><div class="row row-spaced"><div class="col-sm-12 blog-read-more"><a href="{{p.path}}">Read more<span class="material-symbols">arrow_right_alt</span></a></div></div></li>
+{% else %}<li>No posts found. <a href="/blog">All posts</a></li>{% endfor %}</ul>
+{% if count>1 %}<nav aria-label="Pagination"><ul class="pagination">
+{% if page>1 %}<li><a href="/blog">&lt;&lt; First</a></li><li><a href="{{ '/blog' if page==2 else '/blog/page/'~(page-1) }}" rel="prev">&lt; Prev</a></li>{% endif %}
+{% for n in range(1,count+1) %}<li class="{{'active' if n==page}}">{% if n==page %}<span aria-current="page">{{n}}</span>{% else %}<a href="{{'/blog' if n==1 else '/blog/page/'~n}}">{{n}}</a>{% endif %}</li>{% endfor %}
+{% if page<count %}<li><a rel="next" href="/blog/page/{{page+1}}">Next &gt;</a></li><li><a href="/blog/page/{{count}}">Last &gt;&gt;</a></li>{% endif %}</ul></nav>{% endif %}</div>
+<div class="col-sm-12 col-lg-4"><div class="card card-grey-border sidebar-blog"><div class="card-body"><h2>Popular Tags</h2>{{badges(tags)}}</div></div></div></div></div>
+{% include '_begin.html' %}</div></main>{% endblock %}

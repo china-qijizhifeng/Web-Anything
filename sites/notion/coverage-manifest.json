@@ -1,0 +1,601 @@
+{
+  "schema_version": 1,
+  "site_id": "notion",
+  "families": [
+    {
+      "family": "academy",
+      "source_route": "/academy",
+      "local_route": "/academy",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "family": "community",
+      "source_route": "/p/notion/Notion-Community-04f306fbf59a413fae15f42e2a1ab029",
+      "local_route": "/p/notion/Notion-Community-04f306fbf59a413fae15f42e2a1ab029",
+      "depth_tier": "boundary_shell",
+      "shard": "wave2_c"
+    },
+    {
+      "family": "customers_clay",
+      "source_route": "/zh-cn/customers/clay",
+      "local_route": "/zh-cn/customers/clay",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "customers_cursor",
+      "source_route": "/zh-cn/customers/cursor",
+      "local_route": "/zh-cn/customers/cursor",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "customers_faire",
+      "source_route": "/zh-cn/customers/faire",
+      "local_route": "/zh-cn/customers/faire",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "customers_figma",
+      "source_route": "/zh-cn/customers/figma",
+      "local_route": "/zh-cn/customers/figma",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "customers_openai",
+      "source_route": "/zh-cn/customers/openai",
+      "local_route": "/zh-cn/customers/openai",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "customers_ramp",
+      "source_route": "/zh-cn/customers/ramp",
+      "local_route": "/zh-cn/customers/ramp",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "customers_vercel",
+      "source_route": "/zh-cn/customers/vercel",
+      "local_route": "/zh-cn/customers/vercel",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "developers",
+      "source_route": "/developers/guides/notion-api/quick-start",
+      "local_route": "/developers/guides/notion-api/quick-start",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_b"
+    },
+    {
+      "family": "explore_consultants",
+      "source_route": "/zh-cn/explore-consultants",
+      "local_route": "/zh-cn/explore-consultants",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "guides",
+      "source_route": "/zh-cn/help",
+      "local_route": "/zh-cn/help",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "help_billing",
+      "source_route": "/zh-cn/help/billing",
+      "local_route": "/zh-cn/help/billing",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "help_category_custom_agents",
+      "source_route": "/zh-cn/help/category/custom-agents",
+      "local_route": "/zh-cn/help/category/custom-agents",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "help_category_databases",
+      "source_route": "/zh-cn/help/category/databases",
+      "local_route": "/zh-cn/help/category/databases",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "help_category_new_to_notion",
+      "source_route": "/zh-cn/help/category/new-to-notion",
+      "local_route": "/zh-cn/help/category/new-to-notion",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "help_category_notion_ai",
+      "source_route": "/zh-cn/help/category/notion-ai",
+      "local_route": "/zh-cn/help/category/notion-ai",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "help_category_notion_credits",
+      "source_route": "/zh-cn/help/category/notion-credits",
+      "local_route": "/zh-cn/help/category/notion-credits",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "help_category_sharing_and_collaboration",
+      "source_route": "/zh-cn/help/category/sharing-and-collaboration",
+      "local_route": "/zh-cn/help/category/sharing-and-collaboration",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "help_connect_cursor_to_notion",
+      "source_route": "/zh-cn/help/connect-grok-build-to-notion",
+      "local_route": "/zh-cn/help/connect-grok-build-to-notion",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "help_dashboards",
+      "source_route": "/zh-cn/help/dashboards",
+      "local_route": "/zh-cn/help/dashboards",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "help_duplicate_delete_and_restore_content",
+      "source_route": "/zh-cn/help/duplicate-delete-and-restore-content",
+      "local_route": "/zh-cn/help/duplicate-delete-and-restore-content",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "help_sharing_and_permissions",
+      "source_route": "/zh-cn/help/sharing-and-permissions",
+      "local_route": "/zh-cn/help/sharing-and-permissions",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "help_use_claude_agents_in_notion",
+      "source_route": "/zh-cn/help/use-claude-agents-in-notion",
+      "local_route": "/zh-cn/help/use-claude-agents-in-notion",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "product_notetaker",
+      "source_route": "/zh-cn/product/notetaker",
+      "local_route": "/zh-cn/product/notetaker",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn",
+      "source_route": "/zh-cn",
+      "local_route": "/zh-cn",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_contact_sales",
+      "source_route": "/zh-cn/contact-sales",
+      "local_route": "/zh-cn/contact-sales",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_contact_sales_2",
+      "source_route": "/zh-cn/contact-sales?help_center_source=%2Fhelp&help_center_entrypoint=home_card",
+      "local_route": "/zh-cn/contact-sales?help_center_source=%2Fhelp&help_center_entrypoint=home_card",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_download",
+      "source_route": "/zh-cn/download",
+      "local_route": "/zh-cn/download",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_enterprise",
+      "source_route": "/zh-cn/enterprise",
+      "local_route": "/zh-cn/enterprise",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_guides_category_enterprise",
+      "source_route": "/zh-cn/help/guides/category/enterprise",
+      "local_route": "/zh-cn/help/guides/category/enterprise",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_help_guides",
+      "source_route": "/zh-cn/help/guides",
+      "local_route": "/zh-cn/help/guides",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_help_guides_2",
+      "source_route": "/zh-cn/help/guides?role=engineering",
+      "local_route": "/zh-cn/help/guides?role=engineering",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_help_guides_3",
+      "source_route": "/zh-cn/help/guides?role=design",
+      "local_route": "/zh-cn/help/guides?role=design",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_help_guides_category_project_managem",
+      "source_route": "/zh-cn/help/guides/category/project-management",
+      "local_route": "/zh-cn/help/guides/category/project-management",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_help_guides_category_startup",
+      "source_route": "/zh-cn/help/guides/category/startup",
+      "local_route": "/zh-cn/help/guides/category/startup",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_help_guides_use_forms_to_collect_org",
+      "source_route": "/zh-cn/help/guides/use-forms-to-collect-organize-and-act-on-responses-in-notion",
+      "local_route": "/zh-cn/help/guides/use-forms-to-collect-organize-and-act-on-responses-in-notion",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_pricing",
+      "source_route": "/zh-cn/pricing",
+      "local_route": "/zh-cn/pricing",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_product",
+      "source_route": "/zh-cn/product",
+      "local_route": "/zh-cn/product",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_product_all_features",
+      "source_route": "/zh-cn/product/all-features",
+      "local_route": "/zh-cn/product/all-features",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_product_features",
+      "source_route": "/zh-cn/product/features",
+      "local_route": "/zh-cn/product/features",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "zh_cn_releases",
+      "source_route": "/zh-cn/releases",
+      "local_route": "/zh-cn/releases",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "market",
+      "source_route": "/zh-cn/explore-templates",
+      "local_route": "/zh-cn/explore-templates",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "how",
+      "source_route": "/zh-cn/a-new-shape-for-work",
+      "local_route": "/zh-cn/a-new-shape-for-work",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "home",
+      "source_route": "sha256-2f93e8c6054edc9c",
+      "local_route": "/",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave1"
+    },
+    {
+      "family": "workspace-2",
+      "source_route": "sha256-50f082d2f326f1ee",
+      "local_route": "/p/2",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_c"
+    },
+    {
+      "family": "workspace-4",
+      "source_route": "sha256-8ce6fd1449bf0982",
+      "local_route": "/p/4",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_c"
+    },
+    {
+      "family": "/settings",
+      "local_route": "/settings",
+      "depth_tier": "stateful_closed_loop"
+    },
+    {
+      "family": "/templates",
+      "local_route": "/templates",
+      "depth_tier": "stateful_closed_loop"
+    },
+    {
+      "family": "/inbox",
+      "local_route": "/inbox",
+      "depth_tier": "stateful_closed_loop"
+    },
+    {
+      "family": "/trash",
+      "local_route": "/trash",
+      "depth_tier": "stateful_closed_loop"
+    },
+    {
+      "family": "/p/<int:id>",
+      "local_route": "/p/<int:id>",
+      "depth_tier": "stateful_closed_loop"
+    },
+    {
+      "family": "/zh-cn/@<slug>",
+      "local_route": "/zh-cn/@<slug>",
+      "depth_tier": "stateful_closed_loop"
+    },
+    {
+      "family": "/zh-cn/templates/<slug>",
+      "local_route": "/zh-cn/templates/<slug>",
+      "depth_tier": "stateful_closed_loop"
+    },
+    {
+      "family": "/zh-cn/templates/category/<category>",
+      "local_route": "/zh-cn/templates/category/<category>",
+      "depth_tier": "interactive_read"
+    },
+    {
+      "family": "/zh-cn/templates/author/<slug>",
+      "local_route": "/zh-cn/templates/author/<slug>",
+      "depth_tier": "interactive_read"
+    },
+    {
+      "family": "/published/<int:id>",
+      "local_route": "/published/<int:id>",
+      "depth_tier": "interactive_read"
+    },
+    {
+      "family": "/search",
+      "local_route": "/search",
+      "depth_tier": "interactive_read"
+    },
+    {
+      "family": "/zh-cn/customers",
+      "local_route": "/zh-cn/customers",
+      "depth_tier": "interactive_read"
+    },
+    {
+      "family": "/zh-cn/help/<path:slug>",
+      "local_route": "/zh-cn/help/<path:slug>",
+      "depth_tier": "interactive_read"
+    },
+    {
+      "family": "page-advanced-catalogue",
+      "source_route": "https://academy.notion.com/page/advanced-catalogue",
+      "local_route": "/academy/page/advanced-catalogue",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "family": "page-all-learning",
+      "source_route": "https://academy.notion.com/page/all-learning",
+      "local_route": "/academy/page/all-learning",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "family": "page-become-a-notion-certified-admin",
+      "source_route": "https://academy.notion.com/page/become-a-notion-certified-admin",
+      "local_route": "/academy/page/become-a-notion-certified-admin",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "family": "page-earn-credentials",
+      "source_route": "https://academy.notion.com/page/earn-credentials",
+      "local_route": "/academy/page/earn-credentials",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "family": "page-essentials-catalogue",
+      "source_route": "https://academy.notion.com/page/essentials-catalogue",
+      "local_route": "/academy/page/essentials-catalogue",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "family": "page-notion-ai-catalogue",
+      "source_route": "https://academy.notion.com/page/notion-ai-catalogue",
+      "local_route": "/academy/page/notion-ai-catalogue",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "family": "page-workflows-catalogue",
+      "source_route": "https://academy.notion.com/page/workflows-catalogue",
+      "local_route": "/academy/page/workflows-catalogue",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_b"
+    },
+    {
+      "family": "lesson-path-admin",
+      "source_route": "https://academy.notion.com/path/admin",
+      "local_route": "/academy/path/admin",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_b"
+    },
+    {
+      "family": "lesson-building-basics",
+      "source_route": "https://academy.notion.com/building-basics/323676/scorm/3n2gh4ifar2w0",
+      "local_route": "/academy/building-basics",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_b"
+    },
+    {
+      "family": "webinars",
+      "source_route": "/zh-cn/webinars",
+      "local_route": "/zh-cn/webinars",
+      "depth_tier": "interactive_read",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-amer-custom-agents-101",
+      "source_route": "/zh-cn/webinars/amer-custom-agents-101",
+      "local_route": "/zh-cn/webinars/amer-custom-agents-101",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-au-webinar-the-state-of-ai-transformation",
+      "source_route": "/zh-cn/webinars/au-webinar-the-state-of-ai-transformation",
+      "local_route": "/zh-cn/webinars/au-webinar-the-state-of-ai-transformation",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-build-your-first-custom-agent",
+      "source_route": "/zh-cn/webinars/build-your-first-custom-agent",
+      "local_route": "/zh-cn/webinars/build-your-first-custom-agent",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-context-is-king-how-to-build-a-system-of-context-for-ai",
+      "source_route": "/zh-cn/webinars/context-is-king-how-to-build-a-system-of-context-for-ai",
+      "local_route": "/zh-cn/webinars/context-is-king-how-to-build-a-system-of-context-for-ai",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-demo-meet-notion",
+      "source_route": "/zh-cn/webinars/demo-meet-notion",
+      "local_route": "/zh-cn/webinars/demo-meet-notion",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-getting-the-most-out-of-ai-credits-and-controls",
+      "source_route": "/zh-cn/webinars/getting-the-most-out-of-ai-credits-and-controls",
+      "local_route": "/zh-cn/webinars/getting-the-most-out-of-ai-credits-and-controls",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-inside-the-research-what-changes-when-agents-do-the-busywork",
+      "source_route": "/zh-cn/webinars/inside-the-research-what-changes-when-agents-do-the-busywork",
+      "local_route": "/zh-cn/webinars/inside-the-research-what-changes-when-agents-do-the-busywork",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-less-upkeep-better-answers-meet-the-wiki-that-builds-itself",
+      "source_route": "/zh-cn/webinars/less-upkeep-better-answers-meet-the-wiki-that-builds-itself",
+      "local_route": "/zh-cn/webinars/less-upkeep-better-answers-meet-the-wiki-that-builds-itself",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-lets-cook-the-wiki-that-builds-itself",
+      "source_route": "/zh-cn/webinars/lets-cook-the-wiki-that-builds-itself",
+      "local_route": "/zh-cn/webinars/lets-cook-the-wiki-that-builds-itself",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-lets-cook-with-flipdish-a-real-engineering-workflow-in-notion",
+      "source_route": "/zh-cn/webinars/lets-cook-with-flipdish-a-real-engineering-workflow-in-notion",
+      "local_route": "/zh-cn/webinars/lets-cook-with-flipdish-a-real-engineering-workflow-in-notion",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-meet-notion-notetaker",
+      "source_route": "/zh-cn/webinars/meet-notion-notetaker",
+      "local_route": "/zh-cn/webinars/meet-notion-notetaker",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-notion-for-builders",
+      "source_route": "/zh-cn/webinars/notion-for-builders",
+      "local_route": "/zh-cn/webinars/notion-for-builders",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-notion-for-teams-or-getting-started",
+      "source_route": "/zh-cn/webinars/notion-for-teams-or-getting-started",
+      "local_route": "/zh-cn/webinars/notion-for-teams-or-getting-started",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-talk-notion-episode-29-wait-notion-mcp-can-do-that",
+      "source_route": "/zh-cn/webinars/talk-notion-episode-29-wait-notion-mcp-can-do-that",
+      "local_route": "/zh-cn/webinars/talk-notion-episode-29-wait-notion-mcp-can-do-that",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-talk-notion-episode-30-secure-your-connected-workspace",
+      "source_route": "/zh-cn/webinars/talk-notion-episode-30-secure-your-connected-workspace",
+      "local_route": "/zh-cn/webinars/talk-notion-episode-30-secure-your-connected-workspace",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-talk-notion-episode-31-a-new-shape-for-work",
+      "source_route": "/zh-cn/webinars/talk-notion-episode-31-a-new-shape-for-work",
+      "local_route": "/zh-cn/webinars/talk-notion-episode-31-a-new-shape-for-work",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "webinar-your-notion-migration-playbook",
+      "source_route": "/zh-cn/webinars/your-notion-migration-playbook",
+      "local_route": "/zh-cn/webinars/your-notion-migration-playbook",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_a"
+    },
+    {
+      "family": "academy-lessons",
+      "local_route": "/academy/<path:slug>",
+      "depth_tier": "stateful_closed_loop",
+      "shard": "wave2_b"
+    }
+  ],
+  "exclusions": [
+    "Community served the observed offline state.",
+    "Only captured zh-CN and English sub-apps. Other locales, remote logins, external tools, binaries, third-party streaming and uncaptured outbound destinations are excluded.",
+    "Bounded to captured first-level families, linked guide cards, observed template grid and consultant pages 1-5. Unbounded further paging and 174 frontier entries have not been certified.",
+    "Academy lesson summaries and local actions only. Embedded third-party SCORM content, payment, credential issuance and SSO excluded. Webinars include the first catalog page and its 17 details. Later pages and external replay delivery excluded."
+  ]
+}

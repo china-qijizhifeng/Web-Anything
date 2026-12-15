@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block main %}
+<main class="wrap space"><h2><a href="{{root}}">{{r.name}}</a> / {{entry.path}}</h2>
+<section class="box"><div class="tint line">{{icon('git-commit')}} <b>{{entry.message}}</b> · {{entry.modified}}</div>
+{% for f in related %}<a class="line block" href="{{root}}/entry/{{f.id}}">{{icon('file-directory-fill' if f.is_dir else 'file')}} {{f.path}}</a>{% endfor %}</section>
+<p><a href="{{root}}/commits">History</a> · <a href="{{root}}/new/main{{'?dir='+(entry.path|urlencode) if entry.is_dir}}">Add file</a></p></main>
+{% endblock %}

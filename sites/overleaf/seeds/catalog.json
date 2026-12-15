@@ -1,0 +1,1075 @@
+{
+ "items": [
+  [
+   "/latex/templates/mdpi-article-template/fcpwsspfzsph",
+   "MDPI Article Template",
+   "academic-journal",
+   "template",
+   "MDPI (Multidisciplinary Digital Publishing Institute) is a publisher of scholarly and scientific journals ranging from basic research in natural and social sciences, to engineering and applications. Articles are peer-reviewed and published in open access journals.\n\nThis is the official MDPI LaTeX Template as of December 2026. Please also see the information for authors on the MDPI webpage prior to submission.",
+   "MDPI",
+   "",
+   "3 hours ago",
+   "Creative Commons CC BY 4.0"
+  ],
+  [
+   "/latex/templates/sirnak-universitesi-lisansustu-egitim-enstitusu-tez-yazim-sablonu-latex/sdhjjpqddmnm",
+   "Şırnak Üniversitesi Lisansüstü Eğitim Enstitüsü – Tez Yazım Şablonu (LaTeX)",
+   "thesis",
+   "template",
+   "This is the official LaTeX thesis template of Şırnak University Graduate School of Education (Lisansüstü Eğitim Enstitüsü), Türkiye. The template is designed for graduate students preparing master's and doctoral theses at Şırnak University. It follows the institute's official thesis writing guidelines and formatting requirements. The template is maintained by Şırnak University Graduate School of Education and is provided to facilitate the preparation of theses in LaTeX. Official Thesis Writing Guidelines and Templates: https://enstitu.sirnak.edu.tr/t/menu/tez-sablonu-ve-yazim-kilavuzu/20214 (bottom of the page) For the latest formatting requirements and official documents, please refer to the institute's website.",
+   "Alex Morgan",
+   "/static/captured/1c13cc8a714dc6e0de59020d.jpeg",
+   "2 days ago",
+   "LaTeX Project Public License 1.3c"
+  ],
+  [
+   "/latex/templates/tongjithesis-tongji-university-thesis-template/tfvdvyggqybn",
+   "TongjiThesis: Tongji University Thesis Template",
+   "thesis",
+   "template",
+   "A LaTeX template for Tongji University theses, based on the university's writing specifications.\n\nSource: https://github.com/TJ-CSCCG/TongjiThesis",
+   "Alex Morgan",
+   "/static/captured/3618ee68298b0becd17c6205.jpeg",
+   "3 days ago",
+   "LaTeX Project Public License 1.3c"
+  ],
+  [
+   "/latex/templates/cog-template/prdyrftkczrj",
+   "Cog Template",
+   "academic-journal",
+   "template",
+   "This is a manuscript template for research articles submitted to Cog, a Science Partner Journal. Information for authors, including Microsoft Word manuscript template, can be found here: https://spj.science.org/page/cogjournal/for-authors .",
+   "Alex Morgan",
+   "",
+   "3 days ago",
+   "Creative Commons CC BY 4.0"
+  ],
+  [
+   "/latex/templates/retired-university-of-california-irvine-thesis/bzsqmxszcpny",
+   "[Retired] University of California Irvine Thesis",
+   "thesis",
+   "template",
+   "This template is now retired. UC Irvine students are encouraged to use the updated, accessible LaTeX template available at https://www.overleaf.com/latex/templates/current-uc-irvine-thesis-and-dissertation/qndsrrkcmfmd . This archived template may be used if necessary, but will require manual remediation for accessibility.\n\nA LaTeX template for thesis and dissertation documents at UC Irvine.\n\nQueries and updates should be directed to https://github.com/lotten/uci-thesis-latex .",
+   "Alex Morgan",
+   "/static/captured/b8c8b1583e7a860017b0246f.jpeg",
+   "5 days ago",
+   "Other (as stated in the work)"
+  ],
+  [
+   "/latex/templates/ufcirj-nortese/ymdkyfcqgxzs",
+   "UFCIRJ - Nortese",
+   "thesis",
+   "template",
+   "Este modelo LaTeX para dissertações e teses é disponibilizado pelo Data Analytics Lab (DAL) e foi adaptado do modelo institucional da Universidade Federal de Ciência e Inovação do Rio de Janeiro (UFCIRJ), conforme o Manual de Elaboração de Teses, Dissertações e Monografias da DIPPG (2ª ed., 2026). Utiliza abnTeX2 e biblatex para citações e referências no padrão ABNT e organiza o texto em arquivos separados por capítulo.\n\nInclui classes pré-configuradas para Ciência da Computação (PPCIC), Engenharia de Produção e Sistemas (PPPRO, mestrado e doutorado), Engenharia Elétrica (PPEEL) e Energia e Sociedade (PPGES).\n\nPágina institucional do DAL com a descrição e os arquivos do modelo: https://eic.cefet-rj.br/~dal/latex-template/\n\nManual e modelos institucionais da DIPPG/UFCIRJ: https://dippg.cefet-rj.br/index.php/pt/component/content/article/2666-manuais-e-modelos-academicos-teses-e-dissertacoes?Itemid=101&catid=57",
+   "Alex Morgan",
+   "/static/captured/c04665ba9369070c4ddd1244.jpeg",
+   "6 days ago",
+   "Creative Commons CC BY 4.0"
+  ],
+  [
+   "/latex/templates/ufcirj-pratica-de-pesquisa/gtyxjhpccsvm",
+   "UFCIRJ - Pratica de Pesquisa",
+   "thesis",
+   "template",
+   "Este modelo LaTeX é disponibilizado pelo Data Analytics Lab (DAL) para estudantes do Bacharelado em Ciência da Computação da Universidade Federal de Ciência e Inovação do Rio de Janeiro (UFCIRJ) elaborarem trabalhos das disciplinas de Mineração de Dados e Prática de Pesquisa. O modelo segue o formato de artigos da Sociedade Brasileira de Computação (SBC) e oferece uma estrutura para apresentar o problema, os trabalhos relacionados, o método e a avaliação experimental. Também pode ser adaptado para submissões que adotem esse formato, conforme as instruções do evento.\n\nPágina institucional do DAL com a descrição e os arquivos do modelo: https://eic.cefet-rj.br/~dal/latex-template/",
+   "Alex Morgan",
+   "",
+   "6 days ago",
+   "Creative Commons CC BY 4.0"
+  ],
+  [
+   "/latex/templates/ufcirj-tcc/gsntrnjyqjzd",
+   "UFCIRJ - TCC",
+   "thesis",
+   "template",
+   "Este modelo LaTeX é disponibilizado pelo Data Analytics Lab (DAL) para estudantes do Bacharelado em Ciência da Computação da Universidade Federal de Ciência e Inovação do Rio de Janeiro (UFCIRJ) elaborarem seu Trabalho de Conclusão de Curso (TCC). O pacote inclui um documento de exemplo que apresenta a estrutura do TCC, da folha de rosto aos apêndices e anexos.\n\nPágina institucional do DAL com a descrição e os arquivos do modelo: https://eic.cefet-rj.br/~dal/latex-template/\n\nDocumentos e normas do curso de Ciência da Computação, incluindo o regulamento de TCC: https://eic.cefet-rj.br/portal/ciencia-da-computacao/documentos/",
+   "Alex Morgan",
+   "/static/captured/e175ecbbb85abcc2f56dab64.jpeg",
+   "6 days ago",
+   "Creative Commons CC BY 4.0"
+  ],
+  [
+   "/latex/templates/ufcirj-metodologia-cientifica/kystktpsjpyz",
+   "UFCIRJ - Metodologia Cientifica",
+   "thesis",
+   "template",
+   "Este modelo LaTeX é disponibilizado pelo Data Analytics Lab (DAL) para estudantes do Bacharelado em Ciência da Computação da Universidade Federal de Ciência e Inovação do Rio de Janeiro (UFCIRJ), como material de apoio à disciplina de Metodologia Científica. Baseado no formato Lecture Notes in Computer Science (LNCS), o pacote inclui três versões: proposta de estudo primário, planejamento de estudo secundário e redação de estudo secundário. Os modelos também podem ser adaptados para revisões de literatura, relatórios acadêmicos e outros trabalhos científicos.\n\nPágina institucional do DAL com a descrição e os arquivos do modelo: https://eic.cefet-rj.br/~dal/latex-template/",
+   "Alex Morgan",
+   "/static/captured/fa4d427f08f2a61f2a996481.jpeg",
+   "6 days ago",
+   "Creative Commons CC BY 4.0"
+  ],
+  [
+   "/latex/templates/example-project/qzykddzqhkwk",
+   "Example Project",
+   "academic-journal",
+   "template",
+   "An example LaTeX project for starting off your own article",
+   "Overleaf",
+   "/static/captured/0b70bc99b671a9aa0954963f.jpeg",
+   "5 years ago",
+   "Creative Commons CC BY 4.0"
+  ],
+  [
+   "/latex/templates/a-quick-guide-to-latex/fghqpfgnxggz",
+   "A quick guide to LaTeX",
+   "academic-journal",
+   "template",
+   "Know the LaTeX command you want to use but can't remember how to write it?\n\nHere we present a great tips sheet produced by Dave Richeson ; it's pre-loaded in Overleaf so you can see how the commands work instantly.\n\nSimply click on the button above to open a version in Overleaf for editing (and to quickly copy and paste the commands you need!).\n\nFor more comments visit this page on Dave's site, or if you'd like to work through a fuller introduction to LaTeX why not check out our free online course ?",
+   "Alex Morgan",
+   "/static/captured/bc9eacc022861320023982d9.jpeg",
+   "10 years ago",
+   "Creative Commons CC BY 4.0"
+  ],
+  [
+   "/latex/templates/basic-academic-journal-article-template/hqyvzjmktytm",
+   "Basic Academic Journal Article Template",
+   "academic-journal",
+   "template",
+   "This is a basic journal article template which includes metadata fields for multiple authors, affiliations and keywords.\n\nIt is also set up to use the lineno package for line numbers; these can be turned on by adding the 'lineno' option to the documentclass command.",
+   "Alex Morgan",
+   "/static/captured/2701c628ea39f18d7af5e2c3.jpeg",
+   "11 years ago",
+   "Creative Commons CC BY 4.0"
+  ],
+  [
+   "/latex/templates/modern-simple-cv/kwrxbwthgrwr",
+   "Modern Simple CV",
+   "cv",
+   "template",
+   "A modern simple (academic) CV template.\n\nWith no colour, but a few different tabulars for visualizing your skills and cv events. \nThe template has no colour, but adding logos to your events will still make it relatively colourful (and thus, not strictly classic,  why I called it \"modern\").\nYou can play around with different fonts. The places where the changes can be made are indicated by comments.\nThe fancy font for the name can be taken away, if you don't want it.\n\nThe github repo is here: https://github.com/latex-ninja/modern-simple-cv",
+   "Alex Morgan",
+   "",
+   "7 years ago",
+   "Creative Commons CC BY 4.0"
+  ],
+  [
+   "/latex/templates/henriqueslab-biorxiv-template/nyprsybwffws",
+   "HenriquesLab bioRxiv template",
+   "academic-journal",
+   "template",
+   "This is a gorgeous template for bioRxiv pre-prints.\n\nAn example manuscript using it can be found here .",
+   "Alex Morgan",
+   "",
+   "9 years ago",
+   "Creative Commons CC BY 4.0"
+  ],
+  [
+   "/latex/examples/multilingual-document-with-babel-and-lualatex/drrsxjmsndjg",
+   "Multilingual document with babel and lualatex",
+   "academic-journal",
+   "example",
+   "A sample of a multilingual  document (Arabic, Greek, Hebrew, Japanese, Serbian, etc.) created with babel and lualatex.\nSee also the following resources:\n\nMultilingual typesetting on Overleaf using babel and fontspec (XeLaTeX and LuaLaTeX)\nGallery example here\nMultilingual typesetting on Overleaf using polyglossia and fontspec (XeLaTeX and LuaLaTeX)\nGallery example here",
+   "Alex Morgan",
+   "/static/captured/378bc10a2bea67f06dffddc8.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/examples/ri-ben-yu-zong-shu-kitenpureto-slash-japanese-tategaki-templete/wgpxjxbbbhyh",
+   "日本語縦書きテンプレート / Japanese Tategaki Templete",
+   "academic-journal",
+   "example",
+   "日本語縦書き用のてんぷれーと\nA template for Japanese vertical text.",
+   "Alex Morgan",
+   "/static/captured/fc983f27db0c4609f338768e.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/examples/espectro-de-banda-base-ofdm-multiportadora-logaritmica/ccfysnxdbtsr",
+   "Espectro de Banda Base OFDM Multiportadora Logarítmica",
+   "academic-journal",
+   "example",
+   "Este listado LaTeX es una versión logarítmica del proyecto \"Espectro de Banda Base OFDM Multiportadora\" que muestra las notorias diferencias en el trazado de las curvas del espectro OFDM correspondiente a 4, 16 y 64 subportadoras, cuando se aplica una escala lineal logarítmica en base 10. Esta figura se basa en la mostrada en la página 643 del texto \"Digital Modulation Techniques, Second Edition\", de Fuqin Xiong, de la editorial Artech House, Inc.",
+   "Alex Morgan",
+   "/static/captured/34f0483d756e8291b9c65a22.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/examples/modified-friggeri-cv/zwqxnvpgtgbr",
+   "Modified Friggeri CV",
+   "cv",
+   "example",
+   "This is a CV based on the Friggeri CV template but has updated colors and sections styles",
+   "Alex Morgan",
+   "",
+   "",
+   ""
+  ],
+  [
+   "/latex/examples/edv-ws17-slash-18-abschlussbericht-shazam-ali-shah/npghrschjdgh",
+   "EDV WS17/18 Abschlussbericht-Shazam Ali Shah",
+   "academic-journal",
+   "example",
+   "A report example in German",
+   "Alex Morgan",
+   "/static/captured/f6f6880a0c6e6933ca7a58c3.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/examples/draw-by-metapost-with-luatex-and-luamplib-in-japanese/vkkmwnypjncv",
+   "Draw by MetaPost with LuaTeX and luamplib in Japanese",
+   "cv",
+   "example",
+   "Test paper for  Japanese TeX and MetaPost User",
+   "Alex Morgan",
+   "",
+   "",
+   ""
+  ],
+  [
+   "/latex/examples/grundrechenarten/cfdwtgzxfgvb",
+   "Grundrechenarten",
+   "academic-journal",
+   "example",
+   "Aufgaben zum Thema Grundrechenarten werden mit LuaLaTeX automatisch erzeugt.\n\nLuaLaTex provides math problems for the four basic arithmetical operations automatically.",
+   "Alex Morgan",
+   "/static/captured/ec2f91db74b483297e60c75e.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/examples/quick-tikzpeople-example/gzbrzsdwtvtv",
+   "Quick tikzpeople example",
+   "academic-journal",
+   "example",
+   "The tikzpeople package by Nils Fleis­chhacker pro­vides peo­ple-shaped nodes in the style of Mi­crosoft Vi­sio clip art, to be used with TikZ.",
+   "Alex Morgan",
+   "/static/captured/a6e06188d16518816969e2f5.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/examples/aik-praca/wpjyqqxvfyvm",
+   "aik-praca",
+   "academic-journal",
+   "example",
+   "Prosta praca naukowa",
+   "Alex Morgan",
+   "/static/captured/b2f66bdf4fd5b618ba1f5b29.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/modelo-poster-i-workshop-de-matematica-pura-e-aplicada-de-ms/hrgdmvvjyfng",
+   "Modelo Pôster - I Workshop de Matemática Pura e Aplicada de MS",
+   "poster",
+   "template",
+   "Modelo para submissão de pôster para o  I Workshop de Matemática Pura e Aplicada de MS.\nRegras de submissão: https://wmpams.mat.br/#contribution",
+   "Alex Morgan",
+   "",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/modelo-artigo-i-workshop-de-matematica-pura-e-aplicada-de-ms/fnykvbyfqsrh",
+   "Modelo Artigo - I Workshop de Matemática Pura e Aplicada de MS",
+   "academic-journal",
+   "template",
+   "Modelo para submissão de artigo para o I Workshop de Matemática Pura e Aplicada de MS.\nRegras de submissão: https://wmpams.mat.br/#contribution",
+   "Alex Morgan",
+   "",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/unipd-modern-thesis-template/qxcgfbvhfjtn",
+   "UniPD modern thesis template",
+   "thesis",
+   "template",
+   "A modern LaTeX template for University of Padova thesis, featuring contemporary typography, a clean design, and PDF/A compliance. Designed primarily for MSc and PhD dissertations, but also suitable for BSc theses.\n\nThe template supports both current &amp; legacy university logos (check your school submission requirements). Please take a look at the readme and the demo chapter for an overview of all the features.\n\nSource code is hosted at github.com/baronefr/unipd-thesis-modern",
+   "Alex Morgan",
+   "/static/captured/436a4a6accb763a8c9f648db.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/springer-nature-lecture-notes-in-computer-science/kzwwpvhwnvfj",
+   "Springer Nature Lecture Notes in Computer Science",
+   "academic-journal",
+   "template",
+   "This template is for contributions to the Springer Nature Lecture Notes in Computer Science (LNCS), based on the LaTeX2e+Proceedings+Templates+download.zip file from the information for authors page, with llncs.cls v2.25 (03-Sep-2026).For further information, please see the Conference proceedings page, where you will find guidelines and technical instructions for the preparation of contributions.",
+   "Springer Nature",
+   "",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/current-uc-irvine-thesis-and-dissertation/qndsrrkcmfmd",
+   "[Current] UC Irvine Thesis and Dissertation",
+   "thesis",
+   "template",
+   "Accessible LaTeX template for thesis and dissertation documents at UC Irvine, based on the official formatting manual available at: https://guides.lib.uci.edu/gradmanual. This template produces an accessible, tagged PDF (as required by the Title II updates to the Americans with Disabilities Act (ADA)). \n\nFor best results, set the compiler to LuaLaTeX and the TeX Live version to 2025 or later. Additional instructions for creating accessible documents with LaTeX are included in the template itself.\n\nQueries and updates should be directed to https://github.com/ifigs/uci-thesis-latex.",
+   "Alex Morgan",
+   "/static/captured/6f1af39d5a35b68098ecc6e4.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/cognitive-science-society-conference-cogsci-template/ysczfkpyjpqw",
+   "Cognitive Science Society Conference (CogSci) Template",
+   "academic-journal",
+   "template",
+   "Template for submissions to the Annual Conference of the Cognitive Science Society. This is a copy of the official full paper template for the 2027 conference. Submissions undergo double-blind review, so they must be anonymized. For details, see https://cognitivesciencesociety.org.",
+   "Alex Morgan",
+   "/static/captured/0a80da40ac6c10dc227ad380.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/template-for-theses-at-faculty-of-science-masaryk-university/ryngwhjgbddt",
+   "Template for theses at Faculty of Science (Masaryk University)",
+   "academic-journal",
+   "template",
+   "Template (v.2.3) for theses at Faculty of Science (Masaryk University). This template agrees with faculty rules, see https://www.sci.muni.cz/student/bc-a-mgr/pokyny-a-sablony-pro-bakalarske-diplomove-a-rigorozni-prace\n\nRead also the attached file \"Pruvodce sablonou\"",
+   "Alex Morgan",
+   "/static/captured/5517e6545f5df2fdf1849e73.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/imperial-college-individual-project-template/bhgyjxmsvwqj",
+   "Imperial College Individual Project Template",
+   "academic-journal",
+   "template",
+   "Use this template for reports covering individual and group projects by adjusting the title page. It is kept as clean as possible with instructions along the way. It has been created with the new guidelines and feedback from the staff in the Department of Computing at Imperial: https://imperialcollege.atlassian.net/wiki/spaces/docteaching/pages/630784042/Report+Writing",
+   "Alex Morgan",
+   "/static/captured/7edfd8771c6f28e316dbdf12.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/binghamton-university-thesis-dissertation-template-2026/vmyvfbmbnpjz",
+   "Binghamton University Thesis Dissertation Template 2026",
+   "thesis",
+   "template",
+   "This is the most up-to-date template provided by the Graduate School. This template has been adapted from a previous template by Changwei Zhou.\nPlease use this link: https://www.binghamton.edu/grad-school/academic-support/submit-thesis-dissertation.html to find our official formatting guide and all steps of the submission process.",
+   "Alex Morgan",
+   "/static/captured/ed1783855b1810b9371a1f4d.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/overleaf-themed-dodecahedron-calendar/zhzvgdbvpypg",
+   "Overleaf-themed dodecahedron calendar",
+   "academic-journal",
+   "template",
+   "An Overleaf-themed dodecahedron calendar!\nSome customisations possible e.g. language, day headings (or not), whether Sunday starts the week, some minimal colours.",
+   "Alex Morgan",
+   "/static/captured/deb55f576b674a6f026a9be1.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/constructions/vqhvxmnfgcbh",
+   "Constructions",
+   "academic-journal",
+   "template",
+   "Submission template for the open-access journal \"Constructions\" (https://constructions.journals.hhu.de)",
+   "Alex Morgan",
+   "",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/modelo-monografia-tcc-ic-uff-sistemas-de-informacao-si/jprdvxbmpmfs",
+   "Modelo Monografia TCC IC-UFF (Sistemas de Informação - SI)",
+   "academic-journal",
+   "template",
+   "Modelo formato monografia para TCCs do Curso de Sistemas de Informação do Instituto de Computação da Universidade Federal Fluminense (https://www.ic.uff.br/projeto-de-aplicacao-tcc/).",
+   "Alex Morgan",
+   "/static/captured/e6cfe50fdade7ab9722104ab.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/template-artigo-tcc-ic-uff-bacharelado-em-sistemas-de-informacao-si/fhdgrjbptbsw",
+   "Template artigo TCC IC-UFF (Bacharelado em Sistemas de Informação - SI)",
+   "academic-journal",
+   "template",
+   "Template formato artigo para TCCs do Curso de Sistemas de Informação do Instituto de Computação da Universidade Federal Fluminense (https://www.ic.uff.br/projeto-de-aplicacao-tcc/.",
+   "Alex Morgan",
+   "/static/captured/57d8cf860830960022e2a353.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/university-of-michigan-dissertation-template-unofficial/tpnjzndnrzmf",
+   "University of Michigan Dissertation Template (Unofficial)",
+   "academic-journal",
+   "template",
+   "A LaTeX template for dissertations/theses that follows the Rackham Graduate School's formatting guidelines as specified here: https://rackham.umich.edu/navigating-your-degree/formatting-guidelines/\n\nFor a full list of contributors and to learn how to help make the template better for everyone, head over to our repository on GitHub: https://github.com/meluso/UMich_Dissertation_Template/\n\nGood luck with dissertating! You're almost there!",
+   "Alex Morgan",
+   "/static/captured/57416fb13663d6674911026d.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/kocaeli-universitesi-fen-bilimleri-enstitusu-yuksek-lisans-tezi-latex-sablonu/vchjmxzxsxzb",
+   "Kocaeli Üniversitesi Fen Bilimleri Enstitüsü Yüksek Lisans Tezi LaTeX Şablonu",
+   "academic-journal",
+   "template",
+   "Kocaeli Üniversitesi Fen Bilimleri Enstitüsü yüksek lisans tezleri için hazırlanan resmî LaTeX şablonu. Şablonu Uhudhan Ateş, Enstitünün tez yazım kılavuzuna göre hazırlamıştır. Kendi tezinizi yazmak için tez.tex dosyasıyla başlayabilirsiniz. Atıf, şekil, tablo, denklem ve ek örnekleri tez_ornek.tex dosyasındadır. Derleyici: XeLaTeX.\n\nEnstitünün Tez Yazım Kılavuzu: https://api.kocaeli.edu.tr/api/FileOperation?filePath=1022%2FDocument%2FFiles%2F2024%2F01%2F20240117_4598e_tykrevize1-db7.pdf",
+   "Alex Morgan",
+   "/static/captured/4965ee4ecc14d97bd3d3f778.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/tust-master-2024tian-jin-ke-ji-da-xue-ren-gong-zhi-neng-xue-yuan-yan-jiu-sheng-sheng-bi-ye-lun-wen-0-dot-4ban/zfbtsjtbfzhy",
+   "[TUST][MASTER]2024天津科技大学人工智能学院研究生生毕业论文0.4版",
+   "academic-journal",
+   "template",
+   "根据天津科技大学研究生院发布的论文模版制作：\n\nhttps://yjs.tust.edu.cn/xwgz/xzzl/4121f8d5f1d447d4abd857586a040354.htm\nhttps://yjs.tust.edu.cn/docs//2025-12/d35c37c31a144468b163690f9d76a9ed.doc\n\n针对模版中对于学硕和专硕的论文要求，制作天津科技大学人工智能学院硕士论文模版，beta版\n作者：刘建征\n\n在0.1版基础上有所修正\n清除了0.2版中一些没用的东西，使用效果与0.2无差别。\n修正了0.21版的一个无所谓的小错误，使用效果与0.21无差别。\n0.22版中忘记修改readme.md了\n在0.23版基础上进行了去隐私处理\n在0.24版基础上进行了一些细节格式调整，包括参考文献标注以及标题间距\n在0.3版基础上添加了参考文献引用示例\n在0.31版基础上修改，适配天津科技大学学位论文规范2026年下半年拟修改部分",
+   "Alex Morgan",
+   "/static/captured/443ee2664b97a33585aaf7a6.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/plantilla-tesis-ipn/cyfmjdyttpdw",
+   "Plantilla Tesis IPN",
+   "thesis",
+   "template",
+   "Plantilla desarrollada en LaTeX para la elaboración de tesis en la Escuela Nacional de Ciencias Biológicas en el Instituto Politécnico Nacional (IPN) con base en el reglamento interno de la institución, sección III artículo 434 (https://www.dev.desarrolloweb.ipn.mx/assets/files/encb/docs/alumnos/egresados/reg-encb.pdf).\nSu propósito es proporcionar una herramienta de apoyo que facilite la redacción, formato y presentación de trabajos de titulación con apariencia académica, formal y uniforme. \nIncluye los apartados principales: portada, índice de contenido, figuras y tablas, abreviaturas, introducción, antecedentes directos, justificación, hipotesis, objetivos, materiales y métodos, resultados, discusión, conclusión y bibliografía.\nEl diseño permite utilizarse en Overleaf, así como editarlo y personalizarlo de acuerdo a las necesidades de cada proyecto o instrucciones específicas.",
+   "Alex Morgan",
+   "/static/captured/5e6513110a80281366f86255.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/alcyone-zero-blue-peer-review-response-and-rebuttal-letter-starter/gvhgntjcjttt",
+   "Alcyone Zero-Blue Peer-Review Response & Rebuttal Letter (Starter)",
+   "academic-journal",
+   "template",
+   "A restraint-first, zero-blue LaTeX point-by-point response letter starter for journal and top-conference major revisions. Includes a 15-second editor summary booktabs table, clean itemized R#-C# response blocks, and dark brick-red revision diff highlighting (#9E2A2B) without fragile package dependencies. Free MIT source on GitHub: https://github.com/alcyonecraft/latex-rebuttal-starter",
+   "Alex Morgan",
+   "/static/captured/66c875723693f48d43d25f8e.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/mjest-latex-template-multidisciplinary-journal-of-engineering-science-and-technology/pfmpwnnswxjf",
+   "MJEST LaTeX Template – Multidisciplinary Journal of Engineering, Science and Technology",
+   "academic-journal",
+   "template",
+   "Official LaTeX template for manuscripts submitted to the Multidisciplinary Journal of Engineering, Science and Technology (MJEST), published by NFC Institute of Engineering and Technology, Multan, Pakistan.\n\nThe template produces the journal's two-column article layout and contains only placeholder text, dummy author names and sample data. Replace them with your own content. It demonstrates every element an MJEST manuscript may need: title block with authors, affiliations, ORCID iDs and corresponding author; structured abstract and keywords; numbered sections; single-column and full-width figures with sub-figures; simple and multi-level tables with table notes; numbered and aligned equations; an algorithm; lists; nomenclature; required declaration statements (funding, CRediT author contributions, conflict of interest, data and code availability, ethics, consent and use of generative AI); IEEE-style numbered references via BibTeX; an appendix; and author biographies with photos.\n\nFor peer review, switch to \\documentclass[review]{mjest} to add line numbers and double spacing, and remove author details for double-blind review.\n\nAuthor guidelines and online submission: https://mjest.nfciet.com",
+   "Alex Morgan",
+   "",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/journal-of-emerging-supply-chain-clean-energy-and-process-engineering-jescee-latex-template/tcnbjprnfnfv",
+   "Journal of Emerging Supply Chain, Clean Energy, and Process Engineering (JESCEE) LaTeX Template",
+   "academic-journal",
+   "template",
+   "Official LaTeX template for preparing manuscripts for submission to the Journal of Emerging Supply Chain, Clean Energy, and Process Engineering (JESCEE), published by Universitas Pertamina (p-ISSN: 2963-8577, e-ISSN: 2964-3511). This template includes the custom jescee.cls class file and jescee.bst bibliography style (IEEE numeric format with DOI support), along with built-in formatting for equations, algorithms, tables, figures, and mandatory declaration sections.\n\nOfficial author guidelines, formatting instructions, and the reference LaTeX template are available at: https://jescee.universitaspertamina.ac.id/index.php/jescee/author_guideline",
+   "Alex Morgan",
+   "",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/isogloss-template/rvjpqvrvvfdp",
+   "Isogloss template",
+   "academic-journal",
+   "template",
+   "This is the template in use at Isogloss. Open Journal of Romance Linguistics",
+   "Alex Morgan",
+   "",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/artificial-intelligence-confluence-aic-journal-template/svckkxgprgpp",
+   "Artificial Intelligence Confluence (AIC) Journal Template",
+   "academic-journal",
+   "template",
+   "Official LaTeX template for Artificial Intelligence Confluence (AIC), an open-access journal published by KF Publishers (https://kfpublishers.com/index.php/aic). The template reproduces the journal layout: A4 two-column pages, a title block with affiliations, correspondence and an abstract panel with keywords and highlights, numbered section headings, the required declaration sections, and numbered Vancouver-style references with DOI links. Compile with pdfLaTeX and BibTeX. Use \\documentclass[review]{aic} to add line numbers for peer review. Contact the editorial office at author@local.invalid.",
+   "Alex Morgan",
+   "",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/latex2e-class-file-for-computability-published-by-ios-press/snfrknknkkzm",
+   "LATEX2ε Class File for Computability, published by IOS Press",
+   "academic-journal",
+   "template",
+   "This paper describes the use of the LATEX2ε sage-COE.cls class file for setting papers to be submitted to Computability, published by IOS Press. A link to the official journal website containing the submission guidelines is here.",
+   "Alex Morgan",
+   "",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/one-column-ieee-journal-article/ykctxqgxptrs",
+   "One-column IEEE journal article",
+   "bibliography",
+   "template",
+   "This is a skeleton file demonstrating the use of the IEEEtran.cls style with a one-column IEEE journal paper, and with example bibliography files included. (Please refer to your journal's instructions for other document class options to set before submitting.)\n\nThese bibliography files are includes to provide one example of how to set up a bibliography for your IEEE paper. \n\nFor more information on using bibtex for references in your IEEE journal papers, see this FAQ.\n\nIEEEtran.cls version: 1.8b",
+   "Alex Morgan",
+   "/static/captured/1a7663490be7bfb4e8250765.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/multiple-bibliographies-with-multibib/fzmrrgbcvqhf",
+   "Multiple Bibliographies with multibib",
+   "bibliography",
+   "template",
+   "Example creating multiple bibliography/reference lists in the same document, using the multibib package.",
+   "Overleaf",
+   "/static/captured/b950c1ea3b87150909d1ef67.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/annotated-bibliography-template/ypmygmpfjqyg",
+   "Annotated Bibliography Template",
+   "bibliography",
+   "template",
+   "O Mundo da Matemática",
+   "Alex Morgan",
+   "",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/omscs6460-annotated-bibliography/cwzzhvxvhymq",
+   "OMSCS6460 Annotated Bibliography",
+   "bibliography",
+   "template",
+   "Annotated Bibliography template for Georgia Tech CS-6460 Assignment 5 (Collecting your sources).  Citations are in SIGCHI format.  Credit for creating this template goes to Brady Hurlburt, I just exposed it as an Overleaf template.  Original files can be found at https://github.gatech.edu/bhurlburt3/bibentry-example",
+   "Alex Morgan",
+   "",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/annotated-bibliography-template/zycfqzgqyzgk",
+   "Annotated Bibliography Template",
+   "bibliography",
+   "template",
+   "Simple annotated bibliography template, based on IEEE bibliography styles.\n\nAuthor: Titus Barik (author@local.invalid)\n\nHomepage: http://www.barik.net/sw/ieee/\n\nReference: http://www.ctan.org/tex-archive/info/simplified-latex/",
+   "Alex Morgan",
+   "",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/simplified-apa6-style-manuscript-how-to-make-basic-citations/bfrbhzvbgqtr",
+   "Simplified APA6-Style Manuscript - How To Make Basic Citations",
+   "bibliography",
+   "template",
+   "This template is a bare-bones version of an APA6 template already on this site.  I made it to help make it clear how APA citations work",
+   "Alex Morgan",
+   "/static/captured/7a9a7bfbded68df83f92b1de.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/tutorium/pryqqzgqrncx",
+   "Tutorium",
+   "bibliography",
+   "template",
+   "This is a new template for the first term  students at TU  with the purpose to get mastered with Overleaf.",
+   "Alex Morgan",
+   "/static/captured/742ca02d6ed9a2eb984064e6.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/psychology-assignment/wyrnxjfnrhzh",
+   "Psychology Assignment",
+   "bibliography",
+   "template",
+   "This template is very simple.  It is especially thought to be used by myself for some simple assignments. It is a small showcase of a simple apa citation setup and feel free to adjust it to your needs!",
+   "Alex Morgan",
+   "/static/captured/4a83243d24b555d23306d528.jpeg",
+   "",
+   ""
+  ],
+  [
+   "/latex/templates/publication-list-by-type/nbtqhhxvfzxs",
+   "Publication list by type",
+   "bibliography",
+   "template",
+   "This is a template to create a list of publications divided in different sections (e.g. Publications, PrePrint, Thesis). \nThe documents includes a introduction and several comments in the source code.\nAs an example interesting papers had been used.",
+   "Alex Morgan",
+   "/static/captured/0bf1fae1a8e04ae69f2aec3e.jpeg",
+   "",
+   ""
+  ]
+ ],
+ "sections": [
+  [
+   "/latex/templates",
+   "Recent",
+   "/latex/templates/mdpi-article-template/fcpwsspfzsph"
+  ],
+  [
+   "/latex/templates",
+   "Recent",
+   "/latex/templates/sirnak-universitesi-lisansustu-egitim-enstitusu-tez-yazim-sablonu-latex/sdhjjpqddmnm"
+  ],
+  [
+   "/latex/templates",
+   "Recent",
+   "/latex/templates/tongjithesis-tongji-university-thesis-template/tfvdvyggqybn"
+  ],
+  [
+   "/latex/templates",
+   "Recent",
+   "/latex/templates/cog-template/prdyrftkczrj"
+  ],
+  [
+   "/latex/templates",
+   "Recent",
+   "/latex/templates/retired-university-of-california-irvine-thesis/bzsqmxszcpny"
+  ],
+  [
+   "/latex/templates",
+   "Recent",
+   "/latex/templates/ufcirj-nortese/ymdkyfcqgxzs"
+  ],
+  [
+   "/latex/templates",
+   "Recent",
+   "/latex/templates/ufcirj-pratica-de-pesquisa/gtyxjhpccsvm"
+  ],
+  [
+   "/latex/templates",
+   "Recent",
+   "/latex/templates/ufcirj-tcc/gsntrnjyqjzd"
+  ],
+  [
+   "/latex/templates",
+   "Recent",
+   "/latex/templates/ufcirj-metodologia-cientifica/kystktpsjpyz"
+  ],
+  [
+   "/latex/templates",
+   "Featured",
+   "/latex/templates/example-project/qzykddzqhkwk"
+  ],
+  [
+   "/latex/templates",
+   "Featured",
+   "/latex/templates/a-quick-guide-to-latex/fghqpfgnxggz"
+  ],
+  [
+   "/latex/templates",
+   "Featured",
+   "/latex/templates/basic-academic-journal-article-template/hqyvzjmktytm"
+  ],
+  [
+   "/latex/templates",
+   "Featured",
+   "/latex/templates/modern-simple-cv/kwrxbwthgrwr"
+  ],
+  [
+   "/latex/templates",
+   "Featured",
+   "/latex/templates/henriqueslab-biorxiv-template/nyprsybwffws"
+  ],
+  [
+   "/gallery",
+   "Recent",
+   "/latex/templates/mdpi-article-template/fcpwsspfzsph"
+  ],
+  [
+   "/gallery",
+   "Recent",
+   "/latex/templates/sirnak-universitesi-lisansustu-egitim-enstitusu-tez-yazim-sablonu-latex/sdhjjpqddmnm"
+  ],
+  [
+   "/gallery",
+   "Recent",
+   "/latex/templates/tongjithesis-tongji-university-thesis-template/tfvdvyggqybn"
+  ],
+  [
+   "/gallery",
+   "Recent",
+   "/latex/templates/cog-template/prdyrftkczrj"
+  ],
+  [
+   "/gallery",
+   "Recent",
+   "/latex/templates/retired-university-of-california-irvine-thesis/bzsqmxszcpny"
+  ],
+  [
+   "/gallery",
+   "Recent",
+   "/latex/templates/ufcirj-nortese/ymdkyfcqgxzs"
+  ],
+  [
+   "/gallery",
+   "Recent",
+   "/latex/templates/ufcirj-pratica-de-pesquisa/gtyxjhpccsvm"
+  ],
+  [
+   "/gallery",
+   "Recent",
+   "/latex/templates/ufcirj-tcc/gsntrnjyqjzd"
+  ],
+  [
+   "/gallery",
+   "Recent",
+   "/latex/templates/ufcirj-metodologia-cientifica/kystktpsjpyz"
+  ],
+  [
+   "/gallery",
+   "Featured",
+   "/latex/templates/example-project/qzykddzqhkwk"
+  ],
+  [
+   "/gallery",
+   "Featured",
+   "/latex/templates/a-quick-guide-to-latex/fghqpfgnxggz"
+  ],
+  [
+   "/gallery",
+   "Featured",
+   "/latex/templates/basic-academic-journal-article-template/hqyvzjmktytm"
+  ],
+  [
+   "/gallery",
+   "Featured",
+   "/latex/templates/modern-simple-cv/kwrxbwthgrwr"
+  ],
+  [
+   "/gallery",
+   "Featured",
+   "/latex/templates/henriqueslab-biorxiv-template/nyprsybwffws"
+  ],
+  [
+   "/latex/examples",
+   "Recent",
+   "/latex/examples/multilingual-document-with-babel-and-lualatex/drrsxjmsndjg"
+  ],
+  [
+   "/latex/examples",
+   "Recent",
+   "/latex/examples/ri-ben-yu-zong-shu-kitenpureto-slash-japanese-tategaki-templete/wgpxjxbbbhyh"
+  ],
+  [
+   "/latex/examples",
+   "Recent",
+   "/latex/examples/espectro-de-banda-base-ofdm-multiportadora-logaritmica/ccfysnxdbtsr"
+  ],
+  [
+   "/latex/examples",
+   "Recent",
+   "/latex/examples/modified-friggeri-cv/zwqxnvpgtgbr"
+  ],
+  [
+   "/latex/examples",
+   "Recent",
+   "/latex/examples/edv-ws17-slash-18-abschlussbericht-shazam-ali-shah/npghrschjdgh"
+  ],
+  [
+   "/latex/examples",
+   "Recent",
+   "/latex/examples/draw-by-metapost-with-luatex-and-luamplib-in-japanese/vkkmwnypjncv"
+  ],
+  [
+   "/latex/examples",
+   "Recent",
+   "/latex/examples/grundrechenarten/cfdwtgzxfgvb"
+  ],
+  [
+   "/latex/examples",
+   "Recent",
+   "/latex/examples/quick-tikzpeople-example/gzbrzsdwtvtv"
+  ],
+  [
+   "/latex/examples",
+   "Recent",
+   "/latex/examples/aik-praca/wpjyqqxvfyvm"
+  ],
+  [
+   "/latex/templates/recent/page/2",
+   "Recent",
+   "/latex/templates/modelo-poster-i-workshop-de-matematica-pura-e-aplicada-de-ms/hrgdmvvjyfng"
+  ],
+  [
+   "/latex/templates/recent/page/2",
+   "Recent",
+   "/latex/templates/modelo-artigo-i-workshop-de-matematica-pura-e-aplicada-de-ms/fnykvbyfqsrh"
+  ],
+  [
+   "/latex/templates/recent/page/2",
+   "Recent",
+   "/latex/templates/unipd-modern-thesis-template/qxcgfbvhfjtn"
+  ],
+  [
+   "/latex/templates/recent/page/2",
+   "Recent",
+   "/latex/templates/springer-nature-lecture-notes-in-computer-science/kzwwpvhwnvfj"
+  ],
+  [
+   "/latex/templates/recent/page/2",
+   "Recent",
+   "/latex/templates/current-uc-irvine-thesis-and-dissertation/qndsrrkcmfmd"
+  ],
+  [
+   "/latex/templates/recent/page/2",
+   "Recent",
+   "/latex/templates/cognitive-science-society-conference-cogsci-template/ysczfkpyjpqw"
+  ],
+  [
+   "/latex/templates/recent/page/2",
+   "Recent",
+   "/latex/templates/template-for-theses-at-faculty-of-science-masaryk-university/ryngwhjgbddt"
+  ],
+  [
+   "/latex/templates/recent/page/2",
+   "Recent",
+   "/latex/templates/imperial-college-individual-project-template/bhgyjxmsvwqj"
+  ],
+  [
+   "/latex/templates/recent/page/2",
+   "Recent",
+   "/latex/templates/binghamton-university-thesis-dissertation-template-2026/vmyvfbmbnpjz"
+  ],
+  [
+   "/latex/templates/recent/page/3",
+   "Recent",
+   "/latex/templates/overleaf-themed-dodecahedron-calendar/zhzvgdbvpypg"
+  ],
+  [
+   "/latex/templates/recent/page/3",
+   "Recent",
+   "/latex/templates/constructions/vqhvxmnfgcbh"
+  ],
+  [
+   "/latex/templates/recent/page/3",
+   "Recent",
+   "/latex/templates/modelo-monografia-tcc-ic-uff-sistemas-de-informacao-si/jprdvxbmpmfs"
+  ],
+  [
+   "/latex/templates/recent/page/3",
+   "Recent",
+   "/latex/templates/template-artigo-tcc-ic-uff-bacharelado-em-sistemas-de-informacao-si/fhdgrjbptbsw"
+  ],
+  [
+   "/latex/templates/recent/page/3",
+   "Recent",
+   "/latex/templates/university-of-michigan-dissertation-template-unofficial/tpnjzndnrzmf"
+  ],
+  [
+   "/latex/templates/recent/page/3",
+   "Recent",
+   "/latex/templates/kocaeli-universitesi-fen-bilimleri-enstitusu-yuksek-lisans-tezi-latex-sablonu/vchjmxzxsxzb"
+  ],
+  [
+   "/latex/templates/recent/page/3",
+   "Recent",
+   "/latex/templates/tust-master-2024tian-jin-ke-ji-da-xue-ren-gong-zhi-neng-xue-yuan-yan-jiu-sheng-sheng-bi-ye-lun-wen-0-dot-4ban/zfbtsjtbfzhy"
+  ],
+  [
+   "/latex/templates/recent/page/3",
+   "Recent",
+   "/latex/templates/plantilla-tesis-ipn/cyfmjdyttpdw"
+  ],
+  [
+   "/latex/templates/recent/page/3",
+   "Recent",
+   "/latex/templates/alcyone-zero-blue-peer-review-response-and-rebuttal-letter-starter/gvhgntjcjttt"
+  ],
+  [
+   "/latex/templates/tagged/academic-journal",
+   "Recent",
+   "/latex/templates/mdpi-article-template/fcpwsspfzsph"
+  ],
+  [
+   "/latex/templates/tagged/academic-journal",
+   "Recent",
+   "/latex/templates/cog-template/prdyrftkczrj"
+  ],
+  [
+   "/latex/templates/tagged/academic-journal",
+   "Recent",
+   "/latex/templates/springer-nature-lecture-notes-in-computer-science/kzwwpvhwnvfj"
+  ],
+  [
+   "/latex/templates/tagged/academic-journal",
+   "Recent",
+   "/latex/templates/constructions/vqhvxmnfgcbh"
+  ],
+  [
+   "/latex/templates/tagged/academic-journal",
+   "Recent",
+   "/latex/templates/mjest-latex-template-multidisciplinary-journal-of-engineering-science-and-technology/pfmpwnnswxjf"
+  ],
+  [
+   "/latex/templates/tagged/academic-journal",
+   "Recent",
+   "/latex/templates/journal-of-emerging-supply-chain-clean-energy-and-process-engineering-jescee-latex-template/tcnbjprnfnfv"
+  ],
+  [
+   "/latex/templates/tagged/academic-journal",
+   "Recent",
+   "/latex/templates/isogloss-template/rvjpqvrvvfdp"
+  ],
+  [
+   "/latex/templates/tagged/academic-journal",
+   "Recent",
+   "/latex/templates/artificial-intelligence-confluence-aic-journal-template/svckkxgprgpp"
+  ],
+  [
+   "/latex/templates/tagged/academic-journal",
+   "Recent",
+   "/latex/templates/latex2e-class-file-for-computability-published-by-ios-press/snfrknknkkzm"
+  ],
+  [
+   "/latex/templates/tagged/bibliography",
+   "Recent",
+   "/latex/templates/one-column-ieee-journal-article/ykctxqgxptrs"
+  ],
+  [
+   "/latex/templates/tagged/bibliography",
+   "Recent",
+   "/latex/templates/multiple-bibliographies-with-multibib/fzmrrgbcvqhf"
+  ],
+  [
+   "/latex/templates/tagged/bibliography",
+   "Recent",
+   "/latex/templates/annotated-bibliography-template/ypmygmpfjqyg"
+  ],
+  [
+   "/latex/templates/tagged/bibliography",
+   "Recent",
+   "/latex/templates/omscs6460-annotated-bibliography/cwzzhvxvhymq"
+  ],
+  [
+   "/latex/templates/tagged/bibliography",
+   "Recent",
+   "/latex/templates/annotated-bibliography-template/zycfqzgqyzgk"
+  ],
+  [
+   "/latex/templates/tagged/bibliography",
+   "Recent",
+   "/latex/templates/simplified-apa6-style-manuscript-how-to-make-basic-citations/bfrbhzvbgqtr"
+  ],
+  [
+   "/latex/templates/tagged/bibliography",
+   "Recent",
+   "/latex/templates/tutorium/pryqqzgqrncx"
+  ],
+  [
+   "/latex/templates/tagged/bibliography",
+   "Recent",
+   "/latex/templates/psychology-assignment/wyrnxjfnrhzh"
+  ],
+  [
+   "/latex/templates/tagged/bibliography",
+   "Recent",
+   "/latex/templates/publication-list-by-type/nbtqhhxvfzxs"
+  ]
+ ],
+ "headers": [
+  [
+   "/latex/templates",
+   "LaTeX templates",
+   "LaTeX templates for journal articles, academic papers, CVs and résumés, presentations, and more."
+  ],
+  [
+   "/gallery",
+   "LaTeX templates and examples",
+   "Discover LaTeX templates and examples to help with everything from writing a journal article to using a specific LaTeX package."
+  ],
+  [
+   "/latex/examples",
+   "LaTeX examples",
+   "Examples to help you learn how to use powerful LaTeX packages and techniques."
+  ],
+  [
+   "/articles",
+   "Community articles",
+   "Papers, presentations, reports and more, written in LaTeX and published by our community."
+  ],
+  [
+   "/latex/templates/recent/page/2",
+   "LaTeX templates — Recent",
+   "LaTeX templates for journal articles, academic papers, CVs and résumés, presentations, and more."
+  ],
+  [
+   "/latex/templates/recent/page/3",
+   "LaTeX templates — Recent",
+   "LaTeX templates for journal articles, academic papers, CVs and résumés, presentations, and more."
+  ],
+  [
+   "/latex/templates/tagged/academic-journal",
+   "LaTeX templates — Journal articles",
+   "Discover a wide range of academic journal LaTeX templates for articles and papers which automatically format your manuscripts in the style required for submission to that journal."
+  ],
+  [
+   "/latex/templates/tagged/bibliography",
+   "LaTeX templates — Bibliographies",
+   "Find out how to create bibliographies in LaTeX quickly and easily with these example bibliographies using packages like bibtex, biber, natbib, and biblatex."
+  ]
+ ],
+ "categories": [
+  [
+   "academic-journal",
+   "Journal articles",
+   "Select from an array of journal templates and submit directly from Overleaf."
+  ],
+  [
+   "bibliography",
+   "Bibliographies",
+   "Create bibliographies in LaTeX quickly and easily using packages like bibtex, natbib, and biblatex."
+  ],
+  [
+   "book",
+   "Books",
+   "Book templates to write your next best seller—whether you're writing a short story or a textbook."
+  ],
+  [
+   "calendar",
+   "Calendars",
+   "Keep organized with this handy collection of LaTeX calendar templates."
+  ],
+  [
+   "cv",
+   "CVs and résumés",
+   "Make the right first impression with our popular range of CV templates."
+  ],
+  [
+   "formal-letter",
+   "Formal letters",
+   "Format formal letters fast with our range of LaTeX letter templates."
+  ],
+  [
+   "homework",
+   "Assignments",
+   "LaTeX templates for homework assignments to use at school, college, and university."
+  ],
+  [
+   "newsletter",
+   "Newsletters",
+   "Keep colleagues or contacts informed in style with one of our LaTeX newsletter templates."
+  ],
+  [
+   "poster",
+   "Posters",
+   "Showcase your work with these eye-catching LaTeX poster templates."
+  ],
+  [
+   "presentation",
+   "Presentations",
+   "Communicate more effectively with our selection of engaging presentation templates."
+  ],
+  [
+   "thesis",
+   "Theses",
+   "Templates to help you tackle the most important piece of work you'll produce as a student."
+  ]
+ ]
+}

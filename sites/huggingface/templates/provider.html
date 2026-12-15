@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block main %}
+<div class="frame stack pad">
+<a class="meta" href="/inference/models">{{ico('Inference Providers')}} Inference Providers</a>
+<h1><a href="{{r.path}}">{{r.title}}</a></h1>
+<h2>{{provider}}</h2>
+<div class="overflow-x-auto"><table class="w-full"><tbody>{{offer}}</tbody></table></div>
+<div class="line wrap"><a class="pill" href="{{r.path}}">Model card</a><a class="pill" href="/inference/models?q={{provider|urlencode}}">Models by {{provider}}</a>
+<a class="pill" href="/endpoints/catalog">Inference Endpoints</a></div></div>
+{% endblock %}

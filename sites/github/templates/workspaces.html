@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block main %}
+{% from '_sidebar.html' import rail with context %}
+<div class="workbench">
+{% call rail('codespaces',296,[('server','All','/codespaces'),('repo-template','Templates','/codespaces?tab=templates')]) %}{% endcall %}
+<main class="grow work spaces">
+<div class="row"><b class="lead grow bold">Your instant dev environment</b><a class="btn" href="/docs/en?q=Codespaces">Go to docs</a><button class="green" data-open="launch" data-starter="">New codespace</button></div>
+<p>Go from code to commit faster on any project.</p>
+{% for s in spaces %}<form class="box pad row gap" method="post">{{icon('codespaces')}}<a class="grow" href="/{{s.slug}}/tree/{{s.ref}}">{{s.slug}} · {{s.ref}}</a><small>{{s.starter or ''}} {{s.created}}</small><button name="remove" value="{{s.id}}">Remove</button></form>{% endfor %}
+<dialog id="launch"><form method="post" class="stack"><div class="row"><h2 class="grow">New codespace</h2><button type="button" data-close aria-label="Close">{{icon('x')}}</button></div>
+<label>Repository<select name="repo" required>{% for item in all_repos if item.id not in spaces|map(attribute='rid')|list %}<option value="{{item.id}}">{{item.slug}}</option>{% endfor %}</select></label>
+<label>Template<select name="starter" id="starter"><option value="">Default</option>{% for t in starters %}<option>{{t.name}}</option>{% endfor %}</select></label>
+<button class="green">Create codespace</button></form></dialog>
+<section class="box tint pad quickstart"><div class="row"><h3 class="grow">{{'Templates' if request.args.tab else 'Explore quick start templates'}}</h3>{% if not request.args.tab %}<a class="ink bold" href="/codespaces?tab=templates">See all</a>{% else %}<input placeholder="Search templates" data-filter=".starter" style="max-width:280px">{% endif %}</div>
+<div class="starterlist">{% for t in starters %}<article class="box pad starter"><div class="row"><div class="grow"><b>{{t.name}}</b><br><small>By github {{icon('verified',12)}}</small></div><div class="starticon shadow">{% if t.image %}<img alt="{{t.name}}" width="32" src="/static/captured/{{t.image}}">{% else %}{{icon('file-added',24)}}{% endif %}</div></div><p class="grow muted">{{t.description}}</p><button data-starter="{{t.name}}" data-open="launch">Use this template</button></article>{% endfor %}</div></section>
+<section class="box getting"><h2>Getting started with GitHub Codespaces</h2><div class="board3">
+<div class="box tint pad"><b class="medium">Learn core concepts</b><p>New to Codespaces? <a href="/docs/en?q=Codespaces">Start here</a>. Learn the core concepts and how to get started.</p></div>
+<div class="box tint pad"><b class="medium">Configure and manage</b><p>Learn more about features like <a href="/docs/en?q=secrets">secret management</a> and <a href="/docs/en?q=port+forwarding">port forwarding</a>.</p></div>
+<div class="box tint pad"><b class="medium">Develop locally</b><p>Access codespaces from within <a href="/docs/en?q=Visual+Studio+Code">Visual Studio Code</a>.</p></div></div></section>
+</main></div>{% endblock %}

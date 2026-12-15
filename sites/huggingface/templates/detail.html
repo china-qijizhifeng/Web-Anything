@@ -1,0 +1,74 @@
+{% extends 'base.html' %}{% block main %}
+{% set model=r.kind=='model' %}{% set dataset=r.kind=='dataset' %}{% set space=r.kind=='space' %}{% set own=r.owner==me.handle and me.signed_in %}{% set repo=r.path.split('/')[-1] %}{% set rid=r.owner+'/'+repo %}
+{% set owned_card = own and dataset and not layout %}
+{% if owned_card %}
+<div class="hub-repo dataset owned-dataset" data-path="{{r.path}}">{% include '_dataset_header.html' %}</div>
+{% elif layout and section %}
+<div class="hub-repo {{r.kind}}" data-path="{{r.path}}"><script type="application/json" id="repo-facets">{{tags|tojson}}</script>{{layout[0]}}</div>
+{% elif space and not section %}{% include '_space_nav.html' %}{% elif not layout %}<div class="repohead {{r.kind}}">
+<div class="frame">
+<div class="line wrap repotitle">{% if not model %}<a href="/{{r.kind}}s">{{ico(r.kind.title()+'s')}} {{r.kind.title()}}s:</a>{% endif %}<a href="/{{r.owner}}" class="line">{{avatar(owner or r)}} {{r.owner}}</a><span>/</span><a class="mono" href="{{r.path}}">{{repo}}</a><button data-copy="{{rid}}" aria-label="Copy repository name">⧉</button>
+<div class="line like">{{react(r,'like','♡ Like','♥ Liked','tiny')}}<span><span title="{{r.votes}} likes">{{'{:,}'.format(r.votes) if r.liked else short(r.votes)}}</span></span></div>{% if owner %}<div class="line like">{{react(owner,'follow','Follow　'+owner.title,'Following','tiny')}}{% if owner.votes %}<span>{{short(owner.votes)}}</span>{% endif %}</div>{% endif %}</div>
+<div class="line wrap taglist">{% if not space %}
+{% for key in ['benchmark','pipeline_tag','task_categories','modality','format','language','library','other','license'] if key in tags %}{% if dataset and key!='benchmark' %}<span class="meta">{{{'task_categories':'Tasks','modality':'Modalities','format':'Formats','library':'Libraries','other':'Tags','language':'Languages','license':'License'}[key]}}</span>{% endif %}{% for v in tags[key] if '/' not in v and (v!='pytorch' or not model) %}<a class="chip" href="/{{r.kind}}s?{{key}}={{v|urlencode}}">{% if key in ['task_categories','pipeline_tag'] %}📝 {% elif v=='transformers' %}🤗 {% elif v=='safetensors' %}◈ {% elif key=='license' %}🏛 License: {% endif %}{{'🏆 Benchmark' if key=='benchmark' else 'English' if v=='en' else v.replace('-',' ').title() if key=='task_categories' else v.title().replace('-To-','-to-') if key in ['pipeline_tag','modality','library'] else v}}</a>{% endfor %}{% endfor %}{% endif %}</div>
+<div class="line repotabs"><a href="{{r.path}}" class="{{'current' if not section}}">{{ico('Models')}} {{'App' if space else r.kind.title()+' card'}}</a>{% if dataset %}<a href="{{r.path}}/viewer" class="{{'current' if section=='viewer'}}">⊞ &nbsp; Data Studio</a>{% endif %}<a href="{{r.path}}/tree/main" class="{{'current' if section and section not in ['viewer','discussions']}}">☷ &nbsp; Files and versions <small>✧ xet</small></a><a href="{{r.path}}/discussions" class="{{'current' if section=='discussions'}}">👏 &nbsp;Community {% if threads %}<b>{{threads|length}}</b>{% endif %}</a>
+<div class="line push actions">{{react(r,'save','☆ Bookmark','★ Bookmarked')}}{% if me.signed_in %}<button class="pill" data-open="collect" title="Add to collection">⋮</button>{% endif %}{% if model %}<button class="pill" data-open="bucket">→ Copy to bucket</button><button class="black" data-open="snippet">▣ &nbsp; Use this model ⌄</button>{% endif %}</div></div></div></div>
+{% endif %}<dialog id="collect">
+<h2>Add to collection</h2>
+{% for c in collections %}<form method="post" action="/add"><input name="path" type="hidden" value="{{r.path}}"><button name="collection" value="{{c.path}}" class="pill">{{'Remove from' if c.included else 'Add to'}} {{c.title}}</button></form>{% endfor %}<a class="pill" href="/collections/new">＋ New collection</a></dialog>
+<dialog id="bucket">
+<h2>Copy to bucket</h2>
+{% for b in buckets %}<form method="post" action="/copy"><input name="path" type="hidden" value="{{r.path}}"><button class="pill" name="bucket" value="{{b.id}}">Copy to {{b.name}}</button></form>{% endfor %}<a href="/new-bucket" class="pill">New bucket</a></dialog>
+<dialog id="snippet">
+<h2>Use this model</h2><h3>Transformers</h3>
+<pre id="python">from transformers import pipeline
+
+pipe = pipeline("{{tags.get('pipeline_tag',['text-generation'])[0]}}", model="{{rid}}")</pre><button class="pill" data-code="python">Copy code</button><h3>Hugging Face CLI</h3>
+<pre id="cli">hf download {{rid}}</pre><button class="pill" data-code="cli">Copy command</button></dialog>
+{% if section=='discussions' and not sub %}{% include '_repo_community.html' %}
+{% elif section=='discussions' %}<div class="narrow stack">
+<div class="line">
+<h1><a href="{{r.path}}/discussions">Community</a></h1>{% if not sub and me.signed_in %}<a class="push black" href="{{r.path}}/discussions/new">＋ New discussion</a>{% endif %}</div>
+{% if sub=='new' %}<form class="stack" method="post" action="/discussion">
+<h2>{{'New pull request' if request.args.type=='pull' else 'New discussion'}}</h2><input type="hidden" name="type" value="{{request.args.type}}"><input name="path" type="hidden" value="{{r.path}}"><input class="field" name="title" placeholder="Discussion title" required>
+<textarea name="body" placeholder="Write a comment"></textarea><button class="black">{{'Create pull request' if request.args.type=='pull' else 'Create discussion'}}</button></form>
+{% elif thread %}<h2>{{thread.title}} #{{thread.id}}</h2><p>{{'Closed' if thread.closed else 'Open'}} · {{thread.actor}}</p>
+{% include 'comments.html' %}{% if me.signed_in %}<form method="post" action="/close/{{thread.id}}"><button class="pill">{{'Reopen' if thread.closed else 'Close'}} discussion</button></form>{% endif %}
+{% endif %}</div>
+{% elif section=='tree/main' and not sub %}{% include '_repo_files.html' %}
+{% elif section in ['tree/main','blob/main','edit/main'] %}<div class="frame pad stack">
+<div class="line wrap"><a href="{{r.path}}/tree/main" class="pill">⑂ &nbsp; main</a><a href="{{r.path}}/tree/main">{{repo}}</a> / {{sub}}
+{% if section=='blob/main' %}<details class="pop"><summary class="pill">History</summary>
+<div class="popup"><a href="{{r.path}}/blob/main/{{sub}}">Current</a>
+{% for rev in revisions %}<a href="?revision={{rev.id}}">{{rev.created}} · {{rev.author}}</a>{% else %}<strong>Initial version</strong>{% endfor %}</div></details>{% endif %}{% if own %}<a class="push pill" href="{{r.path}}/edit/main/{{sub if content is not none else ''}}">{{'Edit file' if content is not none else '＋ Add file'}}</a>{% endif %}</div>
+{% if section=='tree/main' %}<div class="box filelist">
+{% for ref in remote_index if ref.filename not in entries and '/tree/' in ref.destination %}<a class="line" href="{{ref.destination}}">{{ref.filename}}/</a>{% endfor %}
+{% for name,size in entries.items() %}<a class="line" href="{{r.path}}/{{'tree' if size is none else 'blob'}}/main/{{sub+'/' if sub}}{{name}}">{{ico('Files')}} &nbsp; {{name}}<span class="push meta">{{size|string+' B' if size is not none}}</span></a>{% endfor %}{% for ref in remote_index if ref.filename not in entries and '/blob/' in ref.destination %}<a class="line" href="{{ref.destination}}">{{ref.filename}}</a>{% endfor %}</div>
+{% elif section=='edit/main'  and own %}<form class="stack" method="post" action="/file"><input name="path" type="hidden" value="{{r.path}}"><input class="field" required name="name" value="{{sub}}" placeholder="Name your file">
+<textarea name="content" class="mono" rows="16">{{content}}</textarea><button class="black">Commit changes</button></form>
+{% else %}<div><a href="{{r.path}}/resolve/main/{{sub}}{{'?revision='+request.args.revision if request.args.revision}}" download="{{sub.split('/')[-1]}}" class="pill">Download</a> <button class="pill" data-code="file">Copy</button></div>
+<pre id="file">{{content}}</pre>{% endif %}</div>
+{% elif section=='viewer' %}<section class="frame pad">
+{% include 'viewer.html' %}</section>
+{% elif space %}<div class="narrow stack space-stage">
+<h1>{{r.title}}</h1><p>{{r.description}}</p>
+{% include 'preview.html' %}</div>
+{% elif owned_card %}{% include '_owned_dataset.html' %}
+{% elif layout %}
+{% set bookmark %}{{react(r,'save','Bookmark','★ Bookmarked')}}{% endset %}
+<div class="hub-repo {{r.kind}}" data-path="{{r.path}}"><script id="repo-facets" type="application/json">{{tags|tojson}}</script>
+{{layout[0]|replace('%%BOOKMARK%%',bookmark)}}
+{% if dataset %}{% if samples and 'Field' not in samples[0] %}{% include 'viewer.html' %}{% endif %}
+{% else %}<a class="btn mb-6 text-sm text-gray-600 md:absolute md:-right-6 md:top-0" href="{{r.path}}/blob/main/README.md">View model card</a>{% endif %}
+<div class="article relative md:mt-2">{{r.body|readme_code}}</div>{{layout[1]|safe}}</div>
+{% else %}<div class="frame readme {{r.kind}}">
+<section>{% if dataset %}{% include 'viewer.html' %}{% else %}<div class="editline">{% if own %}<a class="pill" href="{{r.path}}/edit/main/README.md">✎ Edit model card</a>{% else %}<a class="chip" href="{{r.path}}/blob/main/README.md">▤ View model card</a>{% endif %}</div>{% endif %}
+<div class="article">{% if r.body %}{{r.body|readme_code}}{% else %}<h1>{{repo}}</h1><p class="preserve">{{r.description}}</p>
+{% if not own %}{% include 'metadata.html' %}{% endif %}{% if own %}<a class="pill" href="{{r.path}}/edit/main/README.md">Edit {{r.kind}} card</a>{% endif %}{% endif %}</div></section>
+<aside>{% if dataset %}<div class="line wrap"><button class="pill" data-open="bucket">→ Copy to bucket</button><a class="pill" href="{{r.path}}/{{'edit' if own else 'blob'}}/main/README.md">{{'Edit' if own else 'View'}} dataset card</a></div>{% endif %}
+<div>
+<div class="meta">Downloads last month</div><b>{{'{:,}'.format(r.downloads) if r.downloads else '-'}}</b>
+<div class="spark"></div></div>{% if model %}<div><b>◈ &nbsp; Safetensors</b>
+<div class="line wrap"><span class="chip">Model size　{{short(r.size) if r.size else '—'}} params</span>{% if repo.startswith('DeepSeek') %}<span class="chip">Tensor type　 BF16 · F32 · F8_E4M3 · I8</span>{% endif %}<a class="chip" href="{{r.path}}/tree/main">↗ Files info</a></div></div>
+{% include 'preview.html' %}{% else %}<div><span class="meta">Size (rows)</span><p>{{'{:,}'.format(r.size)}}</p></div>
+<div><b>Dataset Viewer</b><p><a href="{{r.path}}/viewer">Open in Data Studio →</a></p></div>{% endif %}</aside></div>{% endif %}{% endblock %}

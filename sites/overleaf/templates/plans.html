@@ -1,0 +1,3 @@
+{% extends 'public_base.html' %}
+{% block title %}Plans and pricing{% endblock %}
+{% block main %}<script>const planRates={{rates|tojson}};</script>{% include 'pages/user_subscription_plans.html' %}{% endblock %}
