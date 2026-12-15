@@ -52,7 +52,7 @@ export function loadPrescanContext(evidenceRoot) {
     }
     if (coverage && Array.isArray(coverage.headless_degraded_routes) && coverage.headless_degraded_routes.length > 0) {
       lines.push(
-        `- Headless-degraded source routes (${coverage.headless_degraded_routes.length}): ${coverage.headless_degraded_routes.map((r) => r.canonical_local_route || r.source_url).slice(0, 8).join(", ")}. Do NOT treat blank or copyright-footer-only headless captures as visual truth; recapture cleanly with \`web_prescan.py recapture --headed\` or visible-browser snapshot in \`live_diff_workbench.py\` without bypassing anti-bot controls.`,
+        `- Headless-degraded source routes (${coverage.headless_degraded_routes.length}): ${coverage.headless_degraded_routes.map((r) => r.canonical_local_route || r.source_url).slice(0, 8).join(", ")}. Do NOT treat blank or copyright-footer-only headless captures as visual truth, and NEVER launch visible/headed browser windows autonomously (which steal user desktop focus); record them as evidence limitations or reuse existing valid evidence.`,
       );
     }
     if (coverage && Array.isArray(coverage.seo_noise_routes) && coverage.seo_noise_routes.length > 0) {

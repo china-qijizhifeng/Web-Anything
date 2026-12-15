@@ -56,12 +56,19 @@ function safeEnvironment(codexHome, { useUserCodexHome = false } = {}) {
     "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy",
     "SSL_CERT_FILE", "SSL_CERT_DIR", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE",
     "PYTHONPATH", "PLAYWRIGHT_BROWSERS_PATH", "WEBHARBOR_CHROMIUM_EXECUTABLE",
-    "WEBANYTHING_PYTHON", "WEBANYTHING_BROWSER_BACKEND", "WEBANYTHING_BROWSER_WORKER_URL",
+    "WEBANYTHING_PYTHON", "WEBANYTHING_FORCE_HEADLESS", "WEBANYTHING_BROWSER_BACKEND", "WEBANYTHING_BROWSER_WORKER_URL",
     "WEBANYTHING_BROWSER_WORKER_TOKEN",
   ];
   const env = Object.fromEntries(
     allowed.flatMap((name) => process.env[name] ? [[name, process.env[name]]] : []),
   );
+  if (process.env.WEBANYTHING_FORCE_HEADLESS !== "0") {
+    env.WEBANYTHING_FORCE_HEADLESS = "1";
+    const guardDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "headless_guard");
+    if (existsSync(guardDir)) {
+      env.PYTHONPATH = env.PYTHONPATH ? `${guardDir}${path.delimiter}${env.PYTHONPATH}` : guardDir;
+    }
+  }
   env.CODEX_HOME = useUserCodexHome
     ? (process.env.CODEX_HOME || path.join(os.homedir(), ".codex"))
     : codexHome;
@@ -221,6 +228,10 @@ Source session boundary:
 - You may use Playwright with the supplied storage state at ${args.storageState} for read-only
   comparison with the canonical official source. It may be anonymous or user-authorized.
 - Never open, print, parse, copy, transform, or persist the storage-state contents.
+- STRICT HEADLESS-ONLY RULE (ZERO DESKTOP FOCUS STEAL): Always launch Playwright strictly with
+  \`p.chromium.launch(headless=True)\` using the bundled headless shell. NEVER pass \`headless=False\`,
+  \`--headed\`, \`channel="chrome"\`, or \`channel="msedge"\`, and NEVER connect to the user's local
+  desktop Chrome/CDP port.
 `;
   return `You are the independent final Verifier for one source-grounded WebHarbor candidate.
 
