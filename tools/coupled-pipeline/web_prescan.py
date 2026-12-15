@@ -93,6 +93,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_scan.add_argument("--height", type=int, default=1000)
     p_scan.add_argument("--resume", action="store_true", help="Resume from checkpoint.json and re-probe auth-gated routes")
     p_scan.add_argument("--headed", action="store_true", help="Run Chromium in visible headed mode (useful for headless-degraded sites)")
+    p_scan.add_argument("--cdp-url", default="", help="Optional authorized local Chrome CDP HTTP/WS URL")
     p_scan.add_argument("--dsw-graph-out", default="", help="Optional extra export directory for DSW Inspector Dashboard")
 
     p_recap = sub.add_parser("recapture", help="Targeted incremental recapture on top of existing checkpoint.json")
@@ -124,6 +125,7 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Run Chromium in visible headed mode to recapture headless-degraded routes cleanly",
     )
+    p_recap.add_argument("--cdp-url", default="", help="Optional authorized local Chrome CDP HTTP/WS URL")
     p_recap.add_argument("--dsw-graph-out", default="", help="Optional extra export directory for DSW Inspector Dashboard")
 
     p_login = sub.add_parser("login-bridge", help="Open headed Chromium to log in manually and save storage_state")
@@ -219,6 +221,7 @@ def main(argv: list[str] | None = None) -> int:
             max_in_page_probes_per_page=max_probes,
             max_zero_gain_streak=max(1, int(args.max_zero_gain)),
             headless=not bool(args.headed),
+            cdp_url=str(args.cdp_url or "").strip(),
         )
         summary = WebGraphExplorer(cfg).scan()
         print(json.dumps(summary, ensure_ascii=False, indent=2))
@@ -259,6 +262,7 @@ def main(argv: list[str] | None = None) -> int:
             probe_in_page=True,
             max_in_page_probes_per_page=max_probes,
             headless=not bool(args.headed),
+            cdp_url=str(args.cdp_url or "").strip(),
             recapture_urls=tuple(target_urls),
             recapture_action_paths=tuple(action_paths),
         )

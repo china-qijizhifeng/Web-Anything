@@ -260,6 +260,32 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--timeout-minutes", type=int, default=90)
     parser.add_argument("--max-cycles", type=int, default=12)
+    parser.add_argument(
+        "--codex-auth-mode",
+        choices=("responses_api", "local_cli"),
+        default="responses_api",
+        help="use Responses API key/base_url (default) or local signed-in Codex CLI",
+    )
+    parser.add_argument(
+        "--codex-bin",
+        help="path to local codex CLI binary when --codex-auth-mode=local_cli",
+    )
+    parser.add_argument(
+        "--codex-sandbox-mode",
+        choices=("workspace-write", "danger-full-access"),
+        default="workspace-write",
+        help="Codex sandbox policy for Builder and Verifier turns",
+    )
+    parser.add_argument(
+        "--full-prescan",
+        action="store_true",
+        help="enable 0-LLM Full-mode prescan + wave planner + capture ingestor before Cycle 1",
+    )
+    parser.add_argument(
+        "--allow-frozen-source-evidence",
+        action="store_true",
+        help="allow pre-captured frozen evidence under workspace/evidence/ without recrawling",
+    )
     parser.add_argument("--initialize-only", action="store_true")
     return parser
 
@@ -332,6 +358,10 @@ def command(args: argparse.Namespace) -> int:
         return 0
 
     environment = dict(os.environ)
+    py_bin_dir = str(Path(sys.executable).resolve().parent)
+    existing_path = environment.get("PATH", "")
+    if py_bin_dir not in existing_path.split(os.pathsep):
+        environment["PATH"] = f"{py_bin_dir}{os.pathsep}{existing_path}" if existing_path else py_bin_dir
     environment.update(
         {
             "WEBANYTHING_STORAGE_STATE": str(storage_state),
@@ -340,9 +370,17 @@ def command(args: argparse.Namespace) -> int:
             "WEBANYTHING_COUPLED_TIMEOUT_MINUTES": str(args.timeout_minutes),
             "WEBANYTHING_COUPLED_MAX_CYCLES": str(args.max_cycles),
             "WEBANYTHING_BROWSER_BACKEND": args.browser_backend,
+            "WEBANYTHING_CODEX_AUTH_MODE": args.codex_auth_mode,
+            "WEBANYTHING_CODEX_SANDBOX_MODE": args.codex_sandbox_mode,
             "WEBANYTHING_NODE": node_executable(),
         }
     )
+    if args.codex_bin:
+        environment["WEBANYTHING_CODEX_BIN"] = args.codex_bin
+    if args.full_prescan:
+        environment["WEBANYTHING_FULL_PRESCAN"] = "1"
+    if args.allow_frozen_source_evidence:
+        environment["WEBANYTHING_ALLOW_FROZEN_SOURCE_EVIDENCE"] = "1"
     if args.browser_cdp_url:
         environment["WEBANYTHING_BROWSER_CDP_URL"] = args.browser_cdp_url
     # The independent preflight imports the candidate Flask app. Keep it on the

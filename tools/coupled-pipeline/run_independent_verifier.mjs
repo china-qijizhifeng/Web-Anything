@@ -4,7 +4,7 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
-import { createWriteStream, existsSync } from "node:fs";
+import { createWriteStream, existsSync, readFileSync, statSync } from "node:fs";
 import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import { treeHash, changedFiles } from "./candidate_integrity.mjs";
 import os from "node:os";
@@ -50,21 +50,48 @@ function parseArgs(argv) {
   return args;
 }
 
-function safeEnvironment(codexHome) {
+function safeEnvironment(codexHome, { useUserCodexHome = false } = {}) {
   const allowed = [
     "PATH", "HOME", "LANG", "LC_ALL", "LC_CTYPE", "TERM", "TMPDIR", "USER", "LOGNAME", "SHELL",
     "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy",
     "SSL_CERT_FILE", "SSL_CERT_DIR", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE",
     "PYTHONPATH", "PLAYWRIGHT_BROWSERS_PATH", "WEBHARBOR_CHROMIUM_EXECUTABLE",
-    "WEBANYTHING_BROWSER_BACKEND", "WEBANYTHING_BROWSER_WORKER_URL",
+    "WEBANYTHING_PYTHON", "WEBANYTHING_BROWSER_BACKEND", "WEBANYTHING_BROWSER_WORKER_URL",
     "WEBANYTHING_BROWSER_WORKER_TOKEN",
   ];
   const env = Object.fromEntries(
     allowed.flatMap((name) => process.env[name] ? [[name, process.env[name]]] : []),
   );
-  env.CODEX_HOME = codexHome;
+  env.CODEX_HOME = useUserCodexHome
+    ? (process.env.CODEX_HOME || path.join(os.homedir(), ".codex"))
+    : codexHome;
   env.PYTHONDONTWRITEBYTECODE = "1";
   return env;
+}
+
+function collectVisualDiffImages(outputDir, maxImages = 6) {
+  const chosen = [];
+  const seen = new Set();
+  const diffJsonPath = path.join(outputDir, "preflight-diff.json");
+  if (!existsSync(diffJsonPath)) return chosen;
+  try {
+    const data = JSON.parse(readFileSync(diffJsonPath, "utf8"));
+    const routes = (data.routes || [])
+      .filter((r) => r?.visual?.annotated_diff_png && typeof r?.visual?.ssim === "number")
+      .sort((a, b) => a.visual.ssim - b.visual.ssim);
+    for (const r of routes) {
+      if (chosen.length >= maxImages) break;
+      const p = path.resolve(outputDir, r.visual.annotated_diff_png);
+      if (seen.has(p) || !existsSync(p)) continue;
+      const st = statSync(p);
+      if (!st.isFile() || st.size === 0 || st.size > 10_000_000) continue;
+      seen.add(p);
+      chosen.push(p);
+    }
+  } catch {
+    // Optional annotated visual diff PNGs
+  }
+  return chosen;
 }
 
 async function taskContractPreflight(args) {
@@ -335,12 +362,20 @@ async function main() {
   for (const key of ["workspace", "output", "builderOutput", "sourceUrl", "siteId", "storageState"]) {
     if (!args[key]) throw new Error(`missing required argument: ${key}`);
   }
+  const codexAuthMode = process.env.WEBANYTHING_CODEX_AUTH_MODE || "responses_api";
+  const useLocalCli = codexAuthMode === "local_cli";
+  const codexBin = process.env.WEBANYTHING_CODEX_BIN ||
+    "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex";
+  const sandboxMode = process.env.WEBANYTHING_CODEX_SANDBOX_MODE || "workspace-write";
   const apiKey = process.env.WEBANYTHING_RESPONSES_API_KEY ||
     process.env.CODEX_REFERENCE_AUDIT_API_KEY;
   const baseUrl = process.env.WEBANYTHING_RESPONSES_BASE_URL ||
     process.env.CODEX_REFERENCE_AUDIT_BASE_URL;
-  if (!apiKey || !baseUrl) {
+  if (!useLocalCli && (!apiKey || !baseUrl)) {
     throw new Error("WEBANYTHING_RESPONSES_API_KEY and WEBANYTHING_RESPONSES_BASE_URL are required");
+  }
+  if (useLocalCli && !existsSync(codexBin)) {
+    throw new Error(`WEBANYTHING_CODEX_BIN does not exist: ${codexBin}`);
   }
   const candidateRoot = path.join(args.workspace, "sites", args.siteId);
   if (!(await stat(candidateRoot)).isDirectory()) throw new Error(`candidate missing: ${candidateRoot}`);
@@ -451,7 +486,7 @@ async function main() {
     if (existsSync(evidenceDir)) pbArgs.push("--evidence-dir", evidenceDir);
     try {
       await promisify(execFile)(preflightPython, pbArgs, {
-        timeout: args.taskRequest ? 60_000 : 180_000, maxBuffer: 4 * 1024 * 1024, env: safeEnvironment(os.tmpdir()),
+        timeout: args.taskRequest ? 60_000 : 300_000, maxBuffer: 8 * 1024 * 1024, env: safeEnvironment(os.tmpdir()),
       });
     } catch {
       // Failure details are written to preflight-browser.json below.
@@ -499,6 +534,23 @@ async function main() {
       }
     }
   }
+  // Best-effort deterministic Anti-Laziness static gate before freezing candidate.
+  if (process.env.WEBANYTHING_PREFLIGHT_ANTI_LAZINESS !== "0") {
+    const alScript = fileURLToPath(new URL("./anti_laziness_gate.py", import.meta.url));
+    if (existsSync(alScript)) {
+      try {
+        await promisify(execFile)(preflightPython, [
+          "-B", alScript,
+          "--site-dir", candidateRoot,
+          "--json-out", path.join(args.output, "preflight-anti-laziness.json"),
+        ], {
+          timeout: 60_000, maxBuffer: 2 * 1024 * 1024, env: safeEnvironment(os.tmpdir()),
+        });
+      } catch {
+        // Non-fatal diagnostic packet written to preflight-anti-laziness.json.
+      }
+    }
+  }
   // Best-effort deterministic Visual + DOM + Asset Diff packet (~3-4s) when source captures exist.
   if (process.env.WEBANYTHING_PREFLIGHT_DIFF !== "0" && existsSync(evidenceDir)) {
     try {
@@ -513,7 +565,7 @@ async function main() {
         diffArgs.push("--max-routes", process.env.WEBANYTHING_PREFLIGHT_DIFF_MAX_ROUTES || "0");
       }
       await promisify(execFile)(preflightPython, diffArgs, {
-        timeout: args.taskRequest ? 60_000 : 180_000, maxBuffer: 4 * 1024 * 1024, env: safeEnvironment(os.tmpdir()),
+        timeout: args.taskRequest ? 60_000 : 300_000, maxBuffer: 8 * 1024 * 1024, env: safeEnvironment(os.tmpdir()),
       });
     } catch {
       // Non-fatal diagnostic packet for Verifier.
@@ -528,7 +580,8 @@ async function main() {
     role: "verifier", workspace: args.workspace, source_url: args.sourceUrl,
     site_id: args.siteId, model: args.model, reasoning_effort: args.reasoningEffort,
     task_request: taskRequest, candidate_sha256: before.sha256,
-    builder_output: args.builderOutput, provider_url: baseUrl,
+    builder_output: args.builderOutput,
+    provider_url: useLocalCli ? `local_cli:${codexBin}` : baseUrl,
     browser_backend: args.browserBackend,
     builder_report_sha256: createHash("sha256").update(builderReport).digest("hex"),
     task_contract_sha256: createHash("sha256").update(taskContract).digest("hex"),
@@ -557,26 +610,38 @@ async function main() {
   let wrapupTriggered = false;
   try {
     const { Codex } = await import("../codex-mirror-trace/node_modules/@openai/codex-sdk/dist/index.js");
-    const env = safeEnvironment(checkpoint.codexHome);
-    env.WEBANYTHING_RESPONSES_API_KEY = apiKey;
-    const codex = new Codex({
-      env,
-      config: {
-        model_provider: "webanything_responses",
-        model_providers: { webanything_responses: {
-          name: "WebAnything Responses", base_url: baseUrl,
-          env_key: "WEBANYTHING_RESPONSES_API_KEY", wire_api: "responses",
-          requires_openai_auth: false, supports_websockets: false,
-        } },
-        model_reasoning_summary: "detailed",
-        show_raw_agent_reasoning: false,
-        sandbox_workspace_write: { network_access: true },
-      },
-    });
+    const env = safeEnvironment(checkpoint.codexHome, { useUserCodexHome: useLocalCli });
+    if (!useLocalCli) env.WEBANYTHING_RESPONSES_API_KEY = apiKey;
+    const codexOptions = useLocalCli
+      ? {
+          codexPathOverride: codexBin,
+          env,
+          config: {
+            mcp_servers: { node_repl: { enabled: false } },
+            model_reasoning_summary: "detailed",
+            show_raw_agent_reasoning: false,
+            sandbox_workspace_write: { network_access: true },
+          },
+        }
+      : {
+          env,
+          config: {
+            model_provider: "webanything_responses",
+            model_providers: { webanything_responses: {
+              name: "WebAnything Responses", base_url: baseUrl,
+              env_key: "WEBANYTHING_RESPONSES_API_KEY", wire_api: "responses",
+              requires_openai_auth: false, supports_websockets: false,
+            } },
+            model_reasoning_summary: "detailed",
+            show_raw_agent_reasoning: false,
+            sandbox_workspace_write: { network_access: true },
+          },
+        };
+    const codex = new Codex(codexOptions);
     const threadOptions = {
       model: args.model,
       modelReasoningEffort: args.reasoningEffort,
-      sandboxMode: "workspace-write",
+      sandboxMode,
       approvalPolicy: "never",
       networkAccessEnabled: true,
       webSearchMode: "disabled",
@@ -584,12 +649,12 @@ async function main() {
       // The verifier runs from the artifact root, outside the candidate's Git repo.
       skipGitRepoCheck: true,
     };
-    async function runBoundedTurn(threadHandle, promptText, budgetMs) {
+    async function runBoundedTurn(threadHandle, promptInput, budgetMs) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), Math.max(5_000, budgetMs));
       let status = "failed";
       try {
-        const streamed = await threadHandle.runStreamed(promptText, { signal: controller.signal });
+        const streamed = await threadHandle.runStreamed(promptInput, { signal: controller.signal });
         for await (const event of streamed.events) {
           events.write(JSON.stringify(event) + "\n");
           if (event.type === "thread.started") {
@@ -618,11 +683,12 @@ async function main() {
       ? codex.resumeThread(checkpoint.threadId, threadOptions)
       : codex.startThread(threadOptions);
     const phase1Ms = totalBudgetMs - wrapUpReserveMs;
-    turnStatus = await runBoundedTurn(
-      thread,
-      buildPrompt(args, candidateRoot, before, taskRequest, checkpoint.output),
-      phase1Ms,
-    );
+    const promptText = buildPrompt(args, candidateRoot, before, taskRequest, checkpoint.output);
+    const diffImages = collectVisualDiffImages(args.output, 6);
+    const turnInput = diffImages.length > 0
+      ? [{ type: "text", text: promptText }, ...diffImages.map((p) => ({ type: "local_image", path: p }))]
+      : promptText;
+    turnStatus = await runBoundedTurn(thread, turnInput, phase1Ms);
 
     const remainingMs = startedAt + totalBudgetMs - Date.now();
     if (turnStatus === "timed_out" && activeThreadId && remainingMs >= 30_000) {

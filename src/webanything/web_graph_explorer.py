@@ -1488,6 +1488,7 @@ class WebPrescanConfig:
     probe_hover_menus: bool = True
     max_zero_gain_streak: int = 8
     headless: bool = True
+    cdp_url: str = ""
     recapture_urls: tuple[str, ...] = ()
     recapture_action_paths: tuple[dict[str, Any], ...] = ()
 
@@ -1985,6 +1986,7 @@ class WebGraphExplorer:
             artifact_root=self.cfg.evidence_dir,
             extra_allowed_hosts=self.cfg.extra_allowed_hosts,
             headless=self.cfg.headless,
+            cdp_url=self.cfg.cdp_url or None,
         )
         pages_scanned_this_run = 0
         auth_gated_now: list[str] = []

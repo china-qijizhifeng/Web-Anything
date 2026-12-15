@@ -362,6 +362,14 @@ NOISY_XHR_URL_RE = re.compile(
     r"(?:/bfs/svg-next/|lottie|telemetry|analytics|beacon|metrics|log-reporter|sentry|doubleclick|googletagmanager|datadog|mixpanel)",
     re.IGNORECASE,
 )
+READ_ONLY_RPC_PATH_RE = re.compile(
+    r"/(?:(?:load|get|query|fetch|find|list|read|search|syncRecordValues|getSpaces|getRecordValues|getUserSharedPages|getBacklinks)[A-Za-z0-9_-]*|graphql|batchexecute)(?:$|[/?])",
+    re.IGNORECASE,
+)
+MUTATING_RPC_PATH_RE = re.compile(
+    r"(?:save|submit|create|insert|delete|remove|destroy|trash|archive|update|edit|mutate|write|upload|publish|send|checkout|pay|order|cancel|logout|signout|revoke)",
+    re.IGNORECASE,
+)
 MAX_CACHED_ASSETS_PER_SESSION = 600
 MAX_CACHED_ASSET_TOTAL_BYTES = 64 * 1024 * 1024
 MAX_CACHED_XHR_PER_SESSION = 120
@@ -540,8 +548,8 @@ class BrowserWorker:
         self._connected_browser = bool(self.cdp_url)
         if self._connected_browser:
             parsed_cdp = urllib.parse.urlsplit(self.cdp_url)
-            if parsed_cdp.scheme not in {"http", "https"} or not parsed_cdp.hostname:
-                raise BrowserWorkerError("CDP URL must be an absolute HTTP(S) URL")
+            if parsed_cdp.scheme not in {"http", "https", "ws", "wss"} or not parsed_cdp.hostname:
+                raise BrowserWorkerError("CDP URL must be an absolute HTTP(S)/WS(S) URL")
             if not _loopback_host(parsed_cdp.hostname):
                 raise BrowserWorkerError("CDP browser must be exposed on loopback")
             if parsed_cdp.username or parsed_cdp.password or parsed_cdp.query or parsed_cdp.fragment:
@@ -728,7 +736,14 @@ class BrowserWorker:
         allowed = True
         reason = ""
         if session.kind == "source":
-            if method not in {"GET", "HEAD", "OPTIONS"} and not self.allow_source_non_read:
+            is_readonly_rpc_post = (
+                method == "POST"
+                and request.resource_type in {"xhr", "fetch"}
+                and _same_site(self.source_url, request.url, extra_allowed_hosts=self.extra_allowed_hosts)
+                and bool(READ_ONLY_RPC_PATH_RE.search(urllib.parse.urlsplit(request.url).path or ""))
+                and not bool(MUTATING_RPC_PATH_RE.search(urllib.parse.urlsplit(request.url).path or ""))
+            )
+            if method not in {"GET", "HEAD", "OPTIONS"} and not self.allow_source_non_read and not is_readonly_rpc_post:
                 allowed, reason = False, "source_non_read_request"
             elif request.resource_type == "media" or _media_resource_url(request.url):
                 allowed, reason = False, "source_media_blocked"
@@ -771,13 +786,26 @@ class BrowserWorker:
             pass
 
     def _settle_page(self, page: Any, *, networkidle_ms: int = 2_000, post_ms: int = 250) -> None:
-        """Wait briefly for SPA XHR/feed requests to settle without stalling on long-poll sockets."""
+        """Wait briefly for SPA XHR/feed requests to settle without stalling on long-poll sockets.
+
+        If the page is still an empty SPA loading shell (visible text < 20 chars), poll up to
+        6 seconds for client hydration before returning so heavy SPAs (Notion, Figma, editors)
+        never snapshot an empty spinner.
+        """
         try:
             page.wait_for_load_state("networkidle", timeout=networkidle_ms)
         except Exception:
             pass
         try:
             page.wait_for_timeout(post_ms)
+        except Exception:
+            pass
+        try:
+            for _ in range(15):
+                txt_len = page.evaluate("() => (document.body && document.body.innerText ? document.body.innerText.trim().length : 0)")
+                if int(txt_len or 0) >= 20:
+                    break
+                page.wait_for_timeout(400)
         except Exception:
             pass
 

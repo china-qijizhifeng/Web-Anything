@@ -54,6 +54,8 @@ if [[ "$lock_acquired" != yes ]]; then
   exit 73
 fi
 
+codex_auth_mode=${WEBANYTHING_CODEX_AUTH_MODE:-responses_api}
+codex_bin=${WEBANYTHING_CODEX_BIN:-/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex}
 if [[ -n ${WEBANYTHING_ENV_FILE:-} ]]; then
   if [[ ! -f "$WEBANYTHING_ENV_FILE" ]]; then
     echo "WEBANYTHING_ENV_FILE does not exist: $WEBANYTHING_ENV_FILE" >&2
@@ -64,17 +66,26 @@ if [[ -n ${WEBANYTHING_ENV_FILE:-} ]]; then
   source "$WEBANYTHING_ENV_FILE"
   set +a
 fi
-if [[ -z ${WEBANYTHING_RESPONSES_BASE_URL:-} && -n ${NORTHCUA_OPENAI_RESPONSES_BASE_URL:-} ]]; then
-  export WEBANYTHING_RESPONSES_BASE_URL="$NORTHCUA_OPENAI_RESPONSES_BASE_URL"
+if [[ "$codex_auth_mode" == "local_cli" ]]; then
+  if [[ ! -x "$codex_bin" ]]; then
+    echo "WEBANYTHING_CODEX_BIN is not executable: $codex_bin" >&2
+    exit 66
+  fi
+  export WEBANYTHING_CODEX_AUTH_MODE="local_cli"
+  export WEBANYTHING_CODEX_BIN="$codex_bin"
+else
+  if [[ -z ${WEBANYTHING_RESPONSES_BASE_URL:-} && -n ${NORTHCUA_OPENAI_RESPONSES_BASE_URL:-} ]]; then
+    export WEBANYTHING_RESPONSES_BASE_URL="$NORTHCUA_OPENAI_RESPONSES_BASE_URL"
+  fi
+  if [[ -z ${WEBANYTHING_RESPONSES_API_KEY:-} && -n ${NORTHCUA_OPENAI_RESPONSES_API_KEY:-} ]]; then
+    export WEBANYTHING_RESPONSES_API_KEY="$NORTHCUA_OPENAI_RESPONSES_API_KEY"
+  fi
+  if [[ -z ${WEBANYTHING_RESPONSES_BASE_URL:-} || -z ${WEBANYTHING_RESPONSES_API_KEY:-} ]]; then
+    echo "WEBANYTHING_RESPONSES_BASE_URL and WEBANYTHING_RESPONSES_API_KEY are required" >&2
+    exit 66
+  fi
+  unset NORTHCUA_OPENAI_RESPONSES_API_KEY OPENAI_API_KEY
 fi
-if [[ -z ${WEBANYTHING_RESPONSES_API_KEY:-} && -n ${NORTHCUA_OPENAI_RESPONSES_API_KEY:-} ]]; then
-  export WEBANYTHING_RESPONSES_API_KEY="$NORTHCUA_OPENAI_RESPONSES_API_KEY"
-fi
-if [[ -z ${WEBANYTHING_RESPONSES_BASE_URL:-} || -z ${WEBANYTHING_RESPONSES_API_KEY:-} ]]; then
-  echo "WEBANYTHING_RESPONSES_BASE_URL and WEBANYTHING_RESPONSES_API_KEY are required" >&2
-  exit 66
-fi
-unset NORTHCUA_OPENAI_RESPONSES_API_KEY OPENAI_API_KEY
 
 log() {
   echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') [$site_id] $*"
@@ -400,47 +411,69 @@ elif [[ "$recovery" == verifier:* && $force_builder -eq 0 && -n "$builder_result
   resume_verifier_output="$run_root/${recovery#verifier:}"
 fi
 if [[ ${WEBANYTHING_PROVIDER_PREFLIGHT:-1} != 0 ]]; then
-  preflight_result=$(python3 "$script_dir/provider_preflight.py" "$model")
-  preflight_rc=$?
-  if [[ $preflight_rc -ne 0 ]]; then
-    write_status provider_unavailable "$preflight_result" 0
-    log "provider HTTP/SSE preflight failed: $preflight_result"
-    exit 75
+  if [[ "$codex_auth_mode" == "local_cli" ]]; then
+    codex_ver=$("$codex_bin" --version 2>&1)
+    preflight_rc=$?
+    if [[ $preflight_rc -ne 0 ]]; then
+      write_status provider_unavailable "local codex CLI failed: $codex_ver" 0
+      log "local codex CLI preflight failed: $codex_ver"
+      exit 75
+    fi
+    log "local codex CLI preflight passed ($codex_ver, model=$model)"
+  else
+    preflight_result=$(python3 "$script_dir/provider_preflight.py" "$model")
+    preflight_rc=$?
+    if [[ $preflight_rc -ne 0 ]]; then
+      write_status provider_unavailable "$preflight_result" 0
+      log "provider HTTP/SSE preflight failed: $preflight_result"
+      exit 75
+    fi
+    log "provider HTTP/SSE preflight passed"
   fi
-  log "provider HTTP/SSE preflight passed"
 fi
 
 for ((cycle=1; cycle<=max_cycles; cycle+=1)); do
   if [[ $cycle -eq 1 && ${WEBANYTHING_FULL_PRESCAN:-0} == 1 && ! -f "$run_root/task-request.json" && -f "$script_dir/web_prescan.py" ]]; then
     if ! head -n 1 "$requirements" | grep -q '^# Task-grounded reconstruction'; then
       prescan_py=${WEBANYTHING_PYTHON:-python3}
-      prescan_resume_args=()
-      if [[ -f "$workspace/evidence/web_graph/checkpoint.json" ]]; then
-        prescan_resume_args+=(--resume)
-      fi
-      log "running 0-LLM Full-mode breadth pre-scan (web_prescan.py --converge --probe-in-page)"
       set +u
-      prescan_converge_args=()
-      if [[ ${WEBANYTHING_PRESCAN_CONVERGE:-1} == 1 ]]; then
-        prescan_converge_args+=(--converge --probe-in-page)
+      if [[ $allow_frozen_source_evidence -eq 1 && -f "$workspace/evidence/web_graph/graph.json" ]]; then
+        log "frozen pre-scan graph already present at $workspace/evidence/web_graph/graph.json; skipping redundant live crawl"
+      else
+        prescan_resume_args=()
+        if [[ -f "$workspace/evidence/web_graph/checkpoint.json" ]]; then
+          prescan_resume_args+=(--resume)
+        fi
+        log "running 0-LLM Full-mode breadth pre-scan (web_prescan.py --converge --probe-in-page)"
+        prescan_converge_args=()
+        if [[ ${WEBANYTHING_PRESCAN_CONVERGE:-1} == 1 ]]; then
+          prescan_converge_args+=(--converge --probe-in-page)
+        fi
+        "$prescan_py" "$script_dir/web_prescan.py" scan \
+          --site-id "$site_id" \
+          --url "$source_url" \
+          --evidence-dir "$workspace/evidence" \
+          --storage-state "$storage_state" \
+          --max-pages "${WEBANYTHING_PRESCAN_MAX_PAGES:-80}" \
+          --max-depth "${WEBANYTHING_PRESCAN_MAX_DEPTH:-4}" \
+          --max-family-deep "${WEBANYTHING_PRESCAN_MAX_FAMILY_DEEP:-2}" \
+          "${prescan_converge_args[@]}" \
+          "${prescan_resume_args[@]}" \
+          >"$run_root/web-prescan.json" 2>"$run_root/web-prescan.log" || log "warning: web_prescan exited non-zero; continuing with Coupled Builder"
       fi
-      "$prescan_py" "$script_dir/web_prescan.py" scan \
-        --site-id "$site_id" \
-        --url "$source_url" \
-        --evidence-dir "$workspace/evidence" \
-        --storage-state "$storage_state" \
-        --max-pages "${WEBANYTHING_PRESCAN_MAX_PAGES:-80}" \
-        --max-depth "${WEBANYTHING_PRESCAN_MAX_DEPTH:-4}" \
-        --max-family-deep "${WEBANYTHING_PRESCAN_MAX_FAMILY_DEEP:-2}" \
-        "${prescan_converge_args[@]}" \
-        "${prescan_resume_args[@]}" \
-        >"$run_root/web-prescan.json" 2>"$run_root/web-prescan.log" || log "warning: web_prescan exited non-zero; continuing with Coupled Builder"
       if [[ -f "$workspace/evidence/web_graph/graph.json" && -f "$script_dir/wave_planner.py" ]]; then
         "$prescan_py" "$script_dir/wave_planner.py" plan \
           --graph-dir "$workspace/evidence/web_graph" \
           --out "$workspace/evidence/web_graph/wave-plan.json" \
           --max-shards "${WEBANYTHING_WAVE_MAX_SHARDS:-3}" \
           >"$run_root/wave-plan-summary.json" 2>"$run_root/wave-plan.log" || log "warning: wave_planner exited non-zero; continuing"
+      fi
+      if [[ -d "$workspace/evidence/authorized-browser-export/routes" && -f "$script_dir/capture_ingestor.py" ]]; then
+        "$prescan_py" "$script_dir/capture_ingestor.py" compile-catalog \
+          --capture-dir "$workspace/evidence" \
+          --site-dir "$workspace/evidence/ingested_catalog" \
+          --site-id "$site_id" \
+          >"$run_root/capture-ingestor.json" 2>"$run_root/capture-ingestor.log" || log "warning: capture_ingestor exited non-zero; continuing"
       fi
       set -u
     fi

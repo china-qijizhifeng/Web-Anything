@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
-import { createWriteStream } from "node:fs";
+import { createWriteStream, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
@@ -45,21 +46,89 @@ function parseArgs(argv) {
   return args;
 }
 
-function safeEnvironment(codexHome) {
+function safeEnvironment(codexHome, { useUserCodexHome = false } = {}) {
   const allowed = [
     "PATH", "HOME", "LANG", "LC_ALL", "LC_CTYPE", "TERM", "TMPDIR", "USER", "LOGNAME", "SHELL",
     "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy",
     "SSL_CERT_FILE", "SSL_CERT_DIR", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE",
     "PYTHONPATH", "PLAYWRIGHT_BROWSERS_PATH", "WEBHARBOR_CHROMIUM_EXECUTABLE",
-    "WEBANYTHING_BROWSER_BACKEND", "WEBANYTHING_BROWSER_WORKER_URL",
+    "WEBANYTHING_PYTHON", "WEBANYTHING_BROWSER_BACKEND", "WEBANYTHING_BROWSER_WORKER_URL",
     "WEBANYTHING_BROWSER_WORKER_TOKEN",
   ];
   const env = Object.fromEntries(
     allowed.flatMap((name) => process.env[name] ? [[name, process.env[name]]] : []),
   );
-  env.CODEX_HOME = codexHome;
+  env.CODEX_HOME = useUserCodexHome
+    ? (process.env.CODEX_HOME || path.join(os.homedir(), ".codex"))
+    : codexHome;
   env.PYTHONDONTWRITEBYTECODE = "1";
   return env;
+}
+
+function collectReferenceImages(workspace, runRoot, isResume, maxImages = 6) {
+  const chosen = [];
+  const seen = new Set();
+  const addIfValid = (filePath) => {
+    if (!filePath || chosen.length >= maxImages) return;
+    const resolved = path.resolve(filePath);
+    if (seen.has(resolved) || !existsSync(resolved)) return;
+    try {
+      const st = statSync(resolved);
+      if (!st.isFile() || st.size === 0 || st.size > 10_000_000) return;
+    } catch {
+      return;
+    }
+    seen.add(resolved);
+    chosen.push(resolved);
+  };
+
+  // On repair cycles, attach top annotated side-by-side diff PNGs from latest verifier run first.
+  if (isResume && existsSync(runRoot)) {
+    try {
+      const verifierDirs = readdirSync(runRoot)
+        .filter((name) => name.startsWith("verifier-output-auto-"))
+        .map((name) => path.join(runRoot, name))
+        .filter((dir) => existsSync(path.join(dir, "preflight-diff.json")))
+        .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+      if (verifierDirs.length > 0) {
+        const latestDir = verifierDirs[0];
+        const diffData = JSON.parse(readFileSync(path.join(latestDir, "preflight-diff.json"), "utf8"));
+        const badRoutes = (diffData.routes || [])
+          .filter((r) => r?.visual?.annotated_diff_png && typeof r?.visual?.ssim === "number")
+          .sort((a, b) => a.visual.ssim - b.visual.ssim);
+        for (const r of badRoutes.slice(0, 3)) {
+          addIfValid(path.join(latestDir, r.visual.annotated_diff_png));
+        }
+      }
+    } catch {
+      // Optional visual diff hints
+    }
+  }
+
+  const routesDir = path.join(workspace, "evidence", "authorized-browser-export", "routes");
+  if (existsSync(routesDir)) {
+    addIfValid(path.join(routesDir, "home.source-visible.png"));
+    try {
+      const candidates = readdirSync(routesDir)
+        .filter((name) => name.endsWith(".source-visible.png") && name !== "home.source-visible.png")
+        .sort();
+      const seenPrefixes = new Set();
+      for (const name of candidates) {
+        if (chosen.length >= maxImages) break;
+        const prefix = name.split("_")[0];
+        if (seenPrefixes.has(prefix) && candidates.length > maxImages * 2) continue;
+        seenPrefixes.add(prefix);
+        addIfValid(path.join(routesDir, name));
+      }
+      for (const name of candidates) {
+        if (chosen.length >= maxImages) break;
+        addIfValid(path.join(routesDir, name));
+      }
+    } catch {
+      // Optional reference screenshots
+    }
+  }
+  return chosen;
 }
 
 export function buildPrompt(args, requirements) {
@@ -344,12 +413,20 @@ async function main() {
   for (const key of ["workspace", "output", "requirements", "sourceUrl", "siteId", "storageState"]) {
     if (!args[key]) throw new Error(`missing required argument: ${key}`);
   }
+  const codexAuthMode = process.env.WEBANYTHING_CODEX_AUTH_MODE || "responses_api";
+  const useLocalCli = codexAuthMode === "local_cli";
+  const codexBin = process.env.WEBANYTHING_CODEX_BIN ||
+    "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex";
+  const sandboxMode = process.env.WEBANYTHING_CODEX_SANDBOX_MODE || "workspace-write";
   const apiKey = process.env.WEBANYTHING_RESPONSES_API_KEY ||
     process.env.CODEX_REFERENCE_AUDIT_API_KEY;
   const baseUrl = process.env.WEBANYTHING_RESPONSES_BASE_URL ||
     process.env.CODEX_REFERENCE_AUDIT_BASE_URL;
-  if (!apiKey || !baseUrl) {
+  if (!useLocalCli && (!apiKey || !baseUrl)) {
     throw new Error("WEBANYTHING_RESPONSES_API_KEY and WEBANYTHING_RESPONSES_BASE_URL are required");
+  }
+  if (useLocalCli && !existsSync(codexBin)) {
+    throw new Error(`WEBANYTHING_CODEX_BIN does not exist: ${codexBin}`);
   }
   await mkdir(args.output, { recursive: true });
   const reportDirectory = path.join(args.workspace, path.basename(args.output));
@@ -360,7 +437,8 @@ async function main() {
   const checkpoint = await openCheckpoint(args.workspace, "builder", checkpointIdentity({
     role: "builder", workspace: args.workspace, source_url: args.sourceUrl,
     site_id: args.siteId, requirements, model: args.model,
-    reasoning_effort: args.reasoningEffort, provider_url: baseUrl,
+    reasoning_effort: args.reasoningEffort,
+    provider_url: useLocalCli ? `local_cli:${codexBin}` : baseUrl,
     browser_backend: args.browserBackend,
   }));
   const eventsPath = path.join(args.output, "sdk-events.jsonl");
@@ -374,37 +452,49 @@ async function main() {
   let activeThreadId = checkpoint.threadId || "";
   let wrapupTriggered = false;
   try {
-    const env = safeEnvironment(checkpoint.codexHome);
-    env.WEBANYTHING_RESPONSES_API_KEY = apiKey;
-    const codex = new Codex({
-      env,
-      config: {
-        model_provider: "webanything_responses",
-        model_providers: { webanything_responses: {
-          name: "WebAnything Responses", base_url: baseUrl,
-          env_key: "WEBANYTHING_RESPONSES_API_KEY", wire_api: "responses",
-          requires_openai_auth: false, supports_websockets: false,
-        } },
-        model_reasoning_summary: "detailed",
-        show_raw_agent_reasoning: false,
-        sandbox_workspace_write: { network_access: true },
-      },
-    });
+    const env = safeEnvironment(checkpoint.codexHome, { useUserCodexHome: useLocalCli });
+    if (!useLocalCli) env.WEBANYTHING_RESPONSES_API_KEY = apiKey;
+    const codexOptions = useLocalCli
+      ? {
+          codexPathOverride: codexBin,
+          env,
+          config: {
+            mcp_servers: { node_repl: { enabled: false } },
+            model_reasoning_summary: "detailed",
+            show_raw_agent_reasoning: false,
+            sandbox_workspace_write: { network_access: true },
+          },
+        }
+      : {
+          env,
+          config: {
+            model_provider: "webanything_responses",
+            model_providers: { webanything_responses: {
+              name: "WebAnything Responses", base_url: baseUrl,
+              env_key: "WEBANYTHING_RESPONSES_API_KEY", wire_api: "responses",
+              requires_openai_auth: false, supports_websockets: false,
+            } },
+            model_reasoning_summary: "detailed",
+            show_raw_agent_reasoning: false,
+            sandbox_workspace_write: { network_access: true },
+          },
+        };
+    const codex = new Codex(codexOptions);
     const threadOptions = {
       model: args.model,
       modelReasoningEffort: args.reasoningEffort,
-      sandboxMode: "workspace-write",
+      sandboxMode,
       approvalPolicy: "never",
       networkAccessEnabled: true,
       webSearchMode: "disabled",
       workingDirectory: args.workspace,
     };
-    async function runBoundedTurn(threadHandle, promptText, budgetMs) {
+    async function runBoundedTurn(threadHandle, promptInput, budgetMs) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), Math.max(5_000, budgetMs));
       let status = "failed";
       try {
-        const streamed = await threadHandle.runStreamed(promptText, { signal: controller.signal });
+        const streamed = await threadHandle.runStreamed(promptInput, { signal: controller.signal });
         for await (const event of streamed.events) {
           events.write(JSON.stringify(event) + "\n");
           if (event.type === "thread.started") {
@@ -433,7 +523,12 @@ async function main() {
       ? codex.resumeThread(checkpoint.threadId, threadOptions)
       : codex.startThread(threadOptions);
     const phase1Ms = totalBudgetMs - wrapUpReserveMs;
-    turnStatus = await runBoundedTurn(thread, buildPrompt(args, requirements), phase1Ms);
+    const promptText = buildPrompt(args, requirements);
+    const refImages = collectReferenceImages(args.workspace, path.dirname(args.workspace), args.resume, 6);
+    const turnInput = refImages.length > 0
+      ? [{ type: "text", text: promptText }, ...refImages.map((p) => ({ type: "local_image", path: p }))]
+      : promptText;
+    turnStatus = await runBoundedTurn(thread, turnInput, phase1Ms);
 
     const remainingMs = startedAt + totalBudgetMs - Date.now();
     if (turnStatus === "timed_out" && activeThreadId && remainingMs >= 30_000) {
