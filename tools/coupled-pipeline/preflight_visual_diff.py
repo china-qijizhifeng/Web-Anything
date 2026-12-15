@@ -1015,13 +1015,25 @@ def run_visual_diff_preflight(
                         const ph = (el.getAttribute('placeholder') || '').trim();
                         if (ph) placeholders.push(ph);
                       }
-                      const selector = 'a[href],button,input:not([type=hidden]),select,textarea,[role=button]';
+                      const selector = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=checkbox],[role=radio],[role=tab],[role=menuitem],[contenteditable=true],[tabindex]:not([tabindex="-1"])';
                       let visibleControls = 0;
+                      let fullPageControls = 0;
                       for (const el of document.querySelectorAll(selector)) {
+                        const style = getComputedStyle(el);
+                        if (style.display === 'none' || style.visibility === 'hidden' || Number.parseFloat(style.opacity || '1') <= 0.01) continue;
                         const r = el.getBoundingClientRect();
-                        if (r.width > 1 && r.height > 1) visibleControls += 1;
+                        if (r.width <= 1 || r.height <= 1) continue;
+                        fullPageControls += 1;
+                        if (r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth) {
+                          visibleControls += 1;
+                        }
                       }
-                      return { text, placeholders: placeholders.join('\n'), visible_controls: visibleControls };
+                      return {
+                        text,
+                        placeholders: placeholders.join('\n'),
+                        visible_controls: visibleControls,
+                        full_page_controls: fullPageControls,
+                      };
                     }"""
                 )
 
@@ -1088,6 +1100,7 @@ def run_visual_diff_preflight(
                     "text_f1": text_metrics,
                     "source_visible_controls": src_controls,
                     "candidate_visible_controls": cand_dom["visible_controls"],
+                    "candidate_full_page_controls": cand_dom.get("full_page_controls"),
                     "control_delta": control_delta,
                     "control_bloat_detected": control_bloat,
                     "boilerplate_disclaimer_hits": len(raw_leaks),
