@@ -277,7 +277,10 @@ function buildPrompt(args, candidateRoot, runtimeCandidateRoot, before, taskRequ
    QR-only/auth/external boundary; \`interactive_read\` for search/filter/detail; \`stateful_closed_loop\`
    with SQLite write + reload persistence + \`/_reset\` for every transactional family). A visible dead
    CTA, href-less/self-loop link storm, collapsed 0px thumbnail, placeholder/hero text overlap,
-   generic leave-site notice, or shallow shell masquerading as a transactional family is a failure.
+   generic leave-site notice, semantic hub-tile misroute (e.g., wiring \`扫一扫\` to search, \`我的课程\`
+   to a generic video channel, or \`创作中心/稿件管理/数据中心\` onto a profile page — see
+   \`preflight-browser.json -> fake_panel_and_semantic_audit\`), or shallow shell masquerading as a
+   transactional family is a failure.
    When verifying large sites, separate read-only visual/navigation checks from the serial stateful
    write + \`/_reset\` pass so state mutations never race with read-only checks.
 4. Trace the complete runtime request graph. Any external request, missing CSS/JS/font/icon/image/

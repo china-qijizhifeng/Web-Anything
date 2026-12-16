@@ -158,6 +158,89 @@ SEMANTIC_DOMAIN_BUCKETS: tuple[
         re.compile(r"(清单|行李|待办|准备事项|checklist|packing)", re.IGNORECASE),
         None,
     ),
+    (
+        "scan",
+        re.compile(r"^(?:扫一扫|扫码)$|^scan(?:\s*qr)?$", re.IGNORECASE),
+        re.compile(r"(扫一扫|扫码|二维码|对准二维码|qr\s*code|\bscan\b)", re.IGNORECASE),
+        None,
+    ),
+    (
+        "cast_tv",
+        re.compile(r"^(?:投屏|电视投屏|投屏推荐)$|^cast(?:\s*to\s*tv)?$", re.IGNORECASE),
+        re.compile(r"(投屏|电视设备|搜寻设备|screen\s*cast|dlna|airplay|\bcast\b)", re.IGNORECASE),
+        None,
+    ),
+    (
+        "creator_studio",
+        re.compile(r"^(?:创作中心|稿件管理|数据中心|创作者中心)$|^creator\s*studio$", re.IGNORECASE),
+        re.compile(r"(创作中心|稿件管理|数据中心|数据概览|创作收益|稿件|creator|studio|analytics)", re.IGNORECASE),
+        None,
+    ),
+    (
+        "courses",
+        re.compile(r"^(?:我的课程|课堂|付费课程)$|^my\s*courses?$", re.IGNORECASE),
+        re.compile(r"(我的课程|课堂|已购课程|学习进度|课时|courses?|learning)", re.IGNORECASE),
+        None,
+    ),
+    (
+        "free_data",
+        re.compile(r"^(?:免流量服务|免流服务|免流量)$|^free\s*data$", re.IGNORECASE),
+        re.compile(r"(免流|流量卡|大王卡|定向流量|free[_\-\s]*data|telecom)", re.IGNORECASE),
+        None,
+    ),
+    (
+        "dressup",
+        re.compile(r"^(?:个性装扮|装扮中心|主题装扮)$|^themes?\s*&?\s*skins?$", re.IGNORECASE),
+        re.compile(r"(个性装扮|装扮|主题皮肤|头像挂件|粉丝卡片|dressup|skin|theme)", re.IGNORECASE),
+        None,
+    ),
+    (
+        "game_center",
+        re.compile(r"^(?:游戏中心|游戏预约)$|^game\s*center$", re.IGNORECASE),
+        re.compile(r"(游戏中心|新游|预约游戏|热门游戏|下载游戏|game[_\-\s]*center)", re.IGNORECASE),
+        None,
+    ),
+    (
+        "comics",
+        re.compile(r"^(?:漫画|哔哩哔哩漫画)$|^comics?$", re.IGNORECASE),
+        re.compile(r"(漫画|追漫|国漫|日漫|书架|话|comics?|manga)", re.IGNORECASE),
+        None,
+    ),
+    (
+        "promo_boost",
+        re.compile(r"^(?:必火推广|内容推广|创作推广)$|^promotion$", re.IGNORECASE),
+        re.compile(r"(必火|推广|投放|加热|曝光量|promo|boost)", re.IGNORECASE),
+        None,
+    ),
+    (
+        "charity",
+        re.compile(r"^(?:哔哩哔哩公益|公益中心|公益)$|^charity$", re.IGNORECASE),
+        re.compile(r"(公益|捐赠|捐助|爱心项目|志愿者|charity|donate)", re.IGNORECASE),
+        None,
+    ),
+    (
+        "mini_program",
+        re.compile(r"^(?:在用小程序|小程序)$|^mini\s*programs?$", re.IGNORECASE),
+        re.compile(r"(小程序|最近使用|mini[_\-\s]*program|applet)", re.IGNORECASE),
+        None,
+    ),
+    (
+        "community_center",
+        re.compile(r"^(?:社区中心|风纪委员会|社区公约)$|^community\s*center$", re.IGNORECASE),
+        re.compile(r"(社区中心|社区公约|风纪|举报记录|信用分|community[_\-\s]*center)", re.IGNORECASE),
+        None,
+    ),
+    (
+        "customer_support",
+        re.compile(r"^(?:联系客服|我的客服|帮助与客服|在线客服)$|^customer\s*support$", re.IGNORECASE),
+        re.compile(r"(客服|常见问题|问题反馈|人工服务|帮助中心|support|help\s*center|faq)", re.IGNORECASE),
+        None,
+    ),
+)
+
+GENERIC_UNRELATED_FALLBACK_ROUTE_RE = re.compile(
+    r"/(?:channel/(?:tech|life|game|anime|live|music|dance)|popular|search|space)(?:$|[/?#])",
+    re.IGNORECASE,
 )
 
 
@@ -1216,7 +1299,7 @@ def _probe_fake_panels_and_semantics(
     reset_method: str,
     *,
     max_routes: int = 4,
-    max_probes_per_route: int = 8,
+    max_probes_per_route: int = 20,
 ) -> dict[str, Any]:
     """Anti-Fake-Sheet & Semantic Destination Audit Gate:
     1) shared_fake_panels: >=2 distinct semantic domain triggers on the same page opening the
@@ -1384,13 +1467,19 @@ def _probe_fake_panels_and_semantics(
 
                 auth_hay = f"{after_path} {title} {modal_heading}"
                 is_auth_gate = bool(AUTH_GATE_DEST_RE.search(auth_hay))
-                dest_haystack = (
-                    f"{after_path} {title} {headings} {body_sample}"
-                    if path_changed
-                    else f"{modal_heading} {modal_text} {added_text}"
-                )
                 expected_re = bucket_dest_map[b_id]
-                sem_matched = is_auth_gate or bool(expected_re.search(dest_haystack))
+                if path_changed:
+                    primary_dest = f"{after_path} {title} {headings}"
+                    hit_generic_fallback = bool(GENERIC_UNRELATED_FALLBACK_ROUTE_RE.search(after_path))
+                    if hit_generic_fallback:
+                        # Strict primary check: a generic feed/search/space route must explicitly
+                        # declare matching route/title/heading semantics (ignore stray words in feed cards).
+                        sem_matched = is_auth_gate or bool(expected_re.search(primary_dest))
+                    else:
+                        sem_matched = is_auth_gate or bool(expected_re.search(f"{primary_dest} {body_sample}"))
+                else:
+                    dest_haystack = f"{modal_heading} {modal_text} {added_text}"
+                    sem_matched = is_auth_gate or bool(expected_re.search(dest_haystack))
 
                 raw_sig = (modal_heading or modal_text[:180] or added_text[:180]).strip()
                 norm_sig = re.sub(r"\s+", " ", raw_sig)[:160]

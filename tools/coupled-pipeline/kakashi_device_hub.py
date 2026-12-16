@@ -32,6 +32,7 @@ from urllib.parse import urlparse
 
 from flask import Flask, Response, jsonify, request, send_file
 from PIL import Image
+from surface_lite_crawler import detect_hub_grid_tiles, export_lite_nav_graph
 
 
 # ---------------------------------------------------------------------------
@@ -1113,6 +1114,22 @@ class KakashiCrawlManager:
                 "converged": st["converged"],
             }
             (gdir / "graph.json").write_text(json.dumps(graph, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            export_lite_nav_graph(
+                gdir,
+                surface="mobile",
+                target=package,
+                nodes=templates,
+                edges=[
+                    {
+                        "from": e.get("from", ""),
+                        "to": e.get("to", ""),
+                        "label": str(e.get("action") or "").split(":", 1)[-1],
+                        "action_kind": str(e.get("action") or "tap").split(":", 1)[0],
+                        "grid_tile": str(e.get("action") or "").startswith("grid:"),
+                    }
+                    for e in edges
+                ],
+            )
             self._log(st, f"PC BFS 结束：共收敛 {len(templates)} 个唯一模板、{len(edges)} 条转移边（steps={st['steps']}, converged={st['converged']}）")
         except Exception as exc:
             self._log(st, f"PC BFS 异常: {exc}")
@@ -1518,8 +1535,17 @@ class KakashiCrawlManager:
                 # Re-anchor to tab root before exploring actions & cards
                 cur_obs = return_to_tab_root(tab_ctrl, cur_obs, tab_name)
 
-                # 2) Explore Key Actions (e.g. Settings / Orders / Caches / History / Search / Filters)
-                for ac in actions:
+                # 2) Explore Key Actions + Full Hub-Grid 1-Hop Tile Sweep (never truncate '我的服务' 12-tile grids!)
+                hub_tiles = detect_hub_grid_tiles(
+                    cur_obs["controls"], screen_w=self.adb.width, screen_h=self.adb.height
+                )
+                hub_action_pool = hub_tiles if hub_tiles else actions
+                if hub_tiles:
+                    self._log(
+                        st,
+                        f"  [Hub-Grid 1-hop] 检测到 {len(hub_tiles)} 个宫格入口，逐一截屏落点页（零遗漏）",
+                    )
+                for ac in hub_action_pool:
                     if not budget_ok(tab_steps):
                         break
                     sig = f"root:{tab_name}:act:{ac['label'] or ac['rid'] or ac['cx']}"
@@ -1527,18 +1553,19 @@ class KakashiCrawlManager:
                         continue
                     tab_clicked.add(sig)
                     self.adb.tap_norm(ac["cx"] / self.adb.width, ac["cy"] / self.adb.height)
-                    time.sleep(1.8)
+                    time.sleep(1.7)
                     st["steps"] += 1
                     tab_steps += 1
                     ensure_in_app()
                     sub_obs = observe(f"action:{ac['label'] or ac['rid']}", cur_obs["tid"], tab_name, 1)
                     if sub_obs["source"] == "vision_ocr" and sub_obs["is_new"]:
                         tab_ocr_tpls += 1
-                    if sub_obs["tid"] != cur_obs["tid"]:
+                    # For Hub-Grid tiles, 1-hop capture is sufficient to anchor true landing screen & prevent misroutes
+                    if sub_obs["tid"] != cur_obs["tid"] and not hub_tiles:
                         drill_subpage(sub_obs, 1)
                     cur_obs = return_to_tab_root(tab_ctrl, sub_obs, tab_name)
 
-                # 3) Scroll once on this Root Tab so cards below promo banners (like 会员购) are guaranteed visible!
+                # 3) Scroll once on this Root Tab so cards/grids below the fold (e.g. 会员购 / 更多服务) are captured too!
                 scrolled_cards: list[dict[str, Any]] = []
                 if budget_ok(tab_steps):
                     self.adb.swipe_norm(0.5, 0.72, 0.5, 0.30, duration_ms=420)
@@ -1546,6 +1573,34 @@ class KakashiCrawlManager:
                     st["steps"] += 1
                     tab_steps += 1
                     scr_obs = observe(f"scroll:{tab_name}", cur_obs["tid"], tab_name, 0)
+                    # If scrolling revealed additional Hub-Grid tiles (e.g. '我的服务' below the fold), sweep them 1-hop too!
+                    extra_hub_tiles = [
+                        t
+                        for t in detect_hub_grid_tiles(
+                            scr_obs["controls"], screen_w=self.adb.width, screen_h=self.adb.height
+                        )
+                        if f"root:{tab_name}:act:{t['label'] or t['rid'] or t['cx']}" not in tab_clicked
+                    ]
+                    if extra_hub_tiles:
+                        self._log(
+                            st,
+                            f"  [Hub-Grid 1-hop 滚屏] 追加扫图 {len(extra_hub_tiles)} 个折叠宫格入口",
+                        )
+                        for tile in extra_hub_tiles:
+                            if not budget_ok(tab_steps):
+                                break
+                            sig = f"root:{tab_name}:act:{tile['label'] or tile['rid'] or tile['cx']}"
+                            tab_clicked.add(sig)
+                            self.adb.tap_norm(tile["cx"] / self.adb.width, tile["cy"] / self.adb.height)
+                            time.sleep(1.7)
+                            st["steps"] += 1
+                            tab_steps += 1
+                            ensure_in_app()
+                            sub_obs = observe(f"grid:{tile['label'] or tile['rid']}", scr_obs["tid"], tab_name, 1)
+                            if sub_obs["tid"] != scr_obs["tid"]:
+                                self.adb.key("back")
+                                time.sleep(1.2)
+                                ensure_in_app()
                     scrolled_cards = [
                         c for c in scr_obs["controls"]
                         if c["bucket"] == "card" and is_safe_control(c["label"])
@@ -1612,6 +1667,22 @@ class KakashiCrawlManager:
                 "tab_coverage": tab_coverage,
             }
             (gdir / "graph.json").write_text(json.dumps(graph, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            export_lite_nav_graph(
+                gdir,
+                surface="mobile",
+                target=package,
+                nodes=templates,
+                edges=[
+                    {
+                        "from": e.get("from", ""),
+                        "to": e.get("to", ""),
+                        "label": str(e.get("action") or "").split(":", 1)[-1],
+                        "action_kind": str(e.get("action") or "tap").split(":", 1)[0],
+                        "grid_tile": str(e.get("action") or "").startswith("grid:"),
+                    }
+                    for e in edges
+                ],
+            )
             self._log(
                 st,
                 f"Mobile v2 BFS 结束：共收敛 {len(templates)} 个唯一模板、{len(edges)} 条转移边（steps={st['steps']}, converged={st['converged']}）",

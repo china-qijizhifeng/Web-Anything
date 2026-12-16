@@ -1,0 +1,1808 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebAnything · 全栈管线图解（Web → App → PC）</title>
+<style>
+:root{
+  --back:#f6f8fb;
+  --paper:#ffffff;
+  --sky:#edf2f9;
+  --sky-soft:#eef3ff;
+  --ink:#18233b;
+  --muted:#566680;
+  --light:#68788e;
+  --edge:#dce3ec;
+  --edge-strong:#c6d2e2;
+  --blue:#3059cc;
+  --bright:#345fe2;
+  --ring:#7193f6;
+  --good:#107458;
+  --good-bg:#e5f6ef;
+  --bad:#b73e2a;
+  --bad-bg:#fff0eb;
+  --warn:#996017;
+  --warn-bg:#fcf1dc;
+  --mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--back);color:var(--ink);font:15px/1.58 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+code{font-family:var(--mono);font-size:.86em;background:#eef2f8;color:#233862;padding:1px 5px;border-radius:5px}
+
+/* Top bar */
+.top{
+  position:sticky;top:0;z-index:30;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--edge);
+}
+.top-inner{
+  width:min(1260px,93vw);margin:0 auto;min-height:64px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;letter-spacing:-.02em;font-size:17px;white-space:nowrap}
+.brand-sub{font-size:12px;font-weight:600;color:var(--blue);background:var(--sky-soft);border:1px solid #d5e0fa;padding:2px 8px;border-radius:999px;font-family:var(--mono)}
+.stages{display:flex;align-items:center;gap:4px;overflow-x:auto}
+.stage-tab{
+  position:relative;border:0;background:transparent;padding:20px 12px 18px;
+  font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap;
+  display:flex;align-items:center;gap:6px;transition:color .15s;
+}
+.stage-tab .num{font-family:var(--mono);font-size:12px;opacity:.72;font-variant-numeric:tabular-nums}
+.stage-tab:hover{color:var(--ink)}
+.stage-tab.active{color:var(--blue);font-weight:650}
+.stage-tab.active::after{
+  content:"";position:absolute;left:10px;right:10px;bottom:0;height:2.5px;
+  background:var(--blue);border-radius:3px 3px 0 0;
+}
+.tools{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tool-btn{
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  padding:7px 11px;border-radius:9px;font-size:13px;font-weight:550;
+  display:inline-flex;align-items:center;gap:6px;transition:all .15s;
+}
+.tool-btn:hover{background:#eef3fa;color:var(--ink);border-color:var(--edge)}
+
+/* Main deck container */
+.deck{width:min(1260px,93vw);margin:0 auto;padding:20px 0 22px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:16px;flex-wrap:wrap}
+.hero h1{margin:0;font-size:clamp(26px,2.45vw,35px);line-height:1.15;font-weight:720;letter-spacing:-.035em;color:var(--ink)}
+.hero p{margin:6px 0 0;color:var(--muted);font-size:14.5px}
+.hero-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill-btn{
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+  padding:8px 14px;border-radius:999px;font-size:13px;font-weight:580;
+  display:inline-flex;align-items:center;gap:7px;box-shadow:0 1px 2px rgba(24,35,59,.04);
+  transition:border-color .15s,background .15s;
+}
+.pill-btn:hover{border-color:#b8c7e0;background:#fafcff}
+
+/* Flow stepper */
+.flow{
+  display:grid;gap:26px;margin-bottom:16px;
+}
+.flow.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.flow.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.step-node{
+  position:relative;border:1px solid var(--edge);background:var(--paper);
+  border-radius:14px;padding:12px 14px;text-align:left;
+  display:flex;align-items:center;gap:12px;transition:all .16s ease;
+  box-shadow:0 1px 3px rgba(24,35,59,.03);
+}
+.step-node:not(:last-child)::after{
+  content:"→";position:absolute;right:-20px;top:50%;transform:translateY(-50%);
+  color:#98a8c0;font-size:16px;font-family:var(--mono);pointer-events:none;
+}
+.step-node:hover{border-color:#b2c4e2;transform:translateY(-1px)}
+.step-node .ico{
+  width:38px;height:38px;border-radius:11px;flex:none;
+  display:grid;place-items:center;background:#f0f4fb;color:var(--blue);
+  border:1px solid #e1e9f6;
+}
+.step-node .meta{min-width:0}
+.step-node .stitle{font-size:14px;font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step-node .stitle span{font-family:var(--mono);font-size:12.5px;margin-right:5px;opacity:.75;font-variant-numeric:tabular-nums}
+.step-node .ssub{font-size:12px;color:var(--light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.step-node.active{
+  background:var(--blue);border-color:var(--blue);color:#fff;
+  box-shadow:0 10px 24px rgba(48,89,204,.22);
+}
+.step-node.active .ico{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.22);color:#fff}
+.step-node.active .stitle{color:#fff}
+.step-node.active .ssub{color:rgba(255,255,255,.82)}
+
+/* Split panel */
+.panel{
+  background:var(--paper);border:1px solid var(--edge);border-radius:18px;
+  display:grid;grid-template-columns:1.82fr 1fr;min-height:462px;overflow:hidden;
+  box-shadow:0 12px 32px rgba(24,35,59,.05);
+}
+.visual-col{
+  display:flex;flex-direction:column;border-right:1px solid var(--edge);
+  background-color:var(--sky);
+  background-image:radial-gradient(#b8c7de80 .85px,transparent .95px);
+  background-size:16px 16px;
+}
+.visual-head{
+  padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  border-bottom:1px solid rgba(203,215,232,.75);background:rgba(246,249,254,.72);
+}
+.vh-title{font-size:13px;font-weight:650;color:var(--ink);display:flex;align-items:center;gap:8px}
+.vh-tag{font-size:12px;color:var(--light);font-family:var(--mono)}
+.visual-body{flex:1;padding:18px 20px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.visual-foot{
+  padding:11px 18px;background:var(--paper);border-top:1px solid var(--edge);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.foot-btn{
+  border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:580;
+  display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:8px;
+}
+.foot-btn:hover{background:#f1f5fb;color:var(--ink)}
+
+/* Right explain column */
+.explain-col{display:flex;flex-direction:column;justify-content:space-between;padding:22px 24px 16px;background:var(--paper)}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;
+  font-size:12px;font-weight:650;background:var(--sky-soft);color:var(--blue);
+}
+.badge.good{background:var(--good-bg);color:var(--good)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.mono-tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--light);text-transform:uppercase}
+.explain-col h2{margin:0 0 10px;font-size:clamp(21px,1.8vw,26px);line-height:1.25;font-weight:670;letter-spacing:-.025em;text-wrap:balance}
+.lead{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.62}
+.events{display:flex;flex-direction:column;gap:13px}
+.ev{display:flex;align-items:flex-start;gap:11px}
+.ev-ico{
+  width:24px;height:24px;border-radius:999px;flex:none;margin-top:1px;
+  display:grid;place-items:center;font-size:12px;font-weight:700;font-family:var(--mono);
+}
+.ev-ico.good{background:var(--good-bg);color:var(--good)}
+.ev-ico.blue{background:var(--sky-soft);color:var(--blue)}
+.ev-ico.warn{background:var(--warn-bg);color:var(--warn)}
+.ev-ico.bad{background:var(--bad-bg);color:var(--bad)}
+.ev-t{font-size:13.8px;font-weight:650;color:var(--ink);line-height:1.35}
+.ev-d{font-size:13px;color:var(--muted);line-height:1.5;margin-top:2px}
+.nav-foot{
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--edge);
+  display:flex;align-items:center;justify-content:flex-end;gap:10px;
+}
+.nav-prev{
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  padding:8px 13px;border-radius:10px;font-size:13.5px;font-weight:580;
+}
+.nav-prev:hover:not(:disabled){background:#f1f5fb;color:var(--ink)}
+.nav-prev:disabled{opacity:.38;cursor:not-allowed}
+.nav-next{
+  border:0;background:var(--blue);color:#fff;padding:9px 16px;border-radius:11px;
+  font-size:13.5px;font-weight:620;box-shadow:0 6px 16px rgba(48,89,204,.22);
+  transition:background .15s;
+}
+.nav-next:hover{background:var(--bright)}
+
+/* Bottom status strip */
+.status-strip{
+  margin-top:12px;display:flex;align-items:center;justify-content:space-between;
+  font-size:12.5px;color:var(--light);gap:12px;flex-wrap:wrap;
+}
+.kbd-group{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.kbd{
+  display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 6px;
+  background:var(--paper);border:1px solid var(--edge);border-radius:6px;
+  font-size:11.5px;color:var(--muted);
+}
+
+/* Interactive visual primitives */
+.seg{
+  display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:12px;
+  background:var(--paper);border:1px solid var(--edge);align-self:center;
+  box-shadow:0 1px 2px rgba(24,35,59,.04);flex-wrap:wrap;
+}
+.seg button{
+  border:0;background:transparent;padding:6px 13px;border-radius:8px;
+  font-size:12.8px;font-weight:600;color:var(--muted);transition:all .14s;
+}
+.seg button:hover{color:var(--ink)}
+.seg button.active{background:var(--blue);color:#fff}
+
+.card-box{
+  background:var(--paper);border:1px solid var(--edge);border-radius:14px;padding:14px 16px;
+  box-shadow:0 2px 8px rgba(24,35,59,.035);
+}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{background:var(--paper);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;text-align:center}
+.kpi .val{font-family:var(--mono);font-size:21px;font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi .val.blue{color:var(--blue)}
+.kpi .val.good{color:var(--good)}
+.kpi .val.bad{color:var(--bad)}
+.kpi .lbl{font-size:12px;color:var(--light);margin-top:4px}
+
+.tag-row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:7px;
+  font-size:12px;font-family:var(--mono);background:#f2f5fa;color:#2b3d5c;border:1px solid #e1e8f2;
+}
+.chip.good{background:var(--good-bg);color:var(--good);border-color:#bfe8d8}
+.chip.bad{background:var(--bad-bg);color:var(--bad);border-color:#f6cfc5}
+.chip.warn{background:var(--warn-bg);color:var(--warn);border-color:#f0dcb2}
+.chip.blue{background:var(--sky-soft);color:var(--blue);border-color:#cddbf9}
+
+.mini-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.mini-table th,.mini-table td{padding:7px 9px;border-bottom:1px solid #edf1f7;text-align:left}
+.mini-table th{font-size:11.5px;color:var(--light);font-weight:650;text-transform:uppercase;letter-spacing:.03em;background:#f8fafd}
+.mini-table tr:last-child td{border-bottom:0}
+.mini-table td.mono{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+
+.note-bar{
+  font-size:12.2px;color:var(--muted);background:rgba(255,255,255,.78);
+  border:1px solid var(--edge);border-radius:10px;padding:8px 12px;
+  display:flex;align-items:center;gap:8px;
+}
+.note-bar .chip{white-space:nowrap;flex:none}
+
+/* Mini device frames */
+.phone-shell{
+  width:190px;background:#fff;border:2px solid #23304a;border-radius:22px;
+  padding:8px;box-shadow:0 8px 20px rgba(24,35,59,.1);flex:none;
+}
+.phone-notch{width:54px;height:6px;background:#23304a;border-radius:99px;margin:0 auto 7px;opacity:.22}
+.phone-screen{background:#f7f9fc;border:1px solid #e3e9f2;border-radius:13px;overflow:hidden;font-size:11.5px}
+.desk-shell{
+  background:#fff;border:1.5px solid #2b3a55;border-radius:12px;overflow:hidden;
+  box-shadow:0 8px 20px rgba(24,35,59,.08);
+}
+.desk-bar{
+  height:24px;background:#eef2f8;border-bottom:1px solid var(--edge);padding:0 10px;
+  display:flex;align-items:center;justify-content:space-between;font-size:11px;font-family:var(--mono);color:var(--light);
+}
+.dots{display:flex;gap:5px}
+.dots i{width:7px;height:7px;border-radius:99px;display:block;background:#cbd5e1}
+
+/* Action buttons inside demos */
+.act-btn{
+  border:1px solid #c9d8f5;background:var(--sky-soft);color:var(--blue);
+  padding:6px 12px;border-radius:8px;font-size:12.5px;font-weight:620;transition:all .14s;
+}
+.act-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.act-btn.danger{border-color:#f3c8bd;background:var(--bad-bg);color:var(--bad)}
+.act-btn.danger:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
+.act-btn.good{border-color:#bde5d5;background:var(--good-bg);color:var(--good)}
+.act-btn.good:hover{background:var(--good);color:#fff;border-color:var(--good)}
+
+/* Comparison slider */
+.diff-stage{
+  position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--edge);
+  background:#fff;height:218px;user-select:none;
+}
+.diff-layer{position:absolute;inset:0;padding:12px}
+.diff-right-clip{position:absolute;inset:0;overflow:hidden}
+.diff-handle{
+  position:absolute;top:0;bottom:0;width:2px;background:var(--blue);z-index:5;pointer-events:none;
+}
+.diff-knob{
+  position:absolute;top:50%;transform:translate(-50%,-50%);
+  width:28px;height:28px;border-radius:999px;background:var(--blue);color:#fff;
+  display:grid;place-items:center;font-size:12px;font-family:var(--mono);font-weight:700;
+  box-shadow:0 4px 12px rgba(48,89,204,.35);
+}
+
+/* Modal */
+.modal-bg{
+  position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.42);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-bg.open{display:flex}
+.modal{
+  background:var(--paper);border:1px solid var(--edge);border-radius:18px;
+  width:min(920px,94vw);max-height:86vh;overflow:auto;padding:22px 24px;
+  box-shadow:0 24px 60px rgba(15,23,42,.22);
+}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--edge);margin-bottom:16px}
+.modal-hd h3{margin:0;font-size:18px;font-weight:700}
+.close-x{border:1px solid var(--edge);background:#f8fafd;width:32px;height:32px;border-radius:8px;font-size:16px;color:var(--muted)}
+.close-x:hover{background:#eef2f8;color:var(--ink)}
+
+.ov-stage{margin-bottom:16px}
+.ov-stage-t{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:8px;display:flex;align-items:center;gap:8px;font-family:var(--mono)}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:8px}
+.ov-card{
+  border:1px solid var(--edge);background:#fbfcfe;border-radius:11px;padding:10px 12px;text-align:left;
+  transition:all .14s;
+}
+.ov-card:hover{border-color:var(--blue);background:var(--sky-soft)}
+.ov-card.current{border-color:var(--blue);background:var(--blue);color:#fff}
+.ov-card .oc-n{font-family:var(--mono);font-size:11px;opacity:.75}
+.ov-card .oc-t{font-size:13px;font-weight:650;margin-top:2px}
+.ov-card .oc-s{font-size:11.5px;opacity:.78;margin-top:2px}
+
+.spec-pre{
+  background:#f5f7fb;border:1px solid var(--edge);border-radius:11px;padding:12px 14px;
+  font-family:var(--mono);font-size:12px;line-height:1.55;overflow:auto;color:#1e293b;margin:8px 0 0;
+  white-space:pre-wrap;word-break:break-word;
+}
+
+@media (max-width:980px){
+  .panel{grid-template-columns:1fr}
+  .visual-col{border-right:0;border-bottom:1px solid var(--edge)}
+  .flow.cols-4,.flow.cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .step-node::after{display:none!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#top" onclick="goStep(0);return false;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2.4 20.4 7.2v9.6L12 21.6 3.6 16.8V7.2L12 2.4Z" fill="#3059cc"/>
+        <path d="M12 2.4 20.4 7.2 12 12 3.6 7.2 12 2.4Z" fill="#5e86f7"/>
+        <path d="M12 12v9.6l8.4-4.8V7.2L12 12Z" fill="#2345a8"/>
+      </svg>
+      <span>WebAnything</span>
+      <span class="brand-sub">Web → App → PC</span>
+    </a>
+    <nav class="stages" id="stageNav" aria-label="管线阶段"></nav>
+    <div class="tools">
+      <button class="tool-btn" id="btnOverview" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="13" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="7" height="7" rx="1.5"/></svg>
+        全流程
+      </button>
+      <button class="tool-btn" id="btnFullscreen" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        全屏
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="deck">
+  <section class="hero">
+    <div>
+      <h1 id="stageTitle"></h1>
+      <p id="stageDesc"></p>
+    </div>
+    <div class="hero-right">
+      <button class="pill-btn" id="btnScope" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-9h.01"/></svg>
+        架构原则与数据口径
+      </button>
+    </div>
+  </section>
+
+  <section class="flow" id="flowBar" aria-label="阶段步骤"></section>
+
+  <section class="panel">
+    <div class="visual-col">
+      <div class="visual-head">
+        <div class="vh-title" id="vhTitle"></div>
+        <div class="vh-tag" id="vhTag"></div>
+      </div>
+      <div class="visual-body" id="visualBody"></div>
+      <div class="visual-foot">
+        <button class="foot-btn" id="btnSpec" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          查看本步脚本与门禁
+        </button>
+        <span class="vh-tag" id="vhHint">可点击画布控件交互体验</span>
+      </div>
+    </div>
+    <aside class="explain-col">
+      <div>
+        <div class="eyebrow">
+          <span class="badge" id="exBadge"></span>
+          <span class="mono-tag" id="exMono"></span>
+        </div>
+        <h2 id="exTitle"></h2>
+        <p class="lead" id="exLead"></p>
+        <div class="events" id="exEvents"></div>
+      </div>
+      <div class="nav-foot">
+        <button class="nav-prev" id="btnPrev" type="button">← 上一步</button>
+        <button class="nav-next" id="btnNext" type="button">下一步 →</button>
+      </div>
+    </aside>
+  </section>
+
+  <footer class="status-strip">
+    <div id="footLeft"></div>
+    <div class="kbd-group">
+      <span id="stepCounter">01 / 19</span>
+      <span class="kbd">←</span>
+      <span class="kbd">→</span>
+      <span>切换步骤</span>
+    </div>
+  </footer>
+</main>
+
+<!-- Overview modal -->
+<div class="modal-bg" id="overviewModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3>WebAnything 全栈管线总览（5 阶段 · 19 步）</h3>
+      <button class="close-x" onclick="closeModals()" type="button">×</button>
+    </div>
+    <div id="overviewBody"></div>
+  </div>
+</div>
+
+<!-- Spec / scope modal -->
+<div class="modal-bg" id="specModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3 id="specTitle">本步脚本与门禁口径</h3>
+      <button class="close-x" onclick="closeModals()" type="button">×</button>
+    </div>
+    <div id="specBody"></div>
+  </div>
+</div>
+
+<script>
+const ICONS = {
+  radar: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12 18 6"/><circle cx="12" cy="12" r="3"/></svg>`,
+  layers: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>`,
+  shield: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>`,
+  split: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>`,
+  db: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>`,
+  route: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h4a4 4 0 0 0 0-8h-2a4 4 0 0 1 0-8h4"/></svg>`,
+  phone: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>`,
+  search: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>`,
+  diff: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>`,
+  desk: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`,
+  eye: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  sync: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-15.5-6.3L3 8m0-5v5h5M3 12a9 9 0 0 0 15.5 6.3L21 16m0 5v-5h-5"/></svg>`,
+  bolt: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z"/></svg>`,
+  grid: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`
+};
+
+const STAGES = [
+  {
+    id:"web", num:"01", label:"Web 底座 V2",
+    title:"Web 底座 V2：大规模 SaaS 可控重建与去隐私",
+    desc:"先让 Web 端在核心工作台、分片验收与隐私安全上一次过关，作为后续 App 与 PC 端的单一数据源。",
+    steps:[
+      {
+        num:"01", short:"广度预扫与分层", sub:"核心工作台 vs 边界页", icon:"radar",
+        vhTitle:"0-LLM 广度预扫 · 核心/边界自动分流", vhTag:"web_graph_explorer + route_scope",
+        badge:"Web 探索升级", badgeTone:"", mono:"0-LLM ROUTE SCOPE",
+        title:"先剥离营销与外链，把算力留给核心工作台",
+        lead:"过去全站无界遍历会把上百个定价页、企业销售表单和帮助文档塞进必考项。V2 在 0-LLM 预扫阶段自动划分 core 与 boundary。",
+        events:[
+          {tone:"good",sym:"✓",t:"自动隔离外围噪声",d:"定价、顾问目录、Webinars、隐私条款与第三方 OAuth 标为 boundary，仅要求干净兜底不 500。"},
+          {tone:"blue",sym:"→",t:"同构卡片折叠去重",d:"按 DOM 结构哈希与路由模板折叠海量详情页，聚焦核心路由家族与页内状态。"},
+          {tone:"warn",sym:"!",t:"捕获质量五类分诊",d:"识别扫码墙、风控拦截与无头退化页，严禁拿空壳或登录墙当视觉真值。"}
+        ],
+        spec:{
+          files:["src/webanything/web_graph_explorer.py","src/webanything/route_scope.py","src/webanything/capture_quality.py","tools/coupled-pipeline/web_prescan.py"],
+          cmd:"python3 tools/coupled-pipeline/web_prescan.py scan <source_url> --converge --out evidence/web_graph",
+          notes:"在 Notion（1406 原始路由）、Overleaf（447 官网路径）与 Google Drive（60 条帮助外链）实测验证：core 工作台与 boundary 清晰分层，避免 Builder 把预算浪费在营销页。"
+        },
+        render:"renderWebScope"
+      },
+      {
+        num:"02", short:"分波重建与去隐私", sub:"Wave 分片 + 个人内容虚构化", icon:"layers",
+        vhTitle:"Fork-Join 分波重建 & 登录态隐私合成", vhTag:"wave_planner + preflight_reset",
+        badge:"隐私强门禁", badgeTone:"good", mono:"WAVE BUILD + PRIVACY GATE",
+        title:"底座串行、模块并行，且登录态个人数据必须彻底虚构",
+        lead:"Wave 1 固定共享壳、单一时钟与 SQLite；Wave 2 按不相交模块并行推进。同时强制把真实用户的论文、私有库、配图与徽章全部替换为虚构等价物。",
+        events:[
+          {tone:"good",sym:"✓",t:"只改登录名远远不够",d:"覆盖 seeds、templates、.svg 徽章、.json.gz 压缩包、静态封面图与 seed.db 全链路替换。"},
+          {tone:"bad",sym:"×",t:"自动拦截反匿名回写",d:"preflight_reset.audit_privacy_leak 零配置拦住 .replace('Alex Morgan', '<真名>') 类回写。"},
+          {tone:"blue",sym:"→",t:"Verifier 同步豁免规则",d:"严禁裁判因为候选站把真实个人内容虚构化而判视觉或文本扣分。"}
+        ],
+        spec:{
+          files:["tools/coupled-pipeline/wave_planner.py","tools/coupled-pipeline/preflight_reset.py","tools/coupled-pipeline/run_coupled_builder.mjs","tools/coupled-pipeline/run_independent_verifier.mjs"],
+          cmd:"pytest tests/test_privacy_gate.py tests/test_saas_waves_and_p0_p1_gates.py -q",
+          notes:"已在 Hugging Face（5 篇真实论文/arXiv 号/4 张封面图）与 GitHub（17+ 真实仓库/私有库/CITATION.cff/SVG 徽章/CSS）全量验证 0 泄露，耦合管线 35/35 单测通过。"
+        },
+        render:"renderWebWavePrivacy"
+      },
+      {
+        num:"03", short:"对称分片独立验收", sub:"分片并行 + 过关哈希锁定", icon:"split",
+        vhTitle:"Symmetric Fork-Join Verifier · 拒绝打地鼠", vhTag:"verifier_shards.py",
+        badge:"架构破局", badgeTone:"blue", mono:"SHARDED VERIFIER CACHE",
+        title:"模块 A 过了就锁住，只重验真正改动过的分片",
+        lead:"旧版每轮单裁判全站乱逛，像失忆的新人一样反复打地鼠。现在按 Wave 2 模块对称拆出独立分片 Verifier，通过的分片凭内容哈希自动复用。",
+        events:[
+          {tone:"blue",sym:"→",t:"隔离副本并行验收",d:"每个分片在独立候选拷贝上各自跑浏览器交互与视觉对照，互不污染数据库状态。"},
+          {tone:"good",sym:"✓",t:"过关分片哈希锁定",d:"仅修改模块 B 且未动共享底座时，模块 A / C 直接命中 CACHED PASS，零重复消耗。"},
+          {tone:"warn",sym:"!",t:"改动底座自动全量复验",d:"一旦修改共享壳（app.py / db.py / base.html），共享哈希变化，自动触发全分片重验防回归。"}
+        ],
+        spec:{
+          files:["tools/coupled-pipeline/verifier_shards.py","tools/coupled-pipeline/fidelity_ledger.py","tools/coupled-pipeline/run_site_to_completion.sh"],
+          cmd:"python3 tools/coupled-pipeline/verifier_shards.py plan --candidate sites/<site> --wave-plan wave-plan.json",
+          notes:"彻底解决大站多轮修复中“修好东边又在西边挑出新毛病”的震荡，同时将单轮 Verifier 耗时大幅压缩。"
+        },
+        render:"renderShardedVerifier"
+      },
+      {
+        num:"04", short:"P0/P1 门禁与补采", sub:"核心严格 · 缺口无头补拍", icon:"shield",
+        vhTitle:"P0/P1 分级放行 + 证据缺口自动无头补采", vhTag:"validate_verifier_artifacts + fidelity_ledger",
+        badge:"分级放行", badgeTone:"good", mono:"P0/P1 & AUTO RECAPTURE",
+        title:"核心闭环零容忍，边角噪音不误杀，缺图自动补拍",
+        lead:"将验收结论明确分为 P0 阻断项与 P1 提示项，避免 99.5% 还原因边角外链全站挂科；对爬虫漏拍的弹窗自动排队无头补采。",
+        events:[
+          {tone:"good",sym:"✓",t:"P0 五条核心红线",d:"候选未篡改、核心路由 0 报错/0 破图/0 外链泄漏、写读+Reset 闭环、核心视觉达标、0 隐私泄露。"},
+          {tone:"warn",sym:"!",t:"P1 边角降级不否决",d:"营销页、帮助文档、第三方 SSO 边界及细微像素偏移记为 P1 Warning，不阻断整体放行。"},
+          {tone:"blue",sym:"→",t:"补采限流且原地更新",d:"跳过已尝试 URL 与 boundary 路径，每族最多补 3 张、每轮最多 24 张，原地更新不产生 _2 重复路由。"}
+        ],
+        spec:{
+          files:["tools/coupled-pipeline/validate_verifier_artifacts.py","tools/coupled-pipeline/fidelity_ledger.py","tools/coupled-pipeline/preflight_browser.py"],
+          cmd:"pytest tests/test_symmetric_verifier_and_probes.py tests/test_verifier_v2.py -q",
+          notes:"在 Notion (SSIM 0.9602 / 152 routes)、Overleaf (0.9554 / 132 routes)、Google Drive (0.8543 / 138 routes)、Hugging Face (0.8623 / 131 routes) 完成确定性预检验证。"
+        },
+        render:"renderGatesRecapture"
+      }
+    ]
+  },
+  {
+    id:"contract", num:"02", label:"单源契约",
+    title:"单源契约：App 与 PC 为什么从 Web 长出来",
+    desc:"Web 过关后导出机器可读契约，让 Mobile App 与 PC Desktop 共享同一套数据库、高清媒体池与 API，而不是各做一套孤岛。",
+    steps:[
+      {
+        num:"01", short:"导出单源契约", sub:"Schema + 媒体池 + API", icon:"db",
+        vhTitle:"Web-First 单源契约 · web_contract.json", vhTag:"export_web_contract.py",
+        badge:"Stage M0", badgeTone:"blue", mono:"SINGLE SOURCE OF TRUTH",
+        title:"一套数据库与高清媒体池，供三端直接绑定",
+        lead:"Mobile 截图分辨率低、信息残缺；如果 App 和 PC 各自造 mock 数据，跨端永远不同步。Stage M0 先把已验证的 Web 资产冻结成标准契约。",
+        events:[
+          {tone:"good",sym:"✓",t:"SQLite 表与样例行冻结",d:"自动盘点所有业务表字段、真实行数与样例记录（如 B 站 29 表 41,572 行）。"},
+          {tone:"blue",sym:"→",t:"高清媒体池零裁剪复用",d:"封面图、商品图、酒店照、官方 SVG 全部从 static/ 直接复用，严禁从 App 截图抠糊图。"},
+          {tone:"good",sym:"✓",t:"写读与重置接口统一",d:"所有 /api/* 写接口与 POST /_reset 原样暴露给 Mobile 和 Desktop 模板调用。"}
+        ],
+        spec:{
+          files:["tools/coupled-pipeline/export_web_contract.py"],
+          cmd:"python3 tools/coupled-pipeline/export_web_contract.py sites/bilibili --out web_contract.json",
+          notes:"已支撑哔哩哔哩（95 模板 / 41,572 行）、飞书（45 模板 / 129 行）、携程（294 模板 / 408 行）三端/双端共享单一真相源。"
+        },
+        render:"renderWebContract"
+      },
+      {
+        num:"02", short:"同栈多端路由", sub:"一个 Flask 承载三端", icon:"layers",
+        vhTitle:"One Flask · Three Surfaces 架构", vhTag:"/  |  /m/*  |  /desktop/*",
+        badge:"零孤岛架构", badgeTone:"good", mono:"UNIFIED RUNTIME",
+        title:"三个前端面孔，背后同一个 Flask 与同一份 seed.db",
+        lead:"不拆三套独立后端、不做消息队列同步——Web（/）、Mobile（/m/*）、Desktop（/desktop/*）挂在同一个 Flask 应用下，天然实时共享状态。",
+        events:[
+          {tone:"blue",sym:"→",t:"独立模板与交互层",d:"Web 保留网页排版，/m 还原移动端导航与手势，/desktop 还原 Electron 固定侧栏与窗格。"},
+          {tone:"good",sym:"✓",t:"上下文按需裁剪提速",d:"/m 与 /desktop 跳过 Web 端冗余上下文查询，配合懒加载 JSON，热页面响应压至 7.7–16.3ms。"},
+          {tone:"good",sym:"✓",t:"单点 POST /_reset 全端复原",d:"任意一端写脏状态后，一次重置即可把三端界面与 SQLite 字节级还原。"}
+        ],
+        spec:{
+          files:["sites/bilibili/app.py","sites/bilibili/mobile_surface.py","sites/bilibili/desktop_surface.py","sites/feishu/app.py","sites/ctrip/mobile.py"],
+          cmd:"curl -s -X POST http://127.0.0.1:5188/_reset",
+          notes:"B 站共 95 个模板（Web 63 / Mobile 16 / Desktop 16）；飞书共 45 个模板（Web 27 / Mobile 8 / Desktop 10）；携程含 47 个 Mobile 模板。"
+        },
+        render:"renderUnifiedStack"
+      },
+      {
+        num:"03", short:"路由隔离与返回栈", sub:"防漏跳 PC + 真实历史栈", icon:"route",
+        vhTitle:"端内路由隔离 & 栈式返回演练器", vhTag:"mobile.js / desktop.js + preflight_browser",
+        badge:"交互闭环", badgeTone:"good", mono:"ISOLATION & BACK STACK",
+        title:"在手机壳里永远不会跳错到 PC 页，返回永远回上一层",
+        lead:"真实复盘中遇到过“从热门点进视频，点返回却跳回推荐首页”和“手机点进子页漏跳 PC 路由”。现在全部沉淀为通用门禁与栈式导航协议。",
+        events:[
+          {tone:"good",sym:"✓",t:"严格禁止 /m/* 漏跳 PC",d:"preflight_browser.py 扫描全部 /m/* 链接，除显式切换电脑版按钮外一律禁止指向 PC 路由。"},
+          {tone:"blue",sym:"→",t:"服务端+前端双层返回栈",d:"每帧独立维护 { entries, pos } 栈并与 DSW 宿主同步，深层跳转（热门→视频A→视频B）逐级回退。"},
+          {tone:"good",sym:"✓",t:"12/12 跨端 E2E 断言全绿",d:"涵盖 B 站 Mobile M1–M7 与 Desktop D1–D5 全部真实路径回归测试。"}
+        ],
+        spec:{
+          files:["sites/bilibili/static/mobile.js","sites/bilibili/static/desktop.js","tools/coupled-pipeline/preflight_browser.py"],
+          cmd:"WEBANYTHING_FORCE_HEADLESS=1 python3 tools/coupled-pipeline/preflight_browser.py sites/bilibili preflight-browser.json",
+          notes:"点击左侧交互路径模拟器，可以直接对比旧版硬编码 /m 返回与新版栈式返回的真实跳转行为。"
+        },
+        render:"renderBackStack"
+      }
+    ]
+  },
+  {
+    id:"app", num:"03", label:"App 真机扩展",
+    title:"App（Mobile）扩展管线：无头深采、缺口补拍与 APK 验收",
+    desc:"用无头 Android 模拟器 + XML 控件树打穿原生 L1/L2 页面，再用与 Web 同构的确定性视觉几何引擎把关移动端还原度。",
+    steps:[
+      {
+        num:"01", short:"轻全量截屏+宫格扫", sub:"G2折叠 + 1-hop全点", icon:"phone",
+        vhTitle:"轻全量截图 + nav_graph.json（借鉴 DSW 前半截 · 零重逆向）", vhTag:"surface_lite_crawler + kakashi_hub",
+        badge:"轻壳全截", badgeTone:"blue", mono:"LITE FULL-SWEEP + NAV GRAPH",
+        title:"只采全量真机截图与跳转关系，实际内容和评论全吃 Web",
+        lead:"只借 DSW 前半截最值钱的 0-LLM 全量截屏、G2 重复卡片折叠与宫格 1-hop 全点扫图；彻底砍掉拆 DEX、裁糊图和离线标图，因为评论、视频与高清图全由 Web 底座提供。",
+        events:[
+          {tone:"blue",sym:"→",t:"只产出两样极简产物",d:"screenshots/*.png（每页真机长相）+ nav_graph.json（当前页 --[按钮名]--> 目标页截图）。"},
+          {tone:"good",sym:"✓",t:"宫格枢纽页 1-hop 零遗漏扫图",d:"detect_hub_grid_tiles 自动识别「我的服务」12 宫格，25 秒逐个点完拍齐全部真实落点页。"},
+          {tone:"good",sym:"✓",t:"G2 折叠防瀑布流刷屏",d:"fold_repeating_xml_nodes 折叠重复列表卡片 + dHash 去重，几分钟完成全站收敛。"}
+        ],
+        spec:{
+          files:["tools/coupled-pipeline/surface_lite_crawler.py","tools/coupled-pipeline/kakashi_device_hub.py"],
+          cmd:"python3 tools/coupled-pipeline/surface_lite_crawler.py mobile --package tv.danmaku.bili --out evidence/mobile_lite",
+          notes:"在 B 站实采 175 张 PNG + 167 份 XML（69 模板）基础上新增了宫格 1-hop 全点与 nav_graph.json 极简导出；评论、弹幕、视频与商品数据全部直接注入 Web 底座。"
+        },
+        render:"renderAndroidHub"
+      },
+      {
+        num:"02", short:"L1→L2 缺口审计", sub:"杜绝脑补无图子页", icon:"search",
+        vhTitle:"跨端证据缺口检测 · Zero Blind UI Invention", vhTag:"artifact_gap_detector.py",
+        badge:"防盲画门禁", badgeTone:"warn", mono:"ARTIFACT GAP DETECTOR",
+        title:"XML 里有入口却没拍到目标页？先补采，禁止瞎画",
+        lead:"早期 B 站会员购进店铺/加购失真，本质是爬虫没点进二级页、Builder 凭空脑补了布局。现在用缺口检测器自动扫描断点并定向补拍。",
+        events:[
+          {tone:"bad",sym:"!",t:"自动抓出无图脑补子页",d:"核对生成前端模板与 source_evidence_map.json，列出 ungrounded_frontend_subpages。"},
+          {tone:"blue",sym:"→",t:"解析 XML 发现漏点入口",d:"对比一级页 XML 可点击控件与已采截屏清单，自动过滤纯角标/营销副标题噪声。"},
+          {tone:"good",sym:"✓",t:"只补缺口、不重头爬",d:"生成 mobile_recapture_requests.json 驱动增量定向点击截屏，补齐证据后再局部修复。"}
+        ],
+        spec:{
+          files:["tools/coupled-pipeline/artifact_gap_detector.py"],
+          cmd:"python3 tools/coupled-pipeline/artifact_gap_detector.py --site sites/bilibili --mobile-captures evidence/mobile --out gap_report.json",
+          notes:"强制执行“Web-First 复用高清媒体 + Surface-Exclusive 必须真机截图落地”的统一跨端规范。"
+        },
+        render:"renderGapDetector"
+      },
+      {
+        num:"03", short:"原生移动壳重建", sub:"双视口 + 全量控件闭合", icon:"phone",
+        vhTitle:"Mobile /m/* 重建 · 标准与窄分屏双视口验证", vhTag:"390×844 & 360×780",
+        badge:"原生质感", badgeTone:"good", mono:"DUAL-VIEWPORT MOBILE",
+        title:"还原原生手势与底栏密度，在窄分屏下也绝不塌缩",
+        lead:"严格按真机截屏的导航结构、底栏图标与弹窗层级构建 /m/*，不凭空塞多余横幅，并在标准手机与 DSW 窄分屏两种宽度下同步验图。",
+        events:[
+          {tone:"good",sym:"✓",t:"双视口无溢出无裁切",d:"同时校验 390×844（标准手机）与 360×780（窄分屏），播放器浮层严禁越出 16:9 画面。"},
+          {tone:"blue",sym:"→",t:"高保真三端样本沉淀",d:"B 站 16 个移动模板（首页/动态/热门/每周必看/视频/直播/番剧/会员购/店铺/购物车/订单/我的），携程 47 个移动模板。"},
+          {tone:"warn",sym:"!",t:"禁止发明假横幅与假控件",d:"真机用原生图标行或长按手势时，严禁私自加粗大合成操作条破坏原生感。"}
+        ],
+        spec:{
+          files:["sites/bilibili/templates/mobile/","sites/feishu/templates/mobile/","sites/ctrip/templates/mobile_*.html","tools/coupled-pipeline/preflight_browser.py"],
+          cmd:"python3 tools/coupled-pipeline/preflight_browser.py sites/bilibili preflight-browser.json --mobile-prefix /m",
+          notes:"包含真实评论按热度排序、会员购店铺与购物车持久化、飞书移动审批与未读红点即时同步。"
+        },
+        render:"renderMobileDualViewport"
+      },
+      {
+        num:"04", short:"APK 同构 Diff 验收", sub:"截图+XML ↔ Mobile Web", icon:"diff",
+        vhTitle:"Android APK vs Mobile Web 确定性视觉几何对比", vhTag:"preflight_apk_diff.py",
+        badge:"跨端同构验图", badgeTone:"blue", mono:"APK DIFF PREFLIGHT",
+        title:"把 Android 截屏和 XML 桥接到 Web 同一套量化标尺",
+        lead:"不再靠肉眼主观评判“像不像 App”——preflight_apk_diff.py 解析真机截图与 XML 坐标，直接输出与 Web 端同结构的量化 Diff 与红框定位图。",
+        events:[
+          {tone:"blue",sym:"→",t:"12×12 SSIM + 4×4 红框定位",d:"复用 preflight_visual_diff 图像引擎，直接标出差异最大的 Top-K 屏幕区域。"},
+          {tone:"good",sym:"✓",t:"XML 控件数 & 文本 Token F1",d:"从 uiautomator XML 提取去重可见文案与交互控件数，精准抓出漏渲染卡片或文案冗余。"},
+          {tone:"good",sym:"✓",t:"24×24 几何布局评分",d:"把 Android 原生 bounds 映射为 media/text/control/container 网格，量化对齐列数与留白密度。"}
+        ],
+        spec:{
+          files:["tools/coupled-pipeline/preflight_apk_diff.py","tools/coupled-pipeline/preflight_visual_diff.py"],
+          cmd:"python3 tools/coupled-pipeline/preflight_apk_diff.py --candidate sites/bilibili --apk-dir evidence/apk --out preflight-diff.json",
+          notes:"产出与 Web 端完全兼容的 preflight-diff.json + preflight-diff-<stem>.png，可直接喂给独立 Verifier。"
+        },
+        render:"renderApkDiff"
+      }
+    ]
+  },
+  {
+    id:"pc", num:"04", label:"PC 客户端扩展",
+    title:"PC（Desktop）扩展管线：Electron 原生 CDP + OCR 与零卡死",
+    desc:"针对 B 站、飞书等桌面客户端，通过原生 WebSocket CDP 与 MacVisionOCR 采集真实桌面结构，复刻多窗格壳体并消除运行时性能瓶颈。",
+    steps:[
+      {
+        num:"01", short:"Electron CDP 采集", sub:"原生 WS 客户端零依赖", icon:"desk",
+        vhTitle:"Kakashi Hub · 后台 Electron 原生 CDP 通道", vhTag:"RawCDPClient (Electron 10–35+)",
+        badge:"无干扰深采", badgeTone:"blue", mono:"RAW RFC-6455 CDP",
+        title:"兼容 Electron 10 到 35+，后台直连桌面客户端深采",
+        lead:"不同桌面客户端内置的 Chromium/Electron 版本跨度极大，常规 Playwright 直连经常协议不兼容。我们自研了零依赖原生 WebSocket CDP 客户端。",
+        events:[
+          {tone:"blue",sym:"→",t:"纯 Python 标准库 RFC-6455",d:"RawCDPClient 线程安全发现主页面目标，下发截屏、DOM 快照、点击与滚屏，不依赖外部驱动。"},
+          {tone:"good",sym:"✓",t:"后台运行零焦点抢占",d:"真实桌面端留在后台执行采集，所有登录与进度监控在 :5205 浏览器控制台内完成。"},
+          {tone:"good",sym:"✓",t:"精准捕获桌面窗格几何",d:"锁定标准桌面客户端窗口（1180×730），完整提取左侧窄导航、顶栏搜索与右侧抽屉结构。"}
+        ],
+        spec:{
+          files:["tools/coupled-pipeline/kakashi_device_hub.py"],
+          cmd:"python3 tools/coupled-pipeline/kakashi_device_hub.py --cdp-url http://127.0.0.1:9333 --port 5205",
+          notes:"兼容从旧版 Electron 10 到最新 Electron 35+ 的本地远程调试端口，避免 Playwright 版本握手失败。"
+        },
+        render:"renderElectronCdp"
+      },
+      {
+        num:"02", short:"MacVisionOCR 兜底", sub:"Canvas / 原生区域识别", icon:"eye",
+        vhTitle:"DOM + MacVisionOCR 混合控件定位", vhTag:"MacVisionOCR · kakashi_device_hub.py",
+        badge:"混合感知", badgeTone:"warn", mono:"DOM + NATIVE OCR",
+        title:"DOM 抓不到的原生标题栏与 Canvas，交给本地 OCR 补全",
+        lead:"很多 PC 客户端把顶栏按钮、自定义播放器或部分列表绘制在原生壳/Canvas 里，单靠 DOM 会漏掉关键入口。采集时叠加 MacVisionOCR 补齐可点坐标。",
+        events:[
+          {tone:"blue",sym:"→",t:"零云端调用的本地视觉识别",d:"直接调用 macOS Vision OCR 提取截屏文字块与像素边界框，毫秒级返回结构化控件。"},
+          {tone:"good",sym:"✓",t:"DOM 与 OCR 坐标融合去重",d:"parse_ocr_controls 与 DOM 节点按框重合度合并，补齐无 DOM 语义的原生图标与菜单。"},
+          {tone:"good",sym:"✓",t:"支撑 PC 深层 BFS 探索",d:"让桌面客户端也能像 Web 和 Android 一样稳定点进二级页面并收敛。"}
+        ],
+        spec:{
+          files:["tools/coupled-pipeline/kakashi_device_hub.py"],
+          cmd:"python3 -c \"import kakashi_device_hub as k; print(k.MacVisionOCR)\"",
+          notes:"点击左侧画布中的切换按钮，可直观对比“仅 DOM 树”与“DOM + MacVisionOCR 融合识别”的控件覆盖率差异。"
+        },
+        render:"renderMacOcr"
+      },
+      {
+        num:"03", short:"桌面多窗格重建", sub:"/desktop/* 独立交互壳", icon:"desk",
+        vhTitle:"Desktop /desktop/* 多窗格壳体对比", vhTag:"B站 16 模板 · 飞书 10 模板",
+        badge:"客户端原生感", badgeTone:"good", mono:"DESKTOP SHELLS",
+        title:"不是把网页缩窄，而是真正按 PC 客户端布局重做交互",
+        lead:"PC 客户端和网页版信息架构差异显著（固定窄侧栏、本地标题栏控件、分栏列表与消息多窗格）。/desktop/* 单独建模壳体，同时直连共享 SQLite。",
+        events:[
+          {tone:"blue",sym:"→",t:"哔哩哔哩 PC 客户端（16 模板）",d:"左侧固定图标栏 + 顶部内嵌搜索/历史前进后退 + 视频页右侧分栏推荐与实时弹幕。"},
+          {tone:"good",sym:"✓",t:"飞书 PC 客户端（10 模板）",d:"左导航 + 中间会话/审批列表 + 右侧聊天/文档工作区，与手机审批毫秒级联动。"},
+          {tone:"good",sym:"✓",t:"原生化视频与自定义控件",d:"禁用浏览器粗糙原生 select/range，全部替换为贴合客户端深色覆盖层的自绘进度与清晰度菜单。"}
+        ],
+        spec:{
+          files:["sites/bilibili/desktop_surface.py","sites/bilibili/templates/desktop/","sites/feishu/templates/desktop/"],
+          cmd:"ls sites/bilibili/templates/desktop sites/feishu/templates/desktop",
+          notes:"PC 端与 Web 端共用视频帧、封面、评论、弹幕与群消息数据，彻底避免多端内容割裂。"
+        },
+        render:"renderDesktopShells"
+      },
+      {
+        num:"04", short:"窄分屏与零卡死", sub:"多视口 + 管道死锁根治", icon:"bolt",
+        vhTitle:"桌面多视口约束 & DSW 管道死锁性能实测", vhTag:"webanything_bridge.py + runner",
+        badge:"实测提速", badgeTone:"good", mono:"PERFORMANCE & STABILITY",
+        title:"既要 900×820 分屏不崩，更要高并发下绝不卡死",
+        lead:"之前 PC B 站打开变慢甚至卡死，根因是子进程 stderr 管道 64KB 写满阻塞了 Flask 工作线程。根治后性能从卡死提升到毫秒级。",
+        events:[
+          {tone:"bad",sym:"!",t:"真因定位：64KB stderr 管道死锁",d:"lsof 与线程采样证实 12 个 Flask 线程全部卡死在 write(2) 写访问日志。"},
+          {tone:"good",sym:"✓",t:"异步排空 + 静默日志 + 强缓存",d:"新增后台 stderr 排空线程、关闭 Werkzeug 访问日志、加 max-age=3600 缓存与按需懒加载 JSON。"},
+          {tone:"blue",sym:"→",t:"600 并发压测 100% 通过",d:"冷启动 /ensure 220ms，热 HTML 7.7–16.3ms，600 并发请求 600/600 OK，Chrome 首屏 391ms。"}
+        ],
+        spec:{
+          files:["world/engine/webanything_bridge.py","world/engine/webanything_runner.py","sites/bilibili/db.py","sites/bilibili/app.py"],
+          cmd:"pytest world/engine/tests/test_webanything_bridge.py -q",
+          notes:"同步在 preflight_browser.py 固化 1180×730 + 900×820 双视口媒体边界检查，防止播放器浮层溢出。"
+        },
+        render:"renderPcPerf"
+      }
+    ]
+  },
+  {
+    id:"dsw", num:"05", label:"跨端验收与 DSW",
+    title:"跨端联合验收与 DSW 多端宿主落地",
+    desc:"三端合体后过反偷懒门禁、跨端同库实时同步 E2E 与盲审工艺评估，最终挂载进 DSW 手机 / 电脑 / 浏览器多端环境。",
+    steps:[
+      {
+        num:"01", short:"反偷懒与防伪造", sub:"禁模板复读与空壳页", icon:"shield",
+        vhTitle:"反偷懒离线门禁 · 4 类典型作弊拦截", vhTag:"anti_laziness_gate.py",
+        badge:"质量底线", badgeTone:"warn", mono:"ANTI-LAZINESS GATE",
+        title:"专治“表面 200 OK、点进去全是假模板”的隐蔽偷懒",
+        lead:"单看 HTTP 200 和首页 SSIM 很容易放过敷衍实现。anti_laziness_gate.py 把历史踩过的所有偷懒模式全部固化成确定性脚本红线。",
+        events:[
+          {tone:"bad",sym:"×",t:"封死宫格挂羊头卖狗肉（semantic_misroute）",d:"preflight_browser 核查按钮语义与落点页主标题/路由，直接拦截「扫一扫→搜索 / 我的课程→科技区 / 公益→生活区」。"},
+          {tone:"bad",sym:"×",t:"拦截跨实体复读模板评论/弹幕",d:"check_no_synthetic_template_echo 扫描多条详情页，发现一模一样的假评论/假弹幕直接判挂。"},
+          {tone:"warn",sym:"!",t:"拦截实现术语泄漏与巨型单页 Stub",d:"禁止硬编码目录绕过 SQLite，禁止界面泄漏「本地模拟 / SQLite / 抽帧播放」等工程标签。"}
+        ],
+        spec:{
+          files:["tools/coupled-pipeline/anti_laziness_gate.py","tools/coupled-pipeline/preflight_browser.py"],
+          cmd:"pytest tests/test_surface_lite_and_misroute.py -q",
+          notes:"semantic_misroute 门禁覆盖 24 类高频服务宫格入口（扫一扫、投屏、创作中心、课程、免流、装扮、游戏、漫画、推广、公益、客服、钱包、购物车等），彻底堵死为躲 404 而胡乱跳去已有频道的漏洞。"
+        },
+        render:"renderAntiLaziness"
+      },
+      {
+        num:"02", short:"三端同库实时同步", sub:"Mobile写 → PC/Web读 → Reset", icon:"sync",
+        vhTitle:"跨端同库实时同步 E2E 演练台", vhTag:"cross_surface_sync_gate.py",
+        badge:"核心闭环", badgeTone:"good", mono:"CROSS-SURFACE SYNC E2E",
+        title:"手机端做一次写入，PC、Web 与 SQLite 必须立刻一致",
+        lead:"这是多端环境区别于静态截图拼装的试金石：Playwright 真实跨视口操作一端写入，校验另两端立即读到，再经 /_reset 字节级回滚。",
+        events:[
+          {tone:"good",sym:"✓",t:"跨端写读实时穿透",d:"B 站会员购下单、飞书 8×A100 审批与群消息、携程收藏酒店均实测三端/双端零刷新同步。"},
+          {tone:"blue",sym:"→",t:"USE = 0 无误伤校验",d:"验证写入仅影响目标业务表，绝不意外清空无关表记录。"},
+          {tone:"good",sym:"✓",t:"双次 Reset 字节级一致",d:"POST /_reset 后验证 runtime DB 与 immutable seed.db SHA-256 完全一致。"}
+        ],
+        spec:{
+          files:["tools/coupled-pipeline/cross_surface_sync_gate.py"],
+          cmd:"python3 tools/coupled-pipeline/cross_surface_sync_gate.py --base-url http://127.0.0.1:5188",
+          notes:"直接在左侧演练台点击动作按钮，观察手机、PC、Web 卡片与下方 SQLite 行及 SHA-256 哈希的联动变化。"
+        },
+        render:"renderSyncSimulator"
+      },
+      {
+        num:"03", short:"盲审视觉工艺", sub:"不看代码的独立视觉裁判", icon:"eye",
+        vhTitle:"Blind VLM Craft Judge · 视觉工艺迭代", vhTag:"独立盲审裁判（只看渲染图与参照图）",
+        badge:"审美把关", badgeTone:"blue", mono:"BLIND CRAFT JUDGE",
+        title:"脚本过关不等于看着像真软件，最后加一道盲审工艺关",
+        lead:"脚本擅长查 404、溢界和像素差，却容易放过粗糙图标或“AI 味”排版。盲审裁判不读源码，只看截图做真机级工艺体检。",
+        events:[
+          {tone:"good",sym:"✓",t:"品牌图标真机级替换",d:"全面替换粗糙手绘 SVG，为 B 站、飞书、携程、Notion、Drive、Overleaf、HF 换装 256×256 官方高清 PNG 图标。"},
+          {tone:"blue",sym:"→",t:"克制排版与信息密度对齐",d:"核查首屏主视觉比例、卡片留白、字体字重与色彩克制度，避免大面积空白或杂乱拼贴。"},
+          {tone:"good",sym:"✓",t:"端内原生细节打磨",d:"确保弹窗圆角、底部安全区、深色播放器控件与顶栏搜索框贴合真实 App/桌面客户端习惯。"}
+        ],
+        spec:{
+          files:["world/surfaces/host/public/icons/","sites/bilibili/","sites/feishu/","sites/ctrip/"],
+          cmd:"ls -lh world/surfaces/host/public/icons/{bilibili,feishu,ctrip,notion,gdrive,overleaf,huggingface}.png",
+          notes:"所有图标与首屏都在 DSW Studio 真实浏览器环境截屏目检确认后入库。"
+        },
+        render:"renderCraftJudge"
+      },
+      {
+        num:"04", short:"DSW 多端宿主落地", sub:"7 站点接入多端设备壳", icon:"grid",
+        vhTitle:"DSW Studio 多端宿主矩阵（已落地 7 个站点）", vhTag:"webanything_bridge.py + SurfaceFrame",
+        badge:"已上线运行", badgeTone:"good", mono:"DSW HOST INTEGRATION",
+        title:"一套桥接协议，把 7 个站点装进 DSW 手机、电脑与浏览器",
+        lead:"通过统一域名清单、按需拉起进程桥与 WebAnythingSurfaceFrame 壳体路由，Agent 可在 DSW 里无缝跨端操作全部 7 个环境。",
+        events:[
+          {tone:"good",sym:"✓",t:"3 个多端全量站已就绪",d:"哔哩哔哩（三端）、飞书（三端）、携程（双端），均共享各自单一 SQLite 与实时同步。"},
+          {tone:"blue",sym:"→",t:"4 个去隐私 SaaS Web 站已接入",d:"Notion、Google Drive、Overleaf、Hugging Face 已集成进 DSW Chrome 书签与桌面图标，0 隐私泄露。"},
+          {tone:"good",sym:"✓",t:"零边界耦合测试全绿",d:"DSW scripts/check_boundaries.py、pytest 与 vitest 全部通过，一键 Reset 全局复位。"}
+        ],
+        spec:{
+          files:["world/engine/webanything_bridge.py","world/surfaces/web/src/components/WebAnythingSurfaceFrame.tsx","world/domains/{bilibili,feishu,ctrip,notion,gdrive,overleaf,huggingface}/manifest.json"],
+          cmd:"cd Digital-Society-World-webanything && world/.venv/bin/python scripts/check_boundaries.py && cd world && .venv/bin/python -m pytest engine/tests/test_webanything_bridge.py -q",
+          notes:"当前本地服务端口：DSW Studio http://127.0.0.1:5173/ | 独立多端预览 :5188(B站) :5199(飞书) :5201(携程) | SaaS 预览 :5210–:5214。"
+        },
+        render:"renderDswMatrix"
+      }
+    ]
+  }
+];
+
+// Flatten steps
+const FLAT = [];
+STAGES.forEach((st, si) => st.steps.forEach((sp, spi) => FLAT.push({st, si, sp, spi, idx: FLAT.length})));
+
+let curIdx = 0;
+// Local interactive widget state
+const uiState = {
+  scopeSite: "notion",
+  privacyView: "after",
+  shardEdit: "B",
+  gateMode: "v2",
+  contractSite: "bilibili",
+  stackMode: "new",
+  stackPath: ["热门", "视频 A", "视频 B"],
+  androidScreen: "mall_detail",
+  gapSite: "bilibili",
+  mobileVp: "std",
+  apkSlider: 52,
+  ocrLayer: true,
+  deskApp: "bilibili",
+  perfTab: "after",
+  lazyCase: "misroute",
+  syncCase: "bilibili",
+  syncDone: false,
+  dswFilter: "all"
+};
+
+function renderStageNav(){
+  const cur = FLAT[curIdx];
+  document.getElementById("stageNav").innerHTML = STAGES.map((st, si) => {
+    const first = FLAT.findIndex(x => x.si === si);
+    return `<button class="stage-tab ${si === cur.si ? "active" : ""}" onclick="goStep(${first})" type="button"><span class="num">${st.num}</span>${st.label}</button>`;
+  }).join("");
+}
+
+function renderFlowBar(){
+  const cur = FLAT[curIdx];
+  const st = cur.st;
+  const bar = document.getElementById("flowBar");
+  bar.className = "flow cols-" + st.steps.length;
+  bar.innerHTML = st.steps.map((sp, spi) => {
+    const gIdx = FLAT.findIndex(x => x.si === cur.si && x.spi === spi);
+    return `<button class="step-node ${gIdx === curIdx ? "active" : ""}" onclick="goStep(${gIdx})" type="button">
+      <div class="ico">${ICONS[sp.icon] || ICONS.layers}</div>
+      <div class="meta">
+        <div class="stitle"><span>${sp.num}</span>${sp.short}</div>
+        <div class="ssub">${sp.sub}</div>
+      </div>
+    </button>`;
+  }).join("");
+}
+
+function renderExplain(){
+  const cur = FLAT[curIdx];
+  const {st, sp} = cur;
+  document.getElementById("stageTitle").textContent = st.title;
+  document.getElementById("stageDesc").textContent = st.desc;
+  document.getElementById("vhTitle").textContent = sp.vhTitle;
+  document.getElementById("vhTag").textContent = sp.vhTag;
+
+  const b = document.getElementById("exBadge");
+  b.textContent = sp.badge;
+  b.className = "badge " + (sp.badgeTone || "");
+  document.getElementById("exMono").textContent = sp.mono;
+  document.getElementById("exTitle").textContent = sp.title;
+  document.getElementById("exLead").textContent = sp.lead;
+  document.getElementById("exEvents").innerHTML = sp.events.map(ev => `
+    <div class="ev">
+      <div class="ev-ico ${ev.tone}">${ev.sym}</div>
+      <div>
+        <div class="ev-t">${ev.t}</div>
+        <div class="ev-d">${ev.d}</div>
+      </div>
+    </div>
+  `).join("");
+
+  const prev = document.getElementById("btnPrev");
+  const next = document.getElementById("btnNext");
+  prev.disabled = curIdx === 0;
+  if(curIdx === FLAT.length - 1){
+    next.textContent = "回到开头 ↺";
+  } else {
+    next.textContent = `下一步：${FLAT[curIdx + 1].sp.short} →`;
+  }
+
+  document.getElementById("stepCounter").textContent = `${String(curIdx + 1).padStart(2, "0")} / ${String(FLAT.length).padStart(2, "0")}`;
+  document.getElementById("footLeft").textContent = `阶段 ${st.num} · ${st.label} · ${sp.short}`;
+  document.title = `WebAnything · ${st.label} · ${sp.short}`;
+}
+
+/* ==================== Interactive Visual Canvases ==================== */
+
+const RENDERERS = {
+  renderWebScope(el){
+    const data = {
+      notion:{name:"Notion", raw:1406, core:152, boundary:1254, ssim:"0.9602",
+        coreList:["/（工作台文档）","/p/* 协作编辑与评论","Sprint Planner / 看板","团队 Wiki 与检索","本地登录与设置"],
+        bndList:["178 个模板作者页","企业销售预约表单","顾问目录 / 合作伙伴","Help Center 帮助外链"]},
+      overleaf:{name:"Overleaf", raw:447, core:132, boundary:315, ssim:"0.9554",
+        coreList:["/project 项目列表与标签","LaTeX 源码编辑器","PDF 实时编译与预览","模板库搜索与克隆","账户与项目共享设置"],
+        bndList:["Product / Solutions 展开菜单","Webinars 与活动落地页","结账回跳注册页","Google / ORCID / IEEE 第三方 SSO"]},
+      gdrive:{name:"Google Drive", raw:210, core:138, boundary:72, ssim:"0.8543",
+        coreList:["My Drive 文件/文件夹管理","共享/星标/回收站/垃圾箱","在线文档/表格/幻灯/PDF 预览","搜索过滤与活动时间线","权限与存储空间视图"],
+        bndList:["Google One 套餐定价页","AI Pro 促销弹窗外链","60 条帮助中心外链","服务条款与隐私声明"]},
+      hf:{name:"Hugging Face", raw:195, core:131, boundary:64, ssim:"0.8623",
+        coreList:["Home 动态流与 Daily Papers","Models / Datasets / Spaces 目录","论文详情与投票讨论","个人仓库与新建表单","用户/组织主页与设置"],
+        bndList:["Enterprise 销售咨询页","第三方计费跳转","外部 arXiv PDF 直链","社区政策与隐私声明"]}
+    };
+    const d = data[uiState.scopeSite];
+    el.innerHTML = `
+      <div class="seg">
+        ${Object.entries(data).map(([k,v]) => `<button class="${uiState.scopeSite===k?"active":""}" onclick="setState('scopeSite','${k}')" type="button">${v.name}</button>`).join("")}
+      </div>
+      <div class="grid-4">
+        <div class="kpi"><div class="val">${d.raw}</div><div class="lbl">原始发现路径</div></div>
+        <div class="kpi"><div class="val blue">${d.core}</div><div class="lbl">core 必考工作台</div></div>
+        <div class="kpi"><div class="val">${d.boundary}</div><div class="lbl">boundary 隔离降噪</div></div>
+        <div class="kpi"><div class="val good">${d.ssim}</div><div class="lbl">预检平均 SSIM</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong style="font-size:13px;color:var(--good)">CORE · 1:1 交互与写读深抠</strong>
+            <span class="chip good">P0 必考</span>
+          </div>
+          <div class="tag-row">${d.coreList.map(x=>`<span class="chip good">${x}</span>`).join("")}</div>
+        </div>
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong style="font-size:13px;color:var(--warn)">BOUNDARY · 干净兜底不 404</strong>
+            <span class="chip warn">P1 提示</span>
+          </div>
+          <div class="tag-row">${d.bndList.map(x=>`<span class="chip warn">${x}</span>`).join("")}</div>
+        </div>
+      </div>
+    `;
+  },
+
+  renderWebWavePrivacy(el){
+    const after = uiState.privacyView === "after";
+    el.innerHTML = `
+      <div class="seg">
+        <button class="${!after?"active":""}" onclick="setState('privacyView','before')" type="button">去隐私前（真实泄露隐患）</button>
+        <button class="${after?"active":""}" onclick="setState('privacyView','after')" type="button">去隐私后（V2 门禁通过 · 0 泄露）</button>
+      </div>
+      <div class="card-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <strong style="font-size:13.5px">${after ? "全链路虚构合成 + audit_privacy_leak 确定性扫描" : "旧管线仅替换顶层账号名，导致真实业务内容外泄"}</strong>
+          <span class="chip ${after?"good":"bad"}">${after ? "5 站 0 泄露" : "多处隐私命中"}</span>
+        </div>
+        <table class="mini-table">
+          <thead><tr><th>载体维度</th><th>Hugging Face 示例</th><th>GitHub 示例</th><th>门禁状态</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>作者与身份</strong></td>
+              <td class="mono">${after ? "Alex Morgan / Clara Lin / mira-k" : "surfaces.py 反匿名写回真名"}</td>
+              <td class="mono">${after ? "octomori / northstar-labs" : "真实组织名 + 20 真实成员"}</td>
+              <td><span class="chip ${after?"good":"bad"}">${after?"PASS":"BLOCKED"}</span></td>
+            </tr>
+            <tr>
+              <td><strong>核心内容对象</strong></td>
+              <td class="mono">${after ? "StreamLens (2611.09412) / SiteForge" : "5 篇真实论文与真实 arXiv 号"}</td>
+              <td class="mono">${after ? "SiteForge / SandboxGarden / TownSim" : "17+ 真实仓库（含私有库）"}</td>
+              <td><span class="chip ${after?"good":"bad"}">${after?"PASS":"BLOCKED"}</span></td>
+            </tr>
+            <tr>
+              <td><strong>隐蔽媒介载体</strong></td>
+              <td class="mono">${after ? "4 张重绘封面 PNG + .json.gz 已清洗" : "原论文封面图 + public.json.gz"}</td>
+              <td class="mono">${after ? "6 张重绘 Banner + .svg 徽章 + CSS" : "原架构图 + 2 个 SVG 徽章 + detail.css"}</td>
+              <td><span class="chip ${after?"good":"bad"}">${after?"PASS":"BLOCKED"}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note-bar">
+        <span class="chip blue">Wave 1 → Wave 2</span>
+        <span>Wave 1 串行锁定共享壳与 <code>seed.db</code>；Wave 2 按模块并行开发，最终统一过 <code>preflight_reset.audit_privacy_leak()</code>。</span>
+      </div>
+    `;
+  },
+
+  renderShardedVerifier(el){
+    const m = uiState.shardEdit;
+    const baseDirty = m === "BASE";
+    const statusOf = (id) => {
+      if(baseDirty) return {lbl:"RE-VERIFY (底座变更)", cls:"warn"};
+      if(id === m) return {lbl:"RE-VERIFY (本轮已改)", cls:"blue"};
+      return {lbl:"CACHED PASS (哈希锁定)", cls:"good"};
+    };
+    const shards = [
+      {id:"A", name:"分片 A · 主工作台与核心视图", hash:"a8f4c19e", routes:"42 routes"},
+      {id:"B", name:"分片 B · 详情页与编辑器模块", hash: m==="B"?"e72b904a":"3c10d44b", routes:"36 routes"},
+      {id:"C", name:"分片 C · 设置、搜索与协作", hash:"91d2e807", routes:"29 routes"}
+    ];
+    el.innerHTML = `
+      <div class="seg">
+        <button class="${m==="B"?"active":""}" onclick="setState('shardEdit','B')" type="button">模拟本轮只改「分片 B」</button>
+        <button class="${m==="C"?"active":""}" onclick="setState('shardEdit','C')" type="button">模拟本轮只改「分片 C」</button>
+        <button class="${m==="BASE"?"active":""}" onclick="setState('shardEdit','BASE')" type="button">模拟修改「Wave 1 共享底座」</button>
+      </div>
+      <div class="card-box" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div>
+          <div style="font-size:13px;font-weight:700">Wave 1 共享底座（app.py / db.py / base.html / seed.db）</div>
+          <div style="font-size:12px;color:var(--light);font-family:var(--mono)">shared_sha256: ${baseDirty ? "f91c8204 (CHANGED)" : "4b0d7e11 (LOCKED)"}</div>
+        </div>
+        <span class="chip ${baseDirty?"warn":"good"}">${baseDirty ? "触发全分片防回归" : "底座稳定"}</span>
+      </div>
+      <div class="grid-3">
+        ${shards.map(s => {
+          const st = statusOf(s.id);
+          return `<div class="card-box">
+            <div style="font-size:13px;font-weight:700;margin-bottom:4px">${s.name}</div>
+            <div style="font-size:11.5px;font-family:var(--mono);color:var(--light);margin-bottom:10px">${s.routes} · sha:${s.hash}</div>
+            <span class="chip ${st.cls}">${st.lbl}</span>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:8px">${st.cls==="good"?"直接复用上轮有效证据，零重复探索":"挂载独立候选副本并行验收"}</div>
+          </div>`;
+        }).join("")}
+      </div>
+      <div class="note-bar">
+        <span class="chip blue">merge_shard_verifier_reports</span>
+        <span>全部并行分片收敛后确定性合并为唯一 <code>verifier-result.json</code>，消灭单裁判跨轮失忆打地鼠。</span>
+      </div>
+    `;
+  },
+
+  renderGatesRecapture(el){
+    const v2 = uiState.gateMode === "v2";
+    el.innerHTML = `
+      <div class="seg">
+        <button class="${!v2?"active":""}" onclick="setState('gateMode','v1')" type="button">旧版门禁（一票否决）</button>
+        <button class="${v2?"active":""}" onclick="setState('gateMode','v2')" type="button">V2 分级门禁 + 自动无头补采</button>
+      </div>
+      <div class="grid-2">
+        <div class="card-box">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--good)">P0 阻断门禁（全部必须通过）</div>
+          <div class="tag-row">
+            <span class="chip good">candidate_unchanged = true</span>
+            <span class="chip good">core 路由 0 报错 / 0 破图</span>
+            <span class="chip good">写读持久化 + /_reset 一致</span>
+            <span class="chip good">核心页 SSIM 达标</span>
+            <span class="chip good">privacy_leak_check = 0</span>
+          </div>
+        </div>
+        <div class="card-box">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:${v2?"var(--warn)":"var(--bad)"}">${v2 ? "P1 提示项（记入 Warning，不阻断放行）" : "旧版无分级（任意边角直接判整站失败）"}</div>
+          <div class="tag-row">
+            <span class="chip ${v2?"warn":"bad"}">第三方 OAuth / SSO 外部边界</span>
+            <span class="chip ${v2?"warn":"bad"}">营销 / 帮助中心细微排版差</span>
+            <span class="chip ${v2?"warn":"bad"}">99+ 页面 &lt;10px 轻微偏移</span>
+            <span class="chip ${v2?"warn":"bad"}">原站自身返回 404 的旧链接</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-box" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:13px;font-weight:700">无头定向补采闭环（evidence_gap）</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:2px">遇到原爬虫漏拍的弹窗/状态，自动去重补拍（每族 ≤ 3，每轮 ≤ 24），原地更新 <code>canonical_local_route</code> 不生成 <code>_2</code> 重复页。</div>
+        </div>
+        <span class="chip ${v2?"good":"bad"}">${v2 ? "结果：核心达标即放行" : "结果：99.5% 仍被判 FAIL"}</span>
+      </div>
+    `;
+  },
+
+  renderWebContract(el){
+    const sites = {
+      bilibili:{name:"哔哩哔哩", tmpls:"95 模板 (W63 / M16 / D16)", tables:29, rows:"41,572",
+        schema:[["videos","1,129 行","bvid, title, cover, author, views, duration"],
+                ["danmaku","22,681 行","bvid, time_sec, text, color, mode"],
+                ["comments","12,331 行","bvid, author, content, likes, hot_rank"],
+                ["mall_orders / wallet","持久化闭环","关注店铺、购物车、¥119 订单与余额流水"]],
+        media:"4,772 抽帧图 + 封面海报 + 官方 SVG 图标 + 会员购商品高清图"},
+      feishu:{name:"飞书", tmpls:"45 模板 (W27 / M8 / D10)", tables:13, rows:"129",
+        schema:[["conversations","12 行","id, name, kind, unread_count"],
+                ["messages","20 行","conv_id, sender, body, created_at"],
+                ["approvals","持久化闭环","#1 8×A100 算力扩容审批待办 → 已通过"],
+                ["docs / tasks","14+ 行","协同文档、任务指派与日历日程"]],
+        media:"官方 256×256 图标 + 团队成员头像 + 文档/审批附件预览图"},
+      ctrip:{name:"携程旅行", tmpls:"294 模板 (含 47 Mobile)", tables:28, rows:"408",
+        schema:[["hotels & hotel_rooms","30 酒店 / 113 房型","id, city, rating, price, tags, cover"],
+                ["flights & trains","50 航班 + 车次","出发/到达、余票、4 步购票订单"],
+                ["favorites / orders","持久化闭环","酒店收藏 439892 实时跨端计数同步"],
+                ["help_faqs & guides","48 FAQ + 攻略","多城市机场指南与社区 L1→L2 详情"]],
+        media:"酒店实拍组图 + 城市目的地高清图 + 品牌矢量图标库"}
+    };
+    const s = sites[uiState.contractSite];
+    el.innerHTML = `
+      <div class="seg">
+        ${Object.entries(sites).map(([k,v])=>`<button class="${uiState.contractSite===k?"active":""}" onclick="setState('contractSite','${k}')" type="button">${v.name}</button>`).join("")}
+      </div>
+      <div class="grid-3">
+        <div class="kpi"><div class="val blue">${s.tables}</div><div class="lbl">共享 SQLite 表</div></div>
+        <div class="kpi"><div class="val">${s.rows}</div><div class="lbl">真实种子数据行</div></div>
+        <div class="kpi"><div class="val good" style="font-size:15px;padding-top:4px">${s.tmpls}</div><div class="lbl">三端复用结构</div></div>
+      </div>
+      <div class="card-box" style="padding:10px 14px">
+        <table class="mini-table">
+          <thead><tr><th>共享表</th><th>规模</th><th>跨端绑定字段 / 闭环</th></tr></thead>
+          <tbody>${s.schema.map(r=>`<tr><td class="mono">${r[0]}</td><td class="mono">${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody>
+        </table>
+      </div>
+      <div class="note-bar"><span class="chip blue">共享媒体池</span><span>${s.media}</span></div>
+    `;
+  },
+
+  renderUnifiedStack(el){
+    el.innerHTML = `
+      <div class="grid-3">
+        <div class="card-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <strong style="font-size:13.5px">Web 网页端</strong><span class="chip blue">/</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted)">1440×1000 完整网站布局<br>B站 63 / 飞书 27 / 携程 247 模板</div>
+          <div style="margin-top:8px"><span class="chip">Chrome 壳直接加载</span></div>
+        </div>
+        <div class="card-box" style="border-color:#b7ccf5;background:#f9fbff">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <strong style="font-size:13.5px;color:var(--blue)">Mobile App 端</strong><span class="chip blue">/m/*</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted)">390×844 原生底栏与手势<br>B站 16 / 飞书 8 / 携程 47 模板</div>
+          <div style="margin-top:8px"><span class="chip blue">iOS / Android 壳加载</span></div>
+        </div>
+        <div class="card-box" style="border-color:#b7ccf5;background:#f9fbff">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <strong style="font-size:13.5px;color:var(--blue)">PC Desktop 端</strong><span class="chip blue">/desktop/*</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted)">1180×730 固定侧栏多窗格<br>B站 16 / 飞书 10 模板</div>
+          <div style="margin-top:8px"><span class="chip blue">macOS / Win11 壳加载</span></div>
+        </div>
+      </div>
+      <div style="text-align:center;font-family:var(--mono);font-size:12px;color:var(--light)">↓ ↓ ↓ &nbsp; 全部挂载于同一个 Flask 应用进程 &nbsp; ↓ ↓ ↓</div>
+      <div class="card-box" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center">
+        <div>
+          <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink)">db.py + seed.db</div>
+          <div style="font-size:12px;color:var(--muted)">单一 SQLite 数据库，写即三端可见</div>
+        </div>
+        <div style="border-left:1px solid var(--edge);border-right:1px solid var(--edge)">
+          <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink)">/api/* + POST /_reset</div>
+          <div style="font-size:12px;color:var(--muted)">共用读写接口，一次复位全端还原</div>
+        </div>
+        <div>
+          <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink)">static/ 高清资源池</div>
+          <div style="font-size:12px;color:var(--muted)">Cache-Control: 3600s · 0 外网请求</div>
+        </div>
+      </div>
+    `;
+  },
+
+  renderBackStack(el){
+    const isNew = uiState.stackMode === "new";
+    const trail = uiState.stackPath;
+    const cur = trail[trail.length - 1];
+    el.innerHTML = `
+      <div class="seg">
+        <button class="${!isNew?"active":""}" onclick="setState('stackMode','old')" type="button">旧版（硬编码跳回 /m 推荐页）</button>
+        <button class="${isNew?"active":""}" onclick="setState('stackMode','new')" type="button">新版（按帧维护返回栈）</button>
+      </div>
+      <div class="card-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:12px;color:var(--light);font-family:var(--mono)">当前页面（B站 Mobile /m）</div>
+            <div style="font-size:18px;font-weight:700;color:var(--blue);margin-top:2px">${cur}</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="act-btn" onclick="simBack()" type="button">‹ 点击左上角返回</button>
+            <button class="act-btn good" onclick="simPush()" type="button">+ 继续点进下一视频</button>
+            <button class="act-btn danger" onclick="simResetStack()" type="button">重置路径</button>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--light);margin-bottom:6px">导航栈轨迹：</div>
+        <div class="tag-row">
+          ${trail.map((p, i) => `<span class="chip ${i===trail.length-1?"blue":""}">${i+1}. ${p}</span>`).join(`<span style="color:#9aa8be;align-self:center">→</span>`)}
+        </div>
+      </div>
+      <div class="note-bar">
+        <span class="chip ${isNew?"good":"bad"}">${isNew?"正确行为":"历史缺陷"}</span>
+        <span>${isNew ? "从「热门 → 视频 A → 视频 B」逐级返回会依次回到「视频 A → 热门」，绝不跳错频道；同时强制禁止 /m/* 漏跳 PC 路由。" : "旧版视频页返回键写死 href='/m'，从热门或每周必看点进去一按返回就丢失原频道。"}</span>
+      </div>
+    `;
+  },
+
+  renderAndroidHub(el){
+    const screens = {
+      mall_list:{name:"会员购列表", route:"/m/mall", nodes:["[0,0,1080,148] 顶栏搜索框","[24,180,528,740] 商品卡: TAITO 初音手办 ¥119","[552,180,1056,740] 商品卡: 景品盲盒 ¥69","[0,2180,1080,2340] 底部 5 Tab 栏"], risk:"跳过真实支付/退出登录"},
+      mall_detail:{name:"商品详情 L2", route:"/m/mall/item/1", nodes:["[0,0,1080,980] 高清商品轮播图","[32,1010,480,1090] 价格 ¥119 · 现货","[32,1140,1048,1280] 入口: 进店铺逛逛 (clickable)","[420,2190,730,2310] 加入购物车 | 立即购买"], risk:"BFS 自动下钻进店铺 & 购物车"},
+      mall_shop:{name:"旗舰店铺 L3", route:"/m/mall/shop/1", nodes:["[0,0,1080,260] 官方旗舰店头图","[780,140,1040,216] + 关注店铺按钮 (clickable)","[24,310,1056,410] 店铺分类筛选 Tab","[24,450,1056,1980] 店内商品双列瀑布流"], risk:"捕获完毕，标记收敛"}
+    };
+    const sc = screens[uiState.androidScreen];
+    el.innerHTML = `
+      <div class="seg">
+        ${Object.entries(screens).map(([k,v])=>`<button class="${uiState.androidScreen===k?"active":""}" onclick="setState('androidScreen','${k}')" type="button">${v.name}</button>`).join("")}
+      </div>
+      <div style="display:flex;gap:14px;align-items:stretch">
+        <div class="phone-shell">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div style="background:#3059cc;color:#fff;padding:7px 9px;font-weight:650;display:flex;justify-content:space-between">
+              <span>${sc.name}</span><span style="font-family:var(--mono);opacity:.85">ADB</span>
+            </div>
+            <div style="padding:8px;display:flex;flex-direction:column;gap:6px">
+              <div style="height:56px;border-radius:8px;background:linear-gradient(135deg,#dbe7ff,#edf3ff);border:1px dashed #9fb7eb;display:grid;place-items:center;color:var(--blue);font-weight:650">真机截屏 PNG</div>
+              <div style="background:#fff;border:1px solid #e1e8f2;border-radius:7px;padding:6px;font-size:11px;color:var(--muted)">路径：<code>${sc.route}</code></div>
+              <div style="background:var(--good-bg);color:var(--good);border-radius:7px;padding:5px 7px;font-size:10.5px;font-weight:600">emulator -no-window</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-box" style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong style="font-size:13px">uiautomator XML 控件树解析</strong>
+              <span class="chip blue">零弹窗工作台 :5205</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              ${sc.nodes.map(n => `<div style="font-family:var(--mono);font-size:11.8px;background:#f6f8fc;border:1px solid #e3eaf4;border-radius:7px;padding:6px 9px;color:#233554">${n}</div>`).join("")}
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+            <span class="chip good">风险过滤：${sc.risk}</span>
+            <span style="font-size:11.5px;color:var(--light);font-family:var(--mono)">BFS depth ≤ 4</span>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  renderGapDetector(el){
+    const isBili = uiState.gapSite === "bilibili";
+    const rows = isBili ? [
+      ["/m/mall","会员购首页","captured_01.png","已落地",true],
+      ["/m/mall/item/1","手办商品详情","gap → 补拍 mall_item_1.png","定向补采完成",true],
+      ["/m/mall/shop/1","官方旗舰店铺","gap → 补拍 mall_shop_1.png","定向补采完成",true],
+      ["/m/mall/cart","购物车与结算页","gap → 补拍 mall_cart.png","定向补采完成",true]
+    ] : [
+      ["/m","携程移动首页","ctrip_m_home.png","已落地",true],
+      ["/m/hotels/439892","外滩雅致酒店详情","gap → 补拍 hotel_detail.png","定向补采完成",true],
+      ["/m/trains","火车票 4 步漏斗","gap → 补拍 train_checkout.png","定向补采完成",true],
+      ["/m/wallet","钱包与行程子页","47 个移动模板全部对照真机截图","0 脑补子页",true]
+    ];
+    el.innerHTML = `
+      <div class="seg">
+        <button class="${isBili?"active":""}" onclick="setState('gapSite','bilibili')" type="button">案例：B 站会员购 L1→L2→L3</button>
+        <button class="${!isBili?"active":""}" onclick="setState('gapSite','ctrip')" type="button">案例：携程 47 个移动子页</button>
+      </div>
+      <div class="card-box" style="padding:10px 14px">
+        <table class="mini-table">
+          <thead><tr><th>路由</th><th>页面名称</th><th>证据审计结果</th><th>状态</th></tr></thead>
+          <tbody>
+            ${rows.map(r=>`<tr><td class="mono">${r[0]}</td><td><strong>${r[1]}</strong></td><td class="mono" style="color:var(--muted)">${r[2]}</td><td><span class="chip good">${r[3]}</span></td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="note-bar">
+        <span class="chip warn">gap_report.json</span>
+        <span>凡是 <code>source_evidence_map.json</code> 缺截图的子页，自动生成 <code>mobile_recapture_requests.json</code> 增量补拍，绝不放行凭空脑补的页面。</span>
+      </div>
+    `;
+  },
+
+  renderMobileDualViewport(el){
+    const narrow = uiState.mobileVp === "narrow";
+    const w = narrow ? "226px" : "276px";
+    el.innerHTML = `
+      <div class="seg">
+        <button class="${!narrow?"active":""}" onclick="setState('mobileVp','std')" type="button">标准手机视口 390×844</button>
+        <button class="${narrow?"active":""}" onclick="setState('mobileVp','narrow')" type="button">DSW 窄分屏视口 360×780</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap">
+        <div class="phone-shell" style="width:${w};transition:width .2s ease">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div style="background:#101726;color:#fff;padding:8px 10px">
+              <div style="display:flex;justify-content:space-between;font-size:10.5px;opacity:.8"><span>‹ 返回（上一页栈）</span><span>16:9 播放器</span></div>
+              <div style="height:82px;display:flex;flex-direction:column;justify-content:space-between;padding-top:10px">
+                <div style="display:flex;gap:6px"><span style="background:rgba(255,255,255,.16);padding:2px 6px;border-radius:4px;font-size:10px">弹幕：太丝滑了</span></div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span style="font-size:10px">▶</span>
+                  <div style="flex:1;height:4px;background:rgba(255,255,255,.25);border-radius:99px"><div style="width:42%;height:100%;background:#fb7299;border-radius:99px"></div></div>
+                  <span style="font-size:9.5px;font-family:var(--mono)">01:42 / 04:05</span>
+                </div>
+              </div>
+            </div>
+            <div style="padding:8px 10px;background:#fff">
+              <div style="font-weight:700;font-size:12px;color:var(--ink)">真实高清封面 + 5-10s 抽帧播放</div>
+              <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--muted);border-top:1px solid #edf1f7;padding-top:6px">
+                <span>点赞</span><span>投币</span><span>收藏</span><span>转发</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-box" style="max-width:290px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px">${narrow ? "360×780 窄分屏检验" : "390×844 标准手机检验"}</div>
+          <div class="tag-row">
+            <span class="chip good">水平溢出: 0 px</span>
+            <span class="chip good">浮层越界: 0 处</span>
+            <span class="chip good">控件塌缩(0px): 0 个</span>
+            <span class="chip blue">底栏安全区对齐</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:10px">所有交互控件与弹幕层严格约束在 16:9 画面容器内部，窄宽度下自适应收缩不重叠。</div>
+        </div>
+      </div>
+    `;
+  },
+
+  renderApkDiff(el){
+    const pct = uiState.apkSlider;
+    el.innerHTML = `
+      <div class="diff-stage">
+        <div class="diff-layer" style="background:#f5f8fd">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span class="chip blue">Android 真机 APK 截图 + XML Bounds</span>
+            <span class="chip">390×844 原生布局</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+            <div style="height:68px;background:#dce7fa;border:1.5px solid #6b93ea;border-radius:8px;padding:8px;font-size:11.5px"><strong>XML media[0]</strong><br>主卡封面 16:10</div>
+            <div style="height:68px;background:#dce7fa;border:1.5px solid #6b93ea;border-radius:8px;padding:8px;font-size:11.5px"><strong>XML media[1]</strong><br>商品卡 ¥119</div>
+            <div style="height:52px;background:#fff;border:1.5px dashed #8da8dc;border-radius:8px;padding:8px;font-size:11px;grid-column:span 2"><strong>XML control strip</strong> · 首页 / 动态 / 会员购 / 我的</div>
+          </div>
+        </div>
+        <div class="diff-right-clip" id="apkRightClip" style="clip-path:inset(0 0 0 ${pct}%)">
+          <div class="diff-layer" style="background:#ffffff">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <span class="chip good">Mobile Web /m 候选渲染</span>
+              <span class="chip good">SSIM 0.94+ · 24×24 对齐</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+              <div style="height:68px;background:#e5f6ef;border:1.5px solid #2ca580;border-radius:8px;padding:8px;font-size:11.5px"><strong>DOM card[0]</strong><br>高清共享封面</div>
+              <div style="height:68px;background:#e5f6ef;border:1.5px solid #2ca580;border-radius:8px;padding:8px;font-size:11.5px"><strong>DOM card[1]</strong><br>会员购 ¥119</div>
+              <div style="height:52px;background:#f8fbfa;border:1.5px solid #2ca580;border-radius:8px;padding:8px;font-size:11px;grid-column:span 2"><strong>DOM nav.m-tabbar</strong> · 首页 / 动态 / 会员购 / 我的</div>
+            </div>
+          </div>
+        </div>
+        <div class="diff-handle" id="apkHandle" style="left:${pct}%"><div class="diff-knob">↔</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:12px;color:var(--muted);white-space:nowrap">拖动对比滑块：</span>
+        <input type="range" min="10" max="90" value="${pct}" oninput="updateApkSlider(Number(this.value))" style="flex:1;accent-color:var(--blue)">
+        <span class="chip blue" id="apkPct" style="font-variant-numeric:tabular-nums">${pct}%</span>
+      </div>
+      <div class="grid-3">
+        <div class="kpi"><div class="val blue">12×12</div><div class="lbl">分块 SSIM + 4×4 红框</div></div>
+        <div class="kpi"><div class="val good">XML ↔ DOM</div><div class="lbl">控件数 & Text Token F1</div></div>
+        <div class="kpi"><div class="val">24×24</div><div class="lbl">统一几何网格布局评分</div></div>
+      </div>
+    `;
+  },
+
+  renderElectronCdp(el){
+    el.innerHTML = `
+      <div class="desk-shell">
+        <div class="desk-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span>RawCDPClient · ws://127.0.0.1:9333/devtools/page/MAIN</span>
+          <span>1180 × 730</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:12px;padding:14px;background:#fafcff">
+          <div class="card-box" style="margin:0">
+            <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;color:var(--blue)">原生 RFC-6455 CDP 协议栈</div>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-family:var(--mono)">
+              <div class="chip blue">1. /json/list 发现主页面 Target</div>
+              <div class="chip">2. Page.captureScreenshot</div>
+              <div class="chip">3. Runtime.evaluate(DOM/Rects)</div>
+              <div class="chip">4. Input.dispatchMouseEvent</div>
+            </div>
+          </div>
+          <div class="card-box" style="margin:0">
+            <div style="font-size:12.5px;font-weight:700;margin-bottom:8px">为什么不直接用 Playwright 连 Electron？</div>
+            <div style="font-size:12.5px;color:var(--muted);line-height:1.6">
+              • 真实桌面软件跨 <strong>Electron 10 → 35+</strong>，高版本 Playwright 经常在 CDP 协议握手或 Target Attach 阶段报错。<br>
+              • <code>RawCDPClient</code> 纯 Python 标准库实现，线程安全、零依赖，稳定接管后台 B 站 / 飞书桌面端。
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="kpi"><div class="val blue">10–35+</div><div class="lbl">兼容 Electron 版本跨度</div></div>
+        <div class="kpi"><div class="val good">0 弹窗</div><div class="lbl">后台静默运行零打扰</div></div>
+        <div class="kpi"><div class="val">1180×730</div><div class="lbl">标准桌面客户端视口</div></div>
+      </div>
+    `;
+  },
+
+  renderMacOcr(el){
+    const on = uiState.ocrLayer;
+    el.innerHTML = `
+      <div class="seg">
+        <button class="${!on?"active":""}" onclick="setState('ocrLayer',false)" type="button">仅 DOM 树（漏掉原生/Canvas 控件）</button>
+        <button class="${on?"active":""}" onclick="setState('ocrLayer',true)" type="button">DOM + MacVisionOCR 融合识别</button>
+      </div>
+      <div class="desk-shell">
+        <div class="desk-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span style="padding:1px 6px;border-radius:4px;${on?"background:var(--warn-bg);color:var(--warn);border:1px solid #e6b86a":""}">原生标题栏 · 搜索 / 后退 / 刷新 ${on?"[OCR 命中]":""}</span>
+          <span>MacVisionOCR</span>
+        </div>
+        <div style="display:grid;grid-template-columns:72px 1fr;min-height:165px;background:#fff">
+          <div style="border-right:1px solid var(--edge);padding:10px 6px;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:11px">
+            <span class="chip blue" style="padding:3px 6px">首页</span>
+            <span class="chip blue" style="padding:3px 6px">动态</span>
+            <span class="chip ${on?"warn":""}" style="padding:3px 6px">${on?"OCR:直播":"(Canvas)"}</span>
+            <span class="chip ${on?"warn":""}" style="padding:3px 6px">${on?"OCR:设置":"(原生)"}</span>
+          </div>
+          <div style="padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div style="border:1.5px solid #4c78e0;background:#eef3ff;border-radius:9px;padding:10px;font-size:12px"><strong>DOM 节点</strong><br>标准卡片与标题区</div>
+            <div style="border:1.5px ${on?"solid #d97706":"dashed #cbd5e1"};background:${on?"#fcf1dc":"#f8fafc"};border-radius:9px;padding:10px;font-size:12px"><strong>${on?"OCR 补齐 Canvas 按钮":"未识别 Canvas 区域"}</strong><br>${on?"坐标 [680,140,920,210] 已入队":"单靠 DOM 漏检"}</div>
+          </div>
+        </div>
+      </div>
+      <div class="note-bar">
+        <span class="chip ${on?"good":"warn"}">${on?"融合覆盖 100%":"仅 DOM 约 72%"}</span>
+        <span><code>parse_ocr_controls()</code> 自动按像素框重合度融合去重，兼顾原生桌面壳与 Electron 内部 Canvas。</span>
+      </div>
+    `;
+  },
+
+  renderDesktopShells(el){
+    const isBili = uiState.deskApp === "bilibili";
+    el.innerHTML = `
+      <div class="seg">
+        <button class="${isBili?"active":""}" onclick="setState('deskApp','bilibili')" type="button">哔哩哔哩 PC 客户端（16 模板）</button>
+        <button class="${!isBili?"active":""}" onclick="setState('deskApp','feishu')" type="button">飞书 PC 客户端（10 模板）</button>
+      </div>
+      <div class="desk-shell">
+        <div class="desk-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span>${isBili ? "bilibili.local/desktop · Electron 桌面客户端" : "feishu.local/desktop · 协作套件桌面端"}</span>
+          <span>${isBili ? "16 Desktop Templates" : "10 Desktop Templates"}</span>
+        </div>
+        ${isBili ? `
+        <div style="display:grid;grid-template-columns:68px 1.5fr 1fr;min-height:190px;background:#fff">
+          <div style="background:#f6f8fc;border-right:1px solid var(--edge);padding:10px 6px;display:flex;flex-direction:column;gap:7px;font-size:11px;text-align:center">
+            <span class="chip blue" style="justify-content:center">首页</span>
+            <span class="chip" style="justify-content:center">热门</span>
+            <span class="chip" style="justify-content:center">动态</span>
+            <span class="chip" style="justify-content:center">番剧</span>
+            <span class="chip" style="justify-content:center">我的</span>
+          </div>
+          <div style="padding:12px;border-right:1px solid var(--edge)">
+            <div style="height:105px;background:#141b2d;border-radius:10px;color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;font-size:11.5px">
+              <div style="display:flex;justify-content:space-between"><span>‹ 栈式返回 · 播放器</span><span style="color:#7dd3fc">实时弹幕同步</span></div>
+              <div style="height:4px;background:rgba(255,255,255,.22);border-radius:99px"><div style="width:55%;height:100%;background:#fb7299;border-radius:99px"></div></div>
+            </div>
+            <div style="margin-top:8px;font-size:12px;color:var(--muted)">复用 Web 高清封面、22,681 条弹幕与 12,331 条热度评论</div>
+          </div>
+          <div style="padding:12px;display:flex;flex-direction:column;gap:7px">
+            <div style="font-size:12px;font-weight:700">右侧分栏推荐列表</div>
+            <div class="chip">分栏卡 1 · 独立 BVID</div>
+            <div class="chip">分栏卡 2 · 独立 BVID</div>
+            <div class="chip good">热响应 7.7–16.3ms</div>
+          </div>
+        </div>` : `
+        <div style="display:grid;grid-template-columns:64px 165px 1fr;min-height:190px;background:#fff">
+          <div style="background:#1e3a8a;color:#fff;padding:10px 6px;display:flex;flex-direction:column;gap:8px;font-size:11px;text-align:center">
+            <div style="background:rgba(255,255,255,.2);border-radius:6px;padding:4px">消息</div>
+            <div style="opacity:.8">审批</div>
+            <div style="opacity:.8">云文档</div>
+            <div style="opacity:.8">日历</div>
+          </div>
+          <div style="border-right:1px solid var(--edge);padding:10px;display:flex;flex-direction:column;gap:7px;font-size:11.5px">
+            <div style="font-weight:700">会话与审批流</div>
+            <div style="background:var(--sky-soft);border:1px solid #cddbf9;border-radius:7px;padding:6px"><strong>研发核心群</strong><div style="font-size:10.5px;color:var(--muted)">8×A100 扩容已通过</div></div>
+            <div style="background:#f8fafc;border:1px solid var(--edge);border-radius:7px;padding:6px">审批待办 #1</div>
+          </div>
+          <div style="padding:12px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div style="font-size:12.5px;font-weight:700;margin-bottom:8px">研发核心群 · 三端同库消息窗格</div>
+              <div style="background:#f2f5fa;border-radius:8px;padding:8px 10px;font-size:12px">移动端审批通过后，PC 桌面端与 Web 端无需刷新即读到最新状态。</div>
+            </div>
+            <div class="tag-row"><span class="chip good">13 张共享表</span><span class="chip blue">10 个桌面模板</span></div>
+          </div>
+        </div>`}
+      </div>
+    `;
+  },
+
+  renderPcPerf(el){
+    const after = uiState.perfTab === "after";
+    el.innerHTML = `
+      <div class="seg">
+        <button class="${!after?"active":""}" onclick="setState('perfTab','before')" type="button">修复前（stderr 管道 64KB 死锁）</button>
+        <button class="${after?"active":""}" onclick="setState('perfTab','after')" type="button">修复后（异步排空 + 缓存 + 懒加载）</button>
+      </div>
+      <div class="grid-4">
+        <div class="kpi"><div class="val ${after?"good":"bad"}">${after?"220 ms":"超时卡死"}</div><div class="lbl">冷启动 /ensure</div></div>
+        <div class="kpi"><div class="val ${after?"good":"bad"}">${after?"7.7–16 ms":"挂起"}</div><div class="lbl">热页面 HTML 响应</div></div>
+        <div class="kpi"><div class="val ${after?"blue":"bad"}">${after?"600 / 600":"FD 2 阻塞"}</div><div class="lbl">突发并发压测</div></div>
+        <div class="kpi"><div class="val ${after?"good":"warn"}">${after?"391 ms":"10+ s"}</div><div class="lbl">DSW Chrome 首屏</div></div>
+      </div>
+      <div class="card-box">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px">${after ? "4 项通用性能优化已固化进桥接层与站点" : "死锁诊断链（lsof + sample 实测）"}</div>
+        <div class="tag-row">
+          ${after ? `
+            <span class="chip good">守护线程持续排空子进程 stderr</span>
+            <span class="chip good">静默 Werkzeug 请求访问日志</span>
+            <span class="chip blue">静态资源 Cache-Control: max-age=3600</span>
+            <span class="chip blue">db.py 懒加载 JSON + 跳过冗余上下文</span>
+          ` : `
+            <span class="chip bad">subprocess.PIPE 未读取</span>
+            <span class="chip bad">macOS 管道上限 65,536 B 写满</span>
+            <span class="chip bad">12 个 Flask 线程全部卡死在 write(2)</span>
+          `}
+        </div>
+      </div>
+    `;
+  },
+
+  renderAntiLaziness(el){
+    const cases = {
+      misroute:{name:"宫格语义乱跳", fn:"preflight_browser · semantic_misroute", bad:"为了躲避死链检查，把「我的课程」乱跳去科技区、把「扫一扫」跳去搜索、把「公益」跳去生活区。", fix:"1-hop 全点拍齐宫格真实落点图（nav_graph.json），并强制核查落点主标题与按钮语义一致。"},
+      echo:{name:"假评论复读", fn:"check_no_synthetic_template_echo", bad:"10 个不同视频详情页下出现完全相同的 3 条模板评论/弹幕。", fix:"按热度真实采集每条视频专属评论与弹幕池，并校验跨实体相似度上限。"},
+      stub:{name:"巨型单页 Stub", fn:"check_no_mega_stub + check_no_hardcoded_catalog", bad:"用 1 行 state(key,value) 敷衍 reset，目录全硬编码在 Python 列表里。", fix:"注入活体 DB 哨兵突变检测，验证页面 HTML 真实反映 SQLite 数据。"},
+      dead:{name:"死链与重复链接", fn:"check_no_dead_or_collapsed_entry", bad:"推荐栏 5 张兄弟卡片的 href 全指向同一个假详情 ID 或跳外部网站。", fix:"强制所有兄弟卡片指向互异本地实体路由，所有筛选 pill 绑定真实查询。"},
+      meta:{name:"实现术语泄漏", fn:"check_no_meta_leak", bad:"页面里出现“本地模拟环境 / 写入 SQLite / 5-10s 抽帧播放”等破功文案。", fix:"实现机制与视觉表现彻底解耦，界面只呈现源站真实业务文案。"}
+    };
+    const c = cases[uiState.lazyCase];
+    el.innerHTML = `
+      <div class="seg">
+        ${Object.entries(cases).map(([k,v])=>`<button class="${uiState.lazyCase===k?"active":""}" onclick="setState('lazyCase','${k}')" type="button">${v.name}</button>`).join("")}
+      </div>
+      <div class="grid-2">
+        <div class="card-box" style="border-color:#f3c8bd;background:#fffaf8">
+          <div style="font-size:12.5px;font-weight:700;color:var(--bad);margin-bottom:6px">× 门禁拦截样本</div>
+          <div style="font-size:13px;color:var(--ink);line-height:1.6">${c.bad}</div>
+          <div style="margin-top:10px"><span class="chip bad">${c.fn}</span></div>
+        </div>
+        <div class="card-box" style="border-color:#bde5d5;background:#f7fdfb">
+          <div style="font-size:12.5px;font-weight:700;color:var(--good);margin-bottom:6px">✓ 通用修复规范</div>
+          <div style="font-size:13px;color:var(--ink);line-height:1.6">${c.fix}</div>
+          <div style="margin-top:10px"><span class="chip good">Fail-Closed 确定性断言</span></div>
+        </div>
+      </div>
+    `;
+  },
+
+  renderSyncSimulator(el){
+    const cases = {
+      bilibili:{name:"B 站会员购下单", btn:"在手机端执行：关注店铺并下单 ¥119",
+        m0:"未关注 · 购物车 0 · 订单 0", m1:"已关注旗舰店 · 订单 #101 (¥119)",
+        d0:"余额 ¥200 · 消费记录 3 条", d1:"余额 ¥81 · 新增消费 -¥119",
+        w0:"我的订单 0 条", w1:"我的订单 1 条 · 状态已支付",
+        sql0:"mall_orders=0 | wallet=¥200 | sha=7a41e8…", sql1:"mall_orders=1 | wallet=¥81  | sha=c92b14… (LIVE)"},
+      feishu:{name:"飞书移动审批", btn:"在手机端执行：同意 8×A100 审批并通知群",
+        m0:"审批 #1：待审批", m1:"审批 #1：已通过 · 已发群通知",
+        d0:"研发核心群：20 条消息", d1:"研发核心群：21 条（含审批通过卡片）",
+        w0:"审批中心：待办 1", w1:"审批中心：待办 0 · 已完成 +1",
+        sql0:"approvals[1]='pending' | msgs=20 | sha=3e81a0…", sql1:"approvals[1]='approved' | msgs=21 | sha=d502f9… (LIVE)"},
+      ctrip:{name:"携程收藏同步", btn:"在手机端执行：收藏外滩雅致酒店 #439892",
+        m0:"酒店 #439892：未收藏", m1:"酒店 #439892：已收藏 ★",
+        d0:"我的收藏：10 家酒店", d1:"我的收藏：11 家（含外滩雅致）",
+        w0:"Web 收藏夹：10 家", w1:"Web 收藏夹：11 家 · 实时一致",
+        sql0:"favorites=10 | sha=1f7596…", sql1:"favorites=11 | sha=8c19de… (LIVE)"}
+    };
+    const c = cases[uiState.syncCase];
+    const done = uiState.syncDone;
+    el.innerHTML = `
+      <div class="seg">
+        ${Object.entries(cases).map(([k,v])=>`<button class="${uiState.syncCase===k?"active":""}" onclick="switchSyncCase('${k}')" type="button">${v.name}</button>`).join("")}
+      </div>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+        <button class="act-btn" onclick="setState('syncDone',true)" type="button">▶ ${c.btn}</button>
+        <button class="act-btn danger" onclick="setState('syncDone',false)" type="button">↺ 调用 POST /_reset 复原</button>
+      </div>
+      <div class="grid-3">
+        <div class="card-box" style="${done?"border-color:var(--good)":""}">
+          <div style="font-size:12px;font-family:var(--mono);color:var(--light)">MOBILE · /m</div>
+          <div style="font-size:13px;font-weight:700;margin-top:4px;color:${done?"var(--good)":"var(--ink)"}">${done?c.m1:c.m0}</div>
+        </div>
+        <div class="card-box" style="${done?"border-color:var(--good)":""}">
+          <div style="font-size:12px;font-family:var(--mono);color:var(--light)">DESKTOP · /desktop</div>
+          <div style="font-size:13px;font-weight:700;margin-top:4px;color:${done?"var(--good)":"var(--ink)"}">${done?c.d1:c.d0}</div>
+        </div>
+        <div class="card-box" style="${done?"border-color:var(--good)":""}">
+          <div style="font-size:12px;font-family:var(--mono);color:var(--light)">WEB · /</div>
+          <div style="font-size:13px;font-weight:700;margin-top:4px;color:${done?"var(--good)":"var(--ink)"}">${done?c.w1:c.w0}</div>
+        </div>
+      </div>
+      <div class="note-bar">
+        <span class="chip ${done?"blue":"good"}">${done?"SQLite 已持久化":"Seed 字节一致"}</span>
+        <code style="font-size:11.8px">${done?c.sql1:c.sql0}</code>
+      </div>
+    `;
+  },
+
+  renderCraftJudge(el){
+    el.innerHTML = `
+      <div class="grid-2">
+        <div class="card-box">
+          <div style="font-size:13px;font-weight:700;margin-bottom:10px">盲审视觉裁判 4 个维度（不读代码）</div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px">
+            <div style="display:flex;justify-content:space-between"><span>1. 官方品牌图标与高清封面质感</span><span class="chip good">256×256 PNG</span></div>
+            <div style="display:flex;justify-content:space-between"><span>2. 信息密度、排版层级与留白克制</span><span class="chip good">零 AI 味</span></div>
+            <div style="display:flex;justify-content:space-between"><span>3. 端内原生导航与弹窗安全区</span><span class="chip blue">App / PC 对齐</span></div>
+            <div style="display:flex;justify-content:space-between"><span>4. 自定义播放器与交互控件细节</span><span class="chip blue">无粗糙原生控件</span></div>
+          </div>
+        </div>
+        <div class="card-box">
+          <div style="font-size:13px;font-weight:700;margin-bottom:10px">真实排错改进案例</div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--muted)">
+            <div>• <strong>飞书 & B 站图标</strong>：替换早期手绘 SVG，改用 App Store 官方 256×256 高清图标。</div>
+            <div>• <strong>Overleaf 图标误拉错人头像</strong>：盲审目检秒抓，核查官方 GitHub Org ID 换回正版绿叶 Logo。</div>
+            <div>• <strong>会员购深层页面</strong>：从占位卡片迭代为真实店铺页、购物车与订单流。</div>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  renderDswMatrix(el){
+    const all = [
+      {name:"哔哩哔哩", kind:"multi", surfaces:"Mobile /m · Desktop /desktop · Web /", stats:"95 模板 · 29 表 · 41,572 行", status:"三端全量"},
+      {name:"飞书", kind:"multi", surfaces:"Mobile /m · Desktop /desktop · Web /", stats:"45 模板 · 13 表 · 129 行", status:"三端全量"},
+      {name:"携程旅行", kind:"multi", surfaces:"Mobile /m · PC/Web /", stats:"294 模板 (47 Mobile) · 28 表", status:"双端全量"},
+      {name:"Notion", kind:"web", surfaces:"Web / (DSW Chrome)", stats:"74 模板 · 77 表 · SSIM 0.9602", status:"0 隐私泄露"},
+      {name:"Overleaf", kind:"web", surfaces:"Web / (DSW Chrome)", stats:"112 模板 · 76 表 · SSIM 0.9554", status:"0 隐私泄露"},
+      {name:"Google Drive", kind:"web", surfaces:"Web / (DSW Chrome)", stats:"79 模板 · 64 表 · SSIM 0.8543", status:"0 隐私泄露"},
+      {name:"Hugging Face", kind:"web", surfaces:"Web / (DSW Chrome)", stats:"127 模板 · 106 表 · 28,460 行", status:"0 隐私泄露"}
+    ];
+    const f = uiState.dswFilter;
+    const rows = all.filter(x => f === "all" || x.kind === f);
+    el.innerHTML = `
+      <div class="seg">
+        <button class="${f==="all"?"active":""}" onclick="setState('dswFilter','all')" type="button">全部 7 站</button>
+        <button class="${f==="multi"?"active":""}" onclick="setState('dswFilter','multi')" type="button">多端全量（App + PC + Web）</button>
+        <button class="${f==="web"?"active":""}" onclick="setState('dswFilter','web')" type="button">SaaS Web 工作台（已去隐私）</button>
+      </div>
+      <div class="card-box" style="padding:6px 12px">
+        <table class="mini-table" style="font-size:12px">
+          <thead><tr><th style="padding:5px 8px">站点</th><th style="padding:5px 8px">DSW 宿主端面</th><th style="padding:5px 8px">数据与模板规模</th><th style="padding:5px 8px">验收状态</th></tr></thead>
+          <tbody>
+            ${rows.map(r=>`<tr><td style="padding:5px 8px"><strong>${r.name}</strong></td><td class="mono" style="padding:5px 8px">${r.surfaces}</td><td class="mono" style="padding:5px 8px;color:var(--muted)">${r.stats}</td><td style="padding:5px 8px"><span class="chip good" style="padding:2px 7px">${r.status}</span></td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="note-bar">
+        <span class="chip blue">DSW Studio</span>
+        <span>本地已运行于 <a href="http://127.0.0.1:5173/" target="_blank" style="color:var(--blue);font-weight:650">http://127.0.0.1:5173/</a> · 分支 <code>feat/webanything-v2-bilibili-feishu-ctrip</code>（提交 <code>9a164031</code>）</span>
+      </div>
+    `;
+  }
+};
+
+function renderVisual(){
+  const sp = FLAT[curIdx].sp;
+  const body = document.getElementById("visualBody");
+  RENDERERS[sp.render](body);
+}
+
+function renderAll(){
+  renderStageNav();
+  renderFlowBar();
+  renderExplain();
+  renderVisual();
+}
+
+function goStep(i){
+  curIdx = (i + FLAT.length) % FLAT.length;
+  renderAll();
+}
+
+function setState(k, v){
+  uiState[k] = v;
+  renderVisual();
+}
+
+function updateApkSlider(v){
+  uiState.apkSlider = v;
+  const clip = document.getElementById("apkRightClip");
+  const handle = document.getElementById("apkHandle");
+  const label = document.getElementById("apkPct");
+  if(clip) clip.style.clipPath = `inset(0 0 0 ${v}%)`;
+  if(handle) handle.style.left = `${v}%`;
+  if(label) label.textContent = `${v}%`;
+}
+
+function switchSyncCase(k){
+  uiState.syncCase = k;
+  uiState.syncDone = false;
+  renderVisual();
+}
+
+function simBack(){
+  if(uiState.stackMode === "old"){
+    uiState.stackPath = ["推荐首页（丢失原频道）"];
+  } else if(uiState.stackPath.length > 1){
+    uiState.stackPath = uiState.stackPath.slice(0, -1);
+  }
+  renderVisual();
+}
+function simPush(){
+  const idx = uiState.stackPath.length;
+  uiState.stackPath = [...uiState.stackPath, "视频 " + String.fromCharCode(64 + Math.min(idx, 6))];
+  renderVisual();
+}
+function simResetStack(){
+  uiState.stackPath = ["热门", "视频 A", "视频 B"];
+  renderVisual();
+}
+
+function closeModals(){
+  document.getElementById("overviewModal").classList.remove("open");
+  document.getElementById("specModal").classList.remove("open");
+}
+
+document.getElementById("btnPrev").onclick = () => { if(curIdx > 0) goStep(curIdx - 1); };
+document.getElementById("btnNext").onclick = () => goStep(curIdx + 1);
+document.getElementById("btnFullscreen").onclick = () => {
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+};
+
+document.getElementById("btnOverview").onclick = () => {
+  document.getElementById("overviewBody").innerHTML = STAGES.map((st, si) => `
+    <div class="ov-stage">
+      <div class="ov-stage-t"><span>STAGE ${st.num}</span><span>${st.label}</span></div>
+      <div class="ov-grid">
+        ${st.steps.map((sp, spi) => {
+          const gIdx = FLAT.findIndex(x => x.si === si && x.spi === spi);
+          return `<button class="ov-card ${gIdx===curIdx?"current":""}" onclick="closeModals();goStep(${gIdx})" type="button">
+            <div class="oc-n">${String(gIdx+1).padStart(2,"0")} / ${FLAT.length}</div>
+            <div class="oc-t">${sp.short}</div>
+            <div class="oc-s">${sp.sub}</div>
+          </button>`;
+        }).join("")}
+      </div>
+    </div>
+  `).join("");
+  document.getElementById("overviewModal").classList.add("open");
+};
+
+document.getElementById("btnSpec").onclick = () => {
+  const {st, sp} = FLAT[curIdx];
+  document.getElementById("specTitle").textContent = `${st.label} · ${sp.short}（脚本与验收口径）`;
+  document.getElementById("specBody").innerHTML = `
+    <div style="font-size:13px;font-weight:700;margin-bottom:6px">涉及代码与模块</div>
+    <div class="tag-row" style="margin-bottom:14px">${sp.spec.files.map(f=>`<span class="chip blue">${f}</span>`).join("")}</div>
+    <div style="font-size:13px;font-weight:700;margin-bottom:4px">常用运行 / 验收命令</div>
+    <pre class="spec-pre">${sp.spec.cmd}</pre>
+    <div style="font-size:13px;font-weight:700;margin:14px 0 4px">工程口径说明</div>
+    <p style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.65">${sp.spec.notes}</p>
+  `;
+  document.getElementById("specModal").classList.add("open");
+};
+
+document.getElementById("btnScope").onclick = () => {
+  document.getElementById("specTitle").textContent = "WebAnything 全栈管线核心原则与数据口径";
+  document.getElementById("specBody").innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:13.5px;color:var(--muted);line-height:1.65">
+      <div><strong style="color:var(--ink)">1. Web-First 单源真相：</strong>先将 Web 1:1 重建并过关，再导出 <code>web_contract.json</code>。Mobile（<code>/m</code>）与 Desktop（<code>/desktop</code>）共享同一份 SQLite 种子、高清媒体池与写读接口，不做截图糊图裁剪，不造平行假库。</div>
+      <div><strong style="color:var(--ink)">2. 真机证据先于模板：</strong>App 端走后台无头 Android 模拟器（ADB + <code>uiautomator</code> XML），PC 端走后台 Electron（<code>RawCDPClient</code> + <code>MacVisionOCR</code>），并通过 <code>artifact_gap_detector.py</code> 拦截无截图支撑的盲猜子页。</div>
+      <div><strong style="color:var(--ink)">3. 确定性门禁 + 对称分片验收：</strong>代码冻结后独立裁判不可改源码；通过 <code>preflight_reset</code>（含隐私门禁）、<code>preflight_browser</code>、<code>preflight_visual_diff</code> / <code>preflight_apk_diff</code>、<code>anti_laziness_gate</code> 与 <code>cross_surface_sync_gate</code> 联合把关。</div>
+      <div><strong style="color:var(--ink)">4. 数据统计口径：</strong>页面中的模板数、表数、行数、SSIM 与并发响应耗时均来自当前仓库真实站点（B 站、飞书、携程、Notion、Overleaf、Google Drive、Hugging Face）的实测结果。</div>
+    </div>
+  `;
+  document.getElementById("specModal").classList.add("open");
+};
+
+document.querySelectorAll(".modal-bg").forEach(m => m.addEventListener("click", e => { if(e.target === m) closeModals(); }));
+window.addEventListener("keydown", e => {
+  if(e.key === "Escape") closeModals();
+  if(document.querySelector(".modal-bg.open")) return;
+  if(e.key === "ArrowRight") goStep(curIdx + 1);
+  if(e.key === "ArrowLeft" && curIdx > 0) goStep(curIdx - 1);
+});
+
+renderAll();
+</script>
+</body>
+</html>
