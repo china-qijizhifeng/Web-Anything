@@ -400,6 +400,19 @@ Strict source-comparison policy:
   local account state internally, but its login boundary and signed-in presentation must match persisted
   source evidence. Do not pass a custom SIM-USER identity field, a fake credential form, a demo-login
   page, or copied private source account data merely because it makes local workflows convenient.
+- PRIVACY-SAFE VISUAL & CONTENT GRADING RULE (MANDATORY ON AUTHENTICATED CAPTURES):
+  * On authenticated captures, user-owned personal content (the real user's name/handle/email, private
+    or personal repositories, authored papers/arXiv IDs/citations, personal Drive files, Notion docs
+    and slugs, LaTeX projects, real teammates/co-authors, and personal paper/README banner images or
+    SVG shields) MUST be replaced with realistic fictional equivalents matching layout, density, and
+    visual hierarchy.
+  * NEVER file a visual/text fidelity failure because the candidate anonymized the real user's
+    personal items into fictional equivalents, and NEVER instruct the Builder to restore real names,
+    handles, papers, or repos from source screenshots!
+  * Conversely, if \`preflight-reset.json -> privacy_leak_check\` reports \`status: "failed"\` (or you
+    observe real private account identifiers/repos/papers leaked verbatim), treat it as a **P0
+    critical \`local_repair\` failure** requiring full anonymization across source seeds, \`.svg\`
+    badges, \`.json.gz\` archives, and \`instance_seed/seed.db\`.
 - Disclosure & Invisible-Mechanism Subtraction Audit: Repeated "simulation", "fictional data",
   "not official", or leaked implementation copy (e.g., "SQLite", "keyframe filmstrip / 胶片条",
   "5-10s 抽帧播放", "零大体积 MP4", "本地复现", "SIM-USER", "Checkout is not connected") OR any

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import ast
 import contextlib
+import gzip
 import hashlib
 from html.parser import HTMLParser
 import importlib.util
@@ -23,6 +24,7 @@ from pathlib import Path
 import re
 import secrets
 import sqlite3
+import subprocess
 import sys
 from typing import Any
 from urllib.parse import urlsplit
@@ -41,6 +43,211 @@ PREFERRED_SENTINEL_COL_RE = re.compile(
     r"(?:title|name|label|heading|subject|description|desc|summary|body|content|text|code|artist|author|category)",
     re.IGNORECASE,
 )
+PRIVACY_TEXT_EXTS = {
+    ".py", ".html", ".htm", ".js", ".mjs", ".css", ".json", ".svg",
+    ".md", ".txt", ".yaml", ".yml", ".csv", ".tsv", ".tex", ".bib", ".cff",
+}
+GENERIC_HOST_USERNAMES = {
+    "root", "user", "users", "admin", "administrator", "ubuntu", "debian",
+    "runner", "sandbox", "worker", "ci", "vscode", "codespace", "default",
+    "guest", "nobody", "test", "demo", "dev", "developer", "builder",
+}
+SYNTHETIC_EMAIL_DOMAINS = (
+    "@local.invalid", "@example.com", "@example.org", "@example.net",
+    "@test.local", "@localhost", "@noreply.github.com", "@users.noreply.github.com",
+)
+DATA_INSTRUMENTATION_RE = re.compile(r"data-webanything-[a-z0-9_-]+", re.IGNORECASE)
+
+
+def _load_privacy_denylist(root: Path) -> tuple[list[str], dict[str, str]]:
+    """Collect privacy-sensitive terms generically from env/evidence + host identity.
+
+    Excludes any synthetic persona identifiers declared in the candidate's
+    auth_profile.json so fictional demo accounts are never flagged.
+    """
+    persona: dict[str, str] = {}
+    auth_path = root / "auth_profile.json"
+    if auth_path.is_file():
+        try:
+            raw_auth = json.loads(auth_path.read_text(encoding="utf-8"))
+            if isinstance(raw_auth, dict):
+                for key in ("handle", "display_name", "email", "persona_id"):
+                    val = str(raw_auth.get(key) or "").strip()
+                    if val:
+                        persona[key] = val
+        except Exception:
+            pass
+    persona_lower = {v.lower() for v in persona.values() if v}
+
+    terms: list[str] = []
+
+    def _add_term(val: str) -> None:
+        cleaned = (val or "").strip()
+        if len(cleaned) < 4:
+            return
+        low = cleaned.lower()
+        if low in persona_lower or low in GENERIC_HOST_USERNAMES:
+            return
+        if low not in {t.lower() for t in terms}:
+            terms.append(cleaned)
+
+    def _ingest_denylist_json(path: Path) -> None:
+        if not path.is_file():
+            return
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            return
+        if isinstance(payload, list):
+            for item in payload:
+                if isinstance(item, str):
+                    _add_term(item)
+        elif isinstance(payload, dict):
+            for key in ("terms", "handles", "emails", "repos", "papers", "names", "orgs"):
+                vals = payload.get(key)
+                if isinstance(vals, list):
+                    for item in vals:
+                        if isinstance(item, str):
+                            _add_term(item)
+
+    # 1. Explicit env var (path to JSON or comma/newline-separated terms)
+    env_raw = os.environ.get("WEBANYTHING_PRIVACY_DENYLIST", "").strip()
+    if env_raw:
+        env_path = Path(env_raw)
+        if env_path.is_file():
+            _ingest_denylist_json(env_path)
+        else:
+            for tok in re.split(r"[,;\n]+", env_raw):
+                _add_term(tok)
+
+    # 2. Sibling workspace evidence/privacy_denylist.json (when running inside coupled pipeline)
+    for cand_path in (
+        root.parent.parent / "evidence" / "privacy_denylist.json",
+        root.parent / "privacy_denylist.json",
+    ):
+        _ingest_denylist_json(cand_path)
+
+    # 3. Generic host identity (OS home username + host git user.email when non-synthetic)
+    if os.environ.get("WEBANYTHING_PRIVACY_AUTO_HOST", "1") != "0":
+        home_user = Path.home().name.strip()
+        if home_user and home_user.lower() not in GENERIC_HOST_USERNAMES:
+            _add_term(home_user)
+        try:
+            git_email = subprocess.run(
+                ["git", "config", "--global", "user.email"],
+                capture_output=True,
+                text=True,
+                timeout=2,
+                check=False,
+            ).stdout.strip()
+            if git_email and "@" in git_email and not git_email.lower().endswith(SYNTHETIC_EMAIL_DOMAINS):
+                _add_term(git_email)
+        except Exception:
+            pass
+
+    return terms, persona
+
+
+def audit_privacy_leak(root: Path) -> dict[str, Any]:
+    """Detect leaked real-user identifiers, persona-reversal code, or denylisted terms.
+
+    Scans candidate filenames, text/code/SVG/JSON files, .json.gz archives, and
+    immutable SQLite seed databases (instance_seed/*.db).
+    """
+    terms, persona = _load_privacy_denylist(root)
+    lower_terms = [t.lower() for t in terms]
+    findings: list[dict[str, Any]] = []
+
+    # 1. Persona-reversal anti-pattern: code replacing synthetic auth_profile display_name/handle
+    #    with another literal string (e.g. .replace('Alex Morgan', '<Real Name>')) to chase SSIM.
+    persona_reversal_pats: list[tuple[str, re.Pattern[str]]] = []
+    for key in ("display_name", "handle"):
+        val = persona.get(key, "")
+        if len(val) >= 4:
+            pat = re.compile(
+                rf"\.replace\(\s*(['\"]){re.escape(val)}\1\s*,\s*(['\"])([^'\"]{{3,}})\2\s*\)"
+            )
+            persona_reversal_pats.append((val, pat))
+
+    for dp, dns, fns in os.walk(root):
+        dns[:] = [d for d in dns if d not in ("__pycache__", "instance", ".git", ".ruff_cache")]
+        for fn in sorted(fns):
+            p = Path(dp) / fn
+            rel = p.relative_to(root).as_posix()
+            fn_low = fn.lower()
+            for term, t_low in zip(terms, lower_terms):
+                if t_low in fn_low:
+                    findings.append({"kind": "filename", "location": rel, "term": term})
+            ext = p.suffix.lower()
+            if ext in PRIVACY_TEXT_EXTS:
+                raw = p.read_text(encoding="utf-8", errors="ignore")
+                if ext == ".py" and persona_reversal_pats:
+                    for syn_val, pat in persona_reversal_pats:
+                        for match in pat.finditer(raw):
+                            repl_val = match.group(3).strip()
+                            if repl_val.lower() != syn_val.lower():
+                                findings.append(
+                                    {
+                                        "kind": "persona_reversal",
+                                        "location": rel,
+                                        "term": f"{syn_val} -> {repl_val}",
+                                    }
+                                )
+                if lower_terms:
+                    cleaned = DATA_INSTRUMENTATION_RE.sub("", raw).lower()
+                    for term, t_low in zip(terms, lower_terms):
+                        if t_low in cleaned:
+                            findings.append({"kind": "text_file", "location": rel, "term": term})
+            elif fn_low.endswith(".json.gz") and lower_terms:
+                try:
+                    raw = gzip.open(p, "rt", encoding="utf-8", errors="ignore").read()
+                    cleaned = DATA_INSTRUMENTATION_RE.sub("", raw).lower()
+                    for term, t_low in zip(terms, lower_terms):
+                        if t_low in cleaned:
+                            findings.append({"kind": "gzip_archive", "location": rel, "term": term})
+                except Exception:
+                    pass
+
+    # 2. Scan immutable SQLite seed databases
+    if lower_terms:
+        for p in sorted(root.rglob("*.db")):
+            rel = p.relative_to(root).as_posix()
+            if not is_seed(rel):
+                continue
+            try:
+                con = sqlite3.connect(p)
+                try:
+                    tables = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
+                    for tbl in tables:
+                        for row in con.execute(f'SELECT * FROM "{tbl}"').fetchall():
+                            joined = " ".join(str(x) for x in row if x is not None)
+                            cleaned = DATA_INSTRUMENTATION_RE.sub("", joined).lower()
+                            for term, t_low in zip(terms, lower_terms):
+                                if t_low in cleaned:
+                                    findings.append(
+                                        {
+                                            "kind": "seed_db",
+                                            "location": f"{rel}:{tbl}",
+                                            "term": term,
+                                        }
+                                    )
+                                    break
+                            if len(findings) >= 50:
+                                break
+                        if len(findings) >= 50:
+                            break
+                finally:
+                    con.close()
+            except Exception:
+                pass
+
+    return {
+        "status": "failed" if findings else "passed",
+        "checked_terms_count": len(terms),
+        "persona_detected": persona,
+        "findings_count": len(findings),
+        "findings": findings[:25],
+    }
 
 
 def inventory(root: Path) -> dict[str, str]:
@@ -419,6 +626,8 @@ def reset_candidate(root: Path) -> dict[str, Any]:
             f"Hardcoded host/sandbox absolute path in {bad['file']}:{bad['line']}: {bad['value']}"
         )
 
+    privacy_audit = audit_privacy_leak(root)
+
     before = inventory(root)
     seeds = {p: before[p] for p in sqlite_paths(root, before) if is_seed(p)}
     if not seeds:
@@ -496,8 +705,13 @@ def reset_candidate(root: Path) -> dict[str, Any]:
         if set(changed) - runtime:
             raise ValueError(f"Reset changed non-runtime files: {sorted(set(changed) - runtime)}")
 
-        # Aggregate hard-gate failures from grounding & route/asset audits
+        # Aggregate hard-gate failures from grounding, route/asset, and privacy audits
         gate_failures: list[str] = []
+        if privacy_audit["status"] == "failed":
+            sample = "; ".join(
+                f"{x['kind']}@{x['location']}({x['term']})" for x in privacy_audit["findings"][:5]
+            )
+            gate_failures.append(f"privacy_leak_check: {privacy_audit['findings_count']} leak(s) [{sample}]")
         if grounding_audit["status"] == "failed":
             gate_failures.append(f"db_grounding: {grounding_audit['reason']}")
         if route_audit["status"] == "failed":
@@ -526,6 +740,7 @@ def reset_candidate(root: Path) -> dict[str, Any]:
             "runtime_hashes": {p: after[p] for p in sorted(runtime)},
             "changed_runtime_files": changed,
             "static_hygiene": static_audit,
+            "privacy_leak_check": privacy_audit,
             "db_grounding": grounding_audit,
             "route_and_asset_audit": route_audit,
             "warnings": warnings,

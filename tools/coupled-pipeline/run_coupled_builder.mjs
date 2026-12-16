@@ -440,6 +440,25 @@ ${exploration}
    or custom "demo login" ceremony. If downstream testing needs an authenticated fixture, seed or
    reset that state behind the local environment boundary and expose the source-observed signed-in
    presentation; do not copy source cookies, tokens, credentials, or private account data.
+   - AUTHENTICATED PRIVACY & PERSONAL-CONTENT SYNTHESIS RULE (MANDATORY):
+     Whenever source capture used an authenticated session, swapping only the top-level login handle
+     is NOT sufficient. You MUST fully synthesize/randomize ALL user-owned personal content with
+     realistic, domain-matched fictional equivalents across every file (\`seeds/\`, \`templates/\`,
+     \`modules/\`, \`*.json\`, \`*.json.gz\`, \`*.svg\`, \`static/captured/\`, \`route_map.json\`,
+     \`coverage-manifest.json\`, and \`instance_seed/seed.db\`):
+     1. Personal identity & social graph: real user display names, handles, emails, phone numbers,
+        private org/team names, real collaborators, followers, and co-author lists in citations
+        (e.g. \`CITATION.cff\`, paper author strips, commit authors).
+     2. User-owned workspace artifacts: personal/private repositories, authored papers/preprints/arXiv
+        IDs, personal cloud Drive documents/PDFs/photos, Notion workspace docs/URL slugs, LaTeX
+        projects, and personal activity feeds/histories. Keep public platform chrome, public trending
+        catalogs, and official brand icons faithful; synthesize ONLY user-owned personal content.
+     3. User-specific media & SVG badges: replace captured personal avatars, paper cover figures,
+        personal repo README banners, and static \`.svg\` shields embedding real project names or
+        arXiv IDs with clean synthetic graphics matching exact pixel dimensions.
+     4. NEVER un-anonymize synthetic personas back to the real user's name/handle/paper/repo (e.g.
+        never write \`.replace('Alex Morgan', '<Real Name>')\`) to chase screenshot SSIM —
+        \`preflight_reset.py -> privacy_leak_check\` blocks any personal leak or persona reversal.
 5. Run the local site, exercise all declared routes and visible controls in scope, take matching local
    screenshots, compare them to source evidence, revisit the live source, and repair concrete gaps.
    Use captured official branding and assets when they are available. A text or glyph stand-in for an
