@@ -22,6 +22,8 @@ max_cycles=${4:-${WEBANYTHING_COUPLED_MAX_CYCLES:-12}}
 model=${WEBANYTHING_COUPLED_MODEL:-gpt-5.6-sol}
 reasoning_effort=${WEBANYTHING_COUPLED_REASONING_EFFORT:-xhigh}
 timeout_minutes=${WEBANYTHING_COUPLED_TIMEOUT_MINUTES:-90}
+parallel_waves=${WEBANYTHING_PARALLEL_WAVES:-1}
+wave_concurrency=${WEBANYTHING_WAVE_CONCURRENCY:-3}
 browser_backend=${WEBANYTHING_BROWSER_BACKEND:-direct}
 browser_worker_pid=""
 browser_worker_ready="$run_root/.session/browser-worker.json"
@@ -245,8 +247,10 @@ for p in sorted(paths, key=lambda x:x.stat().st_mtime, reverse=True):
     try:
         data=json.loads(p.read_text())
         if p.parent.name.startswith("sdk-output-auto-"):
-            run=json.loads((root/p.parent.name/"sdk-run.json").read_text())
-            if run.get("turn_status") != "completed" or run.get("site_id") != sys.argv[2]:
+            run_path = root/p.parent.name/"sdk-run.json"
+            run = json.loads(run_path.read_text()) if run_path.exists() else {}
+            ctrl_ok = bool(data.get("synthesized_by_controller"))
+            if not ctrl_ok and (run.get("turn_status") != "completed" or run.get("site_id") != sys.argv[2]):
                 continue
             if data.get("site_id") != sys.argv[2]:
                 continue
@@ -260,7 +264,7 @@ for p in sorted(paths, key=lambda x:x.stat().st_mtime, reverse=True):
             if v == "passed" or (isinstance(v, dict) and v.get("status") == "passed"):
                 return True
         return False
-    local_gates_passed = _chk_passed("preflight_reset", "reset") and _chk_passed("preflight_browser", "browser")
+    local_gates_passed = _chk_passed("preflight_reset", "preflight-reset", "reset") and _chk_passed("preflight_browser", "preflight-browser", "browser")
     if status == "passed" or (
         status in {"source_blocked", "auth_required"}
         and data.get("candidate_status") == "local_passed"
@@ -284,8 +288,10 @@ for p in [root/name/"build-result.json", root/"workspace"/name/"build-result.jso
         continue
     try:
         data=json.loads(p.read_text())
-        run=json.loads((root/name/"sdk-run.json").read_text())
-        if run.get("turn_status") != "completed" or run.get("site_id") != sys.argv[3]:
+        run_path = root/name/"sdk-run.json"
+        run = json.loads(run_path.read_text()) if run_path.exists() else {}
+        ctrl_ok = bool(data.get("synthesized_by_controller"))
+        if not ctrl_ok and (run.get("turn_status") != "completed" or run.get("site_id") != sys.argv[3]):
             continue
         if data.get("site_id") != sys.argv[3]:
             continue
@@ -299,7 +305,7 @@ for p in [root/name/"build-result.json", root/"workspace"/name/"build-result.jso
             if v == "passed" or (isinstance(v, dict) and v.get("status") == "passed"):
                 return True
         return False
-    local_gates_passed = _chk_passed("preflight_reset", "reset") and _chk_passed("preflight_browser", "browser")
+    local_gates_passed = _chk_passed("preflight_reset", "preflight-reset", "reset") and _chk_passed("preflight_browser", "preflight-browser", "browser")
     if status == "passed" or (
         status in {"source_blocked", "auth_required"}
         and data.get("candidate_status") == "local_passed"
@@ -310,6 +316,153 @@ for p in [root/name/"build-result.json", root/"workspace"/name/"build-result.jso
         print(p)
         break
 PY
+}
+
+synthesize_controller_build_result() {
+  # Deterministic recovery when Builder ran out of time after editing a runnable candidate
+  # without finishing its own preflight/build-result.json. Prevents wasting 45m+ turns.
+  local output_name=$1
+  local out_dir="$run_root/$output_name"
+  local py_bin=${WEBANYTHING_PYTHON:-python3}
+  [[ "${WEBANYTHING_CONTROLLER_PREFLIGHT_FALLBACK:-1}" == "1" ]] || return 1
+  [[ -f "$candidate/app.py" ]] || return 1
+  [[ ! -f "$run_root/task-request.json" ]] || return 1
+  mkdir -p "$out_dir"
+  if ! "$py_bin" -m py_compile "$candidate/app.py" >/dev/null 2>&1; then
+    return 1
+  fi
+  local reset_json="$out_dir/controller-preflight-reset.json"
+  local browser_json="$out_dir/controller-preflight-browser.json"
+  if [[ -f "$script_dir/preflight_reset.py" ]]; then
+    "$py_bin" -B "$script_dir/preflight_reset.py" "$candidate" --out "$reset_json" >/dev/null 2>&1 || true
+  fi
+  if [[ -f "$script_dir/preflight_browser.py" ]]; then
+    WEBANYTHING_FORCE_HEADLESS=1 "$py_bin" -B "$script_dir/preflight_browser.py" "$candidate" --out "$browser_json" >/dev/null 2>&1 || true
+  fi
+  "$py_bin" - "$out_dir" "$reset_json" "$browser_json" "$site_id" <<'PY'
+from pathlib import Path
+import json, sys
+
+out_dir, reset_p, browser_p, site_id = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4]
+def _load(p: Path):
+    try:
+        return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
+    except Exception:
+        return None
+
+rj = _load(reset_p)
+bj = _load(browser_p)
+reset_ok = isinstance(rj, dict) and rj.get("status") == "passed"
+browser_ok = isinstance(bj, dict) and bj.get("status") == "passed" and not bj.get("critical_failures")
+if not (reset_ok and browser_ok):
+    raise SystemExit(1)
+
+payload = {
+    "schema_version": 2,
+    "site_id": site_id,
+    "status": "partial",
+    "synthesized_by_controller": True,
+    "checks": {
+        "preflight_reset": "passed",
+        "preflight_browser": "passed",
+    },
+    "evidence_paths": [reset_p.name, browser_p.name],
+    "limitations": [
+        "Controller synthesized verifiable handoff after deterministic preflight_reset and preflight_browser passed."
+    ],
+}
+(out_dir / "build-result.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+PY
+}
+
+extract_parallel_shards() {
+  local plan_file=$1
+  local require_empty_wave1=${2:-0}
+  python3 - "$plan_file" "$require_empty_wave1" <<'PY'
+from pathlib import Path
+import json, sys
+
+p = Path(sys.argv[1])
+req_empty_w1 = sys.argv[2] == "1"
+if not p.is_file():
+    raise SystemExit(0)
+try:
+    plan = json.loads(p.read_text(encoding="utf-8"))
+except Exception:
+    raise SystemExit(0)
+if not (plan.get("disjoint_check") or {}).get("passed"):
+    raise SystemExit(0)
+if req_empty_w1 and ((plan.get("wave1_base") or {}).get("families") or []):
+    raise SystemExit(0)
+shards = (plan.get("wave2_parallel") or {}).get("shards") or []
+if len(shards) < 2:
+    raise SystemExit(0)
+for sh in shards:
+    sid = str(sh.get("shard_id") or "").strip()
+    if sid:
+        print(sid)
+PY
+}
+
+run_parallel_shard_workers() {
+  local wave_kind=$1
+  local plan_file=$2
+  local shard_timeout=$3
+  local cycle_num=$4
+  shift 4
+  local shards=("$@")
+  local max_conc=$wave_concurrency
+  if [[ ! "$max_conc" =~ ^[1-9][0-9]*$ ]]; then
+    max_conc=3
+  fi
+  local pids=()
+  local names=()
+  local running=0
+  local idx=0
+  local total=${#shards[@]}
+  local resume_flag=()
+  if [[ "$wave_kind" == "repair_shard" ]]; then
+    resume_flag=(--resume)
+  fi
+  log "Fork-Join $wave_kind: dispatching $total disjoint shards in parallel (concurrency=$max_conc, timeout=${shard_timeout}m/shard)"
+  while [[ $idx -lt $total ]]; do
+    pids=()
+    names=()
+    running=0
+    while [[ $idx -lt $total && $running -lt $max_conc ]]; do
+      local sid="${shards[$idx]}"
+      local shard_out="sdk-output-auto-b${cycle_num}-${wave_kind}-${sid}-$(date +%s)"
+      log "  -> launching shard $sid in $shard_out"
+      set +u
+      "$node_bin" "$script_dir/run_coupled_builder.mjs" \
+        --workspace "$workspace" \
+        --output "$run_root/$shard_out" \
+        --requirements "$requirements" \
+        --source-url "$source_url" \
+        --site-id "$site_id" \
+        --storage-state "$storage_state" \
+        --model "$model" \
+        --reasoning-effort "$reasoning_effort" \
+        --timeout-minutes "$shard_timeout" \
+        --wave "$wave_kind" \
+        --shard "$sid" \
+        --wave-plan "$plan_file" \
+        "${resume_flag[@]}" \
+        >"$run_root/${shard_out}.log" 2>&1 &
+      set -u
+      pids+=($!)
+      names+=("$sid:$shard_out")
+      idx=$((idx + 1))
+      running=$((running + 1))
+    done
+    local j=0
+    for pid in "${pids[@]}"; do
+      wait "$pid"
+      local rc=$?
+      log "  <- shard ${names[$j]} exited rc=$rc"
+      j=$((j + 1))
+    done
+  done
 }
 
 builder_terminal_state_for() {
@@ -323,8 +476,10 @@ for p in [root/name/"build-result.json", root/"workspace"/name/"build-result.jso
         continue
     try:
         data=json.loads(p.read_text())
-        run=json.loads((root/name/"sdk-run.json").read_text())
-        if run.get("turn_status") != "completed" or run.get("site_id") != sys.argv[3]:
+        run_path = root/name/"sdk-run.json"
+        run = json.loads(run_path.read_text()) if run_path.exists() else {}
+        ctrl_ok = bool(data.get("synthesized_by_controller"))
+        if not ctrl_ok and (run.get("turn_status") != "completed" or run.get("site_id") != sys.argv[3]):
             continue
         if data.get("site_id") != sys.argv[3]:
             continue
@@ -502,29 +657,134 @@ for ((cycle=1; cycle<=max_cycles; cycle+=1)); do
   fi
   if [[ -z "$builder_result" || $force_builder -eq 1 ]]; then
     output_name="sdk-output-auto-b${cycle}-$(date +%s)"
-    log "starting/resuming Builder in $output_name"
-    write_status builder_running "$output_name" "$cycle"
-    builder_mode_args=()
+    candidate_has_files=0
     if [[ -d "$candidate" ]] && find "$candidate" -mindepth 1 -print -quit | grep -q .; then
-      builder_mode_args+=(--resume)
-    elif find "$run_root" -maxdepth 1 -type d -name 'sdk-output*' -print -quit | grep -q .; then
-      builder_mode_args+=(--resume)
+      candidate_has_files=1
     fi
-    set +u  # Bash 3.2 treats an empty array expansion as unbound under set -u.
-    "$node_bin" "$script_dir/run_coupled_builder.mjs" \
-      --workspace "$workspace" \
-      --output "$run_root/$output_name" \
-      --requirements "$requirements" \
-      --source-url "$source_url" \
-      --site-id "$site_id" \
-      --storage-state "$storage_state" \
-      --model "$model" \
-      --reasoning-effort "$reasoning_effort" \
-      --timeout-minutes "$timeout_minutes" \
-      "${builder_mode_args[@]}"
-    builder_rc=$?
-    set -u
-    log "Builder exited rc=$builder_rc"
+    wave_plan_file="$workspace/evidence/web_graph/wave-plan.json"
+    repair_plan_file="$workspace/evidence/fidelity_ledger/repair-wave-plan.json"
+    ran_fork_join=0
+
+    # Fork-Join Parallel Execution (Full mode, disjoint >= 2 shards):
+    # (A) Initial build on empty candidate: Wave 1 serial base -> Wave 2 parallel shards -> Wave 3 serial integrator
+    # (B) Repair cycle with disjoint affected Wave 2 shards: parallel repair shards -> Wave 3 serial integrator
+    if [[ "$parallel_waves" == "1" && ! -f "$run_root/task-request.json" ]]; then
+      if [[ $candidate_has_files -eq 0 && -f "$wave_plan_file" ]]; then
+        fj_shards=()
+        while IFS= read -r _sid; do
+          [[ -n "$_sid" ]] && fj_shards+=("$_sid")
+        done < <(extract_parallel_shards "$wave_plan_file" 0)
+        if [[ ${#fj_shards[@]} -ge 2 ]]; then
+          ran_fork_join=1
+          w1_t=${WEBANYTHING_WAVE1_TIMEOUT_MINUTES:-$(( timeout_minutes * 45 / 100 ))}
+          [[ $w1_t -lt 15 ]] && w1_t=15
+          w2_t=${WEBANYTHING_WAVE2_TIMEOUT_MINUTES:-$(( timeout_minutes * 55 / 100 ))}
+          [[ $w2_t -lt 15 ]] && w2_t=15
+          w3_t=${WEBANYTHING_WAVE3_TIMEOUT_MINUTES:-$(( timeout_minutes * 45 / 100 ))}
+          [[ $w3_t -lt 15 ]] && w3_t=15
+
+          w1_out="sdk-output-auto-b${cycle}-wave1-$(date +%s)"
+          log "Fork-Join Wave 1 (serial base) in $w1_out (timeout=${w1_t}m)"
+          write_status builder_running "$w1_out" "$cycle"
+          "$node_bin" "$script_dir/run_coupled_builder.mjs" \
+            --workspace "$workspace" \
+            --output "$run_root/$w1_out" \
+            --requirements "$requirements" \
+            --source-url "$source_url" \
+            --site-id "$site_id" \
+            --storage-state "$storage_state" \
+            --model "$model" \
+            --reasoning-effort "$reasoning_effort" \
+            --timeout-minutes "$w1_t" \
+            --wave wave1 \
+            --wave-plan "$wave_plan_file"
+          log "Fork-Join Wave 1 exited rc=$?"
+
+          if [[ -f "$candidate/app.py" ]]; then
+            write_status builder_running "wave2-parallel-c${cycle}" "$cycle"
+            run_parallel_shard_workers "wave2" "$wave_plan_file" "$w2_t" "$cycle" "${fj_shards[@]}"
+          fi
+
+          log "Fork-Join Wave 3 (serial integrator) in $output_name (timeout=${w3_t}m)"
+          write_status builder_running "$output_name" "$cycle"
+          "$node_bin" "$script_dir/run_coupled_builder.mjs" \
+            --workspace "$workspace" \
+            --output "$run_root/$output_name" \
+            --requirements "$requirements" \
+            --source-url "$source_url" \
+            --site-id "$site_id" \
+            --storage-state "$storage_state" \
+            --model "$model" \
+            --reasoning-effort "$reasoning_effort" \
+            --timeout-minutes "$w3_t" \
+            --wave wave3 \
+            --wave-plan "$wave_plan_file" \
+            --resume
+          builder_rc=$?
+          log "Fork-Join Wave 3 Integrator exited rc=$builder_rc"
+        fi
+      elif [[ $candidate_has_files -eq 1 && -f "$repair_plan_file" ]]; then
+        rp_shards=()
+        while IFS= read -r _sid; do
+          [[ -n "$_sid" ]] && rp_shards+=("$_sid")
+        done < <(extract_parallel_shards "$repair_plan_file" 1)
+        if [[ ${#rp_shards[@]} -ge 2 ]]; then
+          ran_fork_join=1
+          rp_t=${WEBANYTHING_REPAIR_SHARD_TIMEOUT_MINUTES:-$(( timeout_minutes * 50 / 100 ))}
+          [[ $rp_t -lt 12 ]] && rp_t=12
+          w3_t=${WEBANYTHING_WAVE3_TIMEOUT_MINUTES:-$(( timeout_minutes * 40 / 100 ))}
+          [[ $w3_t -lt 12 ]] && w3_t=12
+
+          write_status builder_running "repair-shards-c${cycle}" "$cycle"
+          run_parallel_shard_workers "repair_shard" "$repair_plan_file" "$rp_t" "$cycle" "${rp_shards[@]}"
+
+          log "Fork-Join Repair Wave 3 (serial integrator) in $output_name (timeout=${w3_t}m)"
+          write_status builder_running "$output_name" "$cycle"
+          "$node_bin" "$script_dir/run_coupled_builder.mjs" \
+            --workspace "$workspace" \
+            --output "$run_root/$output_name" \
+            --requirements "$requirements" \
+            --source-url "$source_url" \
+            --site-id "$site_id" \
+            --storage-state "$storage_state" \
+            --model "$model" \
+            --reasoning-effort "$reasoning_effort" \
+            --timeout-minutes "$w3_t" \
+            --wave wave3 \
+            --wave-plan "$repair_plan_file" \
+            --resume
+          builder_rc=$?
+          log "Fork-Join Repair Integrator exited rc=$builder_rc"
+        fi
+      fi
+    fi
+
+    if [[ $ran_fork_join -eq 0 ]]; then
+      log "starting/resuming Builder in $output_name"
+      write_status builder_running "$output_name" "$cycle"
+      builder_mode_args=()
+      if [[ $candidate_has_files -eq 1 ]]; then
+        builder_mode_args+=(--resume)
+      elif find "$run_root" -maxdepth 1 -type d -name 'sdk-output*' -print -quit | grep -q .; then
+        builder_mode_args+=(--resume)
+      fi
+      set +u  # Bash 3.2 treats an empty array expansion as unbound under set -u.
+      "$node_bin" "$script_dir/run_coupled_builder.mjs" \
+        --workspace "$workspace" \
+        --output "$run_root/$output_name" \
+        --requirements "$requirements" \
+        --source-url "$source_url" \
+        --site-id "$site_id" \
+        --storage-state "$storage_state" \
+        --model "$model" \
+        --reasoning-effort "$reasoning_effort" \
+        --timeout-minutes "$timeout_minutes" \
+        "${builder_mode_args[@]}"
+      builder_rc=$?
+      set -u
+      log "Builder exited rc=$builder_rc"
+    fi
+
     builder_result=$(builder_result_for "$output_name")
     if [[ -z "$builder_result" ]]; then
       builder_terminal_state=$(builder_terminal_state_for "$output_name")
@@ -534,6 +794,12 @@ for ((cycle=1; cycle<=max_cycles; cycle+=1)); do
         log "Builder reached $builder_terminal_state before producing a locally verifiable candidate"
         exit 2
       fi
+      if synthesize_controller_build_result "$output_name"; then
+        builder_result=$(builder_result_for "$output_name")
+        log "controller deterministic preflight fallback PASSED; proceeding to independent Verifier ($builder_result)"
+      fi
+    fi
+    if [[ -z "$builder_result" ]]; then
       log "no valid verifiable Builder result; resuming from checkpoint"
       write_status builder_retry "$output_name" "$cycle"
       force_builder=1

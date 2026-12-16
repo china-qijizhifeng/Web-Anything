@@ -36,7 +36,7 @@ from urllib.parse import urlsplit
 # Keep the capture auditor and planner aligned without importing Pillow at plan time.
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-from capture_scope import is_non_c_end_family
+from capture_scope import classify_route_scope, is_non_c_end_family
 
 ANTI_LAZINESS_EXIT_GATES = (
     "no_mega_stub", "no_dead_or_collapsed_entry",
@@ -144,11 +144,18 @@ def _families_from_prescan(graph_dir: Path) -> tuple[str, list[dict[str, Any]]]:
         except Exception:
             pass
 
+    _locale_seg_re = re.compile(r"^[a-z]{2}(?:-[a-z]{2,4})?$", re.IGNORECASE)
     grouped: dict[str, dict[str, Any]] = {}
     for tpl in graph.get("templates") or []:
         route = str(tpl.get("activity") or tpl.get("canonical_family_name") or "/")
         path_only = urlsplit(route).path.strip("/")
-        seg = path_only.split("/", 1)[0] if path_only else "home"
+        path_parts = [p for p in path_only.split("/") if p]
+        if len(path_parts) >= 2 and _locale_seg_re.match(path_parts[0]):
+            seg = path_parts[1]
+        elif path_parts:
+            seg = path_parts[0]
+        else:
+            seg = "home"
         if is_non_c_end_family("", route) and urlsplit(route).hostname:
             seg = urlsplit(route).hostname.split(".", 1)[0]
         fam_id = _slug(seg, fallback="home")
@@ -299,6 +306,7 @@ def plan_waves_from_families(
     readonly_verifier_batches: int = 2,
     exploration_gate: dict[str, Any] | None = None,
     exclude_non_c_end: bool = True,
+    separate_boundary_families: bool = False,
     max_families_per_shard: int | None = None,
     max_weight_per_shard: int | None = None,
 ) -> dict[str, Any]:
@@ -313,8 +321,8 @@ def plan_waves_from_families(
 
     wave1_families: list[dict[str, Any]] = []
     shardable_families: list[dict[str, Any]] = []
-
     excluded_families: list[dict[str, Any]] = []
+    boundary_families: list[dict[str, Any]] = []
     families = [part for family in families
                 for part in _refine_overweight_family(family, max_weight_per_shard)]
     for fam in families:
@@ -331,12 +339,26 @@ def plan_waves_from_families(
             + in_page_states_count
             + risk_gate_count * 2
         )
+        # Classify Core Product Surface (P0) vs Peripheral SaaS Boundary (P1)
+        route_scopes = [classify_route_scope(r, r if "://" in r else "") for r in routes] if routes else [classify_route_scope("/" + fid.strip("/"))]
+        if all(sc["tier"] == "boundary" for sc in route_scopes):
+            scope_tier = "boundary"
+            scope_category = str(route_scopes[0]["category"])
+            gate_priority = "P1"
+        else:
+            scope_tier = "core"
+            scope_category = "core_app"
+            gate_priority = "P0"
+
         enriched = {
             "id": fid,
             "routes": routes,
             "template_ids": list(fam.get("template_ids") or []),
             "source_archetype": fam.get("source_archetype") or fam.get("page_archetype") or "interactive_app",
             "target_depth_tier": tier,
+            "scope_tier": scope_tier,
+            "scope_category": scope_category,
+            "gate_priority": gate_priority,
             "risk_gate_count": risk_gate_count,
             "risk_gates": risk_gates,
             "in_page_states_count": in_page_states_count,
@@ -350,13 +372,22 @@ def plan_waves_from_families(
         ):
             excluded_families.append(enriched)
             continue
-        if fam.get("parent_family_id"):
-            enriched["parent_family_id"] = fam["parent_family_id"]
         is_base = (
             "/" in routes
             or bool(BASE_FAMILY_RE.search(fid))
             or any(r in {"/", "/signin", "/login", "/orders", "/my/home"} for r in routes)
         )
+        if separate_boundary_families and scope_tier == "boundary" and (scope_category == "external_auth" or not is_base):
+            boundary_entry = {
+                **enriched,
+                "source_archetype": "external_boundary",
+                "target_depth_tier": "boundary_shell",
+                "gate_priority": "P1",
+            }
+            boundary_families.append(boundary_entry)
+            continue
+        if fam.get("parent_family_id"):
+            enriched["parent_family_id"] = fam["parent_family_id"]
         if is_base:
             wave1_families.append(enriched)
         else:
@@ -493,6 +524,14 @@ def plan_waves_from_families(
         "site_id": site_id,
         "architecture": "fork_join_wave_v2_disjoint_subgraph",
         "excluded_non_c_end_families": excluded_families,
+        "boundary_families": boundary_families,
+        "scope_policy": {
+            "core_gate_priority": "P0",
+            "boundary_gate_priority": "P1",
+            "boundary_family_count": len(boundary_families),
+            "boundary_route_count": sum(len(f.get("routes") or []) for f in boundary_families),
+            "rule": "Peripheral SaaS marketing, pricing/sales, legal/help, and third-party OAuth routes require clean non-404 boundary handoffs (P1 warning) rather than 1:1 transactional closure.",
+        },
         "wave1_5_ingest": {
             "execution": "serial_deterministic_zero_llm",
             "llm_calls": 0,
@@ -559,6 +598,7 @@ def plan_waves_from_prescan(
     max_shards: int = 3,
     readonly_verifier_batches: int = 2,
     exclude_non_c_end: bool = True,
+    separate_boundary_families: bool = True,
     max_families_per_shard: int | None = None,
     max_weight_per_shard: int | None = None,
 ) -> dict[str, Any]:
@@ -571,6 +611,7 @@ def plan_waves_from_prescan(
         readonly_verifier_batches=readonly_verifier_batches,
         exploration_gate=gate,
         exclude_non_c_end=exclude_non_c_end,
+        separate_boundary_families=separate_boundary_families,
         max_families_per_shard=max_families_per_shard,
         max_weight_per_shard=max_weight_per_shard,
     )
@@ -834,6 +875,11 @@ def _build_parser() -> argparse.ArgumentParser:
     p_plan.add_argument("--max-weight-per-shard", type=int)
     p_plan.add_argument("--micro-shards", action="store_true", help="Default bounds: 3 families / weight 90")
     p_plan.add_argument("--no-exclude-b2b", action="store_true")
+    p_plan.add_argument(
+        "--include-boundary-in-shards",
+        action="store_true",
+        help="Keep SaaS marketing/legal/OAuth boundary families inside Wave 2 shards instead of separating them into P1 boundary_families",
+    )
     p_plan.add_argument("--readonly-batches", type=int, default=2)
     p_plan.add_argument(
         "--require-complete",
@@ -861,6 +907,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "plan":
         packing = {
             "exclude_non_c_end": not args.no_exclude_b2b,
+            "separate_boundary_families": not args.include_boundary_in_shards,
             "max_families_per_shard": args.max_families_per_shard if args.max_families_per_shard is not None else (3 if args.micro_shards else None),
             "max_weight_per_shard": args.max_weight_per_shard if args.max_weight_per_shard is not None else (90 if args.micro_shards else None),
         }

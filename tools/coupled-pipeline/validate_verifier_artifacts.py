@@ -22,9 +22,32 @@ import re
 import sys
 from typing import Any
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from capture_scope import classify_route_scope
+
 
 VALID_SEVERITIES = {"critical", "major", "minor"}
+VALID_PRIORITIES = {"P0", "P1"}
 VALID_ROUTING = {"local_repair", "evidence_gap"}
+P0_CRITICAL_GATES = {
+    "preflight_reset",
+    "offline_isolation",
+    "js_runtime",
+    "broken_images",
+    "homepage_render",
+    "task_workflow",
+    "candidate_integrity",
+    "integrity",
+    "persistence_reset",
+    "sqlite_reset",
+    "sqlite_and_reset",
+}
+P1_EXTERNAL_AUTH_RE = re.compile(
+    r"(?:oauth|sso|saml|oidc|provider[-_ ]?(?:google|orcid|ieee|apple|github|microsoft|facebook)|"
+    r"contact[-_ ]?sales|enterprise[-_ ]?sales|webinar|consultant|unlisted.*404)",
+    re.IGNORECASE,
+)
 EVIDENCE_GAP_HINTS = re.compile(
     r"(uncaptured|evidence.?gap|not captured|no captured|missing source|lacks? (?:the )?(?:captured|source|rendered)|"
     r"targeted recapture|recapture|absent from e0|not present in evidence)",
@@ -118,6 +141,19 @@ def normalize_failure(
     observed = str(item.get("observed") or item.get("actual") or item.get("detail") or "Mismatch observed").strip()
     severity = _normalize_severity(item.get("severity"), gate)
     routing = _infer_routing_action(item)
+    scope_info = classify_route_scope(route, route if "://" in route else "")
+    explicit_prio = str(item.get("priority") or "").strip().upper()
+    if explicit_prio in VALID_PRIORITIES:
+        priority = explicit_prio
+    else:
+        gate_low = gate.lower()
+        text_blob = f"{fid} {gate} {route} {expected} {observed}"
+        if gate_low in P0_CRITICAL_GATES:
+            priority = "P0"
+        elif scope_info["tier"] == "boundary" or P1_EXTERNAL_AUTH_RE.search(text_blob):
+            priority = "P1"
+        else:
+            priority = "P0"
     evidence_paths = _normalize_evidence_paths(
         item.get("evidence_paths") or item.get("evidence"), verifier_dir, extra_roots
     )
@@ -132,6 +168,9 @@ def normalize_failure(
         {
             "id": fid,
             "gate": gate,
+            "priority": priority,
+            "scope_tier": scope_info["tier"],
+            "scope_category": scope_info["category"],
             "severity": severity,
             "routing_action": routing,
             "route": route,
@@ -230,7 +269,8 @@ def validate_and_normalize(
     warnings: list[str] = []
     downgraded_from_passed = False
 
-    # Anti-hallucination guard: never accept `passed` if deterministic browser preflight recorded critical failures
+    # Anti-hallucination guard: never accept `passed` if deterministic browser or reset preflight failed critically
+    pf_reset = _read_json(verifier_dir / "preflight-reset.json")
     pf_browser = _read_json(verifier_dir / "preflight-browser.json")
     if status == "passed" and isinstance(pf_browser, dict) and pf_browser.get("critical_failures"):
         status = "failed"
@@ -239,12 +279,25 @@ def validate_and_normalize(
             result["gates"] = {}
         result["gates"]["preflight_browser"] = {
             "status": "failed",
+            "priority": "P0",
             "critical_failures": pf_browser["critical_failures"],
         }
         downgraded_from_passed = True
         warnings.append(
             f"Downgraded hallucinated passed status due to critical preflight_browser failures: {pf_browser['critical_failures']}"
         )
+    if status == "passed" and isinstance(pf_reset, dict) and pf_reset.get("status") == "failed":
+        status = "failed"
+        result["status"] = "failed"
+        if not isinstance(result.get("gates"), dict):
+            result["gates"] = {}
+        result["gates"]["preflight_reset"] = {
+            "status": "failed",
+            "priority": "P0",
+            "warnings": pf_reset.get("warnings", []),
+        }
+        downgraded_from_passed = True
+        warnings.append("Downgraded hallucinated passed status due to failed preflight_reset.json")
 
     raw_repair = _read_json(repair_path)
     if not isinstance(raw_repair, dict):
@@ -334,6 +387,11 @@ def validate_and_normalize(
         for cur in normalized_failures:
             cur.setdefault("consecutive_cycles", 1)
 
+    # Sort failures so P0 core blockers always appear ahead of P1 peripheral advisories.
+    normalized_failures.sort(key=lambda f: (0 if f.get("priority") == "P0" else 1, f.get("id", "")))
+    p0_failures = [f for f in normalized_failures if f.get("priority") == "P0"]
+    p1_advisories = [f for f in normalized_failures if f.get("priority") == "P1"]
+
     local_count = sum(1 for f in normalized_failures if f["routing_action"] == "local_repair")
     gap_count = sum(1 for f in normalized_failures if f["routing_action"] == "evidence_gap")
 
@@ -344,11 +402,15 @@ def validate_and_normalize(
         "synthesized_fallback": synthesized_fallback,
         "routing_summary": {
             "total": len(normalized_failures),
+            "p0_blockers": len(p0_failures),
+            "p1_warnings": len(p1_advisories),
             "local_repair": local_count,
             "evidence_gap": gap_count,
             "escalated": len(repair_consumed["escalated_to_evidence_gap"]),
         },
         "failures": normalized_failures,
+        "p0_failures": p0_failures,
+        "p1_warnings": p1_advisories,
     }
 
     summary = {
@@ -358,6 +420,10 @@ def validate_and_normalize(
         "downgraded_from_passed": downgraded_from_passed,
         "synthesized_fallback": synthesized_fallback,
         "routing_summary": updated_repair["routing_summary"],
+        "p0_p1_summary": {
+            "p0_blockers": len(p0_failures),
+            "p1_warnings": len(p1_advisories),
+        },
         "repair_consumed": repair_consumed,
         "warnings": warnings,
     }

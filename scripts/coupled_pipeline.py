@@ -282,6 +282,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="enable 0-LLM Full-mode prescan + wave planner + capture ingestor before Cycle 1",
     )
     parser.add_argument(
+        "--parallel-waves",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="enable Fork-Join parallel Wave 2 shard execution (default: enabled in Full mode when disjoint shards >= 2)",
+    )
+    parser.add_argument(
+        "--wave-concurrency",
+        type=int,
+        default=3,
+        help="max parallel Wave 2 / repair shard Builder workers (default: 3)",
+    )
+    parser.add_argument(
         "--allow-frozen-source-evidence",
         action="store_true",
         help="allow pre-captured frozen evidence under workspace/evidence/ without recrawling",
@@ -377,8 +389,16 @@ def command(args: argparse.Namespace) -> int:
     )
     if args.codex_bin:
         environment["WEBANYTHING_CODEX_BIN"] = args.codex_bin
-    if args.full_prescan:
-        environment["WEBANYTHING_FULL_PRESCAN"] = "1"
+    if args.full_prescan or mode == "full":
+        environment.setdefault("WEBANYTHING_FULL_PRESCAN", "1")
+    if args.parallel_waves is True:
+        environment["WEBANYTHING_PARALLEL_WAVES"] = "1"
+    elif args.parallel_waves is False:
+        environment["WEBANYTHING_PARALLEL_WAVES"] = "0"
+    elif mode == "full":
+        environment.setdefault("WEBANYTHING_PARALLEL_WAVES", "1")
+    if args.wave_concurrency and args.wave_concurrency > 0:
+        environment.setdefault("WEBANYTHING_WAVE_CONCURRENCY", str(args.wave_concurrency))
     if args.allow_frozen_source_evidence:
         environment["WEBANYTHING_ALLOW_FROZEN_SOURCE_EVIDENCE"] = "1"
     if args.browser_cdp_url:

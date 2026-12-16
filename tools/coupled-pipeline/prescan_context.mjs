@@ -52,7 +52,7 @@ export function loadPrescanContext(evidenceRoot) {
     }
     if (coverage && Array.isArray(coverage.headless_degraded_routes) && coverage.headless_degraded_routes.length > 0) {
       lines.push(
-        `- Headless-degraded source routes (${coverage.headless_degraded_routes.length}): ${coverage.headless_degraded_routes.map((r) => r.canonical_local_route || r.source_url).slice(0, 8).join(", ")}. Do NOT treat blank or copyright-footer-only headless captures as visual truth, and NEVER launch visible/headed browser windows autonomously (which steal user desktop focus); record them as evidence limitations or reuse existing valid evidence.`,
+        `- Headless-degraded source routes (${coverage.headless_degraded_routes.length}): ${coverage.headless_degraded_routes.map((r) => r.canonical_local_route || r.source_url).slice(0, 8).join(", ")}. Do NOT treat blank or copyright-footer-only headless captures as visual truth, and NEVER launch visible/headed (\`--headed\`) browser windows autonomously (which steal user desktop focus); record them as evidence limitations or reuse existing valid evidence.`,
       );
     }
     if (coverage && Array.isArray(coverage.seo_noise_routes) && coverage.seo_noise_routes.length > 0) {
@@ -82,6 +82,16 @@ export function loadPrescanContext(evidenceRoot) {
         lines.push(
           `- Fork-Join Wave Plan (${wavePlanPath}, ${disjointOk}): Wave 1 shared base=[${w1 || "home"}]; Wave 2 disjoint shards=[${shards || "none"}]. Follow modular \`modules/<shard>.py::install(app, get_conn)\` + declarative \`seeds/<idx>_<shard>.py::apply_seed(conn)\` contracts.`,
         );
+        const boundaryFams = Array.isArray(wp.boundary_families) ? wp.boundary_families : [];
+        if (boundaryFams.length > 0) {
+          const bSummary = boundaryFams
+            .slice(0, 12)
+            .map((f) => `${f.id}(${f.scope_category || "boundary"})`)
+            .join(", ");
+          lines.push(
+            `- P1 Peripheral Boundary Scope (${boundaryFams.length} families: ${bSummary}): marketing/pricing/sales, legal/help docs, and third-party OAuth/SSO routes. Provide clean non-404 graceful local boundary pages or handoffs wrapped in the shared site shell; do NOT burn core P0 build time reproducing enterprise sales forms, external OAuth providers, or 100+ marketing subpages.`,
+          );
+        }
       } catch {
         // Ignore malformed optional wave plan
       }

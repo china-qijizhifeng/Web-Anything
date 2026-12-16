@@ -1,41 +1,28 @@
-"""Shared, dependency-free consumer-scope rules for capture audit and wave planning."""
+"""Shared, dependency-free route scope rules for capture audit, wave planning, and P0/P1 verification.
 
-from urllib.parse import urlparse
+Re-exports the canonical Core vs Boundary classifier from `src/webanything/route_scope.py`
+so scripts under `tools/coupled-pipeline/` work both inside and outside an installed venv.
+"""
 
-DEFAULT_NON_C_END_PREFIXES = (
-    "/ir",
-    "/huahuo",
-    "/mcn",
-    "/e",
-    "/bdata",
-    "/basc",
-    "/cc",
-    "/trends",
-    "/cool",
-    "/b",
-    "/protocal",
-    "/event",
+from __future__ import annotations
+
+from pathlib import Path
+import sys
+
+_SRC_DIR = Path(__file__).resolve().parents[2] / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+
+from webanything.route_scope import (  # noqa: E402, F401
+    DEFAULT_NON_C_END_HOSTS,
+    DEFAULT_NON_C_END_PREFIXES,
+    EXTERNAL_AUTH_PREFIXES,
+    SAAS_LEGAL_HELP_HOSTS,
+    SAAS_LEGAL_HELP_PREFIXES,
+    SAAS_MARKETING_HOSTS,
+    SAAS_MARKETING_PREFIXES,
+    classify_route_scope,
+    is_boundary_route,
+    is_non_c_end_family,
+    summarize_route_scopes,
 )
-
-DEFAULT_NON_C_END_HOSTS = (
-    "ir.",
-    "huahuo.",
-    "mcn.",
-    "e.",
-    "bdata.",
-    "cc.",
-    "trends.",
-    "cool.",
-    "cm.",
-)
-
-def is_non_c_end_family(family: str, url: str = "") -> bool:
-    pu = urlparse(url or "")
-    host = (pu.netloc or "").lower()
-    if any(host.startswith(h) for h in DEFAULT_NON_C_END_HOSTS):
-        return True
-    for pref in DEFAULT_NON_C_END_PREFIXES:
-        if family == pref or family.startswith(pref + "/"):
-            return True
-    return False
-

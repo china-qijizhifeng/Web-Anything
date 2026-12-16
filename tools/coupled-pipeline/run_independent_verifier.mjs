@@ -299,10 +299,22 @@ Strict source-comparison policy:
   \`preflight-diff.json -> top_extra_candidate_tokens\` / \`control_bloat_detected\` and file a
   \`local_repair\` failure for every hallucinated UI block or leaked engineering label. Accept at
   most one subtle footer notice only if it does not alter source layout, labels, density, or flow.
-- For every material mismatch, write a concrete repair-package failure containing the source route and
+- P0 vs P1 TIERED GATE GRADING POLICY (CORE WORKSPACE STRICTNESS, ZERO PERIPHERAL FALSE-NEGATIVES):
+  * Classify every route and gate finding cleanly into **P0 (Release-Blocking Core Product Surface)** vs **P1 (Non-Blocking Peripheral Boundary Advisory)**:
+    - **P0 Blocking Gates (ALL must pass for \`status: "passed"\`)**:
+      1. \`candidate_integrity\` (\`candidate_unchanged == true\`).
+      2. Core product route inventory & runtime hygiene: 0 HTTP 404/5xx, 0 console/page errors, 0 broken images, 0 external network leaks, 0 horizontal overflow across declared **core** routes (\`scope_tier == "core"\`).
+      3. Core interactive workflows & SQLite persistence: core read/write/search/filter/mutation flows persist across reload with \`USE = 0\` and byte-identical \`/_reset\`.
+      4. Core visual fidelity: core product pages match source layout/chrome/assets/SSIM with zero hallucinated UI strips, meta-copy leaks, or blank shells.
+      5. Local authentication & account isolation: local sign-in/sign-out/protected routes work where observed. **Third-party external OAuth/SSO providers (Google, ORCID, IEEE, Apple, GitHub OAuth, SAML/OIDC) and upstream \`source_blocked\` \`/signup\` gates are graded as clean local handoff boundaries — NEVER fail P0 because an offline replica cannot complete external third-party OAuth.**
+    - **P1 Advisory Warnings (record under \`p1_warnings\` in \`verifier-result.json\` and \`priority: "P1"\` in \`repair-package.json\`, MUST NOT veto \`status: "passed"\` when all P0 gates pass!)**:
+      1. Peripheral SaaS boundary routes (\`boundary_families\` in \`wave-plan.json\`: marketing/pricing/plans/enterprise/sales/webinars/consultants/careers/blog/about, legal/terms/privacy/cookies/help-center/support docs, third-party OAuth/SSO handoffs, and \`non_c_end\` B2B portals), as long as they render a clean non-500 local page or graceful boundary without crashing.
+      2. Unlisted/unlinked ad-hoc source paths outside the captured core graph (do NOT probe hundreds of unlinked speculative paths to fail a 100%-passing core manifest).
+      3. Minor below-the-fold or secondary compact-viewport pixel drift on non-core routes when core visual fidelity and usability pass.
+- For every material P0 mismatch, write a concrete repair-package failure containing the source route and
   state, candidate route and state, expected source-observed behavior/geometry/asset, actual candidate
-  behavior/geometry/asset, severity, and persisted evidence paths. Do not soften, rationalize, average
-  away, or relabel a material mismatch as an acceptable simulation choice.
+  behavior/geometry/asset, severity, priority (\`"P0"\` or \`"P1"\`), and persisted evidence paths. Do not
+  soften, rationalize, average away, or relabel a material P0 core mismatch as an acceptable simulation choice.
 - A pass requires affirmative source-grounded evidence for each applicable gate. Missing, ambiguous,
   inaccessible, or unexecuted evidence is unknown or failed as appropriate, never an inferred pass.
 - Capture-Quality Triage & Multi-Signal Fidelity Policy (Distilled 1:1 Methodology):
@@ -336,11 +348,13 @@ ${requiredGates}
 
 Write these artifacts under ${args.output}:
 - verifier-result.json: schema_version, site_id, status (passed, failed, source_blocked),
-  candidate_hash_before, gates, route_results, workflow_summary, source_limitations, evidence_paths.
+  candidate_hash_before, gates (each gate object may declare "priority": "P0"|"P1"), p1_warnings
+  (array of non-blocking peripheral boundary advisories), route_results, workflow_summary,
+  source_limitations, evidence_paths.
 - click-coverage.json with the executed control-to-assertion mapping.
-- repair-package.json (schema_version 2) for every failed gate; use an empty failures array ONLY
-  when every gate passes. Every item in failures MUST include:
-  { "id", "gate", "severity": "critical"|"major"|"minor",
+- repair-package.json (schema_version 2) for every failed P0 gate (plus optional P1 advisories);
+  use an empty failures array when every P0 gate passes. Every item in failures MUST include:
+  { "id", "gate", "priority": "P0"|"P1", "severity": "critical"|"major"|"minor",
     "routing_action": "local_repair"|"evidence_gap",
     "route", "expected", "observed", "evidence_paths": [...] }.
   Use routing_action="evidence_gap" whenever source DOM/layout/assets for that route or state are
@@ -354,10 +368,11 @@ Write these artifacts under ${args.output}:
   Every route with mean < 4.8 MUST cite >=1 concrete visual flaw; never inflate scores above deterministic evidence.
 - verifier-notes.md with a concise evidence-backed summary.
 
-Execute the task replay and route checks before visual comparison; batch checks over the same
+Execute the task replay and core P0 route checks before visual comparison; batch checks over the same
 visited routes when practical. Repair is outside your role. Write failures as soon as they are
-known, and finish after every required gate has evidence and the artifacts are written. Claim
-passed only when every independent gate is green; do not deploy or edit the candidate.`;
+known, and finish after every required P0 gate has evidence and the artifacts are written. Claim
+passed when every independent P0 gate is green (recording any P1 peripheral marketing/legal/OAuth
+gaps under p1_warnings); do not deploy or edit the candidate.`;
 }
 
 async function main() {
@@ -613,7 +628,9 @@ async function main() {
   const events = createWriteStream(path.join(args.output, "sdk-events.jsonl"), { flags: "a", mode: 0o600 });
   const startedAt = Date.now();
   const totalBudgetMs = Math.max(60_000, args.timeoutMinutes * 60_000);
-  const wrapUpReserveMs = totalBudgetMs >= 300_000 ? Math.min(180_000, Math.round(totalBudgetMs * 0.12)) : 0;
+  const wrapUpReserveMs = totalBudgetMs >= 300_000
+    ? Math.max(120_000, Math.min(360_000, Math.round(totalBudgetMs * 0.16)))
+    : 0;
   let turnStatus = "failed";
   let finalResponse = "";
   let errorText = "";

@@ -38,6 +38,7 @@ from .browser_worker import (
     _same_site,
 )
 from .capture_quality import classify_source_snapshot_quality
+from .route_scope import classify_route_scope
 
 # Parameterized path segment detectors for content-free route-family normalization
 _BVID_RE = re.compile(r"^BV[0-9A-Za-z]{6,}$")
@@ -1261,6 +1262,7 @@ def export_evidence_dir_to_dsw_graph(
                     shutil.copy2(src_st_png, dst_st_png)
                 st_copy["screenshot"] = f"screenshots/{st_id}.png"
             in_page_states.append(st_copy)
+        scope_info = classify_route_scope(local_route, str(snap.get("source_url") or ""))
         tpl = {
             "template_id": tpl_id,
             "structure_hash": struct_hash,
@@ -1273,6 +1275,9 @@ def export_evidence_dir_to_dsw_graph(
             "instance_count": 1,
             "page_archetype": archetype,
             "recommended_depth_tier": rec_depth_tier,
+            "scope_tier": scope_info["tier"],
+            "scope_category": scope_info["category"],
+            "gate_priority": scope_info["gate_priority"],
             "seo_noise": seo_noise,
             "card_fields": [],
             "family_kind": "parameterized_channel" if "{" in fam else "unique_feature",
@@ -2010,9 +2015,13 @@ class WebGraphExplorer:
         def _is_family_capped(fam: str, *, depth_val: int, url_val: str) -> bool:
             if depth_val <= 0 or url_val in recapture_set:
                 return False
-            if family_counts.get(fam, 0) >= self.cfg.max_family_deep:
+            scope = classify_route_scope(fam, url_val)
+            if scope["category"] == "external_auth":
                 return True
-            if failed_family_counts.get(fam, 0) >= self.cfg.max_family_deep:
+            cap_limit = 1 if scope["tier"] == "boundary" else self.cfg.max_family_deep
+            if family_counts.get(fam, 0) >= cap_limit:
+                return True
+            if failed_family_counts.get(fam, 0) >= cap_limit:
                 return True
             if "?" in fam:
                 base_p = fam.split("?", 1)[0]
@@ -2164,6 +2173,8 @@ class WebGraphExplorer:
                     snap["capture_quality_reason"] = cq["reason"]
                 _atomic_write_json(Path(cap["snapshot_path"]), snap)
 
+                landed_scope = classify_route_scope(landed_local, landed_url)
+                is_boundary_page = depth >= 1 and landed_scope["tier"] == "boundary"
                 captured_records.append(
                     {
                         "route_id": route_id,
@@ -2171,6 +2182,9 @@ class WebGraphExplorer:
                         "source_url": landed_url,
                         "canonical_local_route": landed_local,
                         "route_family": landed_family,
+                        "scope_tier": landed_scope["tier"],
+                        "scope_category": landed_scope["category"],
+                        "gate_priority": landed_scope["gate_priority"],
                         "depth": depth,
                         "parent_route_id": parent_rid,
                         "label": label,
@@ -2190,8 +2204,10 @@ class WebGraphExplorer:
                 )
 
                 js_added_this_page = 0
-                # Enqueue newly discovered same-site links (respecting depth & family caps)
-                if not auth_wall and depth < self.cfg.max_depth:
+                # Enqueue newly discovered same-site links (respecting depth, boundary scope & family caps).
+                # Never recursively expand children of P1 boundary pages (marketing/legal/help/OAuth) at depth >= 1
+                # so crawl budgets stay focused on the core product workspace.
+                if not auth_wall and not is_boundary_page and depth < self.cfg.max_depth:
                     links = _candidate_internal_links(
                         snap,
                         source_url=landed_url,
@@ -2209,7 +2225,11 @@ class WebGraphExplorer:
                             continue
                         if _is_family_capped(lk["route_family"], depth_val=depth + 1, url_val=lk["url"]):
                             continue
-                        next_prio = 2 if lk["region"] in ("top_bar", "sidebar", "bottom_tab") or not lk["is_parameterized"] else 3
+                        lk_scope = classify_route_scope(lk["route_family"], lk["url"])
+                        if lk_scope["tier"] == "boundary":
+                            next_prio = 5
+                        else:
+                            next_prio = 2 if lk["region"] in ("top_bar", "sidebar", "bottom_tab") or not lk["is_parameterized"] else 3
                         queue.append((next_prio, depth + 1, lk["url"], route_id, lk["label"]))
                         queued_urls.add(lk["url"])
 
