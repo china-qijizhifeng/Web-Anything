@@ -175,6 +175,10 @@ _MARKETING_AUDIENCE_RE = re.compile(
     r"^/for/(?:teams?|enterprises?|business(?:es)?|universit(?:y|ies)|publishers?|education|students?|startups?|individuals?|government|organizations?|nonprofits?)(?:/|$)",
     re.IGNORECASE,
 )
+_LEGAL_HELP_FILE_RE = re.compile(
+    r"(?:^|/)(?:intl/[^/]+/)?(?:faq|help|support|privacy|terms|legal)(?:\.html?)?(?:/|$)",
+    re.IGNORECASE,
+)
 _EXTERNAL_AUTH_RE = re.compile(
     r"(?:^|/)(?:oauth2?|sso|saml|oidc)(?:/|$)|"
     r"(?:^|/)(?:auth|login|signin|signup|connect)/(?:google|github|gitlab|apple|microsoft|orcid|ieee|facebook|twitter|linkedin|wechat|qq|sso|saml|oidc)(?:/|$)",
@@ -294,6 +298,13 @@ def classify_route_scope(route_or_family: str, url: str = "") -> dict[str, Any]:
             "category": "legal_help",
             "gate_priority": "P1",
             "reason": f"legal_help_prefix:{matched_legal}",
+        }
+    if _LEGAL_HELP_FILE_RE.search(norm):
+        return {
+            "tier": "boundary",
+            "category": "legal_help",
+            "gate_priority": "P1",
+            "reason": f"legal_help_pattern:{norm}",
         }
 
     # 4. SaaS marketing, pricing, enterprise sales, webinars, consultants, careers, blog

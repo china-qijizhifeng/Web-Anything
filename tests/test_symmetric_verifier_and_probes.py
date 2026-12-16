@@ -586,3 +586,96 @@ elif script == "run_independent_verifier.mjs":
     # Real wall-clock parallel overlap between Cycle 1 wave2_a and wave2_b!
     assert min(c1_a[0]["end"], c1_b[0]["end"]) > max(c1_a[0]["start"], c1_b[0]["start"])
     assert "Lock-in: reusing cached pass for unchanged shard(s): wave2_a" in proc.stdout
+
+
+def test_recapture_url_path_demotion_and_dedup_caps(tmp_path: Path) -> None:
+    from webanything.route_scope import classify_route_scope
+
+    assert classify_route_scope("/research/colaboratory/intl/de/faq.html")["tier"] == "boundary"
+    assert classify_route_scope("/zh-cn/product/docs")["tier"] == "core"
+
+    vdir = tmp_path / "v_recap"
+    vdir.mkdir()
+    attempts = tmp_path / "recapture-attempts.json"
+    attempts.write_text(
+        json.dumps({"attempted_routes": ["https://drive.google.com/drive/file/7"]}),
+        encoding="utf-8",
+    )
+    (vdir / "preflight-diff.json").write_text(
+        json.dumps({"mean_ssim": 0.94, "routes": [{"route": "/drive/my-drive", "ssim": 0.94}]}),
+        encoding="utf-8",
+    )
+    (vdir / "verifier-result.json").write_text(
+        json.dumps(
+            {
+                "site_id": "demo",
+                "status": "failed",
+                "candidate_unchanged": True,
+                "gates": {"visual_fidelity": "failed"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    (vdir / "repair-package.json").write_text(
+        json.dumps(
+            {
+                "site_id": "demo",
+                "status": "failed",
+                "failures": [
+                    {
+                        "id": "GAP-1",
+                        "gate": "visual_fidelity",
+                        "severity": "major",
+                        "routing_action": "evidence_gap",
+                        "route": "/drive/file/7",
+                        "expected": "Source preview match",
+                        "observed": "No loaded in-origin source; source shows Google HTTP 404.",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    summary = vva.validate_and_normalize(vdir, recapture_attempts_path=attempts)
+    assert summary["verifier_status"] == "passed"
+    assert summary["promoted_by_policy_engine"] is True
+    assert summary["p0_p1_summary"]["p0_blockers"] == 0
+    assert summary["p0_p1_summary"]["p1_warnings"] == 1
+
+    # Also verify fidelity_ledger skips already-attempted URLs, skips boundary routes, and caps per-family
+    import fidelity_ledger as fl
+
+    cand = tmp_path / "cand_fl"
+    cand.mkdir()
+    (cand / "app.py").write_text("from flask import Flask\napp = Flask(__name__)\n@app.route('/')\ndef h(): return 'ok'\n")
+    ev = tmp_path / "ev_fl"
+    (ev / "web_graph").mkdir(parents=True)
+    (ev / "authorized-browser-export" / "routes").mkdir(parents=True)
+    (ev / "web_graph" / "static_prior.json").write_text(json.dumps({"seed_url": "https://demo.example.com"}))
+    rp = tmp_path / "rp_fl.json"
+    rp.write_text(
+        json.dumps(
+            {
+                "failures": [
+                    {"route": "/drive/file/7", "routing_action": "evidence_gap", "observed": "already tried"},
+                    {"route": "/research/colaboratory/faq.html", "routing_action": "evidence_gap", "observed": "boundary"},
+                    {"route": "/items/a", "routing_action": "evidence_gap", "observed": "gap a"},
+                    {"route": "/items/b", "routing_action": "evidence_gap", "observed": "gap b"},
+                    {"route": "/items/c", "routing_action": "evidence_gap", "observed": "gap c"},
+                    {"route": "/items/d", "routing_action": "evidence_gap", "observed": "gap d"},
+                ]
+            }
+        )
+    )
+    res = fl.build_fidelity_ledger(
+        candidate_root=cand,
+        evidence_dir=ev,
+        repair_package_path=rp,
+        recapture_attempts_path=attempts,
+        max_recapture_per_family=2,
+    )
+    enq_urls = [r["url"] for r in res["recapture_bundle"]["requests"]]
+    assert not any("/drive/file/7" in u for u in enq_urls), f"Should skip attempted URL: {enq_urls}"
+    assert not any("faq.html" in u for u in enq_urls), f"Should skip boundary FAQ URL: {enq_urls}"
+    assert len(enq_urls) == 2, f"Should cap /items/* family at 2: {enq_urls}"
+

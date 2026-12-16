@@ -134,6 +134,9 @@ def build_fidelity_ledger(
     below_fold_ssim_threshold: float = 0.42,
     text_f1_threshold: float = 0.35,
     require_full_page_evidence: bool = False,
+    recapture_attempts_path: Path | None = None,
+    max_recapture_per_family: int = 3,
+    max_recapture_total: int = 24,
 ) -> dict[str, Any]:
     """Build the unified Web 1:1 Fidelity Ledger, Recapture Queue, and Affected-Shard Repair Plan."""
     candidate_root = candidate_root.resolve()
@@ -234,7 +237,31 @@ def build_fidelity_ledger(
     recapture_requests: list[dict[str, Any]] = []
     action_path_requests: list[dict[str, Any]] = []
     seen_recap_urls: set[str] = set()
+    recap_family_counts: dict[str, int] = {}
     matched_local_routes: set[str] = set()
+
+    # Load previously attempted recapture URLs/paths so we never recapture the same target twice
+    attempted_recap_keys: set[str] = set()
+    attempts_file = recapture_attempts_path or (evidence_dir / "fidelity_ledger" / "recapture-attempts.json")
+    attempts_doc = _read_json(attempts_file) if attempts_file and attempts_file.is_file() else {}
+    for akey in ("attempted_routes", "failed_routes", "routes"):
+        for raw_u in attempts_doc.get(akey) or []:
+            su = str(raw_u or "").strip()
+            if not su:
+                continue
+            attempted_recap_keys.add(su)
+            pu = urllib.parse.urlsplit(su)
+            if pu.path:
+                clean_p = pu.path.rstrip("/") or "/"
+                attempted_recap_keys.add(pu.path)
+                attempted_recap_keys.add(clean_p)
+                if pu.query:
+                    attempted_recap_keys.add(f"{pu.path}?{pu.query}")
+
+    try:
+        from webanything.route_scope import classify_route_scope as _classify_scope
+    except Exception:
+        _classify_scope = None
 
     def _enqueue_url(
         url: str, *, kind: str, route_family: str, reason: str, requires_headed: bool = False
@@ -242,7 +269,24 @@ def build_fidelity_ledger(
         u = str(url or "").strip()
         if not u or u in seen_recap_urls or is_low_value_seo_url(u):
             return
+        if max_recapture_total > 0 and len(recapture_requests) >= max_recapture_total:
+            return
+        pu = urllib.parse.urlsplit(u)
+        u_path = (pu.path or "/").rstrip("/") or "/"
+        u_pq = f"{pu.path or '/'}?{pu.query}" if pu.query else u_path
+        if u in attempted_recap_keys or u_path in attempted_recap_keys or u_pq in attempted_recap_keys:
+            return
+        if _classify_scope is not None and _classify_scope(u_path, u).get("tier") == "boundary":
+            return
+        parts_seg = [seg for seg in u_path.split("/") if seg]
+        if len(parts_seg) >= 3:
+            fam_key = "/" + "/".join(parts_seg[:2])
+        else:
+            fam_key = _family_bucket(u_path) or "/"
+        if max_recapture_per_family > 0 and recap_family_counts.get(fam_key, 0) >= max_recapture_per_family:
+            return
         seen_recap_urls.add(u)
+        recap_family_counts[fam_key] = recap_family_counts.get(fam_key, 0) + 1
         item = {
             "kind": kind,
             "url": u,
@@ -639,6 +683,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--below-fold-ssim-threshold", type=float, default=0.42)
     parser.add_argument("--text-f1-threshold", type=float, default=0.35)
     parser.add_argument("--require-full-page-evidence", action="store_true")
+    parser.add_argument("--recapture-attempts", type=Path, default=None)
     args = parser.parse_args(argv)
 
     out_dir = args.out_dir.resolve()
@@ -654,6 +699,7 @@ def main(argv: list[str] | None = None) -> int:
         below_fold_ssim_threshold=args.below_fold_ssim_threshold,
         text_f1_threshold=args.text_f1_threshold,
         require_full_page_evidence=bool(args.require_full_page_evidence),
+        recapture_attempts_path=args.recapture_attempts or (out_dir / "recapture-attempts.json"),
     )
     (out_dir / "fidelity_ledger.json").write_text(
         json.dumps(result["ledger"], indent=2, ensure_ascii=False) + "\n", encoding="utf-8"

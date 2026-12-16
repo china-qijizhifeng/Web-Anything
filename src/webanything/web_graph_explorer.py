@@ -2053,7 +2053,19 @@ class WebGraphExplorer:
                     continue
 
                 visited_urls.add(target_url)
-                route_id = _safe_route_id(est_local, used_route_ids)
+                existing_idx: int | None = None
+                if target_url in recapture_set:
+                    for _i, _rec in enumerate(captured_records):
+                        if (
+                            str(_rec.get("canonical_local_route") or "") == est_local
+                            and str(_rec.get("route_id") or "")
+                        ):
+                            existing_idx = _i
+                            break
+                if existing_idx is not None:
+                    route_id = str(captured_records[existing_idx]["route_id"])
+                else:
+                    route_id = _safe_route_id(est_local, used_route_ids)
                 used_route_ids.add(route_id)
 
                 try:
@@ -2204,33 +2216,35 @@ class WebGraphExplorer:
 
                 landed_scope = classify_route_scope(landed_local, landed_url)
                 is_boundary_page = depth >= 1 and landed_scope["tier"] == "boundary"
-                captured_records.append(
-                    {
-                        "route_id": route_id,
-                        "requested_url": target_url,
-                        "source_url": landed_url,
-                        "canonical_local_route": landed_local,
-                        "route_family": landed_family,
-                        "scope_tier": landed_scope["tier"],
-                        "scope_category": landed_scope["category"],
-                        "gate_priority": landed_scope["gate_priority"],
-                        "depth": depth,
-                        "parent_route_id": parent_rid,
-                        "label": label,
-                        "auth_redirect_detected": auth_wall,
-                        "capture_quality": cq["quality"],
-                        "qr_only_boundary": cq["is_qr_boundary"],
-                        "headless_degraded": cq["is_headless_degraded"],
-                        "quality_reason": cq["reason"],
-                        "captured_headed": not self.cfg.headless,
-                        "inline_svg_count": int(cap.get("inline_svg_count") or 0),
-                        "asset_count": int(cap.get("asset_count") or 0),
-                        "action_count": int(cap.get("action_count") or 0),
-                        "in_page_states_count": len(in_page_states),
-                        "is_blank": (not cq["is_qr_boundary"]) and int(cap.get("action_count") or 0) == 0 and len(str(snap.get("title") or "")) == 0,
-                        "status": "ok",
-                    }
-                )
+                new_record = {
+                    "route_id": route_id,
+                    "requested_url": target_url,
+                    "source_url": landed_url,
+                    "canonical_local_route": landed_local,
+                    "route_family": landed_family,
+                    "scope_tier": landed_scope["tier"],
+                    "scope_category": landed_scope["category"],
+                    "gate_priority": landed_scope["gate_priority"],
+                    "depth": depth,
+                    "parent_route_id": parent_rid,
+                    "label": label,
+                    "auth_redirect_detected": auth_wall,
+                    "capture_quality": cq["quality"],
+                    "qr_only_boundary": cq["is_qr_boundary"],
+                    "headless_degraded": cq["is_headless_degraded"],
+                    "quality_reason": cq["reason"],
+                    "captured_headed": not self.cfg.headless,
+                    "inline_svg_count": int(cap.get("inline_svg_count") or 0),
+                    "asset_count": int(cap.get("asset_count") or 0),
+                    "action_count": int(cap.get("action_count") or 0),
+                    "in_page_states_count": len(in_page_states),
+                    "is_blank": (not cq["is_qr_boundary"]) and int(cap.get("action_count") or 0) == 0 and len(str(snap.get("title") or "")) == 0,
+                    "status": "ok",
+                }
+                if existing_idx is not None and 0 <= existing_idx < len(captured_records):
+                    captured_records[existing_idx] = new_record
+                else:
+                    captured_records.append(new_record)
 
                 js_added_this_page = 0
                 # Enqueue newly discovered same-site links (respecting depth, boundary scope & family caps).

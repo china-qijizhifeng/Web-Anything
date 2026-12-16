@@ -21,6 +21,7 @@ from pathlib import Path
 import re
 import sys
 from typing import Any
+from urllib.parse import urlsplit
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -188,10 +189,25 @@ def _load_attempted_recapture_routes(path: Path | None) -> set[str]:
         if isinstance(vals, list):
             for v in vals:
                 s = str(v or "").strip()
-                if s:
-                    out.add(s)
-                    out.add(s.split("?", 1)[0] or "/")
+                if not s:
+                    continue
+                out.add(s)
+                out.add(s.split("?", 1)[0] or "/")
+                parsed = urlsplit(s)
+                if parsed.path:
+                    clean_path = parsed.path.rstrip("/") or "/"
+                    out.add(parsed.path)
+                    out.add(clean_path)
+                    if parsed.query:
+                        out.add(f"{parsed.path}?{parsed.query}")
+                        out.add(f"{clean_path}?{parsed.query}")
     return out
+
+
+_UNRECOVERABLE_SOURCE_RE = re.compile(
+    r"source shows .{0,40}\b(?:404|403|410)\b|no loaded in-origin source|no in-origin (?:preview|source) reference|authorized inventory reports 0",
+    re.IGNORECASE,
+)
 
 
 def normalize_failure(
@@ -239,7 +255,8 @@ def normalize_failure(
         priority = "P0"
     elif priority == "P0":
         base_rt = route.split("?", 1)[0] or "/"
-        local_broken = bool(SEVERE_LOCAL_DEFECT_RE.search(observed))
+        observed_for_local = _UNRECOVERABLE_SOURCE_RE.sub("", observed)
+        local_broken = bool(SEVERE_LOCAL_DEFECT_RE.search(observed_for_local))
         # 2) `severity == minor` outside non-waivable hard gates never blocks convergence.
         if severity == "minor":
             priority = "P1"
@@ -259,19 +276,24 @@ def normalize_failure(
             ):
                 priority = "P1"
                 policy_reason = f"high_ssim_geometry_nitpick(ssim={effective_ssim:.4f})"
-        # 4) Unrecoverable evidence_gap (already recapture-attempted OR strictly frozen-evidence mode
-        #    with working local behavior) downgrades to P1 advisory instead of deadlocking Builder.
+        # 4) Unrecoverable evidence_gap (already recapture-attempted, strictly frozen-evidence mode,
+        #    or explicit upstream 404/absent in-origin source with working local behavior) downgrades
+        #    to P1 advisory instead of deadlocking Builder.
         if priority == "P0" and routing == "evidence_gap" and not local_broken:
-            already_tried = bool(
-                attempted_recapture_routes
-                and (route in attempted_recapture_routes or base_rt in attempted_recapture_routes)
-            )
-            if frozen_source_evidence or already_tried:
+            src_rt_raw = str(item.get("source_route") or "").strip()
+            src_path = urlsplit(src_rt_raw).path.rstrip("/") or "/" if src_rt_raw else ""
+            cand_keys = {route, base_rt, base_rt.rstrip("/") or "/"}
+            if src_rt_raw:
+                cand_keys.add(src_rt_raw)
+                cand_keys.add(src_path)
+            already_tried = bool(attempted_recapture_routes and (cand_keys & attempted_recapture_routes))
+            source_absent = bool(_UNRECOVERABLE_SOURCE_RE.search(f"{observed} {expected}"))
+            if frozen_source_evidence or already_tried or source_absent:
                 priority = "P1"
                 policy_reason = (
                     "recapture_exhausted_local_ok"
                     if already_tried
-                    else "frozen_evidence_gap_local_ok"
+                    else ("source_unrecoverable_local_ok" if source_absent else "frozen_evidence_gap_local_ok")
                 )
 
     evidence_paths = _normalize_evidence_paths(
@@ -563,9 +585,18 @@ def validate_and_normalize(
     if result.get("candidate_unchanged") is False:
         hard_kernel_blockers.append("candidate_unchanged_false")
     if isinstance(result.get("gates"), dict):
+        p0_gates = {str(f.get("gate") or "").strip().lower() for f in p0_failures}
+        p1_gates = {str(f.get("gate") or "").strip().lower() for f in p1_advisories}
         for gname, gval in result["gates"].items():
             gstatus = str(gval.get("status") if isinstance(gval, dict) else gval).lower()
-            if gname.lower() in NON_WAIVABLE_P0_GATES and gstatus in {"failed", "fail", "error"}:
+            glow = gname.lower()
+            if glow in NON_WAIVABLE_P0_GATES and gstatus in {"failed", "fail", "error"}:
+                # If every reported finding for this gate was explicitly demoted to P1 by the
+                # Policy Engine (and zero P0 findings remain for it), do not keep a phantom
+                # gate blocker; deterministic preflight/reset/candidate_unchanged/SSIM checks
+                # above still remain strictly non-waivable.
+                if glow not in p0_gates and glow in p1_gates and not p0_failures:
+                    continue
                 hard_kernel_blockers.append(f"non_waivable_gate_failed:{gname}")
     if core_p0_mean_ssim is not None and core_p0_mean_ssim < core_ssim_floor:
         hard_kernel_blockers.append(f"core_p0_mean_ssim_below_floor:{core_p0_mean_ssim:.4f}<{core_ssim_floor}")

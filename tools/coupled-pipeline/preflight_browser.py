@@ -1555,11 +1555,15 @@ def _probe_structural_destination_collapse(
                     const hasImg = Boolean(a.querySelector('img'));
                     let groupKey = '';
                     const navInsideChrome = chromeAnc ? a.closest('nav') : null;
+                    const headingInsideChrome = chromeAnc ? a.closest('h1, h2, h3') : null;
                     const container = (chromeAnc && navInsideChrome && chromeAnc.contains(navInsideChrome))
                       ? navInsideChrome
                       : (chromeAnc || (fixedAnc && fixedAnc !== a ? fixedAnc : null));
                     if (container) {
-                      groupKey = `${container.tagName.toLowerCase()}#${container.id || ''}.${String(container.className || '').split(/\s+/).slice(0, 2).join('.')}`;
+                      const subSuffix = (chromeAnc && headingInsideChrome && chromeAnc.contains(headingInsideChrome))
+                        ? '::heading'
+                        : '';
+                      groupKey = `${container.tagName.toLowerCase()}#${container.id || ''}.${String(container.className || '').split(/\s+/).slice(0, 2).join('.')}${subSuffix}`;
                     }
                     out.push({
                       href,
