@@ -23,7 +23,9 @@ model=${WEBANYTHING_COUPLED_MODEL:-gpt-5.6-sol}
 reasoning_effort=${WEBANYTHING_COUPLED_REASONING_EFFORT:-xhigh}
 timeout_minutes=${WEBANYTHING_COUPLED_TIMEOUT_MINUTES:-90}
 parallel_waves=${WEBANYTHING_PARALLEL_WAVES:-1}
+parallel_verify=${WEBANYTHING_PARALLEL_VERIFY:-0}
 wave_concurrency=${WEBANYTHING_WAVE_CONCURRENCY:-3}
+allow_auto_recapture=${WEBANYTHING_AUTO_RECAPTURE:-1}
 browser_backend=${WEBANYTHING_BROWSER_BACKEND:-direct}
 browser_worker_pid=""
 browser_worker_ready="$run_root/.session/browser-worker.json"
@@ -465,6 +467,210 @@ run_parallel_shard_workers() {
   done
 }
 
+run_fork_join_verifier() {
+  local verifier_output=$1
+  local builder_dir=$2
+  local plan_file=$3
+  local cycle_num=$4
+  local py_bin=${WEBANYTHING_PYTHON:-python3}
+  local shards_dir="$verifier_output/shards"
+  local verified_shards_file="$workspace/evidence/fidelity_ledger/verified-shards.json"
+  local prev_repair="$workspace/evidence/independent-repair-package-latest.json"
+  mkdir -p "$verifier_output" "$shards_dir"
+
+  # 1) Whole-site deterministic preflight ONCE before fanning out parallel Shard Verifiers
+  log "Symmetric Fork-Join Verifier: running whole-site deterministic preflight once in $(basename "$verifier_output")"
+  if [[ "${WEBANYTHING_PREFLIGHT_RESET:-1}" != "0" && -f "$script_dir/preflight_reset.py" ]]; then
+    if ! "$py_bin" -B "$script_dir/preflight_reset.py" "$candidate" "$verifier_output/preflight-reset.json" >/dev/null 2>&1; then
+      "$py_bin" - "$verifier_output" "$site_id" <<'PY'
+from pathlib import Path
+import json, sys
+out, site_id = Path(sys.argv[1]), sys.argv[2]
+diag = (out / "preflight-reset.json").read_text(encoding="utf-8") if (out / "preflight-reset.json").is_file() else "preflight_reset failed"
+(out / "repair-package.json").write_text(json.dumps({"schema_version": 2, "site_id": site_id, "failures": [{"id": "PR-01-preflight-reset", "gate": "preflight_reset", "severity": "critical", "routing_action": "local_repair", "route": "/_reset", "expected": "Deterministic preflight_reset passes", "observed": diag[:600], "evidence_paths": ["preflight-reset.json"]}]}, indent=2) + "\n")
+(out / "verifier-result.json").write_text(json.dumps({"schema_version": 1, "site_id": site_id, "status": "failed", "gates": {"preflight_reset": {"status": "failed"}}}, indent=2) + "\n")
+(out / "sdk-run.json").write_text(json.dumps({"schema_version": 1, "site_id": site_id, "turn_status": "preflight_failed", "short_circuited_by": "preflight_reset", "candidate_unchanged": None}, indent=2) + "\n")
+PY
+      return 2
+    fi
+  fi
+  if [[ "${WEBANYTHING_PREFLIGHT_BROWSER:-1}" != "0" && -f "$script_dir/preflight_browser.py" ]]; then
+    local pb_args=("$script_dir/preflight_browser.py" "$candidate" "$verifier_output/preflight-browser.json")
+    if [[ "${WEBANYTHING_PREFLIGHT_ALL_ROUTES:-1}" != "0" ]]; then
+      pb_args+=(--all-routes)
+    fi
+    if [[ -d "$workspace/evidence" ]]; then
+      pb_args+=(--evidence-dir "$workspace/evidence")
+    fi
+    WEBANYTHING_FORCE_HEADLESS=1 "$py_bin" -B "${pb_args[@]}" >/dev/null 2>&1 || true
+    if [[ "${WEBANYTHING_PREFLIGHT_BROWSER_STRICT:-1}" != "0" && -f "$verifier_output/preflight-browser.json" ]]; then
+      local pb_crit
+      pb_crit=$("$py_bin" - "$verifier_output" "$site_id" <<'PY'
+from pathlib import Path
+import json, sys
+out, site_id = Path(sys.argv[1]), sys.argv[2]
+pb = json.loads((out / "preflight-browser.json").read_text(encoding="utf-8"))
+crits = pb.get("critical_failures") or []
+if crits:
+    fails = pb.get("repair_candidates") or [{"id": "PB-01-critical", "gate": "preflight_browser", "severity": "critical", "routing_action": "local_repair", "route": "/", "expected": "Zero critical browser preflight failures", "observed": "; ".join(crits), "evidence_paths": ["preflight-browser.json"]}]
+    (out / "repair-package.json").write_text(json.dumps({"schema_version": 2, "site_id": site_id, "status": "failed", "failures": fails}, indent=2) + "\n")
+    (out / "verifier-result.json").write_text(json.dumps({"schema_version": 1, "site_id": site_id, "status": "failed", "gates": {"preflight_browser": {"status": "failed", "critical_failures": crits}}, "evidence_paths": ["preflight-browser.json"]}, indent=2) + "\n")
+    (out / "sdk-run.json").write_text(json.dumps({"schema_version": 1, "site_id": site_id, "turn_status": "preflight_failed", "short_circuited_by": "preflight_browser", "error": "; ".join(crits), "candidate_unchanged": None}, indent=2) + "\n")
+    print("FAIL")
+PY
+)
+      if [[ "$pb_crit" == "FAIL" ]]; then
+        return 2
+      fi
+    fi
+  fi
+  if [[ "${WEBANYTHING_PREFLIGHT_ANTI_LAZINESS:-1}" != "0" && -f "$script_dir/anti_laziness_gate.py" ]]; then
+    "$py_bin" -B "$script_dir/anti_laziness_gate.py" --site-dir "$candidate" --json-out "$verifier_output/preflight-anti-laziness.json" >/dev/null 2>&1 || true
+  fi
+  if [[ "${WEBANYTHING_PREFLIGHT_DIFF:-1}" != "0" && -d "$workspace/evidence" && -f "$script_dir/preflight_visual_diff.py" ]]; then
+    WEBANYTHING_FORCE_HEADLESS=1 "$py_bin" -B "$script_dir/preflight_visual_diff.py" "$candidate" "$verifier_output/preflight-diff.json" --evidence-dir "$workspace/evidence" --max-routes "${WEBANYTHING_PREFLIGHT_DIFF_MAX_ROUTES:-0}" >/dev/null 2>&1 || true
+  fi
+
+  # 2) Plan Shard Verifiers with Incremental Lock-in (skip unchanged already-passed shards!)
+  local plan_json="$verifier_output/verifier-shard-plan.json"
+  "$py_bin" -B "$script_dir/verifier_shards.py" plan \
+    --candidate "$candidate" \
+    --wave-plan "$plan_file" \
+    --verified-shards "$verified_shards_file" \
+    --out-shards-dir "$shards_dir" >"$plan_json" 2>/dev/null || true
+
+  local shards_to_run=()
+  local shards_cached=()
+  while IFS= read -r _sid; do
+    [[ -n "$_sid" ]] && shards_to_run+=("$_sid")
+  done < <("$py_bin" - "$plan_json" <<'PY'
+import json, sys
+try:
+    d = json.loads(open(sys.argv[1]).read())
+    for s in d.get("shards_to_run") or []:
+        print(s)
+except Exception:
+    pass
+PY
+)
+  while IFS= read -r _sid; do
+    [[ -n "$_sid" ]] && shards_cached+=("$_sid")
+  done < <("$py_bin" - "$plan_json" <<'PY'
+import json, sys
+try:
+    d = json.loads(open(sys.argv[1]).read())
+    for s in d.get("shards_cached") or []:
+        print(s)
+except Exception:
+    pass
+PY
+)
+
+  if [[ ${#shards_cached[@]} -gt 0 ]]; then
+    log "Symmetric Fork-Join Verifier Lock-in: reusing cached pass for unchanged shard(s): ${shards_cached[*]}"
+  fi
+
+  local v_shard_t=${WEBANYTHING_VERIFY_SHARD_TIMEOUT_MINUTES:-$(( timeout_minutes * 45 / 100 ))}
+  [[ $v_shard_t -lt 12 ]] && v_shard_t=12
+  local v_global_t=${WEBANYTHING_VERIFY_GLOBAL_TIMEOUT_MINUTES:-$(( timeout_minutes * 35 / 100 ))}
+  [[ $v_global_t -lt 12 ]] && v_global_t=12
+
+  local common_extra=()
+  if [[ $allow_frozen_source_evidence -eq 1 ]]; then
+    common_extra+=(--allow-frozen-source-evidence)
+  fi
+  if [[ -f "$prev_repair" ]]; then
+    common_extra+=(--previous-repair "$prev_repair")
+  fi
+
+  # 3) Fan-out parallel Shard Verifiers on lightweight isolated runtime clones (zero SQLite race!)
+  local total=${#shards_to_run[@]}
+  if [[ $total -gt 0 ]]; then
+    local max_conc=$wave_concurrency
+    [[ ! "$max_conc" =~ ^[1-9][0-9]*$ ]] && max_conc=3
+    log "Symmetric Fork-Join Verifier: dispatching $total shard verifier(s) in parallel (concurrency=$max_conc, timeout=${v_shard_t}m/shard)"
+    local idx=0
+    while [[ $idx -lt $total ]]; do
+      local pids=()
+      local names=()
+      local iso_dirs=()
+      local running=0
+      while [[ $idx -lt $total && $running -lt $max_conc ]]; do
+        local sid="${shards_to_run[$idx]}"
+        local shard_out="$shards_dir/$sid"
+        local iso_dir="${TMPDIR:-/tmp}/wa-vshard-${site_id}-${sid}-$$-${idx}"
+        mkdir -p "$shard_out"
+        "$py_bin" -B "$script_dir/verifier_shards.py" isolate --candidate "$candidate" --dest "$iso_dir" >/dev/null 2>&1 || cp -R "$candidate" "$iso_dir"
+        log "  -> launching verify_shard $sid in shards/$sid (isolated runtime: $iso_dir)"
+        set +u
+        "$node_bin" "$script_dir/run_independent_verifier.mjs" \
+          --workspace "$workspace" \
+          --output "$shard_out" \
+          --builder-output "$builder_dir" \
+          --source-url "$source_url" \
+          --site-id "$site_id" \
+          --storage-state "$storage_state" \
+          --model "$model" \
+          --reasoning-effort "$reasoning_effort" \
+          --timeout-minutes "$v_shard_t" \
+          --verify-mode shard \
+          --shard "$sid" \
+          --wave-plan "$plan_file" \
+          --shard-reports-dir "$shards_dir" \
+          --isolated-candidate-dir "$iso_dir" \
+          --skip-preflight \
+          "${common_extra[@]}" \
+          >"$shards_dir/${sid}.log" 2>&1 &
+        set -u
+        pids+=($!)
+        names+=("$sid")
+        iso_dirs+=("$iso_dir")
+        idx=$((idx + 1))
+        running=$((running + 1))
+      done
+      local j=0
+      for pid in "${pids[@]}"; do
+        wait "$pid"
+        local rc=$?
+        log "  <- verify_shard ${names[$j]} exited rc=$rc"
+        rm -rf "${iso_dirs[$j]}" 2>/dev/null || true
+        j=$((j + 1))
+      done
+    done
+  fi
+
+  # 4) Serial Global Integration Verifier (cross-module nav, auth isolation, bleed, global /_reset + merge)
+  log "Symmetric Fork-Join Verifier Wave 3 (Global Gatekeeper) in $(basename "$verifier_output") (timeout=${v_global_t}m)"
+  set +u
+  "$node_bin" "$script_dir/run_independent_verifier.mjs" \
+    --workspace "$workspace" \
+    --output "$verifier_output" \
+    --builder-output "$builder_dir" \
+    --source-url "$source_url" \
+    --site-id "$site_id" \
+    --storage-state "$storage_state" \
+    --model "$model" \
+    --reasoning-effort "$reasoning_effort" \
+    --timeout-minutes "$v_global_t" \
+    --verify-mode global \
+    --wave-plan "$plan_file" \
+    --shard-reports-dir "$shards_dir" \
+    --skip-preflight \
+    "${common_extra[@]}"
+  local global_rc=$?
+  set -u
+
+  # 5) Deterministically merge all shard findings & update verified-shards.json Lock-in registry
+  "$py_bin" -B "$script_dir/verifier_shards.py" merge \
+    --verifier-dir "$verifier_output" \
+    --shards-dir "$shards_dir" \
+    --wave-plan "$plan_file" \
+    --verified-shards "$verified_shards_file" \
+    --candidate "$candidate" >"$verifier_output/shard-merge-summary.json" 2>/dev/null || true
+
+  return $global_rc
+}
+
 builder_terminal_state_for() {
   local output_name=$1
   python3 - "$run_root" "$output_name" "$site_id" <<'PY'
@@ -519,13 +725,24 @@ PY
 verifier_state() {
   local verifier_output=$1
   local builder_output=$2
+  local cycle_num=${3:-1}
   local validator_script="$script_dir/validate_verifier_artifacts.py"
   local prev_repair="$workspace/evidence/independent-repair-package-latest.json"
+  local recap_attempts="$workspace/evidence/fidelity_ledger/recapture-attempts.json"
   local py_bin=${WEBANYTHING_PYTHON:-python3}
   if [[ -f "$validator_script" && -f "$verifier_output/verifier-result.json" ]]; then
     local val_args=("$validator_script" "$verifier_output" "--workspace-evidence" "$workspace/evidence")
     if [[ -f "$prev_repair" ]]; then
       val_args+=("--previous-repair" "$prev_repair")
+      if [[ "$cycle_num" -ge 2 ]]; then
+        val_args+=("--regression-bounded")
+      fi
+    fi
+    if [[ -f "$recap_attempts" ]]; then
+      val_args+=("--recapture-attempts" "$recap_attempts")
+    fi
+    if [[ $allow_frozen_source_evidence -eq 1 && "$allow_auto_recapture" != "1" ]]; then
+      val_args+=("--frozen-source-evidence")
     fi
     "$py_bin" -B "${val_args[@]}" >/dev/null 2>&1 || true
   fi
@@ -825,22 +1042,41 @@ for ((cycle=1; cycle<=max_cycles; cycle+=1)); do
   if [[ $allow_frozen_source_evidence -eq 1 ]]; then
     verifier_source_args+=(--allow-frozen-source-evidence)
   fi
-  set +u  # Optional argument arrays may be empty on macOS Bash.
-  "$node_bin" "$script_dir/run_independent_verifier.mjs" \
-    --workspace "$workspace" \
-    --output "$verifier_output" \
-    --builder-output "$(dirname "$builder_result")" \
-    --source-url "$source_url" \
-    --site-id "$site_id" \
-    --storage-state "$storage_state" \
-    --model "$model" \
-    --reasoning-effort "$reasoning_effort" \
-    --timeout-minutes "$timeout_minutes" \
-    "${task_request_args[@]}" \
-    "${verifier_source_args[@]}"
-  verifier_rc=$?
-  set -u
-  state=$(verifier_state "$verifier_output" "$(dirname "$builder_result")")
+  prev_repair_for_v="$workspace/evidence/independent-repair-package-latest.json"
+  if [[ -f "$prev_repair_for_v" ]]; then
+    verifier_source_args+=(--previous-repair "$prev_repair_for_v")
+  fi
+  v_wave_plan="$workspace/evidence/web_graph/wave-plan.json"
+  ran_sharded_verifier=0
+  if [[ "$parallel_verify" == "1" && ! -f "$run_root/task-request.json" && -f "$v_wave_plan" && -f "$script_dir/verifier_shards.py" ]]; then
+    v_shards_check=()
+    while IFS= read -r _vsid; do
+      [[ -n "$_vsid" ]] && v_shards_check+=("$_vsid")
+    done < <(extract_parallel_shards "$v_wave_plan" 0)
+    if [[ ${#v_shards_check[@]} -ge 2 ]]; then
+      ran_sharded_verifier=1
+      run_fork_join_verifier "$verifier_output" "$(dirname "$builder_result")" "$v_wave_plan" "$cycle"
+      verifier_rc=$?
+    fi
+  fi
+  if [[ $ran_sharded_verifier -eq 0 ]]; then
+    set +u  # Optional argument arrays may be empty on macOS Bash.
+    "$node_bin" "$script_dir/run_independent_verifier.mjs" \
+      --workspace "$workspace" \
+      --output "$verifier_output" \
+      --builder-output "$(dirname "$builder_result")" \
+      --source-url "$source_url" \
+      --site-id "$site_id" \
+      --storage-state "$storage_state" \
+      --model "$model" \
+      --reasoning-effort "$reasoning_effort" \
+      --timeout-minutes "$timeout_minutes" \
+      "${task_request_args[@]}" \
+      "${verifier_source_args[@]}"
+    verifier_rc=$?
+    set -u
+  fi
+  state=$(verifier_state "$verifier_output" "$(dirname "$builder_result")" "$cycle")
   log "Verifier exited rc=$verifier_rc state=$state"
 
   if [[ "$state" == "passed" ]]; then
@@ -887,7 +1123,7 @@ for ((cycle=1; cycle<=max_cycles; cycle+=1)); do
     [[ -f "$verifier_output/repair-package.json" ]] && ledger_args+=(--repair-package "$verifier_output/repair-package.json")
     "$ledger_py" -B "${ledger_args[@]}" >"$run_root/fidelity-ledger-c${cycle}.json" 2>"$run_root/fidelity-ledger-c${cycle}.log" || true
 
-    if [[ ${WEBANYTHING_AUTO_RECAPTURE:-1} == 1 && $allow_frozen_source_evidence -eq 0 && -f "$ledger_out/web_recapture_requests.json" && -f "$script_dir/web_prescan.py" ]]; then
+    if [[ "$allow_auto_recapture" == "1" && -f "$ledger_out/web_recapture_requests.json" && -f "$script_dir/web_prescan.py" ]]; then
       recap_needed=$("$ledger_py" - "$ledger_out/web_recapture_requests.json" <<'PY'
 import json, sys
 try:
@@ -898,14 +1134,19 @@ except Exception:
 PY
       )
       if [[ "${recap_needed:-0}" -gt 0 ]]; then
-        log "Auto-Recapture Gate: capturing $recap_needed missing Web URL/action_path target(s) before repair Builder"
-        "$ledger_py" -B "$script_dir/web_prescan.py" recapture \
+        log "Auto-Recapture Gate: capturing $recap_needed missing Web URL/action_path target(s) via headless browser before repair Builder"
+        WEBANYTHING_FORCE_HEADLESS=1 "$ledger_py" -B "$script_dir/web_prescan.py" recapture \
           --site-id "$site_id" \
           --url "$source_url" \
           --evidence-dir "$workspace/evidence" \
           --storage-state "$storage_state" \
           --requests "$ledger_out/web_recapture_requests.json" \
           >"$run_root/auto-recapture-c${cycle}.json" 2>"$run_root/auto-recapture-c${cycle}.log" || log "warning: auto-recapture exited non-zero; continuing to Builder"
+        if [[ -f "$script_dir/verifier_shards.py" ]]; then
+          "$ledger_py" -B "$script_dir/verifier_shards.py" record-recapture \
+            --requests "$ledger_out/web_recapture_requests.json" \
+            --attempts "$ledger_out/recapture-attempts.json" >/dev/null 2>&1 || true
+        fi
         "$ledger_py" -B "${ledger_args[@]}" >"$run_root/fidelity-ledger-c${cycle}-post.json" 2>>"$run_root/fidelity-ledger-c${cycle}.log" || true
       fi
     fi

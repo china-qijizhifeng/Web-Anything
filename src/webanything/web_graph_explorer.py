@@ -2119,6 +2119,29 @@ class WebGraphExplorer:
                         path_query_counts[base_p] = path_query_counts.get(base_p, 0) + 1
 
                 snap = json.loads(Path(cap["snapshot_path"]).read_text(encoding="utf-8"))
+                # Transient loading settle retry: if the first snapshot caught a spinner / "Fetching metadata..."
+                # placeholder, wait briefly and re-capture once so we archive settled content instead of white loading frames.
+                initial_cq = classify_source_snapshot_quality(
+                    snap,
+                    url=landed_url,
+                    site_id=self.cfg.site_id,
+                    captured_headed=not self.cfg.headless,
+                )
+                if initial_cq.get("is_transient_loading") and not auth_wall:
+                    try:
+                        time.sleep(2.5)
+                        cap_retry = worker.capture(
+                            session_id,
+                            route_id=route_id,
+                            max_actions=400 if depth <= 1 else 260,
+                            max_assets=180 if depth <= 1 else 120,
+                            scroll_lazy=(depth <= 1),
+                        )
+                        snap_retry = json.loads(Path(cap_retry["snapshot_path"]).read_text(encoding="utf-8"))
+                        cap = cap_retry
+                        snap = snap_retry
+                    except Exception:
+                        pass
                 snap["requested_url"] = target_url
                 snap["auth_redirect_detected"] = auth_wall
                 dom_hash = compute_dom_structure_hash(snap, seed_url=self.cfg.seed_url)
@@ -2145,20 +2168,26 @@ class WebGraphExplorer:
 
                 in_page_states: list[dict[str, Any]] = []
                 in_page_links: list[dict[str, Any]] = []
+                landed_scope_pre = classify_route_scope(landed_local, landed_url)
                 if do_in_page and not auth_wall and self.cfg.max_in_page_probes_per_page > 0:
-                    page_probe_budget = (
-                        max(self.cfg.max_in_page_probes_per_page, 6)
-                        if depth == 0
-                        else self.cfg.max_in_page_probes_per_page
-                    )
-                    in_page_states, in_page_links = self._probe_in_page_interactions(
-                        worker,
-                        session_id,
-                        landed_url=landed_url,
-                        route_id=route_id,
-                        max_probes=page_probe_budget,
-                        seen_chrome_labels=probed_chrome_labels,
-                    )
+                    if depth == 0:
+                        page_probe_budget = max(self.cfg.max_in_page_probes_per_page, 6)
+                    elif depth == 1 and landed_scope_pre["tier"] == "core":
+                        # 1-hop safe UI expansion (tabs/dropdowns/modals) on representative P0 core pages
+                        page_probe_budget = max(self.cfg.max_in_page_probes_per_page, 4)
+                    elif landed_scope_pre["tier"] == "boundary":
+                        page_probe_budget = 0
+                    else:
+                        page_probe_budget = self.cfg.max_in_page_probes_per_page
+                    if page_probe_budget > 0:
+                        in_page_states, in_page_links = self._probe_in_page_interactions(
+                            worker,
+                            session_id,
+                            landed_url=landed_url,
+                            route_id=route_id,
+                            max_probes=page_probe_budget,
+                            seen_chrome_labels=probed_chrome_labels,
+                        )
                 if in_page_states:
                     snap["in_page_states"] = in_page_states
                 cq = classify_source_snapshot_quality(

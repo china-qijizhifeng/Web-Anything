@@ -288,15 +288,27 @@ def build_parser() -> argparse.ArgumentParser:
         help="enable Fork-Join parallel Wave 2 shard execution (default: enabled in Full mode when disjoint shards >= 2)",
     )
     parser.add_argument(
+        "--parallel-verify",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="enable Symmetric Fork-Join parallel Shard Verifiers + Global Integration Verifier (default: matches --parallel-waves)",
+    )
+    parser.add_argument(
         "--wave-concurrency",
         type=int,
         default=3,
-        help="max parallel Wave 2 / repair shard Builder workers (default: 3)",
+        help="max parallel Wave 2 / repair shard Builder & Verifier workers (default: 3)",
+    )
+    parser.add_argument(
+        "--auto-recapture",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="allow headless targeted recapture of missing evidence_gap modals/routes between cycles (default: enabled)",
     )
     parser.add_argument(
         "--allow-frozen-source-evidence",
         action="store_true",
-        help="allow pre-captured frozen evidence under workspace/evidence/ without recrawling",
+        help="reuse pre-captured evidence under workspace/evidence/ and skip redundant initial whole-site crawl",
     )
     parser.add_argument("--initialize-only", action="store_true")
     return parser
@@ -397,6 +409,16 @@ def command(args: argparse.Namespace) -> int:
         environment["WEBANYTHING_PARALLEL_WAVES"] = "0"
     elif mode == "full":
         environment.setdefault("WEBANYTHING_PARALLEL_WAVES", "1")
+    if args.parallel_verify is True:
+        environment["WEBANYTHING_PARALLEL_VERIFY"] = "1"
+    elif args.parallel_verify is False:
+        environment["WEBANYTHING_PARALLEL_VERIFY"] = "0"
+    elif mode == "full" and environment.get("WEBANYTHING_PARALLEL_WAVES") == "1":
+        environment.setdefault("WEBANYTHING_PARALLEL_VERIFY", "1")
+    if args.auto_recapture is False:
+        environment["WEBANYTHING_AUTO_RECAPTURE"] = "0"
+    else:
+        environment.setdefault("WEBANYTHING_AUTO_RECAPTURE", "1")
     if args.wave_concurrency and args.wave_concurrency > 0:
         environment.setdefault("WEBANYTHING_WAVE_CONCURRENCY", str(args.wave_concurrency))
     if args.allow_frozen_source_evidence:

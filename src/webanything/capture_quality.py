@@ -48,6 +48,17 @@ GENERIC_RISK_URL_RE = re.compile(
     re.I,
 )
 
+# Site-agnostic regex matching transient SPA / iframe loading placeholders (e.g. HF Spaces
+# "Fetching metadata... Refreshing", Overleaf initial compiling spinner, Drive empty spinner).
+# Only triggers on sparse shells (len(text) < 500) so normal articles mentioning "loading" never trip.
+GENERIC_TRANSIENT_LOADING_RE = re.compile(
+    r"(fetching\s+metadata|building\s+(?:this\s+)?space|preparing\s+space|"
+    r"starting\s+(?:up|container)|sleeping\s+space|waking\s+up|"
+    r"loading\s+(?:workspace|editor|project|preview|app|data)\.{0,3}|"
+    r"compiling\.{3}|refreshing\.{0,3}\s*$|正在加载|加载中\.{0,3})",
+    re.I,
+)
+
 # Optional site-specific known PC QR-only boundary hints (extensible registry)
 SITE_QR_BOUNDARY_HINTS: dict[str, dict[str, tuple[Any, ...]]] = {
     "ctrip": {
@@ -61,7 +72,7 @@ SITE_QR_BOUNDARY_HINTS: dict[str, dict[str, tuple[Any, ...]]] = {
 }
 
 EXCLUDED_FROM_VISUAL_MEAN_STATUSES = frozenset(
-    {"upgraded_from_qr", "headless_degraded", "risk_blocked", "b2b_out_of_scope", "auth_required", "missing_route", "pending"}
+    {"upgraded_from_qr", "headless_degraded", "transient_loading", "risk_blocked", "b2b_out_of_scope", "auth_required", "missing_route", "pending"}
 )
 
 _FOOTER_BOILERPLATE_ACTION_RE = re.compile(
@@ -205,9 +216,20 @@ def classify_source_snapshot_quality(
                 "quality": "headless_degraded",
                 "is_qr_boundary": False,
                 "is_headless_degraded": True,
+                "is_transient_loading": False,
                 "is_risk_blocked": False,
                 "is_auth_wall": False,
                 "reason": "Headless browser received an empty or degraded shell; recapture with a visible headed browser.",
+            }
+        if len(text) < 500 and GENERIC_TRANSIENT_LOADING_RE.search(text) and headings <= 2 and forms == 0:
+            return {
+                "quality": "transient_loading",
+                "is_qr_boundary": False,
+                "is_headless_degraded": True,
+                "is_transient_loading": True,
+                "is_risk_blocked": False,
+                "is_auth_wall": False,
+                "reason": "Source snapshot was captured mid-loading (spinner/fetching metadata placeholder); exclude from SSIM penalty and retry settle recapture.",
             }
     else:
         has_action_info = ("action_count" in snap) or ("visible_action_count" in snap) or ("actions" in snap)
@@ -241,6 +263,21 @@ def classify_source_snapshot_quality(
                     "reason": "Source capture was flagged as headless-degraded; recapture with a visible headed browser.",
                 }
 
+        if snap.get("capture_quality") == "transient_loading" or (
+            len(text) < 500
+            and GENERIC_TRANSIENT_LOADING_RE.search(text)
+            and action_count <= 25
+        ):
+            return {
+                "quality": "transient_loading",
+                "is_qr_boundary": False,
+                "is_headless_degraded": True,
+                "is_transient_loading": True,
+                "is_risk_blocked": False,
+                "is_auth_wall": False,
+                "reason": "Source snapshot was captured mid-loading (spinner/fetching metadata placeholder); exclude from SSIM penalty and retry settle recapture.",
+            }
+
         if not headed and has_action_info and len(text) < 12:
             raw_actions = snap.get("actions") if isinstance(snap.get("actions"), list) else []
             substantive_count = (
@@ -269,6 +306,7 @@ def classify_source_snapshot_quality(
         "quality": "ok",
         "is_qr_boundary": False,
         "is_headless_degraded": False,
+        "is_transient_loading": False,
         "is_risk_blocked": False,
         "is_auth_wall": False,
         "reason": "",

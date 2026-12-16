@@ -23,6 +23,14 @@ function parseArgs(argv) {
     storageState: "",
     taskRequest: "",
     allowFrozenSourceEvidence: false,
+    verifyMode: "monolithic",
+    shard: "",
+    wavePlan: "",
+    shardReportsDir: "",
+    previousRepair: "",
+    isolatedCandidateDir: "",
+    skipPreflight: false,
+    printPrompt: false,
     model: "gpt-5.6-sol",
     reasoningEffort: "xhigh",
     timeoutMinutes: 90,
@@ -45,9 +53,110 @@ function parseArgs(argv) {
     else if (value === "--reasoning-effort") args.reasoningEffort = next();
     else if (value === "--timeout-minutes") args.timeoutMinutes = Number(next());
     else if (value === "--allow-frozen-source-evidence") args.allowFrozenSourceEvidence = true;
+    else if (value === "--verify-mode") args.verifyMode = next();
+    else if (value === "--shard") args.shard = next();
+    else if (value === "--wave-plan") args.wavePlan = path.resolve(next());
+    else if (value === "--shard-reports-dir") args.shardReportsDir = path.resolve(next());
+    else if (value === "--previous-repair") args.previousRepair = path.resolve(next());
+    else if (value === "--isolated-candidate-dir") args.isolatedCandidateDir = path.resolve(next());
+    else if (value === "--skip-preflight") args.skipPreflight = true;
+    else if (value === "--print-prompt") args.printPrompt = true;
     else throw new Error(`unknown option: ${value}`);
   }
   return args;
+}
+
+function buildVerifierModeDirective(args, runtimeCandidateRoot) {
+  const mode = (args.verifyMode || "monolithic").trim().toLowerCase();
+  const sections = [];
+
+  // 1) Regression-First Directive (prevents Cycle 2+ moving-goalpost whack-a-mole)
+  if (args.previousRepair && existsSync(args.previousRepair)) {
+    try {
+      const prev = JSON.parse(readFileSync(args.previousRepair, "utf8"));
+      const prevP0 = (prev.p0_failures || prev.failures || [])
+        .filter((f) => f && String(f.priority || "P0").toUpperCase() === "P0")
+        .slice(0, 20);
+      if (prevP0.length > 0) {
+        const lines = prevP0.map((f) =>
+          `  - [${f.id || "P0"}] (${f.gate || "gate"}, ${f.severity || "major"}) route=${f.route || "/"}: ${String(f.observed || "").slice(0, 140)}`
+        );
+        sections.push(`
+REGRESSION-FIRST VERIFICATION CONTRACT (Cycle 2+ Convergence Discipline — Anti-Whack-a-Mole):
+You are verifying AFTER a repair cycle. Previous P0 failures (${prevP0.length} item(s)) from ${args.previousRepair}:
+${lines.join("\n")}
+Mandatory execution order:
+1. FIRST re-test EVERY previous P0 item above (filtered to your assigned shard if in shard mode) to verify whether it is now resolved with zero regressions.
+2. SECOND verify core P0 workflows, auth isolation, cross-route integrity, and \`/_reset\`.
+3. THIRD when sampling extra corners beyond the previous P0 set, ONLY open a brand-new P0 blocker for genuine \`critical\` failures or non-waivable hard gates (runtime error/5xx, broken images, persistence/reset failure, auth isolation breach, cross-route state bleed, or severe layout collapse). Record brand-new non-critical long-tail polish items as \`priority: "P1"\` (\`severity: "minor"\`) so the site converges monotonically instead of moving the goalpost every cycle.`);
+      }
+    } catch {
+      // Optional previous repair context
+    }
+  }
+
+  // 2) Shard-Scoped Verifier Directive (Symmetric Fork-Join Mirror of Builder Wave 2)
+  if (mode === "shard" && args.shard && args.wavePlan && existsSync(args.wavePlan)) {
+    try {
+      const plan = JSON.parse(readFileSync(args.wavePlan, "utf8"));
+      const shardObj = ((plan.wave2_parallel || {}).shards || []).find((s) => s.shard_id === args.shard);
+      const families = (shardObj && shardObj.owned_families) || [];
+      const routes = (shardObj && shardObj.owned_routes) || [];
+      const files = (shardObj && shardObj.owned_files) || [];
+      sections.push(`
+SYMMETRIC FORK-JOIN SHARD VERIFIER MODE (\`shard_id = ${args.shard}\`):
+- You are ONE of multiple concurrent read-only Shard Verifiers running in parallel.
+- Run your local Flask server strictly from your **isolated runtime copy** at: ${runtimeCandidateRoot}
+  (so your stateful writes and \`/_reset\` calls NEVER race with sibling Shard Verifiers; NEVER modify the frozen candidate).
+- STRICT MODULE SCOPE: Verify ONLY the route families assigned to shard \`${args.shard}\`:
+  * Owned families (${families.length}): ${JSON.stringify(families.slice(0, 30))}
+  * Sample owned routes (${routes.length}): ${JSON.stringify(routes.slice(0, 25))}
+  * Owned module files: ${JSON.stringify(files)}
+- Do NOT waste time testing routes owned by other Wave 2 shards or peripheral \`boundary_families\`.
+- Whole-site preflight reports are already precomputed in your parent directory; focus 100% of your budget on deep functional, stateful, and visual verification of shard \`${args.shard}\`.
+- REQUIRED SHARD OUTPUT: In addition to \`verifier-result.json\` and \`repair-package.json\` under ${args.output}, write \`${path.join(args.shardReportsDir || args.output, `shard-verify-${args.shard}.json`)}\` with:
+  { "schema_version": 1, "shard_id": "${args.shard}", "status": "passed"|"failed", "routes_verified": [...], "p0_failures": [...], "p1_warnings": [...] }.`);
+    } catch {
+      // Optional shard plan context
+    }
+  }
+
+  // 3) Global Cross-Module Verifier Directive (Wave 3 Verifier / Gatekeeper)
+  if (mode === "global") {
+    let shardSummaries = [];
+    if (args.shardReportsDir && existsSync(args.shardReportsDir)) {
+      try {
+        const files = readFileSync ? [] : [];
+        // Read shard-verify-*.json via readdirSync fallback in caller or list known wave plan shards
+        if (args.wavePlan && existsSync(args.wavePlan)) {
+          const plan = JSON.parse(readFileSync(args.wavePlan, "utf8"));
+          for (const sh of ((plan.wave2_parallel || {}).shards || [])) {
+            const sp = path.join(args.shardReportsDir, `shard-verify-${sh.shard_id}.json`);
+            if (existsSync(sp)) {
+              const d = JSON.parse(readFileSync(sp, "utf8"));
+              shardSummaries.push(
+                `  - shard ${sh.shard_id}: status=${d.status}, cached_lock_in=${Boolean(d.cached_lock_in)}, p0=${(d.p0_failures || []).length}, p1=${(d.p1_warnings || []).length}`
+              );
+            }
+          }
+        }
+      } catch {
+        // Best-effort shard summary
+      }
+    }
+    sections.push(`
+SYMMETRIC FORK-JOIN GLOBAL INTEGRATION VERIFIER MODE (Wave 3 Gatekeeper):
+- Parallel Shard Verifiers have already inspected individual Wave 2 modules. Shard report directory: ${args.shardReportsDir || "(none)"}
+${shardSummaries.length ? "Completed shard results:\n" + shardSummaries.join("\n") : "- Read every \`shard-verify-*.json\` under the shard report directory above."}
+- DO NOT re-audit every single subpage already covered by passed/locked-in shards. Focus your budget strictly on **cross-module global invariants**:
+  1. Whole-site deterministic preflight review (\`preflight-reset.json\`, \`preflight-browser.json\`, \`preflight-diff.json\`, including Auth Isolation & Cross-Route State Bleed probes).
+  2. Cross-module navigation & shared shell consistency (Wave 1 base routes, global navbar/sidebar handoffs between shards).
+  3. Global authentication & account isolation (unauthenticated access, unknown email rejection/isolation, logout).
+  4. Cross-route state bleed check (writes in one module must not leak onto unrelated settings/profile pages).
+  5. Global \`/_reset\` byte-identical restoration and merging ALL shard P0/P1 findings + global findings into the final unified \`verifier-result.json\` and \`repair-package.json\`.`);
+  }
+
+  return sections.join("\n");
 }
 
 function safeEnvironment(codexHome, { useUserCodexHome = false } = {}) {
@@ -57,7 +166,7 @@ function safeEnvironment(codexHome, { useUserCodexHome = false } = {}) {
     "SSL_CERT_FILE", "SSL_CERT_DIR", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE",
     "PYTHONPATH", "PLAYWRIGHT_BROWSERS_PATH", "WEBHARBOR_CHROMIUM_EXECUTABLE",
     "WEBANYTHING_PYTHON", "WEBANYTHING_FORCE_HEADLESS", "WEBANYTHING_BROWSER_BACKEND", "WEBANYTHING_BROWSER_WORKER_URL",
-    "WEBANYTHING_BROWSER_WORKER_TOKEN",
+    "WEBANYTHING_BROWSER_WORKER_TOKEN", "WEBANYTHING_AUTO_RECAPTURE",
   ];
   const env = Object.fromEntries(
     allowed.flatMap((name) => process.env[name] ? [[name, process.env[name]]] : []),
@@ -129,7 +238,7 @@ async function taskContractPreflight(args) {
     step_count: contract.steps?.length ?? 0 };
 }
 
-function buildPrompt(args, candidateRoot, before, taskRequest, previousOutput) {
+function buildPrompt(args, candidateRoot, runtimeCandidateRoot, before, taskRequest, previousOutput) {
   const workerEnabled = args.browserBackend === "local-worker";
   const workerClient = `python3 -B ${JSON.stringify(path.join(args.workspace, "scripts", "browser_worker_client.py"))}`;
   const realBrowser = workerEnabled
@@ -311,6 +420,20 @@ Strict source-comparison policy:
       1. Peripheral SaaS boundary routes (\`boundary_families\` in \`wave-plan.json\`: marketing/pricing/plans/enterprise/sales/webinars/consultants/careers/blog/about, legal/terms/privacy/cookies/help-center/support docs, third-party OAuth/SSO handoffs, and \`non_c_end\` B2B portals), as long as they render a clean non-500 local page or graceful boundary without crashing.
       2. Unlisted/unlinked ad-hoc source paths outside the captured core graph (do NOT probe hundreds of unlinked speculative paths to fail a 100%-passing core manifest).
       3. Minor below-the-fold or secondary compact-viewport pixel drift on non-core routes when core visual fidelity and usability pass.
+    - **HIERARCHICAL VISUAL FIDELITY POLICY (NO PIXEL NITPICKING ON 95%+ SITES)**:
+      * **L1 Structural Topology (P0)**: zero layout collapse, zero horizontal overflow, zero broken images, zero text overlap/clipping, official assets/chrome present.
+      * **L2 Perceptual Fidelity (P0, 1440px canonical viewport)**: core pages match source layout & visual feel (Core Mean SSIM >= 0.85, individual core pages without obvious visual breakage). Do NOT penalize benign text-length shifts caused by privacy redaction/anonymization.
+      * **L3 Fine Geometry / 1280px Compact Micro-Drift (P1 \`severity: "minor"\`)**: At 1280px compact viewport, verify **usability without overflow or overlap** — NEVER fail P0 solely because a search bar width, heading x-offset, button width, or dropdown height differs by 10–95px when 1440px core SSIM is already >= 0.90 and all controls work! Mark such micro-geometry deltas as \`priority: "P1"\`, \`severity: "minor"\`.
+    - **EVIDENCE-GAP & TARGETED RECAPTURE POLICY**:
+      * When a genuine source state/modal/subpage is missing from \`evidence/\`, tag \`routing_action: "evidence_gap"\` so the controller's headless Auto-Recapture fetches it automatically.
+      * When source capture was a transient loading placeholder (\`Fetching metadata...\`, \`transient_loading\`, \`headless_degraded\`) OR an external cross-domain app (e.g. Docs/Sheets) that cannot be captured in-origin, verify **local behavioral completeness** (opens cleanly, edits/saves across reload, resets cleanly, matches site design language) and record the missing source capture as \`priority: "P1"\` advisory rather than deadlocking P0.
+- **NON-WAIVABLE HARD P0 KERNEL (NEVER SOFTEN)**:
+  1. \`candidate_integrity\` (\`candidate_unchanged == true\`)
+  2. \`runtime_hygiene\` (0 external requests, 0 console/page errors, 0 HTTP 5xx, 0 broken core images, 0 overflow)
+  3. \`sqlite_persistence_reset\` (real SQLite writes surviving reload + byte-identical \`/_reset\`)
+  4. \`account_isolation\` (unauthenticated protection + bogus unknown email cannot hijack a seeded user's workspace)
+  5. \`cross_route_integrity\` (no cross-route state bleed e.g. chat messages leaking into \`/settings/*\`, no core dead CTAs/collisions)
+  6. Core visual structure & SSIM floor on valid source captures.
 - For every material P0 mismatch, write a concrete repair-package failure containing the source route and
   state, candidate route and state, expected source-observed behavior/geometry/asset, actual candidate
   behavior/geometry/asset, severity, priority (\`"P0"\` or \`"P1"\`), and persisted evidence paths. Do not
@@ -327,11 +450,13 @@ Strict source-comparison policy:
 Inputs:
 - Official source: ${args.sourceUrl}
 - Site ID: ${args.siteId}
-- Candidate: ${candidateRoot}
+- Frozen candidate: ${candidateRoot}
+- Runtime candidate directory to launch server from: ${runtimeCandidateRoot}
 - Builder report directory: ${args.builderOutput}
 - Existing source/local evidence: ${path.join(args.workspace, "evidence")}
 - Write verifier artifacts only under: ${args.output}
 ${taskGate}
+${buildVerifierModeDirective(args, runtimeCandidateRoot)}
 
 ${sourceBoundary}
 - Never perform an upstream write, login submission, CAPTCHA/MFA bypass, posting, liking, editing,
@@ -388,6 +513,21 @@ async function main() {
   for (const key of ["workspace", "output", "builderOutput", "sourceUrl", "siteId", "storageState"]) {
     if (!args[key]) throw new Error(`missing required argument: ${key}`);
   }
+  const verifyMode = (args.verifyMode || "monolithic").trim().toLowerCase();
+  if (!["monolithic", "shard", "global"].includes(verifyMode)) {
+    throw new Error(`--verify-mode must be monolithic, shard, or global (got: ${args.verifyMode})`);
+  }
+  const candidateRoot = path.join(args.workspace, "sites", args.siteId);
+  const runtimeCandidateRoot = args.isolatedCandidateDir || candidateRoot;
+  if (!(await stat(candidateRoot)).isDirectory()) throw new Error(`candidate missing: ${candidateRoot}`);
+  if (!(await stat(runtimeCandidateRoot)).isDirectory()) throw new Error(`runtime candidate missing: ${runtimeCandidateRoot}`);
+  if (args.printPrompt) {
+    const beforeStub = { sha256: "dry-run-sha256", fileCount: 0, algorithm: "sha256" };
+    const taskRequest = args.taskRequest && existsSync(args.taskRequest)
+      ? JSON.parse(await readFile(args.taskRequest, "utf8")) : null;
+    process.stdout.write(buildPrompt(args, candidateRoot, runtimeCandidateRoot, beforeStub, taskRequest, null));
+    return;
+  }
   const codexAuthMode = process.env.WEBANYTHING_CODEX_AUTH_MODE || "responses_api";
   const useLocalCli = codexAuthMode === "local_cli";
   const codexBin = process.env.WEBANYTHING_CODEX_BIN ||
@@ -403,8 +543,6 @@ async function main() {
   if (useLocalCli && !existsSync(codexBin)) {
     throw new Error(`WEBANYTHING_CODEX_BIN does not exist: ${codexBin}`);
   }
-  const candidateRoot = path.join(args.workspace, "sites", args.siteId);
-  if (!(await stat(candidateRoot)).isDirectory()) throw new Error(`candidate missing: ${candidateRoot}`);
   await mkdir(args.output, { recursive: true });
   if (args.taskRequest) {
     let contractCheck;
@@ -441,7 +579,7 @@ async function main() {
   const repoPython = fileURLToPath(new URL("../../.venv/bin/python", import.meta.url));
   const preflightPython = process.env.WEBANYTHING_PYTHON ||
     (existsSync(repoPython) ? repoPython : "python3");
-  const previousRepair = path.join(args.workspace, "evidence", "independent-repair-package-latest.json");
+  const previousRepair = args.previousRepair || path.join(args.workspace, "evidence", "independent-repair-package-latest.json");
   const evidenceDir = path.join(args.workspace, "evidence");
   const runArtifactValidator = async () => {
     const valArgs = [
@@ -451,6 +589,14 @@ async function main() {
     ];
     if (existsSync(previousRepair)) valArgs.push("--previous-repair", previousRepair);
     if (existsSync(evidenceDir)) valArgs.push("--workspace-evidence", evidenceDir);
+    const recapAttempts = path.join(evidenceDir, "fidelity_ledger", "recapture-attempts.json");
+    if (existsSync(recapAttempts)) valArgs.push("--recapture-attempts", recapAttempts);
+    if (args.allowFrozenSourceEvidence && process.env.WEBANYTHING_AUTO_RECAPTURE === "0") {
+      valArgs.push("--frozen-source-evidence");
+    }
+    if (args.previousRepair && existsSync(args.previousRepair) && verifyMode !== "shard") {
+      valArgs.push("--regression-bounded");
+    }
     try {
       await promisify(execFile)(preflightPython, valArgs, {
         timeout: 30_000, maxBuffer: 1024 * 1024, env: safeEnvironment(os.tmpdir()),
@@ -470,6 +616,7 @@ async function main() {
       // Best-effort 5-dimension quality scorecard emission.
     }
   };
+  if (!args.skipPreflight) {
   try {
     await promisify(execFile)(preflightPython, ["-B",
       fileURLToPath(new URL("./preflight_reset.py", import.meta.url)), candidateRoot,
@@ -597,14 +744,19 @@ async function main() {
       // Non-fatal diagnostic packet for Verifier.
     }
   }
+  } // end if (!args.skipPreflight)
   const before = await treeHash(candidateRoot);
   const taskRequest = args.taskRequest ? JSON.parse(await readFile(args.taskRequest, "utf8")) : null;
   const builderReport = await readFile(path.join(args.builderOutput, "build-result.json"), "utf8");
   const taskContract = taskRequest
     ? await readFile(path.join(args.builderOutput, "task-contract.json"), "utf8") : "";
-  const checkpoint = await openCheckpoint(args.workspace, "verifier", checkpointIdentity({
-    role: "verifier", workspace: args.workspace, source_url: args.sourceUrl,
+  const checkpointRole = verifyMode === "shard" && args.shard
+    ? `verifier_shard_${args.shard}`
+    : (verifyMode === "global" ? "verifier_global" : "verifier");
+  const checkpoint = await openCheckpoint(args.workspace, checkpointRole, checkpointIdentity({
+    role: checkpointRole, workspace: args.workspace, source_url: args.sourceUrl,
     site_id: args.siteId, model: args.model, reasoning_effort: args.reasoningEffort,
+    verify_mode: verifyMode, shard: args.shard || "",
     task_request: taskRequest, candidate_sha256: before.sha256,
     builder_output: args.builderOutput,
     provider_url: useLocalCli ? `local_cli:${codexBin}` : baseUrl,
@@ -711,7 +863,7 @@ async function main() {
       ? codex.resumeThread(checkpoint.threadId, threadOptions)
       : codex.startThread(threadOptions);
     const phase1Ms = totalBudgetMs - wrapUpReserveMs;
-    const promptText = buildPrompt(args, candidateRoot, before, taskRequest, checkpoint.output);
+    const promptText = buildPrompt(args, candidateRoot, runtimeCandidateRoot, before, taskRequest, checkpoint.output);
     const diffImages = collectVisualDiffImages(args.output, 6);
     const turnInput = diffImages.length > 0
       ? [{ type: "text", text: promptText }, ...diffImages.map((p) => ({ type: "local_image", path: p }))]
@@ -722,9 +874,12 @@ async function main() {
     if (turnStatus === "timed_out" && activeThreadId && remainingMs >= 30_000) {
       wrapupTriggered = true;
       errorText = "";
+      const shardExtra = verifyMode === "shard" && args.shard
+        ? ` AND \`${path.join(args.shardReportsDir || args.output, `shard-verify-${args.shard}.json`)}\``
+        : "";
       const wrapupPrompt = `GRACEFUL WRAP-UP (${(remainingMs / 60_000).toFixed(1)} min left): STOP ALL NEW BROWSER EXPLORATION IMMEDIATELY.
-1. Call \`/_reset\` on the candidate so ${candidateRoot} returns to its exact frozen SHA-256 (${before.sha256}), then stop all temporary Flask servers and close browser sessions. NEVER edit any candidate file.
-2. Immediately write complete \`${path.join(args.output, "verifier-result.json")}\`, \`${path.join(args.output, "repair-package.json")}\`, \`${path.join(args.output, "click-coverage.json")}\`, and \`${path.join(args.output, "verifier-notes.md")}\` based on every gate and failure you already observed, then exit immediately.`;
+1. Call \`/_reset\` on the candidate so ${runtimeCandidateRoot} returns to clean seed state (frozen candidate ${candidateRoot} SHA-256 ${before.sha256} must remain untouched), then stop all temporary Flask servers and close browser sessions. NEVER edit any candidate file.
+2. Immediately write complete \`${path.join(args.output, "verifier-result.json")}\`, \`${path.join(args.output, "repair-package.json")}\`, \`${path.join(args.output, "click-coverage.json")}\`, and \`${path.join(args.output, "verifier-notes.md")}\`${shardExtra} based on every gate and failure you already observed, then exit immediately.`;
       const resumed = codex.resumeThread(activeThreadId, threadOptions);
       turnStatus = await runBoundedTurn(resumed, wrapupPrompt, remainingMs);
     }

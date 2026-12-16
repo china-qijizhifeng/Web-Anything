@@ -37,6 +37,15 @@ from urllib.parse import urlsplit
 
 from werkzeug.serving import make_server
 
+try:
+    _REPO_SRC = Path(__file__).resolve().parents[2] / "src"
+    if _REPO_SRC.is_dir() and str(_REPO_SRC) not in sys.path:
+        sys.path.insert(0, str(_REPO_SRC))
+    from webanything.route_scope import classify_route_scope as _classify_route_scope
+except Exception:
+    def _classify_route_scope(route: str, url: str = "") -> dict[str, str]:
+        return {"tier": "core", "category": "core", "gate_priority": "P0", "reason": "fallback"}
+
 
 FAKE_ACTION_PATTERNS = re.compile(
     r"(checkout is not connected|not connected|not implemented|coming soon|"
@@ -1486,7 +1495,9 @@ def _probe_structural_destination_collapse(
     """
     surface_roots = set(_discover_surface_roots(app)) | {"/"}
     collisions: list[dict[str, Any]] = []
+    boundary_collisions: list[dict[str, Any]] = []
     parent_fallbacks: list[dict[str, Any]] = []
+    boundary_parent_fallbacks: list[dict[str, Any]] = []
     routes_scanned = 0
     orig_vp = page.viewport_size or {"width": 1440, "height": 1000}
 
@@ -1543,7 +1554,10 @@ def _probe_structural_destination_collapse(
                       || (r.top <= 80 && r.left <= 48 && r.width <= 72 && !ariaLbl && meaningfulTxt.length <= 1);
                     const hasImg = Boolean(a.querySelector('img'));
                     let groupKey = '';
-                    const container = chromeAnc || (fixedAnc && fixedAnc !== a ? fixedAnc : null);
+                    const navInsideChrome = chromeAnc ? a.closest('nav') : null;
+                    const container = (chromeAnc && navInsideChrome && chromeAnc.contains(navInsideChrome))
+                      ? navInsideChrome
+                      : (chromeAnc || (fixedAnc && fixedAnc !== a ? fixedAnc : null));
                     if (container) {
                       groupKey = `${container.tagName.toLowerCase()}#${container.id || ''}.${String(container.className || '').split(/\s+/).slice(0, 2).join('.')}`;
                     }
@@ -1580,6 +1594,8 @@ def _probe_structural_destination_collapse(
                     {"label": lk["label"], "norm": norm_lbl}
                 )
 
+            route_scope = _classify_route_scope(route)
+            is_boundary_route = route_scope.get("tier") == "boundary"
             for (gkey, dest_href), items in by_group_href.items():
                 unique_norms: list[dict[str, str]] = []
                 for it in items:
@@ -1589,14 +1605,17 @@ def _probe_structural_destination_collapse(
                     ):
                         unique_norms.append(it)
                 if len(unique_norms) >= 2:
-                    collisions.append(
-                        {
-                            "route": route,
-                            "chrome_group": gkey,
-                            "shared_href": dest_href,
-                            "distinct_labels": [u["label"] for u in unique_norms[:5]],
-                        }
-                    )
+                    rec = {
+                        "route": route,
+                        "scope_tier": route_scope.get("tier", "core"),
+                        "chrome_group": gkey,
+                        "shared_href": dest_href,
+                        "distinct_labels": [u["label"] for u in unique_norms[:5]],
+                    }
+                    if is_boundary_route:
+                        boundary_collisions.append(rec)
+                    else:
+                        collisions.append(rec)
 
             # Check B: Parameterized detail page whose sticky bottom action link collapses back to parent listing rule
             if is_detail_page:
@@ -1619,24 +1638,302 @@ def _probe_structural_destination_collapse(
                         dest_href = str(lk.get("href") or "")
                         dest_rule = _match_flask_rule(app, dest_href)
                         if dest_rule and dest_rule in parent_rules:
-                            parent_fallbacks.append(
-                                {
-                                    "route": route,
-                                    "route_rule": route_rule,
-                                    "label": lk.get("label") or "<unlabeled>",
-                                    "href": dest_href,
-                                    "collapsed_parent_rule": dest_rule,
-                                }
-                            )
+                            fb_rec = {
+                                "route": route,
+                                "scope_tier": route_scope.get("tier", "core"),
+                                "route_rule": route_rule,
+                                "label": lk.get("label") or "<unlabeled>",
+                                "href": dest_href,
+                                "collapsed_parent_rule": dest_rule,
+                            }
+                            if is_boundary_route:
+                                boundary_parent_fallbacks.append(fb_rec)
+                            else:
+                                parent_fallbacks.append(fb_rec)
     finally:
         page.set_viewport_size(orig_vp)
 
     has_fail = bool(collisions or parent_fallbacks)
+    has_warn = bool(boundary_collisions or boundary_parent_fallbacks)
     return {
-        "status": "failed" if has_fail else ("passed" if routes_scanned > 0 else "not_applicable"),
+        "status": "failed" if has_fail else ("warning" if has_warn else ("passed" if routes_scanned > 0 else "not_applicable")),
         "routes_scanned": routes_scanned,
         "distinct_action_destination_collisions": collisions[:12],
+        "boundary_destination_collisions": boundary_collisions[:12],
         "detail_action_parent_fallbacks": parent_fallbacks[:12],
+        "boundary_detail_parent_fallbacks": boundary_parent_fallbacks[:12],
+    }
+
+
+def _probe_auth_isolation(
+    browser: Any,
+    base_url: str,
+    static_flask_gets: list[str],
+    reset_route: str | None,
+    reset_method: str,
+    app: Any,
+) -> dict[str, Any]:
+    """0-LLM Auth Isolation Probe: verify bogus/unknown local email cannot hijack a seeded user's workspace."""
+    auth_routes = [
+        r for r in static_flask_gets
+        if r.rstrip("/").lower() in ("/login", "/signin", "/sign-in", "/account/login", "/users/sign_in")
+    ]
+    if not auth_routes:
+        return {"status": "not_applicable", "auth_route": None, "breaches": []}
+
+    login_route = auth_routes[0]
+    probe_email = "wa-unauth-probe-9999@invalid.local"
+    email_re = re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
+    breaches: list[dict[str, Any]] = []
+    settings_candidates = [
+        r for r in static_flask_gets
+        if any(k in r.lower() for k in ("/settings", "/profile", "/account"))
+        and _classify_route_scope(r).get("tier") == "core"
+    ][:2]
+
+    ctx = None
+    try:
+        # 1) Collect seeded account emails in default context if visible on settings/profile
+        ctx_seed = browser.new_context(viewport={"width": 1280, "height": 800})
+        p_seed = ctx_seed.new_page()
+        seeded_emails: set[str] = set()
+        for sr in ["/"] + settings_candidates:
+            try:
+                p_seed.goto(f"{base_url}{sr}", wait_until="domcontentloaded", timeout=8000)
+                p_seed.wait_for_timeout(150)
+                txt = p_seed.evaluate("() => (document.body && document.body.innerText) || ''")
+                for m in email_re.findall(txt or ""):
+                    low = m.lower()
+                    if not low.endswith(("@example.com", "@w3.org")):
+                        seeded_emails.add(low)
+            except Exception:
+                continue
+        ctx_seed.close()
+
+        # 2) Fresh clean browser context -> attempt bogus email login
+        ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+        p = ctx.new_page()
+        p.goto(f"{base_url}{login_route}", wait_until="domcontentloaded", timeout=10000)
+        p.wait_for_timeout(200)
+        email_inp = p.locator("input[type='email'], input[name*='email' i], input[name*='user' i], input[placeholder*='email' i]").first
+        if email_inp.count() == 0 or not email_inp.is_visible():
+            return {"status": "not_applicable", "auth_route": login_route, "breaches": []}
+
+        email_inp.fill(probe_email)
+        pw_inp = p.locator("input[type='password']").first
+        if pw_inp.count() > 0 and pw_inp.is_visible():
+            pw_inp.fill("WrongProbePass!9999")
+        submit_btn = p.locator("button[type='submit'], input[type='submit'], form button").first
+        if submit_btn.count() == 0 or not submit_btn.is_visible():
+            return {"status": "not_applicable", "auth_route": login_route, "breaches": []}
+
+        submit_btn.click(timeout=5000)
+        p.wait_for_timeout(500)
+        landed_path = urlsplit(p.url).path or "/"
+        landed_on_login = landed_path.rstrip("/").lower() == login_route.rstrip("/").lower()
+
+        if not landed_on_login:
+            # Inspect landed page + settings pages to see if bogus email hijacked a different seeded identity
+            leaked_identities: set[str] = set()
+            for check_r in [landed_path] + settings_candidates:
+                try:
+                    if check_r != landed_path:
+                        p.goto(f"{base_url}{check_r}", wait_until="domcontentloaded", timeout=8000)
+                        p.wait_for_timeout(150)
+                    txt = p.evaluate("() => (document.body && document.body.innerText) || ''")
+                    found = {m.lower() for m in email_re.findall(txt or "")}
+                    for em in found:
+                        if em != probe_email and em in seeded_emails:
+                            leaked_identities.add(em)
+                except Exception:
+                    continue
+            if leaked_identities:
+                breaches.append(
+                    {
+                        "route": login_route,
+                        "probe_email": probe_email,
+                        "landed_path": landed_path,
+                        "hijacked_identities": sorted(leaked_identities),
+                        "detail": f"Unknown email {probe_email} logged in and exposed seeded user identity {sorted(leaked_identities)}",
+                    }
+                )
+    except Exception as exc:
+        return {"status": "not_applicable", "auth_route": login_route, "error": str(exc)[:120], "breaches": []}
+    finally:
+        if ctx is not None:
+            try:
+                ctx.close()
+            except Exception:
+                pass
+        if reset_route:
+            try:
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    app.test_client().open(reset_route, method=reset_method, follow_redirects=True)
+            except Exception:
+                pass
+
+    return {
+        "status": "failed" if breaches else "passed",
+        "auth_route": login_route,
+        "probe_email": probe_email,
+        "breaches": breaches,
+    }
+
+
+def _probe_cross_route_state_bleed(
+    page: Any,
+    base_url: str,
+    ok_routes: list[str],
+    static_flask_gets: list[str],
+    reset_route: str | None,
+    reset_method: str,
+    app: Any,
+) -> dict[str, Any]:
+    """0-LLM Cross-Route State Bleed Probe: submit a unique sentinel on a chat/post form and confirm it does not leak onto unrelated routes."""
+    sentinel = "WA_BLEED_SENTINEL_9F3A"
+    write_candidates: list[str] = []
+    for r in ok_routes + static_flask_gets:
+        low = r.lower()
+        if any(k in low for k in ("/chat", "/messages", "/messenger", "/discussions", "/forum", "/posts")):
+            if r not in write_candidates:
+                write_candidates.append(r)
+    if not write_candidates:
+        return {"status": "not_applicable", "probed_source": None, "bleeds": []}
+
+    unrelated_targets: list[str] = []
+    for r in static_flask_gets + ok_routes:
+        low = r.lower()
+        if any(k in low for k in ("/settings/webhooks", "/settings/profile", "/settings", "/account", "/preferences", "/billing")):
+            if r not in unrelated_targets and r not in write_candidates:
+                unrelated_targets.append(r)
+    unrelated_targets = unrelated_targets[:3]
+    if not unrelated_targets:
+        return {"status": "not_applicable", "probed_source": None, "bleeds": []}
+
+    bleeds: list[dict[str, Any]] = []
+    probed_src: str | None = None
+    try:
+        for src_route in write_candidates[:2]:
+            try:
+                page.goto(f"{base_url}{src_route}", wait_until="domcontentloaded", timeout=10000)
+                page.wait_for_timeout(200)
+                inp = page.locator("textarea, form input[type='text'], form input:not([type])").first
+                if inp.count() == 0 or not inp.is_visible():
+                    continue
+                btn = page.locator("form button[type='submit'], form button, button:has-text('Send'), button:has-text('Post'), button:has-text('Submit')").first
+                if btn.count() == 0 or not btn.is_visible():
+                    continue
+                inp.fill(sentinel)
+                btn.click(timeout=5000)
+                page.wait_for_timeout(400)
+                probed_src = src_route
+                break
+            except Exception:
+                continue
+
+        if probed_src:
+            src_prefix = "/" + probed_src.strip("/").split("/", 1)[0]
+            for target in unrelated_targets:
+                if target.startswith(src_prefix):
+                    continue
+                try:
+                    page.goto(f"{base_url}{target}", wait_until="domcontentloaded", timeout=8000)
+                    page.wait_for_timeout(200)
+                    body_txt = page.evaluate("() => (document.body && document.body.innerText) || ''")
+                    if sentinel in (body_txt or ""):
+                        bleeds.append(
+                            {
+                                "source_route": probed_src,
+                                "leaked_route": target,
+                                "sentinel": sentinel,
+                                "detail": f"State written on {probed_src} bled into unrelated route {target}",
+                            }
+                        )
+                except Exception:
+                    continue
+    except Exception as exc:
+        return {"status": "not_applicable", "probed_source": probed_src, "error": str(exc)[:120], "bleeds": []}
+    finally:
+        if reset_route:
+            try:
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    app.test_client().open(reset_route, method=reset_method, follow_redirects=True)
+            except Exception:
+                pass
+
+    return {
+        "status": "failed" if bleeds else ("passed" if probed_src else "not_applicable"),
+        "probed_source": probed_src,
+        "checked_routes": unrelated_targets if probed_src else [],
+        "bleeds": bleeds,
+    }
+
+
+def _probe_mode_switch_closure(
+    page: Any,
+    base_url: str,
+    ok_routes: list[str],
+) -> dict[str, Any]:
+    """0-LLM Mode Switch Closure Probe: verify editor Code/Visual or Edit/Preview toggles actually expose an editable target in Visual/Edit mode."""
+    probed: list[dict[str, Any]] = []
+    readonly_edit_modes: list[dict[str, Any]] = []
+    candidate_routes = sorted(
+        ok_routes,
+        key=lambda r: (0 if any(k in r.lower() for k in ("/project/", "/editor", "/edit", "/p/", "/doc")) else 1, r),
+    )[:6]
+    for route in candidate_routes:
+        if _classify_route_scope(route).get("tier") == "boundary":
+            continue
+        try:
+            page.goto(f"{base_url}{route}", wait_until="domcontentloaded", timeout=8000)
+            page.wait_for_timeout(200)
+            pair = page.evaluate(
+                r"""() => {
+                  const btns = [...document.querySelectorAll('button, [role="tab"]')].filter((b) => {
+                    const st = getComputedStyle(b);
+                    const r = b.getBoundingClientRect();
+                    return st.display !== 'none' && st.visibility !== 'hidden' && r.width > 12 && r.height > 12;
+                  });
+                  const norm = (el) => (el.innerText || '').trim().toLowerCase();
+                  const pairs = [['code', 'visual'], ['source', 'visual'], ['write', 'preview'], ['edit', 'preview']];
+                  for (const [a, b] of pairs) {
+                    const ea = btns.find((el) => norm(el) === a);
+                    const eb = btns.find((el) => norm(el) === b);
+                    if (ea && eb) {
+                      return { first: a, second: b, target_label: b === 'visual' ? 'Visual' : (a === 'edit' ? 'Edit' : b) };
+                    }
+                  }
+                  return null;
+                }"""
+            )
+            if not pair:
+                continue
+            target_lbl = pair["target_label"]
+            btn = page.locator(f"button:text-is('{target_lbl}'), [role='tab']:text-is('{target_lbl}')").first
+            if btn.count() == 0 or not btn.is_visible():
+                continue
+            btn.click(timeout=4000)
+            page.wait_for_timeout(250)
+            editable_count = page.evaluate(
+                r"""() => {
+                  const els = [...document.querySelectorAll('textarea, [contenteditable="true"], .cm-content, .ProseMirror')];
+                  return els.filter((el) => {
+                    const st = getComputedStyle(el);
+                    const r = el.getBoundingClientRect();
+                    return st.display !== 'none' && st.visibility !== 'hidden' && r.width > 40 && r.height > 20;
+                  }).length;
+                }"""
+            )
+            rec = {"route": route, "mode": target_lbl, "editable_surfaces": int(editable_count or 0)}
+            probed.append(rec)
+            if target_lbl.lower() in ("visual", "edit") and int(editable_count or 0) == 0:
+                readonly_edit_modes.append(rec)
+        except Exception:
+            continue
+    return {
+        "status": "warning" if readonly_edit_modes else ("passed" if probed else "not_applicable"),
+        "probed": probed,
+        "readonly_edit_modes": readonly_edit_modes,
     }
 
 
@@ -2313,6 +2610,36 @@ def _build_repair_candidates(report: dict[str, Any]) -> list[dict[str, Any]]:
             "Serve mutable local .js/.css assets with Cache-Control: no-store during iterative verification",
             f"Long Cache-Control ({bad.get('cache_control')}) on {bad.get('url')}",
         )
+    auth_iso = il.get("auth_isolation_probe") or {}
+    if auth_iso.get("breaches"):
+        bad = auth_iso["breaches"][0]
+        add(
+            "account_isolation",
+            "critical",
+            bad.get("route", "/login"),
+            "Unknown or bogus local login email must never silently log into a different seeded user's workspace",
+            bad.get("detail", "Auth isolation breach detected"),
+        )
+    bleed = il.get("cross_route_state_bleed") or {}
+    if bleed.get("bleeds"):
+        bad = bleed["bleeds"][0]
+        add(
+            "cross_route_state_bleed",
+            "critical",
+            bad.get("leaked_route", "/"),
+            "State mutated on a chat/post/discussion route must stay scoped to that route and never bleed into unrelated routes",
+            bad.get("detail", "Cross-route state bleed detected"),
+        )
+    mode_sw = il.get("mode_switch_audit") or {}
+    if mode_sw.get("readonly_edit_modes"):
+        bad = mode_sw["readonly_edit_modes"][0]
+        add(
+            "workflow_depth",
+            "major",
+            bad.get("route", "/"),
+            f"Switching to {bad.get('mode')} mode must expose a real editable surface synced to document state",
+            f"Mode {bad.get('mode')!r} on {bad.get('route')} rendered 0 editable surfaces",
+        )
     return items
 
 
@@ -2864,6 +3191,23 @@ def run_browser_preflight(
                 }
             )
 
+            # 0-LLM SaaS Hardening Probes: Auth Isolation, Cross-Route State Bleed, Mode Switch Closure
+            auth_isolation_probe = (
+                _probe_auth_isolation(browser, base_url, static_flask_gets, reset_route, reset_method, app)
+                if probe_mutations
+                else {"status": "disabled", "auth_route": None, "breaches": []}
+            )
+            cross_route_state_bleed = (
+                _probe_cross_route_state_bleed(page, base_url, ok_routes, static_flask_gets, reset_route, reset_method, app)
+                if probe_mutations
+                else {"status": "disabled", "probed_source": None, "bleeds": []}
+            )
+            mode_switch_audit = (
+                _probe_mode_switch_closure(page, base_url, ok_routes)
+                if probe_ctas
+                else {"status": "disabled", "probed": [], "readonly_edit_modes": []}
+            )
+
             context.close()
             browser.close()
 
@@ -2991,6 +3335,27 @@ def run_browser_preflight(
             )
             failures.append(msg)
             critical_failures.append(msg)
+        if auth_isolation_probe.get("breaches"):
+            msg = f"auth_isolation_breach: {len(auth_isolation_probe['breaches'])} unknown-email login hijack(s)"
+            failures.append(msg)
+            critical_failures.append(msg)
+        if cross_route_state_bleed.get("bleeds"):
+            msg = f"cross_route_state_bleed: {len(cross_route_state_bleed['bleeds'])} cross-route state leak(s)"
+            failures.append(msg)
+            critical_failures.append(msg)
+        boundary_warnings: list[str] = []
+        if structural_collapse_audit.get("boundary_destination_collisions"):
+            boundary_warnings.append(
+                f"boundary_destination_collisions: {len(structural_collapse_audit['boundary_destination_collisions'])} P1 boundary chrome collision(s)"
+            )
+        if structural_collapse_audit.get("boundary_detail_parent_fallbacks"):
+            boundary_warnings.append(
+                f"boundary_detail_parent_fallbacks: {len(structural_collapse_audit['boundary_detail_parent_fallbacks'])} P1 boundary parent fallback(s)"
+            )
+        if mode_switch_audit.get("readonly_edit_modes"):
+            boundary_warnings.append(
+                f"readonly_edit_modes: {len(mode_switch_audit['readonly_edit_modes'])} editor mode(s) without editable surface"
+            )
         if capture_error_leaks:
             failures.append(f"capture_error_leaks: {len(capture_error_leaks)} route(s) with leftover timeout/network-error copy")
         if empty_src_img_routes:
@@ -3028,8 +3393,10 @@ def run_browser_preflight(
                     or fake_panel_audit.get("status") == "failed"
                     or structural_collapse_audit.get("status") == "failed"
                     or interaction_integrity.get("status") == "failed"
+                    or auth_isolation_probe.get("status") == "failed"
+                    or cross_route_state_bleed.get("status") == "failed"
                 )
-                else ("warning" if stale_cache_headers else "passed")
+                else ("warning" if (stale_cache_headers or boundary_warnings) else "passed")
             ),
             "cta_probe": cta_probe,
             "dead_ctas": cta_probe.get("dead_ctas") or [],
@@ -3037,6 +3404,10 @@ def run_browser_preflight(
             "fake_panel_audit": fake_panel_audit,
             "structural_collapse_audit": structural_collapse_audit,
             "interaction_integrity": interaction_integrity,
+            "auth_isolation_probe": auth_isolation_probe,
+            "cross_route_state_bleed": cross_route_state_bleed,
+            "mode_switch_audit": mode_switch_audit,
+            "boundary_warnings": boundary_warnings,
             "parameterized_routes_sampled": sorted(route_parents.keys()),
             "capture_error_leaks": capture_error_leaks[:10],
             "empty_src_img_routes": empty_src_img_routes[:10],
@@ -3075,6 +3446,7 @@ def run_browser_preflight(
             "mutation_probe": mutation_probe,
             "failures": failures,
             "critical_failures": critical_failures,
+            "warnings": boundary_warnings,
         }
         report["repair_candidates"] = _build_repair_candidates(report)
         return report
