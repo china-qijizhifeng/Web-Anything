@@ -334,10 +334,10 @@ synthesize_controller_build_result() {
   local reset_json="$out_dir/controller-preflight-reset.json"
   local browser_json="$out_dir/controller-preflight-browser.json"
   if [[ -f "$script_dir/preflight_reset.py" ]]; then
-    "$py_bin" -B "$script_dir/preflight_reset.py" "$candidate" --out "$reset_json" >/dev/null 2>&1 || true
+    "$py_bin" -B "$script_dir/preflight_reset.py" "$candidate" "$reset_json" >/dev/null 2>&1 || true
   fi
   if [[ -f "$script_dir/preflight_browser.py" ]]; then
-    WEBANYTHING_FORCE_HEADLESS=1 "$py_bin" -B "$script_dir/preflight_browser.py" "$candidate" --out "$browser_json" >/dev/null 2>&1 || true
+    WEBANYTHING_FORCE_HEADLESS=1 "$py_bin" -B "$script_dir/preflight_browser.py" "$candidate" "$browser_json" >/dev/null 2>&1 || true
   fi
   "$py_bin" - "$out_dir" "$reset_json" "$browser_json" "$site_id" <<'PY'
 from pathlib import Path
