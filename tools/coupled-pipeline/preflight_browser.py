@@ -3063,7 +3063,16 @@ def run_browser_preflight(
                 ]
             elif all_routes or max_subroutes <= 0:
                 merged_routes = list(dict.fromkeys(surface_roots + static_flask_gets + list(home["internal_links"])))
-                to_visit = [r for r in merged_routes if r not in visited][:120]
+                core_first = [r for r in merged_routes if r not in visited and _classify_route_scope(r).get("tier") != "boundary"]
+                boundary_rest = [r for r in merged_routes if r not in visited and _classify_route_scope(r).get("tier") == "boundary"]
+                cap = int(os.environ.get("WEBANYTHING_PREFLIGHT_MAX_BROWSER_ROUTES", "40") or "40")
+                cap = max(12, min(120, cap))
+                # Pick family-diverse core routes first so 200-route SaaS sites finish preflight in <60s
+                # instead of hitting 300s timeouts (all 400+ internal links are still HTTP-checked below).
+                to_visit = _select_diverse_subroutes(core_first, visited, cap)
+                if len(to_visit) < cap and boundary_rest:
+                    rem_visited = set(visited) | set(to_visit)
+                    to_visit.extend(_select_diverse_subroutes(boundary_rest, rem_visited, min(8, cap - len(to_visit))))
             else:
                 # Always seed discovered multi-surface roots (e.g. /m, /desktop) ahead of round-robin subroutes
                 seeded = [r for r in surface_roots if r not in visited]
