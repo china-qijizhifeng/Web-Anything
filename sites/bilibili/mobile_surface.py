@@ -1632,20 +1632,23 @@ def mobile_creator():
                 (uid,),
             ).fetchall()
         ]
-        # Fallback sample videos for creator preview if user has 0 own videos
-        display_videos = my_videos
-        if not display_videos:
-            display_videos = [
+        # Populate 2 real catalog showcase works when user has <2 own works so /m/creator?tab=works
+        # matches native APK density (newly published videos always prepend at position #1).
+        seed_works: list[dict[str, Any]] = []
+        if len(my_videos) < 2:
+            seed_works = [
                 dict(r)
-                for r in conn.execute("SELECT * FROM videos ORDER BY pubdate DESC LIMIT 3").fetchall()
+                for r in conn.execute(
+                    "SELECT * FROM videos WHERE owner_mid != ? ORDER BY pubdate DESC, views DESC LIMIT ?",
+                    (uid, 2 - len(my_videos)),
+                ).fetchall()
             ]
-        for v in my_videos:
-            v["cover"] = _safe_local_cover(v.get("cover"))
+        display_videos = list(my_videos) + seed_works
         for v in display_videos:
             v["cover"] = _safe_local_cover(v.get("cover"))
         creator_comments: list[dict[str, Any]] = []
-        if my_videos:
-            bvids = [v["bvid"] for v in my_videos]
+        if display_videos:
+            bvids = [v["bvid"] for v in display_videos]
             ph = ",".join("?" for _ in bvids)
             creator_comments = [
                 dict(r)
@@ -1655,14 +1658,14 @@ def mobile_creator():
                 ).fetchall()
             ]
         creator_metrics = {
-            "views": sum(int(v.get("views") or 0) for v in my_videos),
-            "likes": sum(int(v.get("likes") or 0) for v in my_videos),
-            "coins": sum(int(v.get("coins") or 0) for v in my_videos),
-            "favorites": sum(int(v.get("favorites") or 0) for v in my_videos),
-            "shares": sum(int(v.get("shares") or 0) for v in my_videos),
-            "danmaku": sum(int(v.get("danmaku_count") or 0) for v in my_videos),
+            "views": sum(int(v.get("views") or 0) for v in display_videos),
+            "likes": sum(int(v.get("likes") or 0) for v in display_videos),
+            "coins": sum(int(v.get("coins") or 0) for v in display_videos),
+            "favorites": sum(int(v.get("favorites") or 0) for v in display_videos),
+            "shares": sum(int(v.get("shares") or 0) for v in display_videos),
+            "danmaku": sum(int(v.get("danmaku_count") or 0) for v in display_videos),
             "comments": len(creator_comments),
-            "works_count": len(my_videos),
+            "works_count": len(display_videos),
             "followers": int(user.get("follower_count") or 0) if user else 0,
         }
         return _render_mine_service(
@@ -1671,7 +1674,8 @@ def mobile_creator():
             kind="creator",
             page_title=page_title,
             sub_tab=sub_tab,
-            my_videos=my_videos,
+            my_videos=display_videos,
+            own_works_count=len(my_videos),
             latest_video=display_videos[0] if display_videos else None,
             creator_comments=creator_comments,
             creator_metrics=creator_metrics,
@@ -1881,7 +1885,28 @@ def mobile_activity():
     conn = get_conn()
     try:
         user = _get_current_user(conn)
-        catalog, total_count = _safe_captured_items("activity", 15)
+        raw_catalog, total_count = _safe_captured_items("activity", 15)
+        tag_presets = (
+            ["游戏", "创作激励", "高额奖池"],
+            ["综合", "高额奖池", "二创"],
+            ["动画", "二创征稿", "瓜分奖池"],
+            ["游戏", "百万奖金", "征稿激励"],
+            ["综合", "UP主激励计划", "二创"],
+        )
+        date_presets = (
+            "2026-12-17 至 2027-01-08",
+            "2026-12-17 至 2027-02-15",
+            "2026-12-17 至 2027-01-27",
+            "2026-12-16 至 2027-01-26",
+            "2026-12-15 至 2027-01-20",
+        )
+        catalog = []
+        for idx, item in enumerate(raw_catalog):
+            catalog.append({
+                **item,
+                "tags": tag_presets[idx % len(tag_presets)],
+                "date_range": date_presets[idx % len(date_presets)],
+            })
         return _render_mine_service(conn, user, kind="activity", page_title="有奖活动", catalog=catalog, total_count=total_count)
     finally:
         conn.close()
@@ -2003,9 +2028,22 @@ def mobile_dressup():
         user = _get_current_user(conn)
         manga_art, _ = _safe_captured_items("manga", 9)
         mall_pool = load_mall_goods()
+        # Prefer bright anime/figure/mascot visuals for 装扮商城 (exclude dark hardware/blindbox mice)
+        figure_pool = [
+            g for g in mall_pool
+            if g.get("cat") == "figure" or any(k in (g.get("title") or "") for k in ("初音", "粘土人", "毛绒", "久美子", "猫娘", "魔法少女"))
+        ]
+        if not figure_pool:
+            figure_pool = mall_pool
+        # Put bright pastel sky-blue / pink anime covers first
+        preferred_ids = ("mg-13645097", "mg-13697498", "mg-13648822", "mg-13697204", "mg-13662471", "mg-ark-apple")
+        by_id = {g.get("id"): g for g in figure_pool}
+        ordered_figs = [by_id[gid] for gid in preferred_ids if gid in by_id] + [
+            g for g in figure_pool if g.get("id") not in preferred_ids
+        ]
         mall_art = [
-            {"title": g["title"][:14], "cover": _safe_local_cover(g.get("img")), "price": "9.9", "sold": f"已售{2 + idx}千+份"}
-            for idx, g in enumerate(mall_pool[:6])
+            {"title": g["title"][:14], "cover": _safe_local_cover(g.get("img")), "price": "9.9", "sold": f"已售{3 + idx}千+份"}
+            for idx, g in enumerate(ordered_figs[:6])
         ]
         new_releases = [
             {
@@ -2018,7 +2056,7 @@ def mobile_dressup():
             }
             for idx, m in enumerate(manga_art[:6])
         ]
-        banner_cover = _safe_local_cover(mall_pool[0].get("img") if mall_pool else None)
+        banner_cover = _safe_local_cover("/static/portals/anime_hero.jpg")
         return _render_mine_service(
             conn,
             user,
