@@ -40,7 +40,14 @@ def test_detect_apk_popup_overlay(tmp_path: Path) -> None:
     )
     has_popup2, hits2 = detect_apk_popup_overlay(popup_xml)
     assert has_popup2 is True
-    assert "限时优惠" in hits2
+    assert "立刻收下" in hits2
+
+    inline_promo_xml = tmp_path / "inline_promo.xml"
+    inline_promo_xml.write_text(
+        '<hierarchy><node text="新人限时优惠" content-desc="" bounds="[0,0][1080,200]"/></hierarchy>',
+        encoding="utf-8",
+    )
+    assert detect_apk_popup_overlay(inline_promo_xml) == (False, [])
 
 
 def test_build_apk_diff_manifest_from_nav_graph(tmp_path: Path) -> None:
@@ -184,4 +191,30 @@ def test_detect_dimmed_modal_scrim(tmp_path: Path) -> None:
     assert _detect_dimmed_modal_scrim(dimmed_apk, light_cand) is True
     assert _detect_dimmed_modal_scrim(dark_apk, dark_cand) is False
     assert _detect_dimmed_modal_scrim(light_cand, light_cand) is False
+
+
+def test_detect_stale_xml_cluster(tmp_path: Path) -> None:
+    from PIL import Image
+    from preflight_apk_diff import _detect_stale_xml_cluster
+
+    p1 = tmp_path / "a.png"
+    p2 = tmp_path / "b.png"
+    p3 = tmp_path / "c.png"
+    # Visually distinct screenshots for a and b
+    Image.new("RGB", (120, 240), (20, 120, 240)).save(p1)
+    Image.new("RGB", (120, 240), (50, 48, 45)).save(p2)
+    Image.new("RGB", (120, 240), (245, 245, 248)).save(p3)
+
+    stale_hub_text = "离线缓存 历史记录 我的收藏 稍后再看 创作中心 稿件管理 数据中心 有奖活动 我的服务 我的钱包 游戏中心 漫画 必火推广 社区中心 哔哩哔哩公益 首页 动态 会员购 我的"
+    entries = [{"stem": "community"}, {"stem": "listen"}, {"stem": "wallet"}]
+    parsed = {
+        "community": {"visible_text": stale_hub_text},
+        "listen": {"visible_text": stale_hub_text + " 听视频"},
+        "wallet": {"visible_text": "我的钱包 我的B币 充值 我的收入 贝壳 福利红包 卡券包 联名卡福利"},
+    }
+    flagged = _detect_stale_xml_cluster(entries, {"community": p1, "listen": p2, "wallet": p3}, parsed)
+    assert "community" in flagged
+    assert "listen" in flagged
+    assert "wallet" not in flagged
+
 

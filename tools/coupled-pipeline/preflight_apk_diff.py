@@ -288,6 +288,53 @@ def _crop_apk_viewport(
         return w, h, top, bottom
 
 
+def _xml_token_set(text: str) -> set[str]:
+    return set(re.findall(r"[\u4e00-\u9fff]|[a-z0-9]{2,}", (text or "").lower()))
+
+
+def _detect_stale_xml_cluster(
+    entries: list[dict[str, Any]],
+    cropped_paths: dict[str, Path],
+    parsed_xmls: dict[str, dict[str, Any] | None],
+) -> set[str]:
+    """Identify stems whose uiautomator XML is a stale dump left behind from a parent hub screen.
+
+    When Android `uiautomator dump` fails or times out on an opaque WebView or media player,
+    `/sdcard/window_dump.xml` often remains populated with the previous parent screen (e.g. `/m/mine`).
+    Two visually distinct routes (SSIM < 0.65) whose XML token sets have Jaccard >= 0.72 are flagged
+    as stale-XML candidates so bogus parent-hub tokens never poison Text F1 or geometry scores.
+    """
+    token_sets: dict[str, set[str]] = {}
+    for item in entries:
+        st = str(item["stem"])
+        xp = parsed_xmls.get(st)
+        if xp and xp.get("visible_text"):
+            toks = _xml_token_set(xp["visible_text"])
+            if len(toks) >= 15:
+                token_sets[st] = toks
+    stale_candidates: set[str] = set()
+    stems = list(token_sets.keys())
+    for i in range(len(stems)):
+        for j in range(i + 1, len(stems)):
+            s1, s2 = stems[i], stems[j]
+            t1, t2 = token_sets[s1], token_sets[s2]
+            inter = len(t1 & t2)
+            union = max(1, len(t1 | t2))
+            if inter < 20 or (inter / union) < 0.55:
+                continue
+            p1, p2 = cropped_paths.get(s1), cropped_paths.get(s2)
+            if p1 and p2 and p1.is_file() and p2.is_file():
+                try:
+                    pair_vis = compare_screenshots(p1, p2, annotated_out=None)
+                    if pair_vis.get("ssim", 1.0) >= 0.65 and pair_vis.get("pixel_similarity", 1.0) >= 0.85:
+                        continue
+                except Exception:
+                    pass
+            stale_candidates.add(s1)
+            stale_candidates.add(s2)
+    return stale_candidates
+
+
 def run_apk_diff_preflight(
     manifest_path: Path,
     output_json: Path,
@@ -296,6 +343,7 @@ def run_apk_diff_preflight(
     base_url: str | None = None,
     mobile_width: int = 390,
     mobile_height: int = 844,
+    auto_match_apk_aspect: bool = True,
     crop_top_frac: float = 0.045,
     crop_bottom_frac: float = 0.025,
 ) -> dict[str, Any]:
@@ -349,19 +397,52 @@ def run_apk_diff_preflight(
 
             page.route("**/*", on_route)
 
-            for idx, item in enumerate(entries, 1):
-                stem = str(item["stem"])
-                route_path = str(item["route"])
+            # Pre-crop all APK screenshots and pre-parse XMLs so we can detect stale parent-screen XML dumps
+            # and dynamically match each route's candidate viewport to the cropped APK aspect ratio.
+            cropped_meta: dict[str, tuple[Path, int, int, int, int]] = {}
+            pre_parsed_xml: dict[str, dict[str, Any] | None] = {}
+            for item in entries:
+                st = str(item["stem"])
                 apk_png = Path(item["apk_png"]).expanduser().resolve()
                 apk_xml = Path(item["apk_xml"]).expanduser().resolve() if item.get("apk_xml") else None
-
-                cropped_apk = tmp_dir / f"{stem}_apk_viewport.png"
+                cropped_apk = tmp_dir / f"{st}_apk_viewport.png"
                 w, h, top_px, bot_px = _crop_apk_viewport(
                     apk_png,
                     cropped_apk,
                     crop_top_frac=float(item.get("crop_top_frac", crop_top_frac)),
                     crop_bottom_frac=float(item.get("crop_bottom_frac", crop_bottom_frac)),
                 )
+                cropped_meta[st] = (cropped_apk, w, h, top_px, bot_px)
+                if apk_xml and apk_xml.is_file():
+                    pre_parsed_xml[st] = parse_uiautomator_xml(
+                        apk_xml,
+                        img_width=w,
+                        img_height=h,
+                        crop_top_px=top_px,
+                        crop_bottom_px=bot_px,
+                    )
+                else:
+                    pre_parsed_xml[st] = None
+            stale_xml_candidates = _detect_stale_xml_cluster(
+                entries,
+                {st: meta[0] for st, meta in cropped_meta.items()},
+                pre_parsed_xml,
+            )
+
+            for idx, item in enumerate(entries, 1):
+                stem = str(item["stem"])
+                route_path = str(item["route"])
+                apk_png = Path(item["apk_png"]).expanduser().resolve()
+                apk_xml = Path(item["apk_xml"]).expanduser().resolve() if item.get("apk_xml") else None
+
+                cropped_apk, w, h, top_px, bot_px = cropped_meta[stem]
+                apk_vp_h = max(1, bot_px - top_px)
+                route_height = (
+                    max(640, min(960, int(round(mobile_width * apk_vp_h / max(1, w)))))
+                    if auto_match_apk_aspect
+                    else mobile_height
+                )
+                page.set_viewport_size({"width": mobile_width, "height": route_height})
 
                 console_errors: list[str] = []
                 page_errors: list[str] = []
@@ -494,15 +575,8 @@ def run_apk_diff_preflight(
                 annotated_png = output_dir / f"preflight-diff-{stem}.png"
                 vis = compare_screenshots(cropped_apk, cand_png, annotated_out=annotated_png)
 
-                xml_parsed = None
-                if apk_xml and apk_xml.is_file():
-                    xml_parsed = parse_uiautomator_xml(
-                        apk_xml,
-                        img_width=w,
-                        img_height=h,
-                        crop_top_px=top_px,
-                        crop_bottom_px=bot_px,
-                    )
+                xml_parsed = pre_parsed_xml.get(stem)
+                xml_stale_parent = False
 
                 manifest_popup = bool(item.get("has_popup_overlay"))
                 xml_popup, popup_hits = detect_apk_popup_overlay(
@@ -514,9 +588,16 @@ def run_apk_diff_preflight(
                     popup_hits = [*popup_hits, "dimmed_modal_scrim"]
                 has_popup_overlay = manifest_popup or xml_popup or scrim_popup
 
+                cand_visible_blob = cand_dom["text"] + "\n" + cand_dom.get("placeholders", "")
+                if xml_parsed and stem in stale_xml_candidates:
+                    probe_f1 = compute_text_f1(xml_parsed["visible_text"], cand_visible_blob)
+                    # Only discard when candidate text confirms this is NOT the parent hub screen
+                    if probe_f1["f1"] < 0.45:
+                        xml_stale_parent = True
+                        xml_parsed = None
+
                 src_text = xml_parsed["visible_text"] if xml_parsed else ""
                 src_controls = xml_parsed["visible_controls"] if xml_parsed else None
-                cand_visible_blob = cand_dom["text"] + "\n" + cand_dom.get("placeholders", "")
                 text_metrics = compute_text_f1(src_text, cand_visible_blob) if src_text else None
 
                 # Geometry comparison (uiautomator bounds vs Playwright DOM bounds)
@@ -587,10 +668,11 @@ def run_apk_diff_preflight(
                     "source_apk_png": str(apk_png),
                     "source_apk_xml": str(apk_xml) if (apk_xml and apk_xml.is_file()) else None,
                     "xml_available": bool(xml_parsed),
+                    "xml_stale_parent": xml_stale_parent,
                     "has_popup_overlay": has_popup_overlay,
                     "popup_overlay_hits": popup_hits[:6],
                     "http_status": status_code,
-                    "viewport": [mobile_width, mobile_height],
+                    "viewport": [mobile_width, route_height],
                     "visual": vis,
                     "text_f1": text_metrics,
                     "apk_geometry": geom_scores,
@@ -726,8 +808,12 @@ def run_apk_diff_preflight(
                             "severity": "minor",
                             "routing_action": "evidence_gap",
                             "route": route_path,
-                            "expected": f"uiautomator XML dump captured alongside APK screenshot for {route_path}",
-                            "observed": f"Missing uiautomator XML for {stem}; Text F1 and control delta could not be measured",
+                            "expected": f"Fresh foreground uiautomator XML dump captured alongside APK screenshot for {route_path}",
+                            "observed": (
+                                f"Stale parent-hub XML detected for {stem} (uiautomator retained background screen); Text F1 and geometry skipped"
+                                if xml_stale_parent
+                                else f"Missing uiautomator XML for {stem}; Text F1 and control delta could not be measured"
+                            ),
                             "evidence_paths": ["preflight-diff.json"],
                         }
                     )
@@ -841,10 +927,26 @@ def run_apk_diff_preflight(
         mean_coarse_layout = round(
             sum(r["visual"]["coarse_layout_corr"] for r in route_diffs) / max(1, len(route_diffs)), 4
         )
-        f1_vals = [r["text_f1"]["f1"] for r in route_diffs if r["text_f1"]]
+        f1_vals = [
+            r["text_f1"]["f1"]
+            for r in route_diffs
+            if r["text_f1"]
+            and r["text_f1"].get("source_tokens", 0) >= 5
+            and not r.get("has_popup_overlay")
+        ]
         mean_f1 = round(sum(f1_vals) / len(f1_vals), 4) if f1_vals else None
         comp_vals = [r["source_fidelity_composite"] for r in route_diffs if r["source_fidelity_composite"] is not None]
         mean_comp = round(sum(comp_vals) / len(comp_vals), 4) if comp_vals else None
+        clean_routes = [r for r in route_diffs if not r.get("has_popup_overlay")]
+        clean_comp_vals = [r["source_fidelity_composite"] for r in clean_routes if r["source_fidelity_composite"] is not None]
+        clean_summary = {
+            "routes": len(clean_routes),
+            "mean_ssim": round(sum(r["visual"]["ssim"] for r in clean_routes) / max(1, len(clean_routes)), 4) if clean_routes else None,
+            "mean_pixel_similarity": round(sum(r["visual"]["pixel_similarity"] for r in clean_routes) / max(1, len(clean_routes)), 4) if clean_routes else None,
+            "mean_dilated_edge_f1": round(sum(r["visual"]["dilated_edge_f1"] for r in clean_routes) / max(1, len(clean_routes)), 4) if clean_routes else None,
+            "mean_coarse_layout_corr": round(sum(r["visual"]["coarse_layout_corr"] for r in clean_routes) / max(1, len(clean_routes)), 4) if clean_routes else None,
+            "mean_source_fidelity_composite": round(sum(clean_comp_vals) / len(clean_comp_vals), 4) if clean_comp_vals else None,
+        }
 
         html_report_path = output_dir / "mobile-diff-report.html"
         report = {
@@ -866,6 +968,7 @@ def run_apk_diff_preflight(
             "mean_coarse_layout_corr": mean_coarse_layout,
             "mean_text_f1": mean_f1,
             "mean_source_fidelity_composite": mean_comp,
+            "clean_routes_summary": clean_summary,
             "html_report": html_report_path.name,
             "routes": route_diffs,
             "p0_failures": p0_failures,

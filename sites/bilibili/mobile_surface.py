@@ -1787,7 +1787,8 @@ def mobile_charity():
         v_covers = [x["cover"] for x in doc_items if x.get("cover")]
         if not v_covers:
             v_covers = ["/static/portals/cheese_hero.jpg", "/static/portals/movie_hero.jpg", "/static/portals/anime_hero.jpg"]
-        hero_cover = _safe_local_cover("/static/portals/cheese_hero.jpg") if pathlib.Path(_SITE_ROOT / "static/portals/cheese_hero.jpg").is_file() else v_covers[0]
+        warm_doc = "/static/captured/documentary/09bf8d35dd89f1.jpg"
+        hero_cover = _safe_local_cover(warm_doc) if pathlib.Path(_SITE_ROOT / warm_doc.lstrip("/")).is_file() else v_covers[0]
         projects = [
             {**p, "donated": int(p["base_coins"]) + totals_by_proj.get(p["id"], 0), "cover": v_covers[idx % len(v_covers)]}
             for idx, p in enumerate(MOBILE_CHARITY_PROJECTS)
@@ -2056,7 +2057,7 @@ def mobile_dressup():
             }
             for idx, m in enumerate(manga_art[:6])
         ]
-        banner_cover = _safe_local_cover("/static/portals/anime_hero.jpg")
+        banner_cover = _safe_local_cover("/static/portals/dressup_banner.jpg")
         return _render_mine_service(
             conn,
             user,

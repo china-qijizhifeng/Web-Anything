@@ -151,10 +151,10 @@
 .lv-uc-grid button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;color:#18191c;cursor:pointer}
 
 /* 10. PROMO (promo.png) */
-.pr-top-red{background:linear-gradient(180deg,#a30c34 0%,#d9164a 68%,#f5f6f8 100%);padding-bottom:16px;color:#fff}
-.pr-price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.pr-price-btn{border:1px solid #e3e5e7;border-radius:10px;padding:12px 6px;background:#fff;text-align:center;cursor:pointer;color:#18191c}
-.pr-price-btn.on{border-color:#ff3366;background:#fff3f6;color:#d9164a}
+.pr-top-red{background:linear-gradient(180deg,#ff1460 0%,#ff3c7d 74%,#f5f6f8 100%);padding-bottom:14px;color:#fff}
+.pr-price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.pr-price-btn{border:1px solid #eceef0;border-radius:10px;padding:10px 6px;background:#f7f8fa;text-align:center;cursor:pointer;color:#18191c}
+.pr-price-btn.on{border-color:#ff3366;background:#fff3f6;color:#ff2666}
 
 /* 11. LISTEN (listen.png) */
 .ls-shell{min-height:100vh;background:linear-gradient(180deg,#54504c 0%,#3e3b38 100%);color:#fff;display:flex;flex-direction:column}
@@ -236,19 +236,19 @@
 
   <div class="wl-sec-hd"><h2>联名卡福利</h2></div>
   <div class="wl-cobrand-grid">
-    <a class="wl-cobrand-card" href="/m/vip" style="background:linear-gradient(135deg,#6f6cff 0%,#8d5cf6 56%,#b784ff 100%)">
-      <div>
-        <div style="font-size:10px;opacity:.85">联名信用卡 · bilibili</div>
-        <div style="font-size:15px;font-weight:800;margin-top:4px;line-height:1.25">新户达标<br>领大会员年卡</div>
+    <a class="wl-cobrand-card" href="/m/vip" style="background:url('/static/portals/wallet_card_purple.jpg') center/cover no-repeat">
+      <div style="position:relative;z-index:2;max-width:64%">
+        <div style="font-size:10px;opacity:.92">联名信用卡 · bilibili</div>
+        <div style="font-size:15px;font-weight:800;margin-top:4px;line-height:1.25;text-shadow:0 1px 4px rgba(45,25,110,.35)">新户达标<br>领大会员年卡</div>
       </div>
-      <span style="align-self:flex-start;background:#3730a3;color:#fff;font-size:10.5px;font-weight:600;padding:3px 10px;border-radius:999px">立即参与</span>
+      <span style="position:relative;z-index:2;align-self:flex-start;background:#3730a3;color:#fff;font-size:10.5px;font-weight:600;padding:3px 10px;border-radius:999px">立即参与</span>
     </a>
-    <a class="wl-cobrand-card" href="/m/vip" style="background:linear-gradient(135deg,#1d2028 0%,#303440 60%,#4a3b2c 100%)">
-      <div>
-        <div style="font-size:10px;opacity:.85">大会员礼遇 · bilibili</div>
-        <div style="font-size:15px;font-weight:800;margin-top:4px;line-height:1.25;color:#fef08a">领6个月<br>B站大会员</div>
+    <a class="wl-cobrand-card" href="/m/vip" style="background:url('/static/portals/wallet_card_gold.jpg') center/cover no-repeat">
+      <div style="position:relative;z-index:2;max-width:64%">
+        <div style="font-size:10px;opacity:.9">大会员礼遇 · bilibili</div>
+        <div style="font-size:15px;font-weight:800;margin-top:4px;line-height:1.25;color:#fef08a;text-shadow:0 1px 4px rgba(0,0,0,.55)">领6个月<br>B站大会员</div>
       </div>
-      <span style="align-self:flex-start;background:#facc15;color:#18191c;font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:999px">新户达标即享</span>
+      <span style="position:relative;z-index:2;align-self:flex-start;background:#facc15;color:#18191c;font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:999px">新户达标即享</span>
     </a>
   </div>
 
@@ -833,43 +833,48 @@
     </div>
   </div>
 
-  <!-- Featured Hero Card (matches charity.png video card) -->
+  <!-- Featured Hero Card (matches charity_clean.png video card) -->
   <div class="ch-hero-card">
-    <div style="position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9">
+    <div style="position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/10">
       <img src="{{ charity_hero_cover }}" alt="公益精选" style="width:100%;height:100%;object-fit:cover;display:block">
       <span style="position:absolute;left:10px;top:10px;background:rgba(255,102,153,.92);color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px">特别公益企划</span>
     </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 4px 2px;gap:8px">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 4px 3px;gap:8px">
       <div>
-        <div style="font-size:15px;font-weight:700;color:#18191c">打开感官看世界 · 公益纪录短片</div>
-        <div style="font-size:12px;color:#9499a0;margin-top:2px">每一枚硬币都在点亮远方少年的课堂</div>
+        <div style="font-size:15.5px;font-weight:700;color:#18191c">打开感官看世界 · 公益纪录短片</div>
+        <div style="font-size:12px;color:#9499a0;margin-top:3px">每一枚硬币都在点亮远方少年的课堂</div>
       </div>
-      <button type="button" onclick="msDonate('{{ charity_projects[0].id }}', 1)" style="border:0;background:#ff6699;color:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;flex-shrink:0">投1币支持</button>
+      <button type="button" onclick="msDonate('{{ charity_projects[0].id }}', 1)" style="border:0;background:#ff6699;color:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;flex-shrink:0">点击了解</button>
     </div>
   </div>
 
-  <!-- Charity Project Cards (matching 2-col cards in charity.png + live SQLite coin counter) -->
-  <div style="padding:4px 12px 12px;display:flex;flex-direction:column;gap:10px">
+  <!-- Horizontal 2.4-card Project Strip (matches charity_clean.png + live SQLite coin counters) -->
+  <div style="display:flex;gap:10px;overflow-x:auto;padding:2px 12px 12px">
     {% for p in charity_projects %}
-    <div class="bn-card" style="overflow:hidden;box-shadow:0 2px 8px rgba(24,25,28,.04)">
-      <div style="display:flex;gap:11px;padding:11px">
-        <div style="width:116px;height:86px;border-radius:9px;overflow:hidden;position:relative;flex-shrink:0">
-          <img src="{{ p.cover }}" alt="{{ p.title }}" style="width:100%;height:100%;object-fit:cover;display:block">
-          <span style="position:absolute;left:4px;top:4px;background:rgba(236,72,153,.9);color:#fff;font-size:10px;padding:1px 6px;border-radius:4px">{{ p.tag }}</span>
-        </div>
-        <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between">
-          <div>
-            <div style="font-size:14.5px;font-weight:700;color:#18191c" class="bn-clamp1">{{ p.title }}</div>
-            <div style="font-size:12px;color:#61666d;margin-top:3px;line-height:1.4" class="bn-clamp2">{{ p.desc }}</div>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
-            <span style="font-size:12px;color:#ff6699;font-weight:600" id="proj-cnt-{{ p.id }}">{{ p.donated }} 币</span>
-            <button type="button" onclick="msDonate('{{ p.id }}', 1)" style="border:0;background:#ff6699;color:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer">投 1 币支持</button>
-          </div>
+    <div class="bn-card" style="width:142px;flex-shrink:0;overflow:hidden;box-shadow:0 2px 8px rgba(24,25,28,.04);display:flex;flex-direction:column">
+      <div style="position:relative;height:98px">
+        <img src="{{ p.cover }}" alt="{{ p.title }}" style="width:100%;height:100%;object-fit:cover;display:block">
+        <span style="position:absolute;left:6px;top:6px;background:rgba(255,102,153,.92);color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px">{{ p.tag }}</span>
+      </div>
+      <div style="padding:8px 9px 9px;display:flex;flex-direction:column;gap:4px">
+        <div style="font-size:13.5px;font-weight:700;color:#18191c" class="bn-clamp1">{{ p.title }}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px">
+          <span style="font-size:11px;color:#ff6699;font-weight:600" id="proj-cnt-{{ p.id }}">{{ p.donated }} 币</span>
+          <button type="button" onclick="msDonate('{{ p.id }}', 1)" style="border:0;background:#fff0f5;color:#ff6699;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600;cursor:pointer">+1币</button>
         </div>
       </div>
     </div>
     {% endfor %}
+  </div>
+
+  <!-- Bottom Warm Feature Banner (matches charity_clean.png lower banner) -->
+  <div style="margin:0 12px 12px;border-radius:14px;overflow:hidden;position:relative;height:112px;background:linear-gradient(120deg,#7b5c43 0%,#5b402a 100%);color:#fff;display:flex;align-items:center;padding:14px">
+    <img src="{{ charity_projects[1].cover if charity_projects|length > 1 else charity_hero_cover }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34;display:block">
+    <div style="position:relative;z-index:2;flex:1">
+      <div style="font-size:16px;font-weight:800;color:#fde68a">守护每一份微小的善意</div>
+      <div style="font-size:11.5px;opacity:.92;margin-top:4px">每一个微小的梦想都值得守护 · 去看看我的公益成就</div>
+    </div>
+    <button type="button" onclick="msDonate('{{ charity_projects[1].id if charity_projects|length > 1 else charity_projects[0].id }}', 1)" style="position:relative;z-index:2;border:0;background:#fff;color:#18191c;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0">投1币</button>
   </div>
 
   <nav class="bn-sub-bnav">
@@ -892,19 +897,9 @@
   <div class="cm-marquee">近期发现部分以“免费抽奖”为名头骗取运费的诈骗账号，请大家提高警惕，切勿私下转账</div>
 
   <!-- Vivid 168px comic governance banner (calibrated height 1:1 to community.png) -->
-  <div class="cm-banner">
-    <svg viewBox="0 0 360 168" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" aria-hidden="true">
-      <polygon points="0,0 130,0 92,168 0,168" fill="#003ea8" opacity=".55"/>
-      <polygon points="240,0 360,0 360,168 205,168" fill="#00b7ff" opacity=".32"/>
-      <polygon points="118,24 316,12 304,132 106,144" fill="#d9f99d" stroke="#18191c" stroke-width="3"/>
-      <rect x="22" y="42" width="76" height="62" rx="14" fill="#fff" stroke="#18191c" stroke-width="3.2"/>
-      <path d="M40 26l14 16M78 26L64 42" stroke="#18191c" stroke-width="3.2" stroke-linecap="round"/>
-      <rect x="34" y="56" width="52" height="34" rx="8" fill="#f1f5f9"/>
-      <circle cx="48" cy="72" r="3.5" fill="#18191c"/>
-      <circle cx="72" cy="72" r="3.5" fill="#18191c"/>
-      <path d="M53 81c4 3 10 3 14 0" stroke="#18191c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-    </svg>
-    <div style="position:relative;z-index:2;margin-left:108px">
+  <div class="cm-banner" style="padding:0">
+    <img src="/static/portals/community_banner.jpg" alt="社区治理意见征询" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
+    <div style="position:relative;z-index:2;margin-left:34%;padding:14px 12px 12px 8px">
       <span style="display:inline-block;background:#18191c;color:#facc15;font-size:11px;font-weight:700;padding:3px 9px;border-radius:4px">治理意见征询</span>
       <div style="font-size:21px;font-weight:900;color:#18191c;margin-top:7px;line-height:1.18;letter-spacing:-.2px">共同维护<br><span style="color:#ff2a6d">友善社区氛围</span></div>
       <div style="font-size:11px;color:#334155;font-weight:600;margin-top:5px">风纪委员会众裁已开启</div>
@@ -998,56 +993,84 @@
   </div>
 </div>
 
-{# ==================== 9. VIP CENTER (vip.png underlying layout) ==================== #}
+{# ==================== 9. VIP CENTER (vip_clean.png 1:1) ==================== #}
 {% elif kind == 'vip' %}
-<div class="bn-page" style="background:#f6f7f9;padding-bottom:26px">
-  <div style="background:linear-gradient(180deg,#a8cbe8 0%,#d7e6f5 55%,#f6f7f9 100%);padding-bottom:12px">
+<div class="bn-page" style="background:#fff;padding-bottom:26px">
+  <div style="background:linear-gradient(180deg,#9ec4e8 0%,#c7ddf4 58%,#ffffff 100%);padding-bottom:14px">
     <header class="bn-bar trans">
       <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
-      <h1 class="bn-title-c">大会员中心</h1>
+      <h1 class="bn-title-c">会员中心</h1>
       <div class="bn-bar-right"><span style="font-size:16px">⋮</span></div>
     </header>
-    <div style="margin:10px 12px 0;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px;min-width:0">
-        <img src="{{ m_user.avatar if m_user else '/static/avatars/user_default.jpg' }}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0">
-        <div style="min-width:0">
-          <div style="display:flex;align-items:center;gap:6px"><strong style="font-size:15px">{{ m_user.uname if m_user else '正式会员' }}</strong><span style="background:#ff6699;color:#fff;font-size:10px;padding:1px 6px;border-radius:4px">大会员</span></div>
-          <div style="font-size:11.5px;color:#61666d;margin-top:3px">{{ m_user.vip_label if m_user and m_user.is_vip else '4K 臻彩视听与新番抢先看' }}</div>
-        </div>
+    <div style="padding:18px 18px 14px;display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:13.5px;color:#fff;font-weight:600;text-shadow:0 1px 4px rgba(59,90,138,.3)">尊享 4K 臻彩视听与新番抢先看</div>
+      <div style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="3.5"/><path d="M8 3l3 3M16 3l-3 3"/><circle cx="9.5" cy="12.5" r="1" fill="#fff"/><circle cx="14.5" cy="12.5" r="1" fill="#fff"/></svg>
       </div>
-      <a href="/m/wallet" style="background:#ff6699;color:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;flex-shrink:0">续费好礼</a>
+    </div>
+    <div style="margin:0 14px;background:rgba(255,255,255,.94);border-radius:14px;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 14px rgba(59,90,138,.1)">
+      <div style="min-width:0">
+        <div style="display:flex;align-items:center;gap:6px"><strong style="font-size:15.5px">{{ m_user.uname if m_user else '正式会员' }}</strong><span style="background:#ff6699;color:#fff;font-size:10px;padding:1px 7px;border-radius:999px">大会员</span></div>
+        <div style="font-size:11.5px;color:#9499a0;margin-top:4px">{{ m_user.vip_label if m_user and m_user.is_vip else '4K 臻彩视听 · 每月B币券返还' }}</div>
+      </div>
+      <a href="/m/wallet" style="background:#ff5c93;color:#fff;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:600;flex-shrink:0">续费好礼</a>
     </div>
   </div>
 
-  <div class="bn-card" style="margin:4px 12px 10px;padding:14px">
+  <div style="padding:8px 14px 14px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <strong style="font-size:15px">大会员核心权益</strong>
+      <strong style="font-size:15px">续费大会员获得以下40项特权</strong>
       <span style="font-size:12px;color:#9499a0">查看更多 &rsaquo;</span>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:11.5px;color:#61666d;gap:6px">
-      <div><div style="width:40px;height:40px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center;margin:0 auto 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><polygon points="10 9 15 12 10 15" fill="currentColor" stroke="none"/></svg></div>免费看</div>
-      <div><div style="width:40px;height:40px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center;margin:0 auto 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>抢先看</div>
-      <div><div style="width:40px;height:40px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;font-size:11.5px;font-weight:800">4K</div>4K臻彩</div>
-      <div><div style="width:40px;height:40px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center;margin:0 auto 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4M7 14h8M14 10h3"/></svg></div>专属弹幕</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:11.5px;color:#18191c;gap:4px">
+      <div><div style="width:42px;height:42px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center;margin:0 auto 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><polygon points="10 9 15 12 10 15" fill="currentColor" stroke="none"/></svg></div>免费看</div>
+      <div><div style="width:42px;height:42px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;font-size:11.5px;font-weight:800">4K</div>超清看</div>
+      <div><div style="width:42px;height:42px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center;margin:0 auto 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="12" r="2"/><path d="M13.5 10.5h4.5M13.5 13.5h3"/></svg></div>粉色昵称</div>
+      <div><div style="width:42px;height:42px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center;margin:0 auto 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>等级加速</div>
+      <div><div style="width:42px;height:42px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center;margin:0 auto 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4M7 14h8M14 10h3"/></svg></div>彩色弹幕</div>
     </div>
-  </div>
 
-  <div class="bn-card" style="margin:0 12px 10px;padding:13px 14px;display:flex;align-items:center;justify-content:space-between">
-    <div style="display:flex;align-items:center;gap:10px">
-      <div style="width:36px;height:36px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div>
+    <!-- Pink Flash-Sale Banner (matches vip_clean.png mid card) -->
+    <a href="/m/wallet" style="margin-top:16px;border-radius:12px;padding:14px 16px;background:linear-gradient(115deg,#ff80b5 0%,#ff66a3 55%,#ffa1cc 100%);color:#fff;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 12px rgba(255,102,153,.22)">
       <div>
-        <div style="font-size:14px;font-weight:600">专属等级加速包（每日+10经验）</div>
-        <div style="font-size:11.5px;color:#9499a0;margin-top:2px">观看视频1分钟即可领取，日限1次</div>
+        <div style="font-size:17px;font-weight:900;letter-spacing:.3px">大会员限时秒杀</div>
+        <div style="font-size:13px;font-weight:600;margin-top:2px">一份价格两份权益</div>
       </div>
-    </div>
-    <button type="button" onclick="this.textContent='已领取';msToast('已领取今日 +10 大会员经验')" style="border:1px solid #ff6699;background:#fff;color:#ff6699;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0">领取</button>
+      <span style="background:#fde047;color:#b91c1c;font-size:13px;font-weight:800;padding:6px 15px;border-radius:999px">立即抢购 &rsaquo;</span>
+    </a>
   </div>
 
-  <div class="bn-card" style="margin:0 12px;padding:14px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <strong style="font-size:15px">大会员热播片单</strong>
-      <span style="font-size:12px;color:#9499a0">4K 杜比视界</span>
+  <div style="padding:6px 14px 14px">
+    <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px">
+      <strong style="font-size:15.5px">领经验</strong>
+      <span style="font-size:12px;color:#61666d">当前 Lv.{{ m_user.level if m_user else 5 }} · 每日看视频加速成长</span>
     </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:40px;height:40px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div>
+        <div>
+          <div style="font-size:14.5px;font-weight:600">专属等级加速包（每日10经验）</div>
+          <div style="font-size:12px;color:#9499a0;margin-top:2px">会员观看视频1分钟领取，日限1次</div>
+        </div>
+      </div>
+      <button type="button" onclick="this.textContent='已领取';msToast('已领取今日 +10 大会员经验')" style="border:1px solid #ff6699;background:#fff;color:#ff6699;border-radius:999px;padding:5px 15px;font-size:12.5px;font-weight:600;cursor:pointer;flex-shrink:0">领取</button>
+    </div>
+  </div>
+
+  <div style="padding:4px 14px 14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong style="font-size:15.5px">领福利</strong>
+      <span style="font-size:12px;color:#9499a0">查看更多 &rsaquo;</span>
+    </div>
+    <div style="border-radius:14px;padding:16px 15px;background:linear-gradient(135deg,#6f42c1 0%,#8c56d9 60%,#b07ef0 100%);color:#fff;display:flex;align-items:flex-end;justify-content:space-between;min-height:112px;margin-bottom:14px">
+      <div>
+        <div style="font-size:11px;opacity:.88">10-3优惠券 · 海量游戏等你玩</div>
+        <div style="font-size:16.5px;font-weight:800;margin-top:4px">大会员专享游戏权益</div>
+        <div style="font-size:12px;opacity:.88;margin-top:3px">游戏福利随心领</div>
+      </div>
+      <a href="/m/game" style="background:#fff;color:#18191c;border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:600;flex-shrink:0">立刻领取</a>
+    </div>
+
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
       {% for s in vip_shows %}
       <a href="/m/video/{{ s.bvid }}">
@@ -1290,20 +1313,20 @@
     </div>
   </header>
 
-  <div style="margin:6px 12px 12px;border-radius:14px;overflow:hidden;position:relative;height:158px;background:linear-gradient(125deg,#cfe1ff 0%,#e5d8ff 56%,#f6e7ff 100%)">
-    <img src="{{ banner_cover }}" alt="精选收藏集" style="width:100%;height:100%;object-fit:cover;opacity:.88;display:block">
-    <div style="position:absolute;inset:0;background:linear-gradient(105deg,rgba(232,226,255,.88) 0%,rgba(232,226,255,.58) 46%,rgba(255,255,255,.12) 100%);padding:16px 15px 14px;display:flex;flex-direction:column;justify-content:space-between">
-      <div>
-        <div style="font-size:21px;font-weight:900;color:#4f46e5;text-shadow:0 1px 0 #fff">限定收藏集</div>
-        <div style="display:inline-block;margin-top:5px;background:rgba(99,102,241,.16);color:#4338ca;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px">冬季主题皮肤 · 动态卡片上新</div>
+  <div style="margin:6px 12px 12px;border-radius:14px;overflow:hidden;position:relative;height:158px;background:#e1e5ff">
+    <img src="{{ banner_cover }}" alt="精选收藏集" style="width:100%;height:100%;object-fit:cover;display:block">
+    <div style="position:absolute;inset:0;padding:15px 14px 13px;display:flex;flex-direction:column;justify-content:space-between">
+      <div style="max-width:48%">
+        <div style="font-size:21px;font-weight:900;color:#4f46e5;text-shadow:0 1px 0 #fff,0 2px 6px rgba(255,255,255,.85)">限定收藏集</div>
+        <div style="display:inline-block;margin-top:5px;background:rgba(99,102,241,.16);color:#4338ca;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px">冬季主题皮肤上新</div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:flex-end">
         <div style="display:flex;gap:6px">
           {% for item in dressup_featured[:3] %}
-          <img src="{{ item.cover }}" alt="" style="width:38px;height:46px;border-radius:7px;object-fit:cover;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.12)">
+          <img src="{{ item.cover }}" alt="" style="width:40px;height:48px;border-radius:7px;object-fit:cover;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.14)">
           {% endfor %}
         </div>
-        <button type="button" onclick="msToast('已开启冬季收藏集预约提醒')" style="border:0;background:rgba(255,255,255,.94);color:#18191c;font-size:12.5px;font-weight:600;padding:6px 15px;border-radius:999px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.1)">立即支持</button>
+        <button type="button" onclick="msToast('已开启冬季收藏集预约提醒')" style="border:0;background:rgba(255,255,255,.95);color:#18191c;font-size:12.5px;font-weight:600;padding:6px 15px;border-radius:999px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)">立即支持</button>
       </div>
     </div>
   </div>
@@ -1449,63 +1472,99 @@
   </div>
 </div>
 
-{# ==================== 17. PROMO BOOST (promo.png underlying layout) ==================== #}
+{# ==================== 17. PROMO BOOST (promo_clean.png 1:1) ==================== #}
 {% elif kind == 'promo' %}
-<div class="bn-page" style="background:#f5f6f8;padding-bottom:76px">
+<div class="bn-page" style="background:#f5f6f8;padding-bottom:92px">
   <div class="pr-top-red">
     <header class="bn-bar trans" style="color:#fff">
       <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
-      <h1 class="bn-title-c" style="color:#fff">必火推广</h1>
+      <h1 style="position:absolute;width:1px;height:1px;overflow:hidden">必火推广</h1>
       <div class="bn-bar-right"><a href="/m/support" style="color:#fff;display:inline-flex;padding:4px" aria-label="客服"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="3.5" height="6" rx="1.5"/><rect x="17.5" y="13" width="3.5" height="6" rx="1.5"/></svg></a></div>
     </header>
-    <div style="text-align:center;padding:8px 16px 14px">
-      <div style="font-size:24px;font-weight:900;letter-spacing:1px">让好内容不缺流量</div>
-      <div style="display:inline-block;margin-top:8px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 14px;font-size:12px">AI | 不知道怎么投？试试投放助手 &rsaquo;</div>
+    <div style="text-align:center;padding:2px 16px 12px">
+      <div style="font-size:25px;font-weight:900;letter-spacing:1px">让好内容不缺流量</div>
+      <div style="display:inline-block;margin-top:8px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 14px;font-size:12px">AI | 不知道怎么投？试试投放助手 &rsaquo;</div>
+    </div>
+
+    <!-- 新人限时优惠 3-coupon card (matches promo_clean.png top white card) -->
+    <div style="margin:4px 12px 0;background:rgba(255,255,255,.95);border-radius:14px;padding:11px 10px 10px;color:#18191c">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px">
+        <strong style="font-size:14px;font-style:italic">新人限时优惠</strong>
+        <span style="color:#61666d">距结束 30天</span>
+        <span style="background:#ff2666;color:#fff;font-size:10.5px;padding:1px 5px;border-radius:4px;font-weight:700">09 : 02 : 14</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+        {% for disc, ord in (('7', '第1单'), ('8', '第2单'), ('8', '第3单')) %}
+        <div style="border:1px solid #ffd5e3;border-radius:10px;overflow:hidden;background:#fff">
+          <div style="padding:7px 4px 5px">
+            <div style="font-size:10px;color:#ff2666">最高减200元</div>
+            <div style="font-size:24px;font-weight:900;color:#ff2666;line-height:1.15">{{ disc }}<span style="font-size:12px;font-weight:600">折</span></div>
+          </div>
+          <div style="background:linear-gradient(90deg,#ff1f68,#ff4583);color:#fff;font-size:11px;font-weight:600;padding:4px 0">{{ ord }}</div>
+        </div>
+        {% endfor %}
+      </div>
     </div>
   </div>
 
-  <div class="bn-card" style="margin:-8px 12px 10px;padding:14px">
+  <div class="bn-card" style="margin:6px 12px 10px;padding:13px 14px">
     <div style="font-size:15px;font-weight:700;margin-bottom:10px">你想加热的作品是</div>
     <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px">
-      {% for v in promo_videos[:6] %}
-      <div onclick="document.querySelectorAll('.pr-vpick').forEach(e=>e.style.borderColor='transparent');this.style.borderColor='#ff3366';msToast('已选择推广作品：{{ v.title[:10] }}')" class="pr-vpick" style="width:128px;flex-shrink:0;border:2px solid {{ '#ff3366' if loop.index == 1 else 'transparent' }};border-radius:8px;overflow:hidden;cursor:pointer">
-        <div style="position:relative;height:74px">
+      {% for v in promo_videos[:4] %}
+      <div onclick="document.querySelectorAll('.pr-vpick').forEach(e=>e.style.borderColor='transparent');this.style.borderColor='#ff3366';msToast('已选择推广作品：{{ v.title[:10] }}')" class="pr-vpick" style="width:124px;flex-shrink:0;border:2px solid {{ '#ff3366' if loop.index == 1 else 'transparent' }};border-radius:8px;overflow:hidden;cursor:pointer">
+        <div style="position:relative;height:72px">
           <img src="{{ v.cover }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
           <span style="position:absolute;left:5px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;padding:1px 4px;border-radius:3px">▶ {{ v.views | fmt_count }}</span>
         </div>
-        <div style="padding:5px;font-size:11.5px;color:#18191c" class="bn-clamp1">{{ v.title }}</div>
       </div>
       {% endfor %}
+      <a href="/m/creator?tab=works" style="width:94px;height:76px;flex-shrink:0;border-radius:8px;background:#f4f5f7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:#61666d">
+        <span style="width:24px;height:24px;border-radius:50%;border:1.5px solid #ff6699;color:#ff6699;display:flex;align-items:center;justify-content:center">&rarr;</span>
+        <span>全部作品</span>
+      </a>
+    </div>
+    {% if promo_videos %}<div style="font-size:12px;color:#61666d;margin-top:8px" class="bn-clamp1">已选 <strong style="color:#ff2666">1</strong> 个 · {{ promo_videos[0].title }}</div>{% endif %}
+  </div>
+
+  <div class="bn-card" style="margin:0 12px 10px;padding:13px 14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong style="font-size:15px">你想要提升</strong>
+      <span style="font-size:12px;color:#61666d">切换专业版 &rsaquo;</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      <button type="button" onclick="msToast('已切换目标：播放量')" style="height:36px;border:1px solid #ff3366;background:#fff5f8;color:#ff2666;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer">播放量</button>
+      <button type="button" onclick="msToast('已切换目标：互动量')" style="height:36px;border:0;background:#f4f5f7;color:#18191c;border-radius:8px;font-size:13.5px;cursor:pointer">互动量</button>
+      <button type="button" onclick="msToast('已切换目标：粉丝量')" style="height:36px;border:0;background:#f4f5f7;color:#18191c;border-radius:8px;font-size:13.5px;cursor:pointer">粉丝量</button>
     </div>
   </div>
 
-  <div class="bn-card" style="margin:0 12px 10px;padding:14px">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <strong style="font-size:15px">你想要投放的金额</strong>
-      <span style="font-size:12px;color:#9499a0">专业版 &rsaquo;</span>
-    </div>
+  <div class="bn-card" style="margin:0 12px;padding:14px;text-align:center">
+    <div style="font-size:14px;color:#18191c;font-weight:500">预估24小时提升播放量</div>
+    <div style="font-size:28px;font-weight:900;color:#ff2666;margin:6px 0">625-1750</div>
+    <div style="display:inline-block;background:#ecfdf5;color:#059669;font-size:11.5px;padding:3px 10px;border-radius:999px">播放量保障 &rsaquo;</div>
+    <div style="font-size:11.5px;color:#9499a0;margin-top:6px">系统已为您匹配智能推荐人群</div>
     <div class="pr-price-grid">
-      {% for price, orig, exp in ((35,50,'约3,500曝光'),(70,100,'约8,200曝光'),(140,200,'约1.8万曝光'),(210,300,'约2.9万曝光'),(350,500,'约5.1万曝光'),(98,128,'自定义预算')) %}
+      {% for price, orig in ((35,50),(70,100),(140,200)) %}
       <button type="button" class="pr-price-btn {{ 'on' if loop.index == 1 else '' }}" onclick="msPickPromo(this, {{ price }}, {{ orig }})">
         <div style="font-size:16px;font-weight:700">¥{{ price }}</div>
         <div style="font-size:11px;color:#9499a0;text-decoration:line-through">¥{{ orig }}</div>
-        <div style="font-size:10.5px;color:#61666d;margin-top:2px">{{ exp }}</div>
       </button>
       {% endfor %}
     </div>
   </div>
 
-  <div class="bn-card" style="margin:0 12px;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px">
-    <span style="display:inline-flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="#d9164a"><rect x="3" y="6" width="18" height="12" rx="2.5"/></svg>优惠券</span>
-    <span style="color:#d9164a;font-weight:600">7折券，最高减200元 &rsaquo;</span>
-  </div>
-
-  <div style="position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;background:#fff;border-top:1px solid #eceef0;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;z-index:40">
-    <div>
-      <div><strong id="pr-pay-now" style="font-size:20px;color:#d9164a">¥35</strong> <span id="pr-pay-orig" style="font-size:12px;color:#9499a0;text-decoration:line-through">¥50</span></div>
-      <div style="font-size:11px;color:#d9164a">新人限时立减已应用</div>
+  <div style="position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;background:#fff;border-top:1px solid #eceef0;z-index:40">
+    <div style="background:#fff5f8;padding:6px 14px;display:flex;justify-content:space-between;font-size:11.5px;color:#18191c">
+      <span>7折优惠券，已减<strong style="color:#ff2666">15</strong>元</span>
+      <span style="color:#9499a0">券有效期至 2027年01月16日</span>
     </div>
-    <button type="button" onclick="msToast('必火推广订单已创建，预计 15 分钟内开始加热')" style="border:0;background:linear-gradient(90deg,#ff3b6b,#d9164a);color:#fff;border-radius:999px;padding:11px 34px;font-size:15px;font-weight:700;cursor:pointer">立即加热</button>
+    <div style="padding:8px 14px 10px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div><strong id="pr-pay-now" style="font-size:20px;color:#ff2666">¥35</strong> <span id="pr-pay-orig" style="font-size:12px;color:#9499a0;text-decoration:line-through">¥50</span></div>
+        <div style="font-size:10.5px;color:#ff2666">新人限时立减</div>
+      </div>
+      <button type="button" onclick="msToast('必火推广订单已创建，预计 15 分钟内开始加热')" style="border:0;background:linear-gradient(90deg,#ff2e6d,#ff4d84);color:#fff;border-radius:999px;padding:11px 44px;font-size:15.5px;font-weight:700;cursor:pointer">立即加热</button>
+    </div>
   </div>
 </div>
 
