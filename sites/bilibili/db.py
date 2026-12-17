@@ -281,6 +281,14 @@ CREATE TABLE IF NOT EXISTS activity_signups (
  uid INTEGER NOT NULL, activity_id TEXT NOT NULL, title TEXT NOT NULL, created_at INTEGER NOT NULL,
  PRIMARY KEY(uid, activity_id)
 );
+CREATE TABLE IF NOT EXISTS promo_orders (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ uid INTEGER NOT NULL, bvid TEXT NOT NULL, title TEXT NOT NULL,
+ goal TEXT NOT NULL DEFAULT '播放量', coupon_label TEXT NOT NULL DEFAULT '7折',
+ pay_amount INTEGER NOT NULL, orig_amount INTEGER NOT NULL,
+ est_range TEXT NOT NULL DEFAULT '625-1750',
+ status TEXT NOT NULL DEFAULT '加热中', created_at INTEGER NOT NULL
+);
 
 """
 

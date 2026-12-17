@@ -1731,6 +1731,19 @@ def _ensure_mobile_service_tables(conn: Any) -> None:
             created_at INTEGER NOT NULL,
             PRIMARY KEY(uid, activity_id)
         );
+        CREATE TABLE IF NOT EXISTS promo_orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            uid INTEGER NOT NULL,
+            bvid TEXT NOT NULL,
+            title TEXT NOT NULL,
+            goal TEXT NOT NULL DEFAULT '播放量',
+            coupon_label TEXT NOT NULL DEFAULT '7折',
+            pay_amount INTEGER NOT NULL,
+            orig_amount INTEGER NOT NULL,
+            est_range TEXT NOT NULL DEFAULT '625-1750',
+            status TEXT NOT NULL DEFAULT '加热中',
+            created_at INTEGER NOT NULL
+        );
         """
     )
 
@@ -2309,13 +2322,77 @@ def mobile_promo():
     conn = get_conn()
     try:
         user = _get_current_user(conn)
+        uid = user["uid"] if user else DEFAULT_ACTIVE_UID
+        _ensure_mobile_service_tables(conn)
         promo_videos = [
             dict(r)
             for r in conn.execute("SELECT bvid, title, cover, views, duration FROM videos ORDER BY views DESC LIMIT 12").fetchall()
         ]
         for v in promo_videos:
             v["cover"] = _safe_local_cover(v.get("cover"))
-        return _render_mine_service(conn, user, kind="promo", page_title="必火推广", promo_videos=promo_videos)
+        promo_orders = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT * FROM promo_orders WHERE uid = ? ORDER BY id DESC LIMIT 10", (uid,)
+            ).fetchall()
+        ]
+        return _render_mine_service(
+            conn,
+            user,
+            kind="promo",
+            page_title="必火推广",
+            promo_videos=promo_videos,
+            promo_orders=promo_orders,
+        )
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/promo/create", methods=["POST"])
+def mobile_api_promo_create():
+    body = request.get_json(silent=True) or {}
+    bvid = str(body.get("bvid") or "").strip()[:32]
+    title = str(body.get("title") or "精选推广作品").strip()[:80]
+    goal = str(body.get("goal") or "播放量").strip()[:20]
+    coupon_label = str(body.get("coupon_label") or "7折").strip()[:20]
+    try:
+        pay_amount = max(1, int(body.get("pay_amount") or 35))
+        orig_amount = max(pay_amount, int(body.get("orig_amount") or 50))
+    except (TypeError, ValueError):
+        pay_amount, orig_amount = 35, 50
+    est_range = str(body.get("est_range") or "625-1750").strip()[:32]
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        uid = user["uid"]
+        _ensure_mobile_service_tables(conn)
+        now = int(time.time())
+        cur = conn.execute(
+            """INSERT INTO promo_orders(uid, bvid, title, goal, coupon_label, pay_amount, orig_amount, est_range, status, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, '加热中', ?)""",
+            (uid, bvid, title, goal, coupon_label, pay_amount, orig_amount, est_range, now),
+        )
+        order_id = cur.lastrowid
+        record_sync_event(conn, "mobile", "promo_order", f"必火推广《{title[:14]}》¥{pay_amount}", uid=uid)
+        conn.commit()
+        total = int(conn.execute("SELECT COUNT(*) FROM promo_orders WHERE uid = ?", (uid,)).fetchone()[0])
+        return jsonify({
+            "ok": True,
+            "order": {
+                "id": order_id,
+                "bvid": bvid,
+                "title": title,
+                "goal": goal,
+                "coupon_label": coupon_label,
+                "pay_amount": pay_amount,
+                "orig_amount": orig_amount,
+                "est_range": est_range,
+                "status": "加热中",
+            },
+            "order_count": total,
+        })
     finally:
         conn.close()
 
