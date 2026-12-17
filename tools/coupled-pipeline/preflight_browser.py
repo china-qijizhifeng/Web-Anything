@@ -1298,7 +1298,7 @@ def _probe_fake_panels_and_semantics(
     reset_route: str | None,
     reset_method: str,
     *,
-    max_routes: int = 4,
+    max_routes: int = 6,
     max_probes_per_route: int = 20,
 ) -> dict[str, Any]:
     """Anti-Fake-Sheet & Semantic Destination Audit Gate:
@@ -1310,15 +1310,20 @@ def _probe_fake_panels_and_semantics(
        overlap with the clicked domain feature.
     """
     bucket_dest_map = {b_id: dest_re for b_id, _t, dest_re, _p in SEMANTIC_DOMAIN_BUCKETS}
-    hub_routes: list[str] = []
+    mobile_hub_routes: list[str] = []
+    other_hub_routes: list[str] = []
     for r in sorted(app.url_map.iter_rules(), key=lambda x: x.rule):
         if "GET" not in (r.methods or set()) or "<" in r.rule:
             continue
         if r.rule.startswith(("/api/", "/static/", "/assets/", "/_")):
             continue
         if PROFILE_HUB_ROUTE_RE.search(r.rule):
-            hub_routes.append(r.rule)
-    scan_routes = list(dict.fromkeys(hub_routes + list(candidate_routes[:2])))[:max_routes]
+            if r.rule == "/m" or r.rule.startswith("/m/"):
+                mobile_hub_routes.append(r.rule)
+            else:
+                other_hub_routes.append(r.rule)
+    # Prioritize explicit candidate_routes + mobile profile hubs (/m/mine, /m/my) ahead of alphabetical /account/* subroutes
+    scan_routes = list(dict.fromkeys(list(candidate_routes[:2]) + mobile_hub_routes + other_hub_routes))[:max_routes]
 
     probed: list[dict[str, Any]] = []
     shared_fake_panels: list[dict[str, Any]] = []

@@ -32,7 +32,12 @@ from urllib.parse import urlparse
 
 from flask import Flask, Response, jsonify, request, send_file
 from PIL import Image
-from surface_lite_crawler import detect_hub_grid_tiles, export_lite_nav_graph
+from surface_lite_crawler import (
+    detect_hub_grid_tiles,
+    export_lite_nav_graph,
+    load_or_init_checkpoint,
+    save_checkpoint_and_graph,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -1143,6 +1148,7 @@ class KakashiCrawlManager:
         max_steps: int = 0,
         per_tab_steps: int = 38,
         max_depth: int = 4,
+        resume: bool = True,
     ) -> dict[str, Any]:
         if self.mobile_state["running"]:
             return {"started": False, "reason": "already running"}
@@ -1152,7 +1158,7 @@ class KakashiCrawlManager:
         })
         t = threading.Thread(
             target=self._run_mobile_bfs,
-            args=(package, max_steps, per_tab_steps, max_depth),
+            args=(package, max_steps, per_tab_steps, max_depth, resume),
             daemon=True,
         )
         t.start()
@@ -1227,8 +1233,10 @@ class KakashiCrawlManager:
         max_steps: int = 0,
         per_tab_steps: int = 38,
         max_depth: int = 4,
+        resume: bool = True,
     ) -> dict[str, Any]:
-        """True per-root-tab balanced multi-depth BFS with Vision OCR WebView fallback and blackhole circuit-breaker.
+        """True per-root-tab balanced multi-depth BFS with checkpoint resume, Vision OCR WebView fallback,
+        Hub-Grid 1-hop sweep, and blackhole circuit-breaker.
 
         `max_steps <= 0` runs until all discovered root tabs converge (bounded by a generous 240-step safety ceiling).
         """
@@ -1239,13 +1247,27 @@ class KakashiCrawlManager:
         shots_dir.mkdir(parents=True, exist_ok=True)
         xml_dir.mkdir(parents=True, exist_ok=True)
 
+        ckpt = load_or_init_checkpoint(gdir, surface="mobile", target=package, resume=resume)
         global_cap = max_steps if max_steps > 0 else 240
         max_templates_per_aux_act = 5
-        templates: dict[str, dict[str, Any]] = {}
-        edges: list[dict[str, Any]] = []
+        templates: dict[str, dict[str, Any]] = dict(ckpt.get("nodes") or {})
+        edges: list[dict[str, Any]] = list(ckpt.get("edges") or [])
+        prior_clicked_sigs: set[str] = set(ckpt.get("clicked_sigs") or [])
+        completed_tabs_set: set[str] = set(ckpt.get("completed_tabs") or [])
         activity_tpl_counts: dict[str, int] = {}
+        for _t in templates.values():
+            _act = str(_t.get("activity") or _t.get("activity_or_route") or "")
+            if _act:
+                activity_tpl_counts[_act] = activity_tpl_counts.get(_act, 0) + 1
         tab_coverage: dict[str, dict[str, Any]] = {}
         main_activity = ""
+        if resume and templates:
+            st["templates"] = len(templates)
+            st["edges"] = len(edges)
+            self._log(
+                st,
+                f"[Resume] 已自动载入断点：{len(templates)} 个历史页面、{len(edges)} 条边、跳过已完成 Tab {sorted(completed_tabs_set)}",
+            )
 
         def budget_ok(tab_steps_used: int) -> bool:
             return (not st["stop"]) and st["steps"] < global_cap and tab_steps_used < per_tab_steps
@@ -1418,10 +1440,14 @@ class KakashiCrawlManager:
                     break
 
                 tab_name = tab_ctrl["label"] or f"tab_{tab_idx + 1}"
+                if resume and tab_name in completed_tabs_set:
+                    self._log(st, f"=== [{tab_idx + 1}/{len(root_tabs)}] 跳过已完成底栏 Tab「{tab_name}」(断点续采) ===")
+                    tab_coverage[tab_name] = {"templates_added": 0, "webview_ocr_templates": 0, "steps": 0, "converged": True, "resumed_skip": True}
+                    continue
                 tab_steps = 0
                 tab_start_tpls = len(templates)
                 tab_ocr_tpls = 0
-                tab_clicked: set[str] = set()
+                tab_clicked: set[str] = set(prior_clicked_sigs)
                 self._log(st, f"=== [{tab_idx + 1}/{len(root_tabs)}] 进入底栏 Tab「{tab_name}」深度遍历 ===")
 
                 # Ensure we are cleanly back on the main root navigation shell before tapping this Root Tab
@@ -1641,6 +1667,14 @@ class KakashiCrawlManager:
                 tab_done = (not st["stop"]) and st["steps"] < global_cap
                 if not tab_done:
                     all_tabs_converged = False
+                else:
+                    completed_tabs_set.add(tab_name)
+                prior_clicked_sigs.update(tab_clicked)
+                ckpt["nodes"] = templates
+                ckpt["edges"] = edges
+                ckpt["completed_tabs"] = sorted(completed_tabs_set)
+                ckpt["clicked_sigs"] = sorted(prior_clicked_sigs)
+                save_checkpoint_and_graph(gdir, ckpt)
                 tab_coverage[tab_name] = {
                     "templates_added": len(templates) - tab_start_tpls,
                     "webview_ocr_templates": tab_ocr_tpls,
