@@ -1,0 +1,39 @@
+{% extends "mobile/base.html" %}
+{% import "_icons.html" as ic %}
+{% block header %}
+<header class="fm-header">
+  <a href="/m/workplace" class="fm-ico-btn" aria-label="返回工作台"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+  <div class="fm-title">审批中心</div>
+  <button type="button" class="fs-btn sm primary" data-open-modal="m-quick-modal">{{ ic.plus(12) }} 发起</button>
+</header>
+{% endblock %}
+{% block content %}
+<div style="display:flex;gap:8px;padding:10px 12px 4px">
+  <a href="/m/approvals?tab=pending" class="fs-btn sm {% if active_tab == 'pending' %}primary{% endif %}">待我审批</a>
+  <a href="/m/approvals?tab=done" class="fs-btn sm {% if active_tab == 'done' %}primary{% endif %}">已处理</a>
+  <a href="/m/approvals?tab=mine" class="fs-btn sm {% if active_tab == 'mine' %}primary{% endif %}">我发起的</a>
+</div>
+
+<section style="padding-top:4px">
+  {% for a in approvals %}
+  <article class="fm-card" data-approval-card="{{ a.id }}">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <strong style="font-size:14px">{{ a.title }}</strong>
+      <span data-approval-badge class="fs-tag {% if a.status == 'approved' %}green{% elif a.status == 'rejected' %}red{% else %}orange{% endif %}" style="font-size:10.5px">
+        {% if a.status == 'approved' %}已通过{% elif a.status == 'rejected' %}已驳回{% else %}待审批{% endif %}
+      </span>
+    </div>
+    <div style="font-size:12px;color:#646a73;margin-bottom:4px">{{ a.category }} · {{ a.applicant_name }} ({{ a.applicant_dept }}) · {{ a.amount }}</div>
+    {% if a.detail %}<div style="font-size:12px;color:#8f959e;margin-bottom:8px">{{ a.detail }}</div>{% endif %}
+    {% if a.status == 'pending' %}
+    <div data-approval-actions style="display:flex;gap:8px">
+      <button type="button" class="fs-btn sm danger" style="flex:1;justify-content:center" data-approval-id="{{ a.id }}" data-approval-decide="rejected">驳回</button>
+      <button type="button" class="fs-btn sm success" style="flex:1;justify-content:center" data-approval-id="{{ a.id }}" data-approval-decide="approved">一键同意</button>
+    </div>
+    {% endif %}
+  </article>
+  {% else %}
+  <div class="fm-card" style="text-align:center;color:#8f959e;padding:28px 12px">当前分类暂无审批单</div>
+  {% endfor %}
+</section>
+{% endblock %}

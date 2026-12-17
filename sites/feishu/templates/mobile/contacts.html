@@ -2,12 +2,20 @@
 {% import "_icons.html" as ic %}
 {% block page_title %}通讯录{% endblock %}
 {% block content %}
-<section class="fm-card" style="display:flex;align-items:center;justify-content:space-between">
-  <div>
-    <div style="font-weight:600;font-size:14px">星辰研究院 · StarLab</div>
-    <div style="font-size:11.5px;color:#8f959e">共 {{ members | length }} 位成员 · 当前：{{ current_user.name }}</div>
+<section class="fm-card" style="display:flex;flex-direction:column;gap:8px">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div>
+      <div style="font-weight:600;font-size:14px">星辰研究院 · StarLab</div>
+      <div style="font-size:11.5px;color:#8f959e">共 {{ members | length }} 位成员 · 当前：{{ current_user.name }}</div>
+    </div>
+    <a href="/m/workplace" class="fs-btn sm" style="color:#3370ff">工作台 ›</a>
   </div>
-  <a href="/triple" class="fs-btn sm primary">{{ ic.split_pane(13) }} 三端同屏</a>
+  <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px">
+    <a href="/m/contacts" class="fs-btn sm {% if not active_dept %}primary{% endif %}" style="flex-shrink:0">全部</a>
+    {% for d in depts %}
+    <a href="/m/contacts?dept={{ d | urlencode }}" class="fs-btn sm {% if active_dept == d %}primary{% endif %}" style="flex-shrink:0">{{ d }}</a>
+    {% endfor %}
+  </div>
 </section>
 
 <section class="fm-list">

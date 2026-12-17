@@ -1,0 +1,43 @@
+{% extends "mobile/base.html" %}
+{% import "_icons.html" as ic %}
+{% block header %}
+<header class="fm-header">
+  <a href="/m/workplace" class="fm-ico-btn" aria-label="返回工作台"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+  <div class="fm-title">飞书邮箱</div>
+  <button type="button" class="fs-btn sm primary" data-open-modal="m-mail-modal">{{ ic.plus(12) }} 写信</button>
+</header>
+{% endblock %}
+{% block content %}
+<div style="display:flex;gap:8px;padding:10px 12px 4px">
+  <a href="/m/mail?folder=inbox" class="fs-btn sm {% if folder == 'inbox' %}primary{% endif %}">收件箱</a>
+  <a href="/m/mail?folder=starred" class="fs-btn sm {% if folder == 'starred' %}primary{% endif %}">星标邮件</a>
+  <a href="/m/mail?folder=sent" class="fs-btn sm {% if folder == 'sent' %}primary{% endif %}">已发送</a>
+</div>
+
+<section style="padding-top:4px">
+  {% for m in mails %}
+  <article class="fm-card" data-read-mail="{{ m.id }}">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+      <strong style="font-size:13.5px">{{ m.subject }}</strong>
+      {% if not m.is_read and folder == 'inbox' %}<span class="fs-tag orange" style="font-size:10px">未读</span>{% endif %}
+    </div>
+    <div style="font-size:11.5px;color:#8f959e;margin-bottom:5px">{{ m.sender_name }} → {{ m.recipient }}</div>
+    <div style="font-size:12.5px;color:#4e5969;line-height:1.45">{{ m.body[:110] }}{% if m.body | length > 110 %}…{% endif %}</div>
+  </article>
+  {% else %}
+  <div class="fm-card" style="text-align:center;color:#8f959e;padding:28px 12px">当前邮箱分类暂无邮件</div>
+  {% endfor %}
+</section>
+
+<div class="fs-modal-bg" id="m-mail-modal">
+  <div class="fs-modal">
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px"><strong>写新邮件</strong><button type="button" data-close-modal style="border:0;background:transparent;cursor:pointer">×</button></div>
+    <form id="compose-mail-form" style="display:flex;flex-direction:column;gap:8px">
+      <input type="text" name="recipient" class="fs-input" placeholder="收件人，例如：chenyuhang@starlab.cn" required>
+      <input type="text" name="subject" class="fs-input" placeholder="邮件主题" required>
+      <textarea name="body" class="fs-input" rows="4" placeholder="输入邮件正文..." required></textarea>
+      <button type="submit" class="fs-btn primary" style="justify-content:center">发送邮件</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

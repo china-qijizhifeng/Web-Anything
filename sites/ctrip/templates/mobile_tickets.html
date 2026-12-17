@@ -145,40 +145,8 @@
       {% endfor %}
     </div>
     {% endif %}
-  </section>
 
-  <!-- APK 玩转上海 Video Skyline Showcase Card (Exact V8.98.2 Paradigm!) -->
-  <section class="m-dest-sec" style="padding-top:2px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-      <h2 class="m-dest-sec__h2" style="margin:0;">玩转{{ display_city }}</h2>
-      <span style="font-size:12px;color:#6B7280;" aria-hidden="true">⌃</span>
-    </div>
-    <a href="/m/community?city={{ display_city|urlencode }}" class="m-dest-video-hero">
-      <img src="/assets/guides/6f758da52be4a76a858dd781.jpg" alt="玩转{{ display_city }}">
-      <div class="m-dest-video-chips">
-        <span class="is-on">城市速览</span>
-        <span>实用指南</span>
-        <span>交通攻略</span>
-        <span>亲子游</span>
-        <span>特色玩法</span>
-      </div>
-      <div class="m-dest-video-center m-dest-video-center--v8">
-        <div class="m-dest-video-row">
-          <span class="m-dest-video-char">{{ display_city[0] }}</span>
-          <span class="m-dest-video-play m-dest-video-play--v8" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF">
-              <polygon points="8,5 20,12 8,19"></polygon>
-              <circle cx="8" cy="5" r="0.5" fill="#FFF"></circle>
-              <circle cx="8" cy="19" r="0.5" fill="#FFF"></circle>
-            </svg>
-          </span>
-          <span class="m-dest-video-char">{{ display_city[1:] }}</span>
-        </div>
-        <span class="m-dest-video-en">{{ 'SHANGHAI' if display_city == '上海' else ('BEIJING' if display_city == '北京' else 'CHINA TRAVEL') }}</span>
-      </div>
-    </a>
-
-    <!-- APK Sleek Compact 2x2 Quick Guide Grid (Flush-Left 18px Icons) -->
+    <!-- APK Sleek Compact 2x2 Quick Guide Grid Directly Under 必看精选 (1:1 APK Order) -->
     <div class="m-dest-tool-grid m-dest-tool-grid--v5">
       <a href="/m/community" class="m-dest-tool-tile m-dest-tool-tile--v5">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -215,7 +183,7 @@
     </div>
   </section>
 
-  <!-- APK 更多推荐 2-Column Visual Showcase (Distinct Photos from 必看精选!) + Full Bookable Tickets Below -->
+  <!-- APK 更多推荐 Section Directly Under 2x2 Quick Guide Grid -->
   <section class="m-dest-sec" style="padding-bottom:74px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
       <h2 class="m-dest-sec__h2" style="margin:0;">更多推荐</h2>
@@ -263,6 +231,39 @@
           </div>
         </div>
       </a>
+      {% if loop.index == 3 %}
+      <!-- APK 玩转城市 Video Skyline Showcase Card (Below Fold, Preserving Full Destination Discovery) -->
+      <div style="margin:12px 0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <h3 class="m-dest-sec__h2" style="margin:0;">玩转{{ display_city }}</h3>
+          <span style="font-size:12px;color:#6B7280;" aria-hidden="true">⌃</span>
+        </div>
+        <a href="/m/community?city={{ display_city|urlencode }}" class="m-dest-video-hero">
+          <img src="/assets/guides/6f758da52be4a76a858dd781.jpg" alt="玩转{{ display_city }}">
+          <div class="m-dest-video-chips">
+            <span class="is-on">城市速览</span>
+            <span>实用指南</span>
+            <span>交通攻略</span>
+            <span>亲子游</span>
+            <span>特色玩法</span>
+          </div>
+          <div class="m-dest-video-center m-dest-video-center--v8">
+            <div class="m-dest-video-row">
+              <span class="m-dest-video-char">{{ display_city[0] }}</span>
+              <span class="m-dest-video-play m-dest-video-play--v8" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF">
+                  <polygon points="8,5 20,12 8,19"></polygon>
+                  <circle cx="8" cy="5" r="0.5" fill="#FFF"></circle>
+                  <circle cx="8" cy="19" r="0.5" fill="#FFF"></circle>
+                </svg>
+              </span>
+              <span class="m-dest-video-char">{{ display_city[1:] }}</span>
+            </div>
+            <span class="m-dest-video-en">{{ 'SHANGHAI' if display_city == '上海' else ('BEIJING' if display_city == '北京' else 'CHINA TRAVEL') }}</span>
+          </div>
+        </a>
+      </div>
+      {% endif %}
       {% endfor %}
     {% else %}
       <div class="m-empty">

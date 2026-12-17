@@ -1,0 +1,45 @@
+{% extends "mobile/base.html" %}
+{% import "_icons.html" as ic %}
+{% block header %}
+<header class="fm-header">
+  <a href="/m/workplace" class="fm-ico-btn" aria-label="返回工作台"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+  <div class="fm-title">任务管理</div>
+  <button type="button" class="fs-btn sm primary" data-open-modal="m-task-create-modal">{{ ic.plus(12) }} 新建</button>
+</header>
+{% endblock %}
+{% block content %}
+<div style="display:flex;gap:8px;padding:10px 12px 4px">
+  <a href="/m/tasks?scope=all" class="fs-btn sm {% if active_scope == 'all' %}primary{% endif %}">全部任务</a>
+  <a href="/m/tasks?scope=mine" class="fs-btn sm {% if active_scope == 'mine' %}primary{% endif %}">指派给我</a>
+  <a href="/m/tasks?scope=done" class="fs-btn sm {% if active_scope == 'done' %}primary{% endif %}">已完成</a>
+</div>
+
+<section class="fm-card" style="margin-top:8px">
+  {% for t in tasks %}
+  <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;{% if not loop.first %}border-top:1px solid #f2f3f5{% endif %}">
+    <button type="button" class="task-check {% if t.status == 'done' %}done{% endif %}" data-task-id="{{ t.id }}" data-task-status="">{% if t.status == 'done' %}✓{% endif %}</button>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:13.5px;font-weight:500;{% if t.status == 'done' %}text-decoration:line-through;color:#8f959e{% endif %}">{{ t.title }}</div>
+      <div style="font-size:11.5px;color:#8f959e;margin-top:2px">{{ t.assignee_name }} · 截止 {{ t.due_date }}</div>
+    </div>
+    <span class="fs-tag {% if t.priority == 'P0' %}red{% else %}orange{% endif %}">{{ t.priority }}</span>
+  </div>
+  {% else %}
+  <div style="text-align:center;color:#8f959e;padding:24px 0">暂无任务</div>
+  {% endfor %}
+</section>
+
+<div class="fs-modal-bg" id="m-task-create-modal">
+  <div class="fs-modal">
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px"><strong>新建任务</strong><button type="button" data-close-modal style="border:0;background:transparent;cursor:pointer">×</button></div>
+    <form id="new-task-form" style="display:flex;flex-direction:column;gap:8px">
+      <input type="text" name="title" class="fs-input" placeholder="输入任务标题..." required>
+      <div style="display:flex;gap:8px">
+        <select name="priority" class="fs-input" style="flex:1"><option value="P0">P0 紧急</option><option value="P1" selected>P1 重要</option><option value="P2">P2 普通</option></select>
+        <input type="date" name="due_date" class="fs-input" style="flex:1" value="2026-12-12">
+      </div>
+      <button type="submit" class="fs-btn primary" style="justify-content:center">创建任务</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

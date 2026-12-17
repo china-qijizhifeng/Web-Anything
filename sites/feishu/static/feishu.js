@@ -1109,7 +1109,11 @@
         const { ok } = await postJSON('/api/mail/send', {
           recipient: fd.get('recipient'), subject: fd.get('subject'), body: fd.get('body'),
         });
-        if (ok) { showToast('邮件发送成功'); location.href = `${SURFACE === 'desktop' ? '/desktop' : ''}/mail?folder=sent`; }
+        if (ok) {
+          showToast('邮件发送成功');
+          const prefix = SURFACE === 'desktop' ? '/desktop' : SURFACE === 'mobile' ? '/m' : '';
+          location.href = `${prefix}/mail?folder=sent`;
+        }
       });
     }
     document.querySelectorAll('[data-read-mail]').forEach((a) => {

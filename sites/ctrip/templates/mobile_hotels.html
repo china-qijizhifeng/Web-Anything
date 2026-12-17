@@ -1,8 +1,196 @@
 {% extends 'mobile_layout.html' %}
 
 {% block content %}
+{% if not show_list %}
+<!-- APK V8.98.2 Hotel Search Landing Home (1:1 Aligned with Android Hotel Home) -->
+<div class="m-ht-home">
+  <!-- Full-Bleed Festive Promo Header -->
+  <section class="m-ht-home-hero">
+    <img class="m-ht-home-hero__bg" src="/assets/mobile-cars/home_resort_pool_kv.jpg" alt="双旦季精选酒店">
+    <div class="m-ht-home-hero__scrim"></div>
+    <div class="m-ht-home-hero__top">
+      <a href="/m" class="m-ht-home-circle" aria-label="返回首页">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+      </a>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a href="/m/vip" class="m-ht-home-circle m-ht-home-circle--gold" aria-label="酒店权益">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFF7D6" aria-hidden="true"><polygon points="12,3 14.8,9 21,9.8 16.4,14.2 17.6,20.5 12,17.4 6.4,20.5 7.6,14.2 3,9.8 9.2,9"></polygon></svg>
+        </a>
+        <a href="/m/messages" class="m-ht-home-circle" style="position:relative;" aria-label="消息与更多">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true">
+            <circle cx="6" cy="12" r="1.7"></circle>
+            <circle cx="12" cy="12" r="1.7"></circle>
+            <circle cx="18" cy="12" r="1.7"></circle>
+          </svg>
+          {% if unread_count > 0 %}<span class="m-hotel-more-badge" style="top:-3px;right:-3px;">{{ unread_count }}</span>{% endif %}
+        </a>
+      </div>
+    </div>
+    <div class="m-ht-home-hero__copy">
+      <div class="m-ht-home-hero__kicker">✦ 双旦旅居季 ✦</div>
+      <div class="m-ht-home-hero__title">精选好店迎新年</div>
+      <div class="m-ht-home-hero__sub">热门酒店 <b>8折起</b> · 免费取消</div>
+    </div>
+    <div class="m-ht-home-hero__foot">
+      <span class="m-ht-home-qual">资质说明</span>
+      <span class="m-ht-home-dots" aria-hidden="true"><span class="is-on"></span><span></span><span></span><span></span><span></span></span>
+    </div>
+  </section>
+
+  <!-- Overlapping Rounded White Hotel Search Card -->
+  <section class="m-ht-search-card">
+    <div class="m-ht-tabs" role="tablist" aria-label="酒店频道切换">
+      <button type="button" class="m-ht-tab {% if hotel_tab != 'overseas' and hotel_tab != 'homestay' and hotel_tab != 'hourly' %}is-active{% endif %}" data-m-seg-group="ht-tab" data-m-seg-val="domestic" data-m-seg-input="m-ht-tab-val">国内</button>
+      <button type="button" class="m-ht-tab {% if hotel_tab == 'overseas' %}is-active{% endif %}" data-m-seg-group="ht-tab" data-m-seg-val="overseas" data-m-seg-input="m-ht-tab-val">海外酒店</button>
+      <button type="button" class="m-ht-tab {% if hotel_tab == 'homestay' %}is-active{% endif %}" data-m-seg-group="ht-tab" data-m-seg-val="homestay" data-m-seg-input="m-ht-tab-val">民宿·短租房</button>
+      <button type="button" class="m-ht-tab {% if hotel_tab == 'hourly' %}is-active{% endif %}" data-m-seg-group="ht-tab" data-m-seg-val="hourly" data-m-seg-input="m-ht-tab-val">钟点房</button>
+    </div>
+
+    <form class="m-ht-form" method="get" action="/m/hotels">
+      <input type="hidden" name="view" value="list">
+      <input type="hidden" name="tab" id="m-ht-tab-val" value="{{ hotel_tab }}">
+      <input type="hidden" name="checkin" value="{{ checkin }}">
+      <input type="hidden" name="checkout" value="{{ checkout }}">
+
+      <div class="m-ht-loc-banner">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="#0076E8" aria-hidden="true" style="flex-shrink:0;"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"></path></svg>
+        <span class="m-ellipsis">已定位到 上海市 · 人民广场/南京东路商圈</span>
+      </div>
+
+      <div class="m-ht-row m-ht-row--dest">
+        <div class="m-ht-city-wrap">
+          <div class="m-ht-city-sub">当前城市</div>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <select name="city" aria-label="目的地城市" class="m-ht-city-select">
+              {% for c in cities %}
+              {% if c != '全部' %}
+              <option value="{{ c }}" {% if c == selected_city %}selected{% endif %}>{{ c }}</option>
+              {% endif %}
+              {% endfor %}
+            </select>
+            <span class="m-ht-caret" aria-hidden="true">▾</span>
+          </div>
+        </div>
+        <span class="m-ht-gps-ic" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0086F6" stroke-width="1.9"><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.5" fill="#0086F6"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>
+        </span>
+        <span class="m-ht-vdiv"></span>
+        <input class="m-ht-kw-input" type="search" name="q" value="{{ q }}" placeholder="位置/品牌/酒店" aria-label="搜索位置品牌酒店">
+      </div>
+
+      <div class="m-ht-row m-ht-row--dates">
+        <div class="m-ht-date-pair">
+          <span class="m-ht-date-big">{{ checkin_cn }}</span>
+          <span class="m-ht-date-wd">今天</span>
+          <span class="m-ht-date-dash">—</span>
+          <span class="m-ht-date-big">{{ checkout_cn }}</span>
+          <span class="m-ht-date-wd">明天</span>
+        </div>
+        <span class="m-ht-nights">共{{ nights }}晚</span>
+      </div>
+
+      <div class="m-ht-row m-ht-row--guest">
+        <button type="button" class="m-ht-guest-btn" data-open-overlay="m-hotel-more-overlay">
+          <span>1间房 1成人 0儿童</span>
+          <span class="m-ht-caret" aria-hidden="true">▾</span>
+        </button>
+        <span class="m-ht-vdiv"></span>
+        <button type="button" class="m-ht-price-btn" data-open-overlay="m-hotel-price-overlay">价格/钻级</button>
+      </div>
+
+      <div class="m-ht-tip-strip">
+        <span>含早与免费取消房型支持闪住 · 黄金贵宾享门店首单立减</span>
+      </div>
+
+      <div class="m-hscroll m-ht-quick-tags">
+        <a class="m-ht-qtag m-ht-qtag--warm" href="/m/hotels?view=list&city={{ selected_city|urlencode }}&star=5">上榜酒店</a>
+        <a class="m-ht-qtag" href="/m/hotels?view=list&city={{ selected_city|urlencode }}&sort=score">4.5分以上</a>
+        <a class="m-ht-qtag" href="/m/hotels?view=list&city={{ selected_city|urlencode }}&q=%E5%A4%96%E6%BB%A9">外滩江景</a>
+        <a class="m-ht-qtag" href="/m/hotels?view=list&city={{ selected_city|urlencode }}&free_cancel=1">免费取消</a>
+        <a class="m-ht-qtag" href="/m/hotels?view=list&city={{ selected_city|urlencode }}&breakfast=1">含双早</a>
+      </div>
+
+      <button type="submit" class="m-ht-submit-btn">查询</button>
+
+      <div class="m-ht-trust-row">
+        <span class="m-ht-trust-badge">安心住</span>
+        <span>入住保障 · 7×24h客服 · 应急支援</span>
+      </div>
+    </form>
+  </section>
+
+  <!-- Lower Teal Discovery Card (Matches APK "趣游世界，由此启航") -->
+  <section class="m-ht-explore-wrap">
+    <div class="m-ht-explore-card">
+      <img class="m-ht-explore-card__bg" src="/assets/guides/08f92926df932b1242649e5d.jpg" alt="趣游世界">
+      <div class="m-ht-explore-card__scrim"></div>
+      <div class="m-ht-explore-card__body">
+        <a href="/m/hotels?view=list&city=%E4%B8%89%E4%BA%9A" class="m-ht-explore-head">
+          <span>趣游世界，由此启航 ›</span>
+        </a>
+        <div class="m-ht-explore-pills">
+          <a href="/m/hotels?view=list&city=%E4%B8%89%E4%BA%9A" class="m-ht-epill is-on">暖冬避寒游</a>
+          <a href="/m/hotels?view=list&city=%E6%9D%AD%E5%B7%9E" class="m-ht-epill">小众人文之旅</a>
+        </div>
+        <div class="m-ht-explore-thumbs">
+          {% for h in hotels[:2] %}
+          <a href="/m/hotels/{{ h.id }}?checkin={{ checkin }}&checkout={{ checkout }}" class="m-ht-ethumb">
+            <img src="{{ h.image }}" alt="{{ h.name }}">
+            <span class="m-ellipsis">{{ h.name }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Below-Fold Hot Picks (Preserves Direct Hotel Links From Landing) -->
+  <section class="m-ht-below-picks">
+    <div class="m-ht-below-head">
+      <strong>{{ selected_city }}热卖好店</strong>
+      <a href="/m/hotels?view=list&city={{ selected_city|urlencode }}">查看全部 ›</a>
+    </div>
+    <div class="m-ht-below-list">
+      {% for h in hotels[:4] %}
+      <a class="m-flush-hotel m-flush-hotel--dense" href="/m/hotels/{{ h.id }}?checkin={{ checkin }}&checkout={{ checkout }}">
+        <div class="m-flush-hotel__thumb"><img src="{{ h.image }}" alt="{{ h.name }}"></div>
+        <div class="m-list-card__body" style="gap:3px;">
+          <div class="m-list-card__title m-clamp-2" style="font-size:13.5px;color:#111827;">{{ h.name }}</div>
+          <div class="m-score-row">
+            <span class="m-score-chip m-score-chip--sm">{{ h.score }}</span>
+            <span class="m-score-label">{{ h.score_label }}</span>
+            <span class="m-score-meta m-score-meta--dark">{{ h.district }}</span>
+          </div>
+          <div class="m-price-foot" style="justify-content:flex-end;margin-top:4px;">
+            <span class="m-price-val">¥{{ h.price }}<small>起</small></span>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Floating AI Pill -->
+  <a href="/m/ai-planner" class="m-v2-ai-fab" style="bottom:62px;">
+    <span class="m-v2-ai-fab__ic" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+        <defs><linearGradient id="aiBotHtHome" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#35A7FF"></stop><stop offset="100%" stop-color="#1464F6"></stop></linearGradient></defs>
+        <circle cx="4.8" cy="14" r="2.8" fill="#6EC2FF"></circle>
+        <circle cx="23.2" cy="14" r="2.8" fill="#6EC2FF"></circle>
+        <rect x="4.5" y="5" width="19" height="18" rx="9" fill="url(#aiBotHtHome)"></rect>
+        <rect x="7.4" y="10.2" width="13.2" height="8.4" rx="4.2" fill="#0D3E99"></rect>
+        <circle cx="11.2" cy="14.2" r="1.7" fill="#6DF0FF"></circle>
+        <circle cx="16.8" cy="14.2" r="1.7" fill="#6DF0FF"></circle>
+      </svg>
+    </span>
+    <span>问AI或按住说话</span>
+  </a>
+</div>
+{% else %}
 <header class="m-topbar m-topbar--hotel-v26">
-  <a href="/m" class="m-back-btn" aria-label="返回首页">
+  <a href="/m/hotels" class="m-back-btn" aria-label="返回酒店首页">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M15 18l-6-6 6-6"></path>
       <circle cx="15" cy="18" r="0.5" fill="currentColor"></circle>
@@ -186,9 +374,45 @@
   </span>
   <span>问AI或按住说话</span>
 </a>
+{% endif %}
 {% endblock %}
 
-{% block bottom_bar %}{% endblock %}
+{% block bottom_bar %}
+{% if not show_list %}
+<nav class="m-tabbar" aria-label="酒店频道底部导航">
+  <a class="m-tabbar__item is-active" href="/m/hotels">
+    <span class="m-tabbar__icon">
+      <span class="m-ht-rec-dot" aria-hidden="true">↓</span>
+    </span>
+    <span>推荐</span>
+  </a>
+  <a class="m-tabbar__item" href="/m/cart">
+    <span class="m-tabbar__icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.2" cy="19.5" r="1.4"></circle><circle cx="17.2" cy="19.5" r="1.4"></circle><path d="M3 4.2h2.6l2.1 10.8h10.8l1.9-7.8H6.4"></path></svg>
+    </span>
+    <span>购物车/收藏</span>
+  </a>
+  <a class="m-tabbar__item" href="/m/vip">
+    <span class="m-tabbar__icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6,4 18,4 22,9.5 12,20 2,9.5"></polygon><line x1="2" y1="9.5" x2="22" y2="9.5"></line></svg>
+    </span>
+    <span>我的权益</span>
+  </a>
+  <a class="m-tabbar__item" href="/m/trips?tab=review">
+    <span class="m-tabbar__icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M9 14l6-6"></path></svg>
+    </span>
+    <span>我的点评</span>
+  </a>
+  <a class="m-tabbar__item" href="/m/trips?tab=all">
+    <span class="m-tabbar__icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.2"></rect><line x1="8.5" y1="8.5" x2="15.5" y2="8.5"></line><line x1="8.5" y1="12.5" x2="15.5" y2="12.5"></line></svg>
+    </span>
+    <span>我的订单</span>
+  </a>
+</nav>
+{% endif %}
+{% endblock %}
 
 {% block overlays %}
 <!-- Price & Star Bottom Sheet -->

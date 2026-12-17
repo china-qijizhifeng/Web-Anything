@@ -52,6 +52,12 @@ def mobile_docs():
                  FROM docs d JOIN users u ON u.uid = d.owner_uid"""
         if tab == "starred":
             sql += " WHERE d.is_starred = 1"
+        elif tab == "bitable":
+            sql += " WHERE d.doc_type = 'bitable'"
+        elif tab == "wiki":
+            sql += " WHERE d.folder LIKE '%知识库%'"
+        elif tab == "minutes":
+            sql += " WHERE d.doc_type = 'minutes'"
         sql += " ORDER BY d.is_pinned DESC, d.updated_at DESC"
         docs = [dict(r) for r in conn.execute(sql).fetchall()]
         return render_template("mobile/docs.html", m_tab="docs", docs=docs, active_tab=tab)
@@ -109,6 +115,33 @@ def mobile_calendar():
         conn.close()
 
 
+def _mobile_app_href(web_href: str) -> str:
+    h = (web_href or "").strip()
+    if h.startswith("/base"):
+        return "/m/docs?tab=bitable"
+    if h.startswith("/approvals"):
+        return "/m/approvals"
+    if h.startswith("/wiki"):
+        return "/m/docs?tab=wiki"
+    if h.startswith("/okr"):
+        return "/m/okr"
+    if h.startswith("/tasks"):
+        return "/m/tasks"
+    if h.startswith("/calendar"):
+        return "/m/calendar"
+    if h.startswith("/minutes"):
+        return "/m/docs?tab=minutes"
+    if h.startswith("/contacts"):
+        return "/m/contacts"
+    if h.startswith("/meetings"):
+        return "/m/meetings"
+    if h.startswith("/mail"):
+        return "/m/mail"
+    if h.startswith("/docs"):
+        return "/m" + h
+    return "/m/workplace"
+
+
 @mobile_bp.route("/workplace")
 def mobile_workplace():
     _, WORKPLACE_APPS, _, _, get_current_user, _ = _helpers()
@@ -131,10 +164,19 @@ def mobile_workplace():
                    ORDER BY (t.status = 'done') ASC, t.priority ASC, t.updated_at DESC LIMIT 8"""
             ).fetchall()
         ]
+        mobile_apps = []
+        for a in WORKPLACE_APPS[:8]:
+            item = dict(a)
+            item["mobile_href"] = _mobile_app_href(a.get("href", ""))
+            item["short_name"] = (
+                "知识库" if a["name"] == "飞书知识库"
+                else ("飞书 OKR" if a["name"] == "飞书OKR" else a["name"])
+            )
+            mobile_apps.append(item)
         return render_template(
             "mobile/workplace.html",
             m_tab="workplace",
-            apps=WORKPLACE_APPS[:8],
+            apps=mobile_apps,
             pending_approvals=pending_approvals,
             my_tasks=my_tasks,
             me=user,
@@ -143,11 +185,122 @@ def mobile_workplace():
         conn.close()
 
 
-@mobile_bp.route("/contacts")
-def mobile_contacts():
+@mobile_bp.route("/approvals")
+def mobile_approvals():
+    _, _, _, _, get_current_user, _ = _helpers()
+    tab = request.args.get("tab", "pending").strip()
     conn = get_conn()
     try:
-        members = [dict(r) for r in conn.execute("SELECT * FROM users WHERE is_bot = 0 ORDER BY uid").fetchall()]
-        return render_template("mobile/contacts.html", m_tab="contacts", members=members)
+        user = get_current_user(conn)
+        sql = """SELECT a.*, u1.name AS applicant_name, u1.department AS applicant_dept,
+                        u1.avatar_bg, u1.avatar_text, u2.name AS approver_name
+                 FROM approvals a
+                 JOIN users u1 ON u1.uid = a.applicant_uid
+                 JOIN users u2 ON u2.uid = a.approver_uid"""
+        params = []
+        if tab == "pending":
+            sql += " WHERE a.status = 'pending'"
+        elif tab == "mine":
+            sql += " WHERE a.applicant_uid = ?"
+            params.append(user["uid"])
+        elif tab == "done":
+            sql += " WHERE a.status != 'pending'"
+        sql += " ORDER BY a.updated_at DESC, a.id DESC"
+        rows = [dict(r) for r in conn.execute(sql, params).fetchall()]
+        return render_template("mobile/approvals.html", m_tab="workplace", active_tab=tab, approvals=rows)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/tasks")
+def mobile_tasks():
+    _, _, _, _, get_current_user, _ = _helpers()
+    scope = request.args.get("scope", "all").strip()
+    conn = get_conn()
+    try:
+        user = get_current_user(conn)
+        sql = """SELECT t.*, a.name AS assignee_name
+                 FROM tasks t JOIN users a ON a.uid = t.assignee_uid"""
+        params = []
+        if scope == "mine":
+            sql += " WHERE t.assignee_uid = ? AND t.status != 'done'"
+            params.append(user["uid"])
+        elif scope == "done":
+            sql += " WHERE t.status = 'done'"
+        sql += " ORDER BY (t.status = 'done') ASC, t.priority ASC, t.updated_at DESC"
+        tasks = [dict(r) for r in conn.execute(sql, params).fetchall()]
+        return render_template("mobile/tasks.html", m_tab="workplace", active_scope=scope, tasks=tasks)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/okr")
+def mobile_okr():
+    _, _, _, _, _, parse_bitable = _helpers()
+    conn = get_conn()
+    try:
+        row = conn.execute("SELECT * FROM docs WHERE id = 'doc_okrs_q4'").fetchone()
+        rows = parse_bitable(dict(row)) if row else []
+        objectives = {}
+        for r in rows or []:
+            objectives.setdefault(r.get("objective", "核心目标"), []).append(r)
+        total_krs = len(rows or [])
+        avg_progress = int(round(sum(int(r.get("progress") or 0) for r in (rows or [])) / max(1, total_krs)))
+        risk_count = sum(1 for r in (rows or []) if r.get("status") == "风险中")
+        return render_template(
+            "mobile/okr.html",
+            m_tab="workplace",
+            objectives=objectives,
+            total_krs=total_krs,
+            avg_progress=avg_progress,
+            risk_count=risk_count,
+        )
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/meetings")
+def mobile_meetings():
+    conn = get_conn()
+    try:
+        rows = [
+            dict(r)
+            for r in conn.execute(
+                """SELECT m.*, u.name AS host_name, u.avatar_bg, u.avatar_text
+                   FROM meetings m JOIN users u ON u.uid = m.host_uid
+                   ORDER BY (m.status = 'live') DESC, m.id DESC"""
+            ).fetchall()
+        ]
+        return render_template("mobile/meetings.html", m_tab="workplace", meetings=rows)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/mail")
+def mobile_mail():
+    folder = request.args.get("folder", "inbox").strip()
+    conn = get_conn()
+    try:
+        if folder == "starred":
+            mails = [dict(r) for r in conn.execute("SELECT * FROM mails WHERE is_starred = 1 ORDER BY created_at DESC").fetchall()]
+        elif folder == "sent":
+            mails = [dict(r) for r in conn.execute("SELECT * FROM mails WHERE folder = 'sent' ORDER BY created_at DESC").fetchall()]
+        else:
+            folder = "inbox"
+            mails = [dict(r) for r in conn.execute("SELECT * FROM mails WHERE folder = 'inbox' ORDER BY created_at DESC").fetchall()]
+        return render_template("mobile/mail.html", m_tab="workplace", folder=folder, mails=mails)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/contacts")
+def mobile_contacts():
+    dept = request.args.get("dept", "").strip()
+    conn = get_conn()
+    try:
+        all_members = [dict(r) for r in conn.execute("SELECT * FROM users WHERE is_bot = 0 ORDER BY uid").fetchall()]
+        depts = sorted({m["department"] for m in all_members if m.get("department")})
+        members = [m for m in all_members if not dept or m.get("department") == dept]
+        return render_template("mobile/contacts.html", m_tab="contacts", members=members, depts=depts, active_dept=dept)
     finally:
         conn.close()

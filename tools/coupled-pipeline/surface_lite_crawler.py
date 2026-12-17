@@ -629,6 +629,70 @@ def _match_control_by_label(
     return None
 
 
+def compute_outer_edge_luma(png_bytes: bytes) -> float:
+    """Estimate outer-strip brightness (0..255) on lower 60% of a mobile screenshot to detect dark scrim modals."""
+    if not png_bytes:
+        return 255.0
+    try:
+        from PIL import Image
+        import io as _io
+
+        with Image.open(_io.BytesIO(png_bytes)).convert("L") as im:
+            small = im.resize((120, 240), Image.Resampling.BILINEAR)
+            px = list(small.get_flattened_data() if hasattr(small, "get_flattened_data") else small.getdata())
+            vals = [px[y * 120 + x] for y in range(90, 224) for x in (*range(0, 7), *range(113, 120))]
+            return sum(vals) / max(1, len(vals))
+    except Exception:
+        return 255.0
+
+
+def dismiss_first_open_popup_if_present(
+    adb: Any,
+    xml_str: str,
+    png_bytes: bytes,
+    controls: list[dict[str, Any]],
+    *,
+    depth: int = 1,
+) -> tuple[str, bytes, bool]:
+    """Automatically dismiss first-open promotional modals/scrims during Mobile capture.
+
+    Triggers when either `POPUP_OVERLAY_TEXT_RE` matches XML text or a depth>=1 subpage shows a
+    uniformly dimmed scrim (`72 <= edge_luma <= 178`). Tries explicit close controls first, then
+    standard center-bottom `×` and outer scrim fallback taps, keeping the cleaned capture only when
+    edge brightness recovers (>= +20 luma or >= 205) or modal tokens clear.
+    """
+    if not png_bytes:
+        return xml_str, png_bytes, False
+    has_text_modal = bool(POPUP_OVERLAY_TEXT_RE.search(xml_str or ""))
+    luma0 = compute_outer_edge_luma(png_bytes)
+    has_scrim = depth >= 1 and (72.0 <= luma0 <= 178.0)
+    if not (has_text_modal or has_scrim):
+        return xml_str, png_bytes, False
+
+    tap_points: list[tuple[float, float]] = []
+    for c in controls:
+        lbl = str(c.get("label") or "").strip()
+        if lbl and DISMISS_OVERLAY_RE.match(lbl):
+            tap_points.append((float(c["cx"]) / max(1, adb.width), float(c["cy"]) / max(1, adb.height)))
+    tap_points.extend([(0.50, 0.79), (0.50, 0.72), (0.91, 0.48)])
+
+    for nx, ny in tap_points[:4]:
+        try:
+            adb.tap_norm(nx, ny)
+            time.sleep(1.1)
+            new_png = adb.screenshot_png()
+            new_xml = adb.dump_xml()
+            new_luma = compute_outer_edge_luma(new_png)
+            still_modal = bool(POPUP_OVERLAY_TEXT_RE.search(new_xml or ""))
+            if (new_luma >= luma0 + 20.0 or new_luma >= 205.0) and not still_modal:
+                return new_xml, new_png, True
+            if has_text_modal and not still_modal and new_luma >= luma0 - 5.0:
+                return new_xml, new_png, True
+        except Exception:
+            break
+    return xml_str, png_bytes, False
+
+
 def _make_observer(adb: Any, ocr: Any, package: str, out_dir: Path, state: dict[str, Any]):
     shots_dir = out_dir / "screenshots"
     xml_dir = out_dir / "ui_trees"
@@ -648,6 +712,15 @@ def _make_observer(adb: Any, ocr: Any, package: str, out_dir: Path, state: dict[
             xml_str, package=package, screen_w=adb.width, screen_h=adb.height, png_bytes=png_bytes
         )
         controls = folded["controls"]
+        # Auto-dismiss first-open promotional modal overlays so captured ground truth is unobstructed
+        xml_str, png_bytes, dismissed = dismiss_first_open_popup_if_present(
+            adb, xml_str, png_bytes, controls, depth=depth
+        )
+        if dismissed:
+            folded = fold_repeating_xml_nodes(
+                xml_str, package=package, screen_w=adb.width, screen_h=adb.height, png_bytes=png_bytes
+            )
+            controls = folded["controls"]
         visible_labels = folded["visible_labels"]
         g2 = folded["g2_hash"]
 

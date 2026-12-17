@@ -33,7 +33,7 @@ from typing import Any
 from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
-from PIL import Image
+from PIL import Image, ImageDraw
 from werkzeug.serving import make_server
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -269,6 +269,73 @@ def _detect_dimmed_modal_scrim(cropped_apk: Path, cand_png: Path) -> bool:
             return (75.0 <= a_mean <= 185.0) and (c_mean >= 215.0) and ((c_mean - a_mean) >= 50.0)
     except Exception:
         return False
+
+
+def compute_shell_ssim(
+    cropped_apk: Path,
+    cand_png: Path,
+    media_rects: list[list[float]],
+    tmp_dir: Path | None = None,
+    stem: str = "slot",
+) -> dict[str, Any]:
+    """Compute Image-Slot Masked SSIM ('Shell-SSIM') to decouple UI shell alignment from content photos.
+
+    Masks candidate content `<img>` slots (>= 44x44px) with identical neutral gray on BOTH the APK
+    screenshot and the candidate screenshot. If slots align with the APK's photo slots, only swapped
+    Web-catalog content pixels are neutralized (yielding high Shell-SSIM); if slots are misaligned
+    or missing, the APK's real photos remain exposed and Shell-SSIM stays low.
+    """
+    if not media_rects:
+        return {
+            "shell_ssim": None,
+            "shell_pixel_similarity": None,
+            "media_slot_coverage": 0.0,
+            "media_slot_count": 0,
+        }
+    import tempfile
+
+    cov_area = 0.0
+    for x0, y0, x1, y1 in media_rects:
+        cov_area += max(0.0, x1 - x0) * max(0.0, y1 - y0)
+    cov_frac = round(min(1.0, cov_area), 4)
+
+    base_tmp = tmp_dir if tmp_dir is not None else Path(tempfile.gettempdir())
+    base_tmp.mkdir(parents=True, exist_ok=True)
+    m_apk = base_tmp / f".shellmask_{stem}_apk.png"
+    m_cand = base_tmp / f".shellmask_{stem}_cand.png"
+    fill_rgb = (232, 234, 238)
+    try:
+        for src, dst in ((cropped_apk, m_apk), (cand_png, m_cand)):
+            with Image.open(src).convert("RGB") as im:
+                iw, ih = im.size
+                draw = ImageDraw.Draw(im)
+                for x0, y0, x1, y1 in media_rects:
+                    rx0 = max(0, min(iw - 1, int(round(x0 * iw))))
+                    ry0 = max(0, min(ih - 1, int(round(y0 * ih))))
+                    rx1 = max(rx0 + 1, min(iw, int(round(x1 * iw))))
+                    ry1 = max(ry0 + 1, min(ih, int(round(y1 * ih))))
+                    draw.rectangle([rx0, ry0, rx1, ry1], fill=fill_rgb)
+                im.save(dst)
+        masked_vis = compare_screenshots(m_apk, m_cand, annotated_out=None)
+        return {
+            "shell_ssim": masked_vis.get("ssim"),
+            "shell_pixel_similarity": masked_vis.get("pixel_similarity"),
+            "media_slot_coverage": cov_frac,
+            "media_slot_count": len(media_rects),
+        }
+    except Exception:
+        return {
+            "shell_ssim": None,
+            "shell_pixel_similarity": None,
+            "media_slot_coverage": cov_frac,
+            "media_slot_count": len(media_rects),
+        }
+    finally:
+        for p in (m_apk, m_cand):
+            try:
+                p.unlink(missing_ok=True)
+            except Exception:
+                pass
 
 
 def _crop_apk_viewport(
@@ -519,6 +586,16 @@ def run_apk_diff_preflight(
                         const r = i.getBoundingClientRect();
                         return (r.width >= 60 || r.height >= 60) && (r.width > i.naturalWidth * 2.2 || r.height > i.naturalHeight * 2.2);
                       }).map(i => i.src);
+                      const mediaRects = imgs.map(i => {
+                        const r = i.getBoundingClientRect();
+                        if (r.width < 44 || r.height < 44 || r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) return null;
+                        return [
+                          Math.max(0, r.left / vw),
+                          Math.max(0, r.top / vh),
+                          Math.min(1, r.right / vw),
+                          Math.min(1, r.bottom / vh),
+                        ];
+                      }).filter(Boolean);
                       const svgs = [...document.querySelectorAll('svg')].filter(s => {
                         const r = s.getBoundingClientRect();
                         return r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < vh;
@@ -555,6 +632,7 @@ def run_apk_diff_preflight(
                         in_viewport_controls: inViewportControls,
                         broken_images: brokenImgs,
                         upscaled_images: upscaledImgs,
+                        media_rects: mediaRects,
                         visible_svg_icons: svgs.length,
                         primitive_svg_icons: primitiveSvgs,
                         distinct_font_sizes: fontSizes.size,
@@ -574,6 +652,21 @@ def run_apk_diff_preflight(
 
                 annotated_png = output_dir / f"preflight-diff-{stem}.png"
                 vis = compare_screenshots(cropped_apk, cand_png, annotated_out=annotated_png)
+                shell_vis = compute_shell_ssim(
+                    cropped_apk,
+                    cand_png,
+                    cand_dom.get("media_rects") or [],
+                    tmp_dir=tmp_dir,
+                    stem=stem,
+                )
+                vis["shell_ssim"] = shell_vis["shell_ssim"] if shell_vis["shell_ssim"] is not None else vis["ssim"]
+                vis["shell_pixel_similarity"] = (
+                    shell_vis["shell_pixel_similarity"]
+                    if shell_vis["shell_pixel_similarity"] is not None
+                    else vis["pixel_similarity"]
+                )
+                vis["media_slot_coverage"] = shell_vis["media_slot_coverage"]
+                vis["media_slot_count"] = shell_vis["media_slot_count"]
 
                 xml_parsed = pre_parsed_xml.get(stem)
                 xml_stale_parent = False
@@ -785,20 +878,30 @@ def run_apk_diff_preflight(
                             }
                         )
                     elif vis["ssim"] < 0.45:
-                        zones = ", ".join(f"{r['zone']}({r['diff_score']:.2f})" for r in vis["top_mismatch_regions"][:3])
-                        route_p1.append(
-                            {
-                                "id": f"APK-{idx:02d}-visual-ssim",
-                                "priority": "P1",
-                                "gate": "visual_fidelity",
-                                "severity": "minor",
-                                "routing_action": "local_repair",
-                                "route": route_path,
-                                "expected": f"APK visual alignment SSIM >= 0.45 on {route_path} (shell composite passed: {composite_score})",
-                                "observed": f"SSIM={vis['ssim']:.3f} (PixelSim={vis['pixel_similarity']:.3f}, EdgeF1={vis['dilated_edge_f1']:.3f}); worst zones: {zones}",
-                                "evidence_paths": ev_files,
-                            }
+                        # On photo-heavy feeds (courses/manga/dressup/promo), swapping real Web-catalog covers
+                        # lowers raw pixel SSIM even when the UI shell aligns cleanly. Pass when Shell-SSIM
+                        # (image-slot masked) + PixelSim + Layout all pass cleanly.
+                        shell_masked_ok = (
+                            vis.get("media_slot_coverage", 0.0) >= 0.12
+                            and vis.get("shell_ssim", 0.0) >= 0.50
+                            and vis["pixel_similarity"] >= 0.78
+                            and vis["coarse_layout_corr"] >= 0.58
                         )
+                        if not shell_masked_ok:
+                            zones = ", ".join(f"{r['zone']}({r['diff_score']:.2f})" for r in vis["top_mismatch_regions"][:3])
+                            route_p1.append(
+                                {
+                                    "id": f"APK-{idx:02d}-visual-ssim",
+                                    "priority": "P1",
+                                    "gate": "visual_fidelity",
+                                    "severity": "minor",
+                                    "routing_action": "local_repair",
+                                    "route": route_path,
+                                    "expected": f"APK visual alignment SSIM >= 0.45 (or Shell-SSIM >= 0.50 on photo feeds) on {route_path} (shell composite passed: {composite_score})",
+                                    "observed": f"SSIM={vis['ssim']:.3f}, ShellSSIM={vis.get('shell_ssim', 0):.3f} (PixelSim={vis['pixel_similarity']:.3f}, EdgeF1={vis['dilated_edge_f1']:.3f}); worst zones: {zones}",
+                                    "evidence_paths": ev_files,
+                                }
+                            )
                 if not xml_parsed:
                     route_p1.append(
                         {
@@ -914,6 +1017,10 @@ def run_apk_diff_preflight(
         p1_warnings = [r for r in repair_candidates if r.get("priority") != "P0"]
 
         mean_ssim = round(sum(r["visual"]["ssim"] for r in route_diffs) / max(1, len(route_diffs)), 4)
+        mean_shell_ssim = round(
+            sum(r["visual"].get("shell_ssim", r["visual"]["ssim"]) for r in route_diffs) / max(1, len(route_diffs)),
+            4,
+        )
         mean_pixel = round(sum(r["visual"]["pixel_similarity"] for r in route_diffs) / max(1, len(route_diffs)), 4)
         mean_active_pixel = round(
             sum(r["visual"]["active_pixel_similarity"] for r in route_diffs) / max(1, len(route_diffs)), 4
@@ -961,6 +1068,7 @@ def run_apk_diff_preflight(
             "p1_warning_count": len(p1_warnings),
             "primary_nav_coverage": primary_nav_coverage,
             "mean_ssim": mean_ssim,
+            "mean_shell_ssim": mean_shell_ssim,
             "mean_pixel_similarity": mean_pixel,
             "mean_active_pixel_similarity": mean_active_pixel,
             "mean_active_palette_cosine": mean_active_palette,

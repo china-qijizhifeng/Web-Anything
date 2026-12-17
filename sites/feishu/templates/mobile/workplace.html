@@ -12,14 +12,27 @@
   </div>
 </section>
 
-<!-- 4-Column Quick App Grid -->
-<section class="fm-card" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;text-align:center">
+<!-- 4-Column Official Feishu App Grid (Unique Real SQLite Mobile Destinations) -->
+<section class="fm-card" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;text-align:center">
   {% for a in apps %}
-  <a href="/m{{ '/docs' if a.href.startswith('/docs') else ('/calendar' if a.href.startswith('/calendar') else ('/contacts' if a.href.startswith('/contacts') else '/workplace')) }}" style="display:flex;flex-direction:column;align-items:center;gap:5px">
+  <a href="{{ a.mobile_href }}" style="display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none">
+    {% if a.icon_url %}
+    <img src="{{ a.icon_url }}" alt="{{ a.name }}" width="40" height="40" style="width:40px;height:40px;border-radius:10px;object-fit:contain;box-shadow:0 2px 6px rgba(31,35,41,0.08)">
+    {% else %}
     <span class="wp-ico" style="width:40px;height:40px;background:{{ a.color }};font-size:15px">{{ a.icon }}</span>
-    <span style="font-size:11px;color:#1f2329">{{ a.name[:4] }}</span>
+    {% endif %}
+    <span style="font-size:11.5px;color:#1f2329;font-weight:500;white-space:nowrap">{{ a.short_name }}</span>
   </a>
   {% endfor %}
+</section>
+
+<!-- Quick Extended Mobile Workspace Pills -->
+<section style="display:flex;gap:8px;padding:0 12px 2px;overflow-x:auto">
+  <a href="/m/meetings" class="fs-btn sm" style="flex-shrink:0;background:#fff">视频会议</a>
+  <a href="/m/mail" class="fs-btn sm" style="flex-shrink:0;background:#fff">飞书邮箱</a>
+  <a href="/m/docs?tab=minutes" class="fs-btn sm" style="flex-shrink:0;background:#fff">飞书妙记</a>
+  <a href="/m/approvals" class="fs-btn sm" style="flex-shrink:0;background:#fff">全部审批</a>
+  <a href="/m/tasks" class="fs-btn sm" style="flex-shrink:0;background:#fff">全部任务</a>
 </section>
 
 <!-- Mobile One-Tap Pending Approvals -->

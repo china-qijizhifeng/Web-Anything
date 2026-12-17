@@ -143,6 +143,20 @@ def _mobile_ctx(
         ).fetchall()
     ]
     sample_covers = [dict(r) for r in conn.execute("SELECT bvid, title, cover FROM videos ORDER BY views DESC LIMIT 6").fetchall()]
+    m_accent = "#ff6699"
+    m_skin_name = "经典樱花粉"
+    if user:
+        try:
+            _ensure_mobile_service_tables(conn)
+            dr = conn.execute(
+                "SELECT skin_name, accent_hex FROM user_dressup WHERE uid = ?",
+                (user["uid"],),
+            ).fetchone()
+            if dr and dr["accent_hex"]:
+                m_accent = str(dr["accent_hex"])
+                m_skin_name = str(dr["skin_name"] or m_skin_name)
+        except Exception:
+            pass
     return {
         "surface": "mobile",
         "m_bottom_tab": bottom_tab,
@@ -152,6 +166,8 @@ def _mobile_ctx(
         "m_stats": stats,
         "m_alt_users": alt_users,
         "m_sample_covers": sample_covers,
+        "m_accent": m_accent,
+        "m_skin_name": m_skin_name,
         "back_href": _resolve_mobile_back(back_default),
     }
 
@@ -1684,11 +1700,52 @@ def mobile_creator():
         conn.close()
 
 
+def _ensure_mobile_service_tables(conn: Any) -> None:
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS course_enrollments (
+            uid INTEGER NOT NULL,
+            course_id TEXT NOT NULL,
+            title TEXT NOT NULL,
+            created_at INTEGER NOT NULL,
+            PRIMARY KEY(uid, course_id)
+        );
+        CREATE TABLE IF NOT EXISTS game_reservations (
+            uid INTEGER NOT NULL,
+            game_id TEXT NOT NULL,
+            title TEXT NOT NULL,
+            created_at INTEGER NOT NULL,
+            PRIMARY KEY(uid, game_id)
+        );
+        CREATE TABLE IF NOT EXISTS user_dressup (
+            uid INTEGER PRIMARY KEY,
+            skin_id TEXT NOT NULL,
+            skin_name TEXT NOT NULL,
+            accent_hex TEXT NOT NULL,
+            updated_at INTEGER NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS activity_signups (
+            uid INTEGER NOT NULL,
+            activity_id TEXT NOT NULL,
+            title TEXT NOT NULL,
+            created_at INTEGER NOT NULL,
+            PRIMARY KEY(uid, activity_id)
+        );
+        """
+    )
+
+
 @mobile_bp.route("/courses")
 def mobile_courses():
     conn = get_conn()
     try:
         user = _get_current_user(conn)
+        uid = user["uid"] if user else DEFAULT_ACTIVE_UID
+        _ensure_mobile_service_tables(conn)
+        enrolled_ids = {
+            str(r["course_id"])
+            for r in conn.execute("SELECT course_id FROM course_enrollments WHERE uid = ?", (uid,)).fetchall()
+        }
         catalog, total_count = _safe_captured_items("cheese", 31)
         purchased = catalog[0] if catalog else None
         feed = catalog[1:] if len(catalog) > 1 else catalog
@@ -1700,7 +1757,40 @@ def mobile_courses():
             purchased_course=purchased,
             catalog=feed,
             total_count=total_count,
+            enrolled_ids=enrolled_ids,
         )
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/courses/enroll", methods=["POST"])
+def mobile_api_course_enroll():
+    body = request.get_json(silent=True) or {}
+    course_id = str(body.get("course_id") or "").strip()[:48]
+    title = str(body.get("title") or "B站课堂课程").strip()[:80]
+    if not course_id:
+        return jsonify({"ok": False, "error": "课程编号无效"}), 400
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        uid = user["uid"]
+        _ensure_mobile_service_tables(conn)
+        exists = conn.execute("SELECT 1 FROM course_enrollments WHERE uid = ? AND course_id = ?", (uid, course_id)).fetchone()
+        if exists:
+            conn.execute("DELETE FROM course_enrollments WHERE uid = ? AND course_id = ?", (uid, course_id))
+            enrolled = False
+        else:
+            conn.execute(
+                "INSERT INTO course_enrollments(uid, course_id, title, created_at) VALUES (?, ?, ?, ?)",
+                (uid, course_id, title, int(time.time())),
+            )
+            enrolled = True
+        record_sync_event(conn, "mobile", "course_enroll", f"{'加入课程' if enrolled else '移出学习计划'} {title[:18]}", uid=uid)
+        conn.commit()
+        cnt = int(conn.execute("SELECT COUNT(*) FROM course_enrollments WHERE uid = ?", (uid,)).fetchone()[0])
+        return jsonify({"ok": True, "course_id": course_id, "enrolled": enrolled, "enrolled_count": cnt})
     finally:
         conn.close()
 
@@ -1710,8 +1800,54 @@ def mobile_game_center():
     conn = get_conn()
     try:
         user = _get_current_user(conn)
+        uid = user["uid"] if user else DEFAULT_ACTIVE_UID
+        _ensure_mobile_service_tables(conn)
+        reserved_ids = {
+            str(r["game_id"])
+            for r in conn.execute("SELECT game_id FROM game_reservations WHERE uid = ?", (uid,)).fetchall()
+        }
         catalog, total_count = _safe_captured_items("game", 30)
-        return _render_mine_service(conn, user, kind="game", page_title="游戏中心", catalog=catalog, total_count=total_count)
+        return _render_mine_service(
+            conn,
+            user,
+            kind="game",
+            page_title="游戏中心",
+            catalog=catalog,
+            total_count=total_count,
+            reserved_ids=reserved_ids,
+        )
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/game/reserve", methods=["POST"])
+def mobile_api_game_reserve():
+    body = request.get_json(silent=True) or {}
+    game_id = str(body.get("game_id") or "").strip()[:48]
+    title = str(body.get("title") or "B站新游").strip()[:80]
+    if not game_id:
+        return jsonify({"ok": False, "error": "游戏编号无效"}), 400
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        uid = user["uid"]
+        _ensure_mobile_service_tables(conn)
+        exists = conn.execute("SELECT 1 FROM game_reservations WHERE uid = ? AND game_id = ?", (uid, game_id)).fetchone()
+        if exists:
+            conn.execute("DELETE FROM game_reservations WHERE uid = ? AND game_id = ?", (uid, game_id))
+            reserved = False
+        else:
+            conn.execute(
+                "INSERT INTO game_reservations(uid, game_id, title, created_at) VALUES (?, ?, ?, ?)",
+                (uid, game_id, title, int(time.time())),
+            )
+            reserved = True
+        record_sync_event(conn, "mobile", "game_reserve", f"{'预约新游' if reserved else '取消预约'} {title[:18]}", uid=uid)
+        conn.commit()
+        cnt = int(conn.execute("SELECT COUNT(*) FROM game_reservations WHERE uid = ?", (uid,)).fetchone()[0])
+        return jsonify({"ok": True, "game_id": game_id, "reserved": reserved, "reserved_count": cnt})
     finally:
         conn.close()
 
@@ -1886,6 +2022,12 @@ def mobile_activity():
     conn = get_conn()
     try:
         user = _get_current_user(conn)
+        uid = user["uid"] if user else DEFAULT_ACTIVE_UID
+        _ensure_mobile_service_tables(conn)
+        joined_ids = {
+            str(r["activity_id"])
+            for r in conn.execute("SELECT activity_id FROM activity_signups WHERE uid = ?", (uid,)).fetchall()
+        }
         raw_catalog, total_count = _safe_captured_items("activity", 15)
         tag_presets = (
             ["游戏", "创作激励", "高额奖池"],
@@ -1907,8 +2049,49 @@ def mobile_activity():
                 **item,
                 "tags": tag_presets[idx % len(tag_presets)],
                 "date_range": date_presets[idx % len(date_presets)],
+                "joined": str(item["id"]) in joined_ids,
             })
-        return _render_mine_service(conn, user, kind="activity", page_title="有奖活动", catalog=catalog, total_count=total_count)
+        return _render_mine_service(
+            conn,
+            user,
+            kind="activity",
+            page_title="有奖活动",
+            catalog=catalog,
+            total_count=total_count,
+            joined_ids=joined_ids,
+        )
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/activity/join", methods=["POST"])
+def mobile_api_activity_join():
+    body = request.get_json(silent=True) or {}
+    act_id = str(body.get("activity_id") or "").strip()[:48]
+    title = str(body.get("title") or "有奖征稿活动").strip()[:80]
+    if not act_id:
+        return jsonify({"ok": False, "error": "活动编号无效"}), 400
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        uid = user["uid"]
+        _ensure_mobile_service_tables(conn)
+        exists = conn.execute("SELECT 1 FROM activity_signups WHERE uid = ? AND activity_id = ?", (uid, act_id)).fetchone()
+        if exists:
+            conn.execute("DELETE FROM activity_signups WHERE uid = ? AND activity_id = ?", (uid, act_id))
+            joined = False
+        else:
+            conn.execute(
+                "INSERT INTO activity_signups(uid, activity_id, title, created_at) VALUES (?, ?, ?, ?)",
+                (uid, act_id, title, int(time.time())),
+            )
+            joined = True
+        record_sync_event(conn, "mobile", "activity_join", f"{'报名活动' if joined else '取消报名'} {title[:18]}", uid=uid)
+        conn.commit()
+        cnt = int(conn.execute("SELECT COUNT(*) FROM activity_signups WHERE uid = ?", (uid,)).fetchone()[0])
+        return jsonify({"ok": True, "activity_id": act_id, "joined": joined, "joined_count": cnt})
     finally:
         conn.close()
 
@@ -2048,6 +2231,7 @@ def mobile_dressup():
         ]
         new_releases = [
             {
+                "id": f"skin-{idx}",
                 "title": m["title"],
                 "cover": m["cover"],
                 "price": "9.9" if idx % 2 == 0 else "19.9",
@@ -2068,6 +2252,34 @@ def mobile_dressup():
             dressup_featured=mall_art,
             banner_cover=banner_cover,
         )
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/dressup/apply", methods=["POST"])
+def mobile_api_dressup_apply():
+    body = request.get_json(silent=True) or {}
+    skin_id = str(body.get("skin_id") or "skin-0").strip()[:32]
+    skin_name = str(body.get("skin_name") or "经典樱花粉").strip()[:40]
+    accent_hex = str(body.get("accent_hex") or "#ff6699").strip()[:16]
+    if not accent_hex.startswith("#") or len(accent_hex) not in (4, 7):
+        accent_hex = "#ff6699"
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        uid = user["uid"]
+        _ensure_mobile_service_tables(conn)
+        conn.execute(
+            """INSERT INTO user_dressup(uid, skin_id, skin_name, accent_hex, updated_at) VALUES (?, ?, ?, ?, ?)
+               ON CONFLICT(uid) DO UPDATE SET skin_id = excluded.skin_id, skin_name = excluded.skin_name,
+               accent_hex = excluded.accent_hex, updated_at = excluded.updated_at""",
+            (uid, skin_id, skin_name, accent_hex, int(time.time())),
+        )
+        record_sync_event(conn, "mobile", "dressup_apply", f"应用装扮主题《{skin_name}》", uid=uid)
+        conn.commit()
+        return jsonify({"ok": True, "skin_id": skin_id, "skin_name": skin_name, "accent_hex": accent_hex})
     finally:
         conn.close()
 

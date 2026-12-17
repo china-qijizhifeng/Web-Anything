@@ -1287,6 +1287,22 @@
       });
     });
 
+    // 4b. CSP-safe segmented tab / cabin / trip-type toggles (Hotel & Flight Search Home)
+    qsa('[data-m-seg-group]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var grp = btn.getAttribute('data-m-seg-group');
+        var val = btn.getAttribute('data-m-seg-val') || '';
+        var inpId = btn.getAttribute('data-m-seg-input');
+        qsa('[data-m-seg-group="' + grp + '"]').forEach(function (peer) {
+          peer.classList.toggle('is-active', peer === btn);
+        });
+        if (inpId) {
+          var inp = qs('#' + inpId);
+          if (inp) inp.value = val;
+        }
+      });
+    });
+
     // 5. Smart Stack-Based Back Navigation for .m-back-btn (pops /m/* referrer history before fallback href)
     qsa('a.m-back-btn').forEach(function (link) {
       link.addEventListener('click', function (e) {

@@ -9,9 +9,9 @@
 {% if pinned_convs %}
 <div class="im-quick-pins" style="background:#fff;padding:8px 14px 10px">
   {% for pc in pinned_convs %}
-  <a class="im-qpin" href="/m/chat/{{ pc.id }}">
+  <a class="im-qpin" href="/m/chat/{{ pc.id }}" style="width:64px">
     {{ ic.avatar(pc.avatar_url, pc.avatar_bg, pc.avatar_text, 40, 13) }}
-    <span class="lbl">{{ pc.name[:4] }}</span>
+    <span class="lbl" style="max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">{{ pc.name }}</span>
   </a>
   {% endfor %}
 </div>

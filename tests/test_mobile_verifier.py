@@ -218,3 +218,70 @@ def test_detect_stale_xml_cluster(tmp_path: Path) -> None:
     assert "wallet" not in flagged
 
 
+def test_compute_shell_ssim_decouples_media_slots(tmp_path: Path) -> None:
+    from PIL import Image, ImageDraw
+    from preflight_apk_diff import compute_shell_ssim
+
+    apk_p = tmp_path / "apk.png"
+    cand_aligned = tmp_path / "cand_aligned.png"
+    cand_shifted = tmp_path / "cand_shifted.png"
+
+    # Build identical white UI shell with a header bar and a content card slot at y=0.25..0.75, x=0.10..0.90
+    for path, slot_color, slot_y in (
+        (apk_p, (20, 90, 210), (100, 300)),
+        (cand_aligned, (220, 50, 80), (100, 300)),
+        (cand_shifted, (220, 50, 80), (20, 220)),
+    ):
+        im = Image.new("RGB", (200, 400), (248, 249, 251))
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, 200, 36], fill=(255, 255, 255))
+        d.rectangle([20, slot_y[0], 180, slot_y[1]], fill=slot_color)
+        im.save(path)
+
+    res_aligned = compute_shell_ssim(apk_p, cand_aligned, [[0.10, 0.25, 0.90, 0.75]], tmp_dir=tmp_path, stem="ok")
+    res_shifted = compute_shell_ssim(apk_p, cand_shifted, [[0.10, 0.05, 0.90, 0.55]], tmp_dir=tmp_path, stem="bad")
+    assert res_aligned["shell_ssim"] >= 0.95
+    assert res_aligned["media_slot_coverage"] >= 0.35
+    assert res_shifted["shell_ssim"] < res_aligned["shell_ssim"] - 0.08
+
+
+def test_dismiss_first_open_popup_if_present() -> None:
+    import io
+    from PIL import Image
+    from surface_lite_crawler import dismiss_first_open_popup_if_present
+
+    def _png_bytes(rgb: tuple[int, int, int]) -> bytes:
+        buf = io.BytesIO()
+        Image.new("RGB", (120, 240), rgb).save(buf, format="PNG")
+        return buf.getvalue()
+
+    class FakeAdb:
+        width = 1080
+        height = 2400
+
+        def __init__(self) -> None:
+            self.taps: list[tuple[float, float]] = []
+
+        def tap_norm(self, nx: float, ny: float) -> dict:
+            self.taps.append((nx, ny))
+            return {"ok": True}
+
+        def screenshot_png(self) -> bytes:
+            return _png_bytes((245, 246, 248))
+
+        def dump_xml(self) -> str:
+            return '<hierarchy><node text="会员中心"/></hierarchy>'
+
+    adb = FakeAdb()
+    dimmed = _png_bytes((118, 118, 118))
+    modal_xml = '<hierarchy><node text="立刻收下"/></hierarchy>'
+    new_xml, new_png, dismissed = dismiss_first_open_popup_if_present(
+        adb, modal_xml, dimmed, controls=[{"label": "关闭", "cx": 540, "cy": 1900}], depth=1
+    )
+    assert dismissed is True
+    assert len(adb.taps) == 1
+    assert "会员中心" in new_xml
+    assert new_png != dimmed
+
+
+

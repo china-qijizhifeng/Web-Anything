@@ -101,9 +101,10 @@ def run_mobile_verifier(
 
     try:
         if candidate_root is not None:
-            os.chdir(candidate_root.resolve())
+            resolved_root = candidate_root.resolve()
+            os.chdir(resolved_root)
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                app = _load_flask_app(candidate_root.resolve())
+                app = _load_flask_app(resolved_root)
             available_mobile_routes = _discover_candidate_mobile_routes(app)
             if not base_url:
                 server = make_server("127.0.0.1", 0, app, threaded=True)
@@ -250,6 +251,7 @@ def run_mobile_verifier(
                 "mean_pixel_similarity": diff_report["mean_pixel_similarity"],
                 "mean_source_fidelity_composite": diff_report["mean_source_fidelity_composite"],
                 "mean_ssim": diff_report["mean_ssim"],
+                "mean_shell_ssim": diff_report.get("mean_shell_ssim"),
                 "mean_dilated_edge_f1": diff_report["mean_dilated_edge_f1"],
                 "mean_coarse_layout_corr": diff_report["mean_coarse_layout_corr"],
                 "mean_text_f1": diff_report["mean_text_f1"],
@@ -339,6 +341,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"MOBILE_VERIFIER_DONE status={verdict['status']} routes={verdict['routes_compared']} "
         f"p0={verdict['p0_failure_count']} p1={verdict['p1_warning_count']} "
+        f"ssim={m['mean_ssim']} shell_ssim={m.get('mean_shell_ssim')} "
         f"pixel={m['mean_pixel_similarity']} comp={m['mean_source_fidelity_composite']} "
         f"edge_f1={m['mean_dilated_edge_f1']} layout={m['mean_coarse_layout_corr']} "
         f"sem_mismatches={len(verdict['gates']['mobile_semantic_alignment']['semantic_destination_mismatches'])} "

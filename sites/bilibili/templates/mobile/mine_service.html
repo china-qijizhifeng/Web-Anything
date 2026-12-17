@@ -120,8 +120,8 @@
 .mg-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px 12px 24px;background:#fff}
 
 /* 6. CHARITY (charity.png) */
-.ch-top-bg{background:linear-gradient(180deg,#e4a66a 0%,#f3ce9f 48%,#f6f7f9 100%);padding-bottom:6px}
-.ch-hero-card{margin:8px 12px 12px;background:#fff;border-radius:16px;padding:10px;box-shadow:0 4px 14px rgba(24,25,28,.06)}
+.ch-top-bg{background:url('/static/portals/charity_top_banner.jpg') center top/cover no-repeat,linear-gradient(180deg,#e4a66a 0%,#f3ce9f 55%,#f6f7f9 100%);padding-bottom:10px}
+.ch-hero-card{margin:2px 12px 12px;background:#fff;border-radius:16px;padding:10px;box-shadow:0 4px 14px rgba(24,25,28,.06)}
 .ch-proj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 12px}
 .ch-proj-card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(24,25,28,.04);display:flex;flex-direction:column}
 
@@ -599,7 +599,7 @@
   <div class="cs-icon5">
     <button type="button" onclick="msToast('暂无可用课程优惠券')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="1.7"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9.5 9.2L12 12l2.5-2.8M12 12v3.6M9.8 13.5h4.4"/></svg><span>券包</span></button>
     <button type="button" onclick="msToast('已同步课程收藏夹')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="1.7"><polygon points="12 3 15 9 21 10 16.5 14.5 17.5 21 12 18 6.5 21 7.5 14.5 3 10 9 9 12 3"/></svg><span>收藏</span></button>
-    <button type="button" onclick="msToast('当前共 1 笔已购课程订单')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="1.7"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>课程订单</span></button>
+    <button type="button" onclick="msToast('当前共 ' + document.getElementById('ms-course-cnt').textContent + ' 笔已购/加入课程')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="1.7"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>课程订单</span></button>
     <button type="button" onclick="msFilterCards('考研')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="1.7"><path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11.5v5.5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/></svg><span>考研专区</span></button>
     <button type="button" onclick="msToast('请输入 12 位课程兑换码')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M8 10h8m-2-2l2 2-2 2M16 14H8m2 2l-2-2 2-2"/></svg><span>课程兑换</span></button>
   </div>
@@ -618,7 +618,7 @@
     </div>
     <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:2px 0">
       <div style="font-size:15px;font-weight:600;color:#18191c" class="bn-clamp2">{{ purchased_course.title }}</div>
-      <div style="font-size:12.5px;color:#9499a0">暂未开始学习 · 共 {{ total_count }} 门课堂好课</div>
+      <div style="font-size:12.5px;color:#9499a0">已加入 <strong id="ms-course-cnt" style="color:#ff6699">{{ 1 + (enrolled_ids | length) }}</strong> 门 · 共 {{ total_count }} 门课堂好课</div>
     </div>
   </div>
   {% endif %}
@@ -634,10 +634,11 @@
 
   <div class="cs-grid2" id="ms-card-list">
     {% for c in catalog %}
-    <div data-kw="{{ c.title }} {{ c.subtitle }}" data-title="{{ c.title[:14] }}" onclick="msToast('已加入学习计划：' + this.dataset.title)" style="cursor:pointer">
+    {% set is_enr = c.id in enrolled_ids %}
+    <div data-kw="{{ c.title }} {{ c.subtitle }}" data-cid="{{ c.id }}" data-title="{{ c.title[:16] }}" onclick="msEnrollCourse(this)" style="cursor:pointer">
       <div class="cs-thumb">
         <img src="{{ c.cover }}" alt="{{ c.title }}" loading="lazy">
-        <span class="cs-badge-tr {{ 'pink' if loop.index % 3 == 0 else '' }}">{{ '出品' if loop.index % 3 == 0 else '独家' }}</span>
+        <span class="cs-badge-tr {{ 'pink' if is_enr or loop.index % 3 == 0 else '' }}" data-enr-badge>{{ '已加入' if is_enr else ('出品' if loop.index % 3 == 0 else '独家') }}</span>
         <div class="cs-thumb-bot">
           <span>▶ {{ c.extra.score if c.extra and c.extra.score else '128.5万' }}</span>
           <span>{{ c.subtitle or '共16课时' }}</span>
@@ -727,13 +728,14 @@
 
     <div id="ms-card-list" style="padding:2px 12px">
       {% for g in catalog %}
+      {% set is_res = g.id in reserved_ids %}
       <div data-kw="{{ g.title }} {{ g.subtitle }} {{ g.extra.developer_name if g.extra else '' }}" style="display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #f4f5f7">
         <img src="{{ g.cover }}" alt="{{ g.title }}" style="width:54px;height:54px;border-radius:12px;object-fit:cover;flex-shrink:0;background:#eef0f3" loading="lazy">
         <div style="flex:1;min-width:0">
           <div style="font-size:14.5px;font-weight:600;color:#18191c" class="bn-clamp1">{{ g.title }}</div>
           <div style="font-size:12px;color:#9499a0;margin-top:3px" class="bn-clamp1">{{ g.extra.developer_name if g.extra and g.extra.developer_name else 'B站游戏' }} · {{ g.subtitle or '预约领专属礼包' }}</div>
         </div>
-        <button type="button" data-title="{{ g.title[:10] }}" onclick="this.style.background='#10b981';this.textContent='已预约';msToast('已预约 ' + this.dataset.title)" style="border:0;background:#ff6699;color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0">预约</button>
+        <button type="button" data-gid="{{ g.id }}" data-title="{{ g.title[:16] }}" onclick="msReserveGame(this)" style="border:0;background:{{ '#10b981' if is_res else '#ff6699' }};color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0">{{ '已预约' if is_res else '预约' }}</button>
       </div>
       {% endfor %}
     </div>
@@ -817,18 +819,13 @@
       <h1 class="bn-title-c" style="font-weight:600">哔哩哔哩公益</h1>
       <div class="bn-bar-right"><button type="button" onclick="msToast('公益分享链接已复制')" style="border:0;background:none;cursor:pointer;font-size:16px">↗</button></div>
     </header>
-    <div style="padding:10px 16px 14px;display:flex;justify-content:space-between;align-items:center">
-      <div>
-        <div style="font-size:18px;font-weight:700;color:#2e1d12">Hi, {{ m_user.uname if m_user else '热心小伙伴' }}</div>
-        <div style="font-size:12px;color:#5c3d28;margin-top:4px">没有人是一座孤岛，守护世界就是守护自己</div>
-        <div style="margin-top:8px;display:inline-flex;gap:8px;background:rgba(255,255,255,.72);padding:3px 10px;border-radius:999px;font-size:11.5px;color:#5c3d28">
-          <span>可用硬币 <strong id="ms-charity-coins">{{ m_user.coins if m_user else 0 }}</strong></span>
-          <span>·</span>
-          <span>已捐 <strong id="ms-charity-total">{{ my_donated_coins }}</strong> 币</span>
+    <div style="padding:14px 16px 20px;display:flex;justify-content:space-between;align-items:flex-start">
+      <div style="max-width:68%">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:18px;font-weight:700;color:#2e1d12">Hi, {{ m_user.uname if m_user else '热心小伙伴' }}</span>
+          <span style="display:inline-flex;gap:5px;background:rgba(255,255,255,.72);padding:2px 8px;border-radius:999px;font-size:10.5px;color:#5c3d28"><span>硬币 <strong id="ms-charity-coins">{{ m_user.coins if m_user else 0 }}</strong></span><span>·</span><span>已捐 <strong id="ms-charity-total">{{ my_donated_coins }}</strong></span></span>
         </div>
-      </div>
-      <div style="width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;flex-shrink:0">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="#ff6699"><path d="M12 21s-7.5-4.7-7.5-10.5A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9C19.5 16.3 12 21 12 21z"/></svg>
+        <div style="font-size:12px;color:#5c3d28;margin-top:5px">没有人是一座孤岛，守护世界就是守护自己</div>
       </div>
     </div>
   </div>
@@ -970,25 +967,28 @@
     <div class="bn-bar-right"><span style="color:#61666d;font-size:18px">⋮</span></div>
   </header>
   <div class="bn-tabs">
-    <button type="button" class="bn-tab on">全部</button>
-    <button type="button" class="bn-tab" onclick="msToast('当前已报名 0 个征稿活动')">我参与的</button>
+    <button type="button" class="bn-tab on" onclick="msActTab(this, 'all')">全部</button>
+    <button type="button" class="bn-tab" onclick="msActTab(this, 'joined')">我参与的(<span id="ms-act-cnt">{{ joined_ids | length }}</span>)</button>
   </div>
-  <div style="padding:4px 14px 24px">
+  <div id="ms-act-list" style="padding:4px 14px 24px">
     {% for a in catalog %}
-    <a href="/m/creator?tab=home" style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f4f5f7;align-items:stretch">
-      <img src="{{ a.cover }}" alt="{{ a.title }}" style="width:86px;height:86px;border-radius:8px;object-fit:cover;flex-shrink:0;background:#eef0f3" loading="lazy">
+    <div class="act-row" data-joined="{{ '1' if a.joined else '0' }}" style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f4f5f7;align-items:stretch">
+      <a href="/m/creator?tab=home" style="flex-shrink:0"><img src="{{ a.cover }}" alt="{{ a.title }}" style="width:86px;height:86px;border-radius:8px;object-fit:cover;display:block;background:#eef0f3" loading="lazy"></a>
       <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between">
         <div>
-          <div style="font-size:15px;font-weight:500;color:#18191c;line-height:1.35" class="bn-clamp2">{{ a.title }}</div>
+          <a href="/m/creator?tab=home" style="font-size:15px;font-weight:500;color:#18191c;line-height:1.35" class="bn-clamp2">{{ a.title }}</a>
           <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
             {% for tg in a.tags %}
             <span style="background:#f4f5f7;color:#61666d;font-size:11px;padding:2px 7px;border-radius:4px">{{ tg }}</span>
             {% endfor %}
           </div>
         </div>
-        <div style="font-size:12px;color:#9499a0">{{ a.date_range }}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px">
+          <span style="font-size:12px;color:#9499a0">{{ a.date_range }}</span>
+          <button type="button" data-aid="{{ a.id }}" data-title="{{ a.title[:16] }}" onclick="msJoinActivity(this)" style="border:{{ '0' if a.joined else '1px solid #ff6699' }};background:{{ '#10b981' if a.joined else '#fff0f5' }};color:{{ '#fff' if a.joined else '#ff6699' }};border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:600;cursor:pointer;flex-shrink:0">{{ '已报名' if a.joined else '报名' }}</button>
+        </div>
       </div>
-    </a>
+    </div>
     {% endfor %}
   </div>
 </div>
@@ -1057,20 +1057,24 @@
     </div>
   </div>
 
-  <div style="padding:4px 14px 14px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <strong style="font-size:15.5px">领福利</strong>
+  <div style="padding:10px 14px 16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <strong style="font-size:16px">领福利</strong>
       <span style="font-size:12px;color:#9499a0">查看更多 &rsaquo;</span>
     </div>
-    <div style="border-radius:14px;padding:16px 15px;background:linear-gradient(135deg,#6f42c1 0%,#8c56d9 60%,#b07ef0 100%);color:#fff;display:flex;align-items:flex-end;justify-content:space-between;min-height:112px;margin-bottom:14px">
+    <div style="border-radius:14px;padding:18px 16px 16px;background:url('/static/portals/vip_game_banner.jpg') center/cover no-repeat,#7c4dce;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;min-height:168px;margin-bottom:28px;box-shadow:0 6px 18px rgba(111,66,193,.22)">
       <div>
-        <div style="font-size:11px;opacity:.88">10-3优惠券 · 海量游戏等你玩</div>
-        <div style="font-size:16.5px;font-weight:800;margin-top:4px">大会员专享游戏权益</div>
-        <div style="font-size:12px;opacity:.88;margin-top:3px">游戏福利随心领</div>
+        <div style="font-size:11px;opacity:.92;text-shadow:0 1px 3px rgba(45,20,90,.6)">10-3优惠券 · 海量游戏等你玩</div>
+        <div style="font-size:17px;font-weight:800;margin-top:4px;text-shadow:0 1px 4px rgba(45,20,90,.6)">大会员专享游戏权益</div>
+        <div style="font-size:12px;opacity:.92;margin-top:3px">游戏福利随心领</div>
       </div>
-      <a href="/m/game" style="background:#fff;color:#18191c;border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:600;flex-shrink:0">立刻领取</a>
+      <a href="/m/game" style="background:#fff;color:#18191c;border-radius:999px;padding:8px 18px;font-size:13px;font-weight:600;flex-shrink:0">立刻领取</a>
     </div>
 
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong style="font-size:15.5px">大会员热播片单</strong>
+      <span style="font-size:12px;color:#9499a0">4K 杜比视界</span>
+    </div>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
       {% for s in vip_shows %}
       <a href="/m/video/{{ s.bvid }}">
@@ -1351,10 +1355,10 @@
     </div>
     <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:2px">
       {% for item in dressup_new %}
-      <div onclick="document.documentElement.style.setProperty('--m-pink','{{ item.accent }}');msToast('已应用主题色：{{ item.skin_name }}')" style="width:146px;flex-shrink:0;cursor:pointer">
+      <div onclick="msApplyDressup('{{ item.id }}','{{ item.skin_name }}','{{ item.accent }}')" style="width:146px;flex-shrink:0;cursor:pointer">
         <div style="position:relative;border-radius:10px;overflow:hidden;aspect-ratio:3/4.15;background:#eef0f3">
           <img src="{{ item.cover }}" alt="{{ item.title }}" style="width:100%;height:100%;object-fit:cover;display:block">
-          <span style="position:absolute;top:6px;right:6px;background:#ff6699;color:#fff;font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px">新品开售</span>
+          <span style="position:absolute;top:6px;right:6px;background:{{ '#10b981' if m_skin_name == item.skin_name else '#ff6699' }};color:#fff;font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px">{{ '使用中' if m_skin_name == item.skin_name else '新品开售' }}</span>
         </div>
         <div style="font-size:13.5px;font-weight:600;margin-top:7px;color:#18191c" class="bn-clamp1">{{ item.title }}</div>
         <div style="font-size:11.5px;color:#9499a0;margin-top:3px"><strong style="color:#18191c;font-size:14px">¥{{ item.price }}</strong> {{ item.sold }}</div>
@@ -1826,6 +1830,59 @@ async function msSaveLive(e){
   } else {
     msToast(d.error || '保存失败');
   }
+}
+async function msEnrollCourse(card){
+  const cid = card.dataset.cid, title = card.dataset.title;
+  const r = await fetch('/m/api/courses/enroll', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({course_id:cid, title})});
+  const d = await r.json();
+  if(d.ok){
+    const b = card.querySelector('[data-enr-badge]');
+    if(b){ b.textContent = d.enrolled ? '已加入' : '独家'; b.classList.toggle('pink', !!d.enrolled); }
+    const cnt = document.getElementById('ms-course-cnt');
+    if(cnt) cnt.textContent = String(1 + Number(d.enrolled_count || 0));
+    msToast(d.enrolled ? ('已加入学习计划：' + title) : ('已移出学习计划：' + title));
+  }
+}
+async function msReserveGame(btn){
+  const gid = btn.dataset.gid, title = btn.dataset.title;
+  const r = await fetch('/m/api/game/reserve', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({game_id:gid, title})});
+  const d = await r.json();
+  if(d.ok){
+    btn.style.background = d.reserved ? '#10b981' : '#ff6699';
+    btn.textContent = d.reserved ? '已预约' : '预约';
+    msToast(d.reserved ? ('已预约并同步：' + title) : ('已取消预约：' + title));
+  }
+}
+async function msApplyDressup(skinId, skinName, accentHex){
+  const r = await fetch('/m/api/dressup/apply', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({skin_id:skinId, skin_name:skinName, accent_hex:accentHex})});
+  const d = await r.json();
+  if(d.ok){
+    document.documentElement.style.setProperty('--m-pink', d.accent_hex);
+    msToast('已全站应用装扮主题：' + d.skin_name);
+  }
+}
+async function msJoinActivity(btn){
+  const aid = btn.dataset.aid, title = btn.dataset.title;
+  const r = await fetch('/m/api/activity/join', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({activity_id:aid, title})});
+  const d = await r.json();
+  if(d.ok){
+    btn.style.background = d.joined ? '#10b981' : '#fff0f5';
+    btn.style.color = d.joined ? '#fff' : '#ff6699';
+    btn.style.border = d.joined ? '0' : '1px solid #ff6699';
+    btn.textContent = d.joined ? '已报名' : '报名';
+    const row = btn.closest('.act-row');
+    if(row) row.dataset.joined = d.joined ? '1' : '0';
+    const cnt = document.getElementById('ms-act-cnt');
+    if(cnt) cnt.textContent = String(d.joined_count || 0);
+    msToast(d.joined ? ('已报名活动：' + title) : ('已取消报名：' + title));
+  }
+}
+function msActTab(btn, mode){
+  btn.parentElement.querySelectorAll('.bn-tab').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('#ms-act-list .act-row').forEach(row => {
+    row.style.display = (mode === 'joined' && row.dataset.joined !== '1') ? 'none' : 'flex';
+  });
 }
 </script>
 {% endblock %}

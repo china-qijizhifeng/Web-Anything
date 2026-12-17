@@ -2,10 +2,13 @@
 {% import "_icons.html" as ic %}
 {% block page_title %}云文档{% endblock %}
 {% block content %}
-<div style="display:flex;gap:8px;padding:10px 12px 4px">
-  <a class="fs-btn sm {% if active_tab == 'recent' %}primary{% endif %}" href="/m/docs?tab=recent">最近访问</a>
-  <a class="fs-btn sm {% if active_tab == 'starred' %}primary{% endif %}" href="/m/docs?tab=starred">收藏文档</a>
-  <button type="button" class="fs-btn sm" data-open-modal="m-quick-modal" style="margin-left:auto">{{ ic.plus(12) }} 新建</button>
+<div style="display:flex;gap:6px;padding:10px 12px 4px;overflow-x:auto;align-items:center">
+  <a class="fs-btn sm {% if active_tab == 'recent' %}primary{% endif %}" style="flex-shrink:0" href="/m/docs?tab=recent">最近</a>
+  <a class="fs-btn sm {% if active_tab == 'starred' %}primary{% endif %}" style="flex-shrink:0" href="/m/docs?tab=starred">收藏</a>
+  <a class="fs-btn sm {% if active_tab == 'bitable' %}primary{% endif %}" style="flex-shrink:0" href="/m/docs?tab=bitable">多维表格</a>
+  <a class="fs-btn sm {% if active_tab == 'wiki' %}primary{% endif %}" style="flex-shrink:0" href="/m/docs?tab=wiki">知识库</a>
+  <a class="fs-btn sm {% if active_tab == 'minutes' %}primary{% endif %}" style="flex-shrink:0" href="/m/docs?tab=minutes">妙记</a>
+  <button type="button" class="fs-btn sm" data-open-modal="m-quick-modal" style="margin-left:auto;flex-shrink:0">{{ ic.plus(12) }} 新建</button>
 </div>
 
 <section class="fm-list" style="margin-top:6px">

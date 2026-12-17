@@ -398,7 +398,7 @@ def install(app, connect):
     def mobile_search():
         q = (request.args.get('q') or '').strip()
         if not q:
-            return redirect('/m/hotels')
+            return redirect('/m/hotels?view=list')
         ql = q.lower()
         if any(k in q for k in ('迪士尼', '东方明珠', '动物园', '环球', '故宫', '长城', '亚特兰蒂斯', '蜈支洲', '西湖', '熊猫', '门票', '乐园', '游船', '景区')):
             return redirect('/m/tickets?' + urlencode({'q': q}))
@@ -889,6 +889,14 @@ def install(app, connect):
         breakfast = (request.args.get('breakfast') or '').strip()
         free_cancel = (request.args.get('free_cancel') or '').strip()
         sort_key = (request.args.get('sort') or 'pop').strip()
+        hotel_tab = (request.args.get('tab') or 'domestic').strip()
+        show_list = bool(
+            (request.args.get('view') or '').strip() == 'list'
+            or any(
+                (request.args.get(k) or '').strip()
+                for k in ('city', 'q', 'district', 'star', 'min_price', 'max_price', 'sort', 'breakfast', 'free_cancel', 'checkin', 'checkout')
+            )
+        )
         checkin = _parse_date_iso(request.args.get('checkin'), 0)
         ci_date = datetime.date.fromisoformat(checkin)
         checkout_raw = (request.args.get('checkout') or '').strip()
@@ -967,6 +975,10 @@ def install(app, connect):
             'nights': nights,
             'checkin_short': checkin[5:],
             'checkout_short': checkout[5:],
+            'checkin_cn': f'{ci_date.month}月{ci_date.day}日',
+            'checkout_cn': f'{co_date.month}月{co_date.day}日',
+            'hotel_tab': hotel_tab,
+            'show_list': show_list,
         })
         return render_template('mobile_hotels.html', **ctx)
 
@@ -1136,6 +1148,17 @@ def install(app, connect):
         morning_only = (request.args.get('morning') or '0').strip() in ('1', 'true')
         widebody_only = (request.args.get('widebody') or '0').strip() in ('1', 'true')
         sort_key = (request.args.get('sort') or 'pop').strip()
+        trip_type = (request.args.get('trip') or 'oneway').strip()
+        show_list = bool(
+            (request.args.get('view') or '').strip() == 'list'
+            or any(
+                (request.args.get(k) or '').strip()
+                for k in ('origin', 'destination', 'date', 'cabin', 'carrier', 'direct', 'morning', 'widebody', 'sort', 'q')
+            )
+        )
+        td_date = datetime.date.fromisoformat(travel_date)
+        td_delta = (td_date - TODAY).days
+        travel_date_wd = '今天' if td_delta == 0 else ('明天' if td_delta == 1 else ('后天' if td_delta == 2 else WEEKDAY_CN[td_date.weekday()]))
 
         conn = connect()
         try:
@@ -1203,6 +1226,10 @@ def install(app, connect):
             'hot_cities': ('上海', '北京', '三亚', '广州', '成都', '深圳', '杭州', '西安'),
             'passengers': passengers,
             'error_msg': request.args.get('error', ''),
+            'travel_date_cn': f'{td_date.month}月{td_date.day}日',
+            'travel_date_wd': travel_date_wd,
+            'trip_type': trip_type,
+            'show_list': show_list,
         })
         return render_template('mobile_flights.html', **ctx)
 

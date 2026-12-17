@@ -266,6 +266,21 @@ CREATE TABLE IF NOT EXISTS manga_shelf (
 CREATE TABLE IF NOT EXISTS account_quiz (
  uid INTEGER PRIMARY KEY, score INTEGER NOT NULL, completed_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS course_enrollments (
+ uid INTEGER NOT NULL, course_id TEXT NOT NULL, title TEXT NOT NULL, created_at INTEGER NOT NULL,
+ PRIMARY KEY(uid, course_id)
+);
+CREATE TABLE IF NOT EXISTS game_reservations (
+ uid INTEGER NOT NULL, game_id TEXT NOT NULL, title TEXT NOT NULL, created_at INTEGER NOT NULL,
+ PRIMARY KEY(uid, game_id)
+);
+CREATE TABLE IF NOT EXISTS user_dressup (
+ uid INTEGER PRIMARY KEY, skin_id TEXT NOT NULL, skin_name TEXT NOT NULL, accent_hex TEXT NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS activity_signups (
+ uid INTEGER NOT NULL, activity_id TEXT NOT NULL, title TEXT NOT NULL, created_at INTEGER NOT NULL,
+ PRIMARY KEY(uid, activity_id)
+);
 
 """
 
@@ -301,24 +316,38 @@ def _ensure_user_avatars() -> None:
         im.save(p, "JPEG", quality=90)
 
 
-# Engagement pools + real captured B站 comments/danmaku (deterministic SHA-256).
-_POOLS_DOC = json.loads((ROOT / "engagement_pools.json").read_text(encoding="utf-8"))
-CHANNEL_DISCUSSIONS = _POOLS_DOC["channels"]
-MOOD_DISCUSSIONS = _POOLS_DOC.get("mood_overrides", {})
+# Engagement pools + real captured B站 comments/danmaku (lazy-loaded only when building seed.db).
+_ENGAGEMENT_LOADED = False
+CHANNEL_DISCUSSIONS: dict[str, Any] = {}
+MOOD_DISCUSSIONS: dict[str, Any] = {}
 _REAL_ENGAGEMENT_PATH = ROOT / "real_engagement.json"
-REAL_ENGAGEMENT = (
-    json.loads(_REAL_ENGAGEMENT_PATH.read_text(encoding="utf-8")).get("videos", {})
-    if _REAL_ENGAGEMENT_PATH.is_file()
-    else {}
-)
-VIEWER_NAMES = tuple(_POOLS_DOC.get("real_usernames") or (
+REAL_ENGAGEMENT: dict[str, Any] = {}
+VIEWER_NAMES: tuple[str, ...] = (
     '路过的团子', '橘子汽水', '今天也想摸鱼', '小熊不熬夜', '云边的猫', '认真看完再说',
     '一只咸鱼', '半糖乌龙', '星河慢慢走', '周末观察员', '青柠气泡', '山间有风',
     '晚饭吃什么', '纸飞机同学', '豆沙包', '空想收藏家',
-))
+)
+
+
+def _ensure_engagement_pools() -> None:
+    global _ENGAGEMENT_LOADED, CHANNEL_DISCUSSIONS, MOOD_DISCUSSIONS, REAL_ENGAGEMENT, VIEWER_NAMES
+    if _ENGAGEMENT_LOADED:
+        return
+    pools_doc = json.loads((ROOT / "engagement_pools.json").read_text(encoding="utf-8"))
+    CHANNEL_DISCUSSIONS = pools_doc["channels"]
+    MOOD_DISCUSSIONS = pools_doc.get("mood_overrides", {})
+    REAL_ENGAGEMENT = (
+        json.loads(_REAL_ENGAGEMENT_PATH.read_text(encoding="utf-8")).get("videos", {})
+        if _REAL_ENGAGEMENT_PATH.is_file()
+        else {}
+    )
+    if pools_doc.get("real_usernames"):
+        VIEWER_NAMES = tuple(pools_doc["real_usernames"])
+    _ENGAGEMENT_LOADED = True
 
 
 def _pick_discussion(video: dict) -> dict:
+    _ensure_engagement_pools()
     title = str(video.get("title") or "")
     owner = str(video.get("owner_name") or "")
     hay = f"{title} {owner}"
@@ -379,6 +408,7 @@ def _seed_number(bvid: str, label: str) -> int:
 
 
 def _seed_engagement(conn, video, avatars, now):
+    _ensure_engagement_pools()
     bvid = video['bvid']
     number = lambda label: _seed_number(bvid, label)
     real_rec = REAL_ENGAGEMENT.get(bvid) if isinstance(REAL_ENGAGEMENT, dict) else None

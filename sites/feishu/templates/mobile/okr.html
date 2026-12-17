@@ -1,0 +1,37 @@
+{% extends "mobile/base.html" %}
+{% import "_icons.html" as ic %}
+{% block header %}
+<header class="fm-header">
+  <a href="/m/workplace" class="fm-ico-btn" aria-label="返回工作台"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+  <div class="fm-title">飞书 OKR · Q4</div>
+  <a href="/m/docs/doc_okrs_q4" class="fs-btn sm primary">编辑表格</a>
+</header>
+{% endblock %}
+{% block content %}
+<section class="fm-card" style="background:linear-gradient(135deg,#1456f0,#4f7dff);color:#fff;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px">
+  <div><div style="font-size:20px;font-weight:700">{{ avg_progress }}%</div><div style="font-size:11px;opacity:.9">整体平均进度</div></div>
+  <div><div style="font-size:20px;font-weight:700">{{ total_krs }}</div><div style="font-size:11px;opacity:.9">关键结果 KR</div></div>
+  <div><div style="font-size:20px;font-weight:700">{{ risk_count }}</div><div style="font-size:11px;opacity:.9">风险预警项</div></div>
+</section>
+
+{% for obj, krs in objectives.items() %}
+<section class="fm-card">
+  <div style="font-size:14px;font-weight:700;color:#1f2329;margin-bottom:8px">{{ obj }}</div>
+  {% for r in krs %}
+  <div style="padding:8px 0;{% if not loop.first %}border-top:1px solid #f2f3f5{% endif %}">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
+      <span style="font-size:13px;font-weight:500">{{ r.kr }}</span>
+      <span class="fs-tag {% if r.status == '已完成' %}green{% elif r.status == '风险中' %}red{% else %}orange{% endif %}" style="flex-shrink:0;font-size:10.5px">{{ r.status }}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="flex:1;height:6px;border-radius:99px;background:#eceef0;overflow:hidden"><div style="height:100%;width:{{ r.progress }}%;background:#3370ff;border-radius:99px"></div></div>
+      <span style="font-size:11.5px;font-weight:600;color:#3370ff">{{ r.progress }}%</span>
+      <span style="font-size:11px;color:#8f959e">{{ r.owner }}</span>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% else %}
+<div class="fm-card" style="text-align:center;color:#8f959e;padding:24px 0">暂无 Q4 OKR 数据</div>
+{% endfor %}
+{% endblock %}
