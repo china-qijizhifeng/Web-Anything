@@ -29,6 +29,8 @@ function parseArgs(argv) {
     shardReportsDir: "",
     previousRepair: "",
     isolatedCandidateDir: "",
+    mobileCaptureDir: "",
+    apkManifest: "",
     skipPreflight: false,
     printPrompt: false,
     model: "gpt-5.6-sol",
@@ -59,6 +61,8 @@ function parseArgs(argv) {
     else if (value === "--shard-reports-dir") args.shardReportsDir = path.resolve(next());
     else if (value === "--previous-repair") args.previousRepair = path.resolve(next());
     else if (value === "--isolated-candidate-dir") args.isolatedCandidateDir = path.resolve(next());
+    else if (value === "--mobile-capture-dir") args.mobileCaptureDir = path.resolve(next());
+    else if (value === "--apk-manifest") args.apkManifest = path.resolve(next());
     else if (value === "--skip-preflight") args.skipPreflight = true;
     else if (value === "--print-prompt") args.printPrompt = true;
     else throw new Error(`unknown option: ${value}`);
@@ -373,8 +377,12 @@ The controller has already run deterministic local preflight checks and written:
 3. when frozen source captures exist under evidence/, preflight-diff.json + annotated side-by-side
    preflight-diff-*.png images (global SSIM, Top-K mismatch red bounding boxes, Text F1 missing
    tokens, visible control count delta, subpage_coverage [uncaptured candidate nav route families
-   lacking source evidence], and captured official asset + inline *.svgs.json utilization).
-Read preflight-reset.json, preflight-browser.json, and preflight-diff.json FIRST: jump straight to
+   lacking source evidence], and captured official asset + inline *.svgs.json utilization), and
+4. when Mobile Android captures exist (\`mobile-verifier-result.json\`, \`mobile-preflight-diff.json\`,
+   \`mobile-diff-report.html\`, and side-by-side red-box \`preflight-diff-<stem>.png\`), deterministic
+   Mobile APK vs \`/m/*\` visual+XML+geometry diff, hub semantic-misroute audit, and shell-escape
+   verdict (treat P0 mobile failures as blocking and P1 popup/content-swap notes as non-blocking).
+Read preflight-reset.json, preflight-browser.json, preflight-diff.json, and (if present) mobile-verifier-result.json FIRST: jump straight to
 recorded failures, worst-diff visual zones, and missing tokens/assets instead of burning your budget
 re-checking static assets or eyeballing whole pages blindly so you finish writing complete
 verifier-result.json and repair-package.json well before your ${args.timeoutMinutes}-minute budget.
@@ -758,6 +766,36 @@ async function main() {
       });
     } catch {
       // Non-fatal diagnostic packet for Verifier.
+    }
+  }
+  // Deterministic Mobile APK vs /m/* Direct Visual Diff + Mobile Verifier parity with Web.
+  if (process.env.WEBANYTHING_PREFLIGHT_MOBILE !== "0") {
+    const autoMobileDir = [
+      args.mobileCaptureDir,
+      path.join(args.workspace, "mobile_capture"),
+      path.join(evidenceDir, "mobile_capture"),
+    ].find((p) => p && existsSync(p));
+    const autoApkManifest = [
+      args.apkManifest,
+      autoMobileDir ? path.join(autoMobileDir, "apk_manifest.json") : "",
+    ].find((p) => p && existsSync(p));
+    if (autoApkManifest || autoMobileDir) {
+      try {
+        const mobArgs = [
+          "-B",
+          fileURLToPath(new URL("./mobile_verifier.py", import.meta.url)),
+          "--candidate-root", candidateRoot,
+          "--output-dir", args.output,
+          "--site-id", args.siteId || "mobile_site",
+        ];
+        if (autoApkManifest) mobArgs.push("--apk-manifest", autoApkManifest);
+        else if (autoMobileDir) mobArgs.push("--capture-dir", autoMobileDir);
+        await promisify(execFile)(preflightPython, mobArgs, {
+          timeout: 180_000, maxBuffer: 8 * 1024 * 1024, env: safeEnvironment(os.tmpdir()),
+        });
+      } catch {
+        // Non-fatal: mobile-verifier-result.json and mobile-repair-package.json record P0/P1 findings.
+      }
     }
   }
   } // end if (!args.skipPreflight)

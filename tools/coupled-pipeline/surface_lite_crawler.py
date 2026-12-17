@@ -915,6 +915,234 @@ def run_mobile_auto_recapture(
     }
 
 
+# ---------------------------------------------------------------------------
+# Auto-Manifest Builder for Mobile Visual Diff (`preflight_apk_diff.py`)
+# ---------------------------------------------------------------------------
+
+POPUP_OVERLAY_TEXT_RE = re.compile(
+    r"(限时优惠|立刻收下|收下并使用|获得\s*\d+\s*张优惠券|立即前往|领取优惠|新人限时|"
+    r"惊喜大福利|去看看我的公益成就|不再提醒|进入未成年人模式)",
+    re.IGNORECASE,
+)
+
+# Deterministic mapping from Android capture labels / slugs -> candidate /m/* routes.
+MOBILE_LABEL_ROUTE_RULES: tuple[tuple[re.Pattern[str], str, str], ...] = (
+    (re.compile(r"^(?:wallet|我的钱包|钱包)$", re.I), "wallet", "/m/wallet"),
+    (re.compile(r"^(?:creator_home|创作中心)$", re.I), "creator_home", "/m/creator?tab=home"),
+    (re.compile(r"^(?:creator_works|稿件管理)$", re.I), "creator_works", "/m/creator?tab=works"),
+    (re.compile(r"^(?:creator_data|数据中心)$", re.I), "creator_data", "/m/creator?tab=data"),
+    (re.compile(r"^(?:courses|我的课程|课堂)$", re.I), "courses", "/m/courses"),
+    (re.compile(r"^(?:game|游戏中心)$", re.I), "game", "/m/game"),
+    (re.compile(r"^(?:manga|漫画|哔哩哔哩漫画)$", re.I), "manga", "/m/manga"),
+    (re.compile(r"^(?:charity|哔哩哔哩公益|公益)$", re.I), "charity", "/m/charity"),
+    (re.compile(r"^(?:community|社区中心)$", re.I), "community", "/m/community"),
+    (re.compile(r"^(?:activity|有奖活动)$", re.I), "activity", "/m/activity"),
+    (re.compile(r"^(?:vip|大会员中心|会员中心)$", re.I), "vip", "/m/vip"),
+    (re.compile(r"^(?:my_live|我的直播)$", re.I), "my_live", "/m/my-live"),
+    (re.compile(r"^(?:support|联系客服|客服中心)$", re.I), "support", "/m/support"),
+    (re.compile(r"^(?:cast|投屏|哔哩必连)$", re.I), "cast", "/m/cast"),
+    (re.compile(r"^(?:scan|扫一扫|扫描二维码)$", re.I), "scan", "/m/scan"),
+    (re.compile(r"^(?:dressup|个性装扮|装扮商城|主题)$", re.I), "dressup", "/m/dressup"),
+    (re.compile(r"^(?:mini|在用小程序|最近使用的小程序)$", re.I), "mini", "/m/mini"),
+    (re.compile(r"^(?:free_data|免流量服务|免流服务)$", re.I), "free_data", "/m/free-data"),
+    (re.compile(r"^(?:promo|必火推广)$", re.I), "promo", "/m/promo"),
+    (re.compile(r"^(?:listen|听视频)$", re.I), "listen", "/m/listen"),
+    (re.compile(r"^(?:mine|我的|我的主页)$", re.I), "mine", "/m/mine"),
+    (re.compile(r"^(?:settings|设置)$", re.I), "settings", "/m/settings"),
+    (re.compile(r"^(?:mall|会员购)$", re.I), "mall", "/m/mall"),
+    (re.compile(r"^(?:mall_orders|会员购订单|全部订单|订单)$", re.I), "mall_orders", "/m/mall/orders"),
+    (re.compile(r"^(?:cart|购物车)$", re.I), "cart", "/m/mall/cart"),
+    (re.compile(r"^(?:dynamic|动态|关注)$", re.I), "dynamic", "/m/dynamic"),
+    (re.compile(r"^(?:popular|热门)$", re.I), "popular", "/m/popular"),
+    (re.compile(r"^(?:home|首页|推荐)$", re.I), "home", "/m"),
+    (re.compile(r"^(?:search|搜索)$", re.I), "search", "/m/search"),
+    (re.compile(r"^(?:space|空间|个人空间)$", re.I), "space", "/m/space"),
+    (re.compile(r"^(?:messages|消息)$", re.I), "messages", "/m/messages"),
+    (re.compile(r"^(?:workbench|工作台)$", re.I), "workbench", "/m/workbench"),
+    (re.compile(r"^(?:docs|云文档)$", re.I), "docs", "/m/docs"),
+    (re.compile(r"^(?:calendar|日历)$", re.I), "calendar", "/m/calendar"),
+)
+
+
+def detect_apk_popup_overlay(xml_path: Path | None, sample_texts: list[str] | None = None) -> tuple[bool, list[str]]:
+    """Detect whether an Android capture was partially obscured by a first-open promo/dialog overlay."""
+    blob_parts: list[str] = list(sample_texts or [])
+    if xml_path and xml_path.is_file():
+        try:
+            root = ET.fromstring(xml_path.read_text(encoding="utf-8", errors="ignore"))
+            for n in root.iter("node"):
+                t = (n.attrib.get("text") or "").strip()
+                d = (n.attrib.get("content-desc") or "").strip()
+                if t:
+                    blob_parts.append(t)
+                if d:
+                    blob_parts.append(d)
+        except Exception:
+            pass
+    blob = "\n".join(blob_parts)
+    hits = sorted({m.group(0).strip() for m in POPUP_OVERLAY_TEXT_RE.finditer(blob)})
+    return bool(hits), hits
+
+
+def _resolve_mobile_route(
+    candidates: list[str],
+    available_routes: set[str] | None = None,
+) -> tuple[str, str] | None:
+    """Resolve a captured screen's label/slug candidates onto (stem, route)."""
+    for raw in candidates:
+        tok = A11Y_SUFFIX_RE.sub("", str(raw or "").strip()).strip()
+        if not tok:
+            continue
+        for pat, stem, route in MOBILE_LABEL_ROUTE_RULES:
+            if pat.search(tok):
+                base_route = route.split("?", 1)[0].rstrip("/") or "/"
+                if available_routes is None or base_route in available_routes:
+                    return stem, route
+    return None
+
+
+def build_apk_diff_manifest(
+    capture_dir: Path,
+    *,
+    out_path: Path | None = None,
+    available_routes: set[str] | None = None,
+    explicit_route_map: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Automatically build an `apk_manifest.json` for `preflight_apk_diff.py` from a Mobile capture dir.
+
+    Supports three capture layouts automatically:
+      1) `nav_graph.json` (produced by `surface_lite_crawler.py mobile` / `recapture`)
+      2) `manifest.json` / `pages/manifest.json` (targeted recapture manifest)
+      3) Flat directory of `<slug>.png` + optional `<slug>.xml` files
+    """
+    capture_dir = capture_dir.resolve()
+    route_map = dict(explicit_route_map or {})
+    routes_out: list[dict[str, Any]] = []
+    seen_stems: set[str] = set()
+    unmatched: list[dict[str, Any]] = []
+
+    def _add_entry(
+        stem: str,
+        route: str,
+        png_path: Path,
+        xml_path: Path | None,
+        sample_texts: list[str] | None = None,
+        source_label: str = "",
+    ) -> None:
+        if not png_path.is_file() or stem in seen_stems:
+            return
+        seen_stems.add(stem)
+        has_popup, popup_hits = detect_apk_popup_overlay(xml_path, sample_texts)
+        routes_out.append({
+            "stem": stem,
+            "route": route,
+            "apk_png": str(png_path.resolve()),
+            "apk_xml": str(xml_path.resolve()) if (xml_path and xml_path.is_file()) else None,
+            "source_label": source_label or stem,
+            "has_popup_overlay": has_popup,
+            "popup_overlay_hits": popup_hits[:6],
+        })
+
+    # Mode 1: nav_graph.json
+    nav_path = capture_dir / "nav_graph.json"
+    if nav_path.is_file():
+        try:
+            nav = json.loads(nav_path.read_text(encoding="utf-8"))
+        except Exception:
+            nav = {}
+        nodes = nav.get("nodes") or []
+        edges = nav.get("edges") or []
+        edge_labels_by_dst: dict[str, list[str]] = {}
+        for e in edges:
+            dst = str(e.get("to") or e.get("dst") or "")
+            lbl = str(e.get("label") or "").strip()
+            if dst and lbl:
+                edge_labels_by_dst.setdefault(dst, []).append(lbl)
+        for n in nodes:
+            tid = str(n.get("id") or n.get("template_id") or "")
+            png_rel = str(n.get("screenshot") or "").strip()
+            xml_rel = str(n.get("xml") or "").strip()
+            if not png_rel:
+                continue
+            png_p = (capture_dir / png_rel) if not Path(png_rel).is_absolute() else Path(png_rel)
+            xml_p = ((capture_dir / xml_rel) if not Path(xml_rel).is_absolute() else Path(xml_rel)) if xml_rel else None
+            cands = (
+                edge_labels_by_dst.get(tid, [])
+                + [str(n.get("trigger_label") or ""), str(n.get("tab") or ""), png_p.stem]
+            )
+            if tid in route_map:
+                _add_entry(png_p.stem, route_map[tid], png_p, xml_p, n.get("visible_labels"), source_label=cands[0] if cands else tid)
+                continue
+            resolved = _resolve_mobile_route(cands, available_routes)
+            if resolved:
+                stem, rt = resolved
+                _add_entry(stem, rt, png_p, xml_p, n.get("visible_labels"), source_label=cands[0] if cands else stem)
+            else:
+                unmatched.append({"id": tid, "candidates": [c for c in cands if c][:4], "png": str(png_p)})
+
+    # Mode 2: pages/manifest.json or manifest.json (list of {slug, png, texts})
+    for m_cand in (capture_dir / "pages" / "manifest.json", capture_dir / "manifest.json"):
+        if not m_cand.is_file():
+            continue
+        try:
+            raw_m = json.loads(m_cand.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        items = raw_m if isinstance(raw_m, list) else (raw_m.get("routes") or [])
+        for it in items:
+            if not isinstance(it, dict):
+                continue
+            slug = str(it.get("slug") or it.get("stem") or "").strip()
+            png_raw = str(it.get("png") or it.get("apk_png") or "").strip()
+            if not png_raw:
+                continue
+            png_p = Path(png_raw) if Path(png_raw).is_absolute() else (m_cand.parent / png_raw)
+            xml_raw = str(it.get("xml") or it.get("apk_xml") or "").strip()
+            xml_p = (Path(xml_raw) if Path(xml_raw).is_absolute() else (m_cand.parent / xml_raw)) if xml_raw else png_p.with_suffix(".xml")
+            explicit_rt = str(it.get("route") or route_map.get(slug) or "").strip()
+            if explicit_rt:
+                _add_entry(slug or png_p.stem, explicit_rt, png_p, xml_p if xml_p.is_file() else None, it.get("texts"), source_label=slug)
+                continue
+            resolved = _resolve_mobile_route([slug, *(it.get("texts") or [])[:3]], available_routes)
+            if resolved:
+                stem, rt = resolved
+                _add_entry(stem, rt, png_p, xml_p if xml_p.is_file() else None, it.get("texts"), source_label=slug)
+            else:
+                unmatched.append({"slug": slug, "png": str(png_p)})
+
+    # Mode 3: flat PNG + XML directory fallback (e.g. pages/*.png or screenshots/*.png)
+    if not routes_out:
+        for scan_dir in (capture_dir / "pages", capture_dir / "screenshots", capture_dir):
+            if not scan_dir.is_dir():
+                continue
+            for png_p in sorted(scan_dir.glob("*.png")):
+                slug = png_p.stem
+                xml_p = png_p.with_suffix(".xml")
+                if not xml_p.is_file():
+                    alt_xml = capture_dir / "ui_trees" / f"{slug}.xml"
+                    xml_p = alt_xml if alt_xml.is_file() else None
+                explicit_rt = route_map.get(slug, "")
+                if explicit_rt:
+                    _add_entry(slug, explicit_rt, png_p, xml_p, source_label=slug)
+                    continue
+                resolved = _resolve_mobile_route([slug], available_routes)
+                if resolved:
+                    stem, rt = resolved
+                    _add_entry(stem, rt, png_p, xml_p, source_label=slug)
+
+    manifest = {
+        "schema_version": 1,
+        "capture_dir": str(capture_dir),
+        "routes_matched": len(routes_out),
+        "unmatched_screens": unmatched[:20],
+        "routes": routes_out,
+    }
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Zero-Human Lightweight Mobile/PC Screenshot, Resume & Recapture CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -943,6 +1171,10 @@ def main(argv: list[str] | None = None) -> int:
     p_rec.add_argument("--target", action="append", default=[], help="Optional explicit target label (repeatable)")
     p_rec.add_argument("--tab", default="我的", help="Default root tab for --target items")
     p_rec.add_argument("--max-targets", type=int, default=24)
+
+    p_man = sub.add_parser("build-manifest", help="Auto-generate apk_manifest.json for preflight_apk_diff.py from captured Mobile screens")
+    p_man.add_argument("--capture-dir", required=True, help="Capture directory with nav_graph.json or pages/")
+    p_man.add_argument("--out", required=True, help="Output apk_manifest.json path")
 
     args = parser.parse_args(argv)
     if args.cmd == "mobile":
@@ -978,6 +1210,10 @@ def main(argv: list[str] | None = None) -> int:
             max_targets=args.max_targets,
         )
         print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.cmd == "build-manifest":
+        res = build_apk_diff_manifest(Path(args.capture_dir).resolve(), out_path=Path(args.out).resolve())
+        print(json.dumps({"routes_matched": res["routes_matched"], "unmatched": len(res["unmatched_screens"]), "out": args.out}, ensure_ascii=False, indent=2))
         return 0
     return 1
 

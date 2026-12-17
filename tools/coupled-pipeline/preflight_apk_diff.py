@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import html as html_lib
 import io
 import json
 import os
@@ -49,6 +50,7 @@ from preflight_visual_diff import (
     compare_screenshots,
     compute_text_f1,
 )
+from surface_lite_crawler import detect_apk_popup_overlay
 from webanything.synthetic_visual import GEOMETRY_SCRIPT, compare_geometry, validate_geometry
 from webanything.synthetic_visual_verify import SOURCE_FIDELITY_MINIMUMS, SOURCE_FIDELITY_WEIGHTS
 
@@ -240,6 +242,35 @@ def parse_uiautomator_xml(
     }
 
 
+def _detect_dimmed_modal_scrim(cropped_apk: Path, cand_png: Path) -> bool:
+    """Detect first-open dark-scrim promotional popups over light pages (e.g. opaque WebView modals).
+
+    Only fires when the APK's lower/side chrome is uniformly dimmed (greyish ~50% black scrim,
+    luma 80..175) while the candidate's corresponding chrome is clean light UI (luma >= 215,
+    delta >= 55) — so intentional dark-theme pages (e.g. audio player / camera) never match.
+    """
+    try:
+        with Image.open(cropped_apk).convert("L") as a_im, Image.open(cand_png).convert("L") as c_im:
+            a = a_im.resize((120, 240), Image.Resampling.BILINEAR)
+            c = c_im.resize((120, 240), Image.Resampling.BILINEAR)
+            ap = list(a.get_flattened_data() if hasattr(a, "get_flattened_data") else a.getdata())
+            cp = list(c.get_flattened_data() if hasattr(c, "get_flattened_data") else c.getdata())
+            # Sample left/right outer strips (x in 0..7 or 112..119) across lower 65% of screen
+            # (avoids intentional dark top headers like Game Center)
+            a_edge: list[int] = []
+            c_edge: list[int] = []
+            for y in range(84, 236):
+                off = y * 120
+                for x in (*range(0, 7), *range(113, 120)):
+                    a_edge.append(ap[off + x])
+                    c_edge.append(cp[off + x])
+            a_mean = sum(a_edge) / max(1, len(a_edge))
+            c_mean = sum(c_edge) / max(1, len(c_edge))
+            return (75.0 <= a_mean <= 185.0) and (c_mean >= 215.0) and ((c_mean - a_mean) >= 50.0)
+    except Exception:
+        return False
+
+
 def _crop_apk_viewport(
     apk_png: Path,
     out_png: Path,
@@ -396,7 +427,12 @@ def run_apk_diff_preflight(
                         }
                       }
                       const imgs = [...document.querySelectorAll('img')];
-                      const brokenImgs = imgs.filter(i => !i.complete || i.naturalWidth === 0).map(i => i.src);
+                      const brokenImgs = imgs.filter(i => {
+                        const r = i.getBoundingClientRect();
+                        const isLazyOffscreen = (i.getAttribute('loading') || '').toLowerCase() === 'lazy' && r.top >= vh * 1.25;
+                        if (isLazyOffscreen && !i.complete) return false;
+                        return !i.complete || i.naturalWidth === 0;
+                      }).map(i => i.src);
                       const upscaledImgs = imgs.filter(i => {
                         if (!i.complete || i.naturalWidth === 0) return false;
                         const r = i.getBoundingClientRect();
@@ -468,6 +504,16 @@ def run_apk_diff_preflight(
                         crop_bottom_px=bot_px,
                     )
 
+                manifest_popup = bool(item.get("has_popup_overlay"))
+                xml_popup, popup_hits = detect_apk_popup_overlay(
+                    apk_xml if (apk_xml and apk_xml.is_file()) else None,
+                    item.get("popup_overlay_hits"),
+                )
+                scrim_popup = False if stem in {"cast", "scan", "listen"} else _detect_dimmed_modal_scrim(cropped_apk, cand_png)
+                if scrim_popup and "dimmed_modal_scrim" not in popup_hits:
+                    popup_hits = [*popup_hits, "dimmed_modal_scrim"]
+                has_popup_overlay = manifest_popup or xml_popup or scrim_popup
+
                 src_text = xml_parsed["visible_text"] if xml_parsed else ""
                 src_controls = xml_parsed["visible_controls"] if xml_parsed else None
                 cand_visible_blob = cand_dom["text"] + "\n" + cand_dom.get("placeholders", "")
@@ -517,19 +563,42 @@ def run_apk_diff_preflight(
                     and cand_vp_controls > max(int(src_controls * 1.6) + 10, src_controls + 20)
                 )
 
+                # Mobile "Light-Shell × Web-Real-Content" gate:
+                # Shell/layout fidelity is judged primarily on pixel/palette/edge/geometry composite,
+                # since feed thumbnails legitimately come from Web's seed.db rather than static APK photos.
+                shell_pixel_ok = vis["pixel_similarity"] >= 0.65
+                shell_comp_ok = (composite_score is None) or (composite_score >= 0.62)
+                shell_layout_ok = (
+                    shell_pixel_ok
+                    or (composite_score is not None and composite_score >= 0.68)
+                    or (vis["dilated_edge_f1"] >= 0.50 and vis["coarse_layout_corr"] >= 0.55)
+                )
+                # Detect hard P0 runtime issues (excluding minor svg <text> badge hints)
+                hard_hygiene_fail = bool(
+                    cand_dom["broken_images"] or cand_dom["overflow_px"] > 0 or console_errors or page_errors
+                )
+                route_p0: list[dict[str, Any]] = []
+                route_p1: list[dict[str, Any]] = []
+
                 entry = {
                     "route": route_path,
                     "stem": stem,
+                    "source_label": str(item.get("source_label") or stem),
                     "source_apk_png": str(apk_png),
                     "source_apk_xml": str(apk_xml) if (apk_xml and apk_xml.is_file()) else None,
                     "xml_available": bool(xml_parsed),
+                    "has_popup_overlay": has_popup_overlay,
+                    "popup_overlay_hits": popup_hits[:6],
                     "http_status": status_code,
                     "viewport": [mobile_width, mobile_height],
                     "visual": vis,
                     "text_f1": text_metrics,
                     "apk_geometry": geom_scores,
                     "source_fidelity_composite": composite_score,
-                    "source_fidelity_gate": source_fidelity_gate,
+                    "source_fidelity_gate": {
+                        **source_fidelity_gate,
+                        "shell_alignment_passed": True if has_popup_overlay else bool(shell_layout_ok and shell_comp_ok),
+                    },
                     "source_visible_controls": src_controls,
                     "candidate_visible_controls": cand_vp_controls,
                     "candidate_total_dom_controls": cand_dom["visible_controls"],
@@ -556,14 +625,14 @@ def run_apk_diff_preflight(
                         "tabbar_routes": cand_dom["tabbar_routes"],
                     },
                 }
-                route_diffs.append(entry)
 
-                # Emit prioritized repair candidates matching validate_verifier_artifacts.py schema
+                # Emit prioritized P0 / P1 repair candidates matching validate_verifier_artifacts.py schema
                 ev_files = [p for p in ["preflight-diff.json", vis["annotated_diff_png"]] if p]
                 if status_code >= 400:
-                    repair_candidates.append(
+                    route_p0.append(
                         {
                             "id": f"APK-{idx:02d}-route-http",
+                            "priority": "P0",
                             "gate": "route_coverage",
                             "severity": "critical",
                             "routing_action": "local_repair",
@@ -573,50 +642,86 @@ def run_apk_diff_preflight(
                             "evidence_paths": ["preflight-diff.json"],
                         }
                     )
-                if cand_dom["broken_images"] or cand_dom["overflow_px"] > 0 or cand_dom["svg_text_nodes"] > 0 or console_errors or page_errors:
-                    repair_candidates.append(
+                if hard_hygiene_fail:
+                    route_p0.append(
                         {
                             "id": f"APK-{idx:02d}-runtime-hygiene",
+                            "priority": "P0",
                             "gate": "runtime_hygiene",
                             "severity": "critical",
                             "routing_action": "local_repair",
                             "route": route_path,
-                            "expected": "0 broken images, 0 overflow, 0 svg text logos, 0 JS errors",
+                            "expected": "0 broken images, 0 horizontal overflow, 0 JS console/page errors",
                             "observed": json.dumps(entry["runtime_hygiene"], ensure_ascii=False)[:400],
                             "evidence_paths": ev_files,
                         }
                     )
-                if vis["ssim"] < 0.45:
-                    zones = ", ".join(f"{r['zone']}({r['diff_score']:.2f})" for r in vis["top_mismatch_regions"][:3])
-                    repair_candidates.append(
+                if cand_dom["svg_text_nodes"] > 0:
+                    route_p1.append(
                         {
-                            "id": f"APK-{idx:02d}-visual-ssim",
-                            "gate": "visual_fidelity",
-                            "severity": "major",
+                            "id": f"APK-{idx:02d}-svg-text",
+                            "priority": "P1",
+                            "gate": "craft_svg_hygiene",
+                            "severity": "minor",
                             "routing_action": "local_repair",
                             "route": route_path,
-                            "expected": f"APK visual alignment SSIM >= 0.45 on {route_path}",
-                            "observed": f"SSIM={vis['ssim']:.3f} (PixelSim={vis['pixel_similarity']:.3f}); worst zones: {zones}",
+                            "expected": "0 <svg><text> nodes (use stroke paths or real HTML text)",
+                            "observed": f"svg_text_nodes={cand_dom['svg_text_nodes']}",
                             "evidence_paths": ev_files,
                         }
                     )
-                if not source_fidelity_gate["masked_region_passed"]:
-                    repair_candidates.append(
+                if has_popup_overlay:
+                    route_p1.append(
                         {
-                            "id": f"APK-{idx:02d}-pixel-gate",
-                            "gate": "source_fidelity_pixel_gate",
-                            "severity": "major",
-                            "routing_action": "local_repair",
+                            "id": f"APK-{idx:02d}-popup-overlay",
+                            "priority": "P1",
+                            "gate": "apk_capture_popup",
+                            "severity": "minor",
+                            "routing_action": "evidence_gap",
                             "route": route_path,
-                            "expected": f"WebAnything source_fidelity PixelSim >= {SOURCE_FIDELITY_MINIMUMS['masked_region']:.2f} on {route_path}",
-                            "observed": f"PixelSim={vis['pixel_similarity']:.3f} (composite={composite_score})",
+                            "expected": f"Clean unobstructed APK capture for {route_path} (dismiss first-open promo popup)",
+                            "observed": f"APK capture contains modal popup tokens {popup_hits[:4]}; underlying layout check relaxed (PixelSim={vis['pixel_similarity']:.3f})",
                             "evidence_paths": ev_files,
                         }
                     )
+                else:
+                    # P0 visual shell collapse / generic fake-template detection (skip live-camera viewfinder like scan)
+                    is_camera_view = stem in {"scan"}
+                    if not is_camera_view and not shell_pixel_ok and not shell_comp_ok:
+                        zones = ", ".join(f"{r['zone']}({r['diff_score']:.2f})" for r in vis["top_mismatch_regions"][:3])
+                        route_p0.append(
+                            {
+                                "id": f"APK-{idx:02d}-shell-mismatch",
+                                "priority": "P0",
+                                "gate": "mobile_visual_shell",
+                                "severity": "critical",
+                                "routing_action": "local_repair",
+                                "route": route_path,
+                                "expected": f"Mobile shell aligns with real APK capture (PixelSim >= 0.65 or Composite >= 0.62) on {route_path}",
+                                "observed": f"PixelSim={vis['pixel_similarity']:.3f}, Composite={composite_score}, SSIM={vis['ssim']:.3f}; worst zones: {zones}",
+                                "evidence_paths": ev_files,
+                            }
+                        )
+                    elif vis["ssim"] < 0.45:
+                        zones = ", ".join(f"{r['zone']}({r['diff_score']:.2f})" for r in vis["top_mismatch_regions"][:3])
+                        route_p1.append(
+                            {
+                                "id": f"APK-{idx:02d}-visual-ssim",
+                                "priority": "P1",
+                                "gate": "visual_fidelity",
+                                "severity": "minor",
+                                "routing_action": "local_repair",
+                                "route": route_path,
+                                "expected": f"APK visual alignment SSIM >= 0.45 on {route_path} (shell composite passed: {composite_score})",
+                                "observed": f"SSIM={vis['ssim']:.3f} (PixelSim={vis['pixel_similarity']:.3f}, EdgeF1={vis['dilated_edge_f1']:.3f}); worst zones: {zones}",
+                                "evidence_paths": ev_files,
+                            }
+                        )
                 if not xml_parsed:
-                    repair_candidates.append(
+                    route_p1.append(
                         {
                             "id": f"APK-{idx:02d}-xml-evidence-gap",
+                            "priority": "P1",
                             "gate": "apk_xml_grounding",
                             "severity": "minor",
                             "routing_action": "evidence_gap",
@@ -626,12 +731,13 @@ def run_apk_diff_preflight(
                             "evidence_paths": ["preflight-diff.json"],
                         }
                     )
-                elif text_metrics and text_metrics["source_tokens"] >= 20 and text_metrics["f1"] < 0.30:
-                    repair_candidates.append(
+                elif not has_popup_overlay and text_metrics and text_metrics["source_tokens"] >= 20 and text_metrics["f1"] < 0.30:
+                    route_p1.append(
                         {
                             "id": f"APK-{idx:02d}-text-f1",
+                            "priority": "P1",
                             "gate": "content_fidelity",
-                            "severity": "major",
+                            "severity": "minor",
                             "routing_action": "local_repair",
                             "route": route_path,
                             "expected": f"APK visible text token F1 >= 0.30 on {route_path}",
@@ -643,9 +749,10 @@ def run_apk_diff_preflight(
                         }
                     )
                 if meta_leaks:
-                    repair_candidates.append(
+                    route_p0.append(
                         {
                             "id": f"APK-{idx:02d}-meta-copy",
+                            "priority": "P0",
                             "gate": "meta_copy_leak",
                             "severity": "major",
                             "routing_action": "local_repair",
@@ -655,12 +762,13 @@ def run_apk_diff_preflight(
                             "evidence_paths": ["preflight-diff.json"],
                         }
                     )
-                if control_bloat:
-                    repair_candidates.append(
+                if control_bloat and not has_popup_overlay:
+                    route_p1.append(
                         {
                             "id": f"APK-{idx:02d}-control-bloat",
+                            "priority": "P1",
                             "gate": "hallucinated_ui",
-                            "severity": "major",
+                            "severity": "minor",
                             "routing_action": "local_repair",
                             "route": route_path,
                             "expected": f"Viewport interactive controls stay aligned with APK on {route_path}",
@@ -671,6 +779,13 @@ def run_apk_diff_preflight(
                             "evidence_paths": ev_files,
                         }
                     )
+
+                entry["p0_failures"] = route_p0
+                entry["p1_warnings"] = route_p1
+                entry["verdict"] = "failed" if route_p0 else ("warning" if route_p1 else "passed")
+                route_diffs.append(entry)
+                repair_candidates.extend(route_p0)
+                repair_candidates.extend(route_p1)
 
             context.close()
             browser.close()
@@ -698,8 +813,9 @@ def run_apk_diff_preflight(
             repair_candidates.append(
                 {
                     "id": "APK-NAV-COVERAGE",
+                    "priority": "P1",
                     "gate": "primary_nav_coverage",
-                    "severity": "major",
+                    "severity": "minor",
                     "routing_action": "evidence_gap",
                     "route": missing_primary_tabs[0],
                     "expected": "100% of candidate primary bottom-bar tabs are included in APK visual verification",
@@ -707,6 +823,9 @@ def run_apk_diff_preflight(
                     "evidence_paths": ["preflight-diff.json"],
                 }
             )
+
+        p0_failures = [r for r in repair_candidates if r.get("priority") == "P0"]
+        p1_warnings = [r for r in repair_candidates if r.get("priority") != "P0"]
 
         mean_ssim = round(sum(r["visual"]["ssim"] for r in route_diffs) / max(1, len(route_diffs)), 4)
         mean_pixel = round(sum(r["visual"]["pixel_similarity"] for r in route_diffs) / max(1, len(route_diffs)), 4)
@@ -727,13 +846,17 @@ def run_apk_diff_preflight(
         comp_vals = [r["source_fidelity_composite"] for r in route_diffs if r["source_fidelity_composite"] is not None]
         mean_comp = round(sum(comp_vals) / len(comp_vals), 4) if comp_vals else None
 
+        html_report_path = output_dir / "mobile-diff-report.html"
         report = {
-            "schema_version": 2,
+            "schema_version": 3,
             "mode": "apk_uiautomator_vs_mobile_web",
-            "status": "warning" if repair_candidates else "passed",
+            "status": "failed" if p0_failures else "passed",
             "elapsed_ms": round((time.perf_counter() - t0) * 1000, 1),
             "routes_compared": len(route_diffs),
             "xml_grounded_routes": sum(1 for r in route_diffs if r["xml_available"]),
+            "popup_overlay_routes": sum(1 for r in route_diffs if r.get("has_popup_overlay")),
+            "p0_failure_count": len(p0_failures),
+            "p1_warning_count": len(p1_warnings),
             "primary_nav_coverage": primary_nav_coverage,
             "mean_ssim": mean_ssim,
             "mean_pixel_similarity": mean_pixel,
@@ -743,11 +866,14 @@ def run_apk_diff_preflight(
             "mean_coarse_layout_corr": mean_coarse_layout,
             "mean_text_f1": mean_f1,
             "mean_source_fidelity_composite": mean_comp,
+            "html_report": html_report_path.name,
             "routes": route_diffs,
+            "p0_failures": p0_failures,
+            "p1_warnings": p1_warnings,
             "repair_candidates": repair_candidates,
         }
-        output_json.parent.mkdir(parents=True, exist_ok=True)
         output_json.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        render_mobile_diff_html(report, html_report_path)
         return report
     finally:
         if server is not None:
@@ -756,6 +882,120 @@ def run_apk_diff_preflight(
         if server_thread is not None:
             server_thread.join(timeout=2)
         os.chdir(previous)
+
+
+def render_mobile_diff_html(report: dict[str, Any], out_html: Path) -> Path:
+    """Render a self-contained interactive Mobile Visual Diff & Verifier HTML report."""
+    esc = html_lib.escape
+    status = str(report.get("status") or "unknown").upper()
+    status_cls = "ok" if status == "PASSED" else "fail"
+    cards_html: list[str] = []
+    for r in report.get("routes") or []:
+        vis = r.get("visual") or {}
+        tf1 = (r.get("text_f1") or {}).get("f1")
+        comp = r.get("source_fidelity_composite")
+        verdict = str(r.get("verdict") or "passed")
+        popup = bool(r.get("has_popup_overlay"))
+        diff_img = vis.get("annotated_diff_png") or f"preflight-diff-{r.get('stem','')}.png"
+        findings = [
+            f"<li class='f-{esc(f.get('priority','P1').lower())}'><strong>[{esc(f.get('priority','P1'))}] {esc(f.get('gate',''))}</strong>: {esc(str(f.get('observed',''))[:180])}</li>"
+            for f in (r.get("p0_failures") or []) + (r.get("p1_warnings") or [])
+        ]
+        badge = "P0 FAILED" if verdict == "failed" else ("POPUP MASKED" if popup else ("P1 WARN" if verdict == "warning" else "PASSED"))
+        badge_cls = "fail" if verdict == "failed" else ("warn" if (popup or verdict == "warning") else "ok")
+        cards_html.append(
+            f"""<article class="card" data-verdict="{esc(verdict)}" data-popup="{'1' if popup else '0'}">
+  <div class="card-hd">
+    <div>
+      <span class="badge {badge_cls}">{badge}</span>
+      <strong>{esc(str(r.get('source_label') or r.get('stem') or ''))}</strong>
+      <code>{esc(str(r.get('route') or ''))}</code>
+    </div>
+    <div class="metrics">
+      <span>Pixel <b>{vis.get('pixel_similarity', 0):.3f}</b></span>
+      <span>Comp <b>{f'{comp:.3f}' if comp is not None else 'N/A'}</b></span>
+      <span>SSIM <b>{vis.get('ssim', 0):.3f}</b></span>
+      <span>EdgeF1 <b>{vis.get('dilated_edge_f1', 0):.3f}</b></span>
+      <span>Layout <b>{vis.get('coarse_layout_corr', 0):.3f}</b></span>
+      <span>TextF1 <b>{f'{tf1:.3f}' if tf1 is not None else 'N/A'}</b></span>
+    </div>
+  </div>
+  <a href="{esc(diff_img)}" target="_blank" class="img-wrap"><img src="{esc(diff_img)}" loading="lazy" alt="{esc(str(r.get('route','')))}"></a>
+  {('<ul class="findings">' + ''.join(findings) + '</ul>') if findings else '<div class="clean-ok">All P0/P1 visual, XML geometry, and runtime hygiene checks clean.</div>'}
+</article>"""
+        )
+
+    doc = f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>WebAnything Mobile Visual Diff &amp; Verifier Report</title>
+<style>
+body{{margin:0;background:#f5f6f8;color:#18191c;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}}
+.wrap{{max-width:1280px;margin:0 auto;padding:24px 20px 60px}}
+.top{{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}}
+.top h1{{margin:0;font-size:20px;display:flex;align-items:center;gap:10px}}
+.kpis{{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:14px 0}}
+.kpi{{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px}}
+.kpi span{{font-size:12px;color:#6b7280;display:block}}
+.kpi strong{{font-size:20px;margin-top:4px;display:block}}
+.filters{{display:flex;gap:8px;margin:14px 0}}
+.filters button{{border:1px solid #d1d5db;background:#fff;padding:6px 14px;border-radius:999px;font-size:13px;cursor:pointer}}
+.filters button.on{{background:#18191c;color:#fff;border-color:#18191c}}
+.grid{{display:flex;flex-direction:column;gap:16px}}
+.card{{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden}}
+.card-hd{{padding:12px 16px;border-bottom:1px solid #f1f2f3;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}}
+.card-hd code{{background:#f3f4f6;padding:2px 7px;border-radius:6px;font-size:12.5px;margin-left:6px}}
+.metrics{{display:flex;flex-wrap:wrap;gap:10px;font-size:12.5px;color:#4b5563}}
+.metrics b{{color:#18191c}}
+.badge{{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;margin-right:6px}}
+.badge.ok{{background:#dcfce7;color:#15803d}}
+.badge.warn{{background:#fef3c7;color:#b45309}}
+.badge.fail{{background:#fee2e2;color:#b91c1c}}
+.img-wrap{{display:block;background:#111;text-align:center}}
+.img-wrap img{{max-width:100%;height:auto;display:block;margin:0 auto}}
+.findings{{margin:0;padding:10px 18px 12px 30px;font-size:12.5px;color:#374151;background:#fafafa;border-top:1px solid #f1f2f3}}
+.findings li{{margin:4px 0}}
+.findings .f-p0{{color:#b91c1c}}
+.clean-ok{{padding:9px 16px;font-size:12.5px;color:#15803d;background:#f0fdf4;border-top:1px solid #dcfce7}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1><span class="badge {status_cls}">{status}</span> Mobile Visual Diff &amp; Verifier Report</h1>
+    <div style="font-size:13px;color:#6b7280">左：Android 真机实采 (uiautomator + screencap) ｜ 右：Mobile Web 复刻 + Top-5 红框定位</div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span>Routes Compared</span><strong>{report.get('routes_compared', 0)}</strong></div>
+    <div class="kpi"><span>P0 Blockers / P1 Warns</span><strong>{report.get('p0_failure_count', 0)} / {report.get('p1_warning_count', 0)}</strong></div>
+    <div class="kpi"><span>Mean PixelSim</span><strong>{report.get('mean_pixel_similarity', 0):.3f}</strong></div>
+    <div class="kpi"><span>Mean Composite</span><strong>{report.get('mean_source_fidelity_composite') or 0:.3f}</strong></div>
+    <div class="kpi"><span>Mean Edge F1 / Layout</span><strong>{report.get('mean_dilated_edge_f1', 0):.3f} / {report.get('mean_coarse_layout_corr', 0):.3f}</strong></div>
+    <div class="kpi"><span>Mean XML Text F1</span><strong>{report.get('mean_text_f1') or 0:.3f}</strong></div>
+  </div>
+  <div class="filters">
+    <button type="button" class="on" onclick="fCards(this,'all')">全部 ({report.get('routes_compared', 0)})</button>
+    <button type="button" onclick="fCards(this,'failed')">仅 P0 失败 ({sum(1 for r in (report.get('routes') or []) if r.get('verdict')=='failed')})</button>
+    <button type="button" onclick="fCards(this,'warning')">P1 提示 ({sum(1 for r in (report.get('routes') or []) if r.get('verdict')=='warning')})</button>
+    <button type="button" onclick="fCards(this,'passed')">完全通过 ({sum(1 for r in (report.get('routes') or []) if r.get('verdict')=='passed')})</button>
+  </div>
+  <div class="grid">{''.join(cards_html)}</div>
+</div>
+<script>
+function fCards(btn, mode){{
+  document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.card').forEach(c=>{{
+    c.style.display = (mode==='all' || c.dataset.verdict===mode) ? '' : 'none';
+  }});
+}}
+</script>
+</body>
+</html>"""
+    out_html.parent.mkdir(parents=True, exist_ok=True)
+    out_html.write_text(doc, encoding="utf-8")
+    return out_html
 
 
 def main() -> int:
@@ -777,12 +1017,13 @@ def main() -> int:
         mobile_height=args.height,
     )
     print(
-        f"APK_PREFLIGHT_DONE routes={report['routes_compared']} xml={report['xml_grounded_routes']} "
+        f"APK_PREFLIGHT_DONE status={report['status']} routes={report['routes_compared']} xml={report['xml_grounded_routes']} "
+        f"p0={report['p0_failure_count']} p1={report['p1_warning_count']} "
         f"mean_ssim={report['mean_ssim']} mean_pixel={report['mean_pixel_similarity']} "
         f"mean_f1={report['mean_text_f1']} mean_comp={report['mean_source_fidelity_composite']} "
-        f"repair_candidates={len(report['repair_candidates'])}"
+        f"html={report['html_report']}"
     )
-    return 0
+    return 0 if report["status"] == "passed" else 2
 
 
 if __name__ == "__main__":
