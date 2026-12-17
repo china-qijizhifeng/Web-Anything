@@ -1632,7 +1632,16 @@ def mobile_creator():
                 (uid,),
             ).fetchall()
         ]
+        # Fallback sample videos for creator preview if user has 0 own videos
+        display_videos = my_videos
+        if not display_videos:
+            display_videos = [
+                dict(r)
+                for r in conn.execute("SELECT * FROM videos ORDER BY pubdate DESC LIMIT 3").fetchall()
+            ]
         for v in my_videos:
+            v["cover"] = _safe_local_cover(v.get("cover"))
+        for v in display_videos:
             v["cover"] = _safe_local_cover(v.get("cover"))
         creator_comments: list[dict[str, Any]] = []
         if my_videos:
@@ -1649,6 +1658,11 @@ def mobile_creator():
             "views": sum(int(v.get("views") or 0) for v in my_videos),
             "likes": sum(int(v.get("likes") or 0) for v in my_videos),
             "coins": sum(int(v.get("coins") or 0) for v in my_videos),
+            "favorites": sum(int(v.get("favorites") or 0) for v in my_videos),
+            "shares": sum(int(v.get("shares") or 0) for v in my_videos),
+            "danmaku": sum(int(v.get("danmaku_count") or 0) for v in my_videos),
+            "comments": len(creator_comments),
+            "works_count": len(my_videos),
             "followers": int(user.get("follower_count") or 0) if user else 0,
         }
         return _render_mine_service(
@@ -1658,6 +1672,7 @@ def mobile_creator():
             page_title=page_title,
             sub_tab=sub_tab,
             my_videos=my_videos,
+            latest_video=display_videos[0] if display_videos else None,
             creator_comments=creator_comments,
             creator_metrics=creator_metrics,
         )
@@ -1670,8 +1685,18 @@ def mobile_courses():
     conn = get_conn()
     try:
         user = _get_current_user(conn)
-        catalog, total_count = _safe_captured_items("cheese", 30)
-        return _render_mine_service(conn, user, kind="courses", page_title="我的课程", catalog=catalog, total_count=total_count)
+        catalog, total_count = _safe_captured_items("cheese", 31)
+        purchased = catalog[0] if catalog else None
+        feed = catalog[1:] if len(catalog) > 1 else catalog
+        return _render_mine_service(
+            conn,
+            user,
+            kind="courses",
+            page_title="我的课程",
+            purchased_course=purchased,
+            catalog=feed,
+            total_count=total_count,
+        )
     finally:
         conn.close()
 
@@ -1754,15 +1779,21 @@ def mobile_charity():
         my_donated_coins = int(
             conn.execute("SELECT COALESCE(SUM(coins), 0) FROM charity_donations WHERE uid = ?", (uid,)).fetchone()[0]
         )
+        doc_items, _ = _safe_captured_items("documentary", 6)
+        v_covers = [x["cover"] for x in doc_items if x.get("cover")]
+        if not v_covers:
+            v_covers = ["/static/portals/cheese_hero.jpg", "/static/portals/movie_hero.jpg", "/static/portals/anime_hero.jpg"]
+        hero_cover = _safe_local_cover("/static/portals/cheese_hero.jpg") if pathlib.Path(_SITE_ROOT / "static/portals/cheese_hero.jpg").is_file() else v_covers[0]
         projects = [
-            {**p, "donated": int(p["base_coins"]) + totals_by_proj.get(p["id"], 0)}
-            for p in MOBILE_CHARITY_PROJECTS
+            {**p, "donated": int(p["base_coins"]) + totals_by_proj.get(p["id"], 0), "cover": v_covers[idx % len(v_covers)]}
+            for idx, p in enumerate(MOBILE_CHARITY_PROJECTS)
         ]
         return _render_mine_service(
             conn,
             user,
             kind="charity",
             page_title="哔哩哔哩公益",
+            charity_hero_cover=hero_cover,
             charity_projects=projects,
             my_donated_coins=my_donated_coins,
         )
@@ -1938,7 +1969,7 @@ def mobile_support():
     conn = get_conn()
     try:
         user = _get_current_user(conn)
-        return _render_mine_service(conn, user, kind="support", page_title="联系客服", faqs=MOBILE_SUPPORT_FAQS)
+        return _render_mine_service(conn, user, kind="support", page_title="客服中心", faqs=MOBILE_SUPPORT_FAQS)
     finally:
         conn.close()
 
@@ -1948,7 +1979,7 @@ def mobile_cast():
     conn = get_conn()
     try:
         user = _get_current_user(conn)
-        return _render_mine_service(conn, user, kind="cast", page_title="投屏 · 哔哩必连", cast_devices=MOBILE_CAST_DEVICES)
+        return _render_mine_service(conn, user, kind="cast", page_title="哔哩必连", cast_devices=MOBILE_CAST_DEVICES)
     finally:
         conn.close()
 
@@ -1960,7 +1991,7 @@ def mobile_scan():
         user = _get_current_user(conn)
         pool = load_mall_goods()
         sample_item_id = pool[0]["id"] if pool else "mg-gpw5"
-        return _render_mine_service(conn, user, kind="scan", page_title="扫一扫", scan_sample_item_id=sample_item_id)
+        return _render_mine_service(conn, user, kind="scan", page_title="扫描二维码", scan_sample_item_id=sample_item_id)
     finally:
         conn.close()
 
@@ -1970,7 +2001,34 @@ def mobile_dressup():
     conn = get_conn()
     try:
         user = _get_current_user(conn)
-        return _render_mine_service(conn, user, kind="dressup", page_title="个性装扮", dressup_skins=MOBILE_DRESSUP_SKINS)
+        manga_art, _ = _safe_captured_items("manga", 9)
+        mall_pool = load_mall_goods()
+        mall_art = [
+            {"title": g["title"][:14], "cover": _safe_local_cover(g.get("img")), "price": "9.9", "sold": f"已售{2 + idx}千+份"}
+            for idx, g in enumerate(mall_pool[:6])
+        ]
+        new_releases = [
+            {
+                "title": m["title"],
+                "cover": m["cover"],
+                "price": "9.9" if idx % 2 == 0 else "19.9",
+                "sold": f"已售{8 - idx}千+份",
+                "accent": MOBILE_DRESSUP_SKINS[idx % len(MOBILE_DRESSUP_SKINS)]["accent"],
+                "skin_name": MOBILE_DRESSUP_SKINS[idx % len(MOBILE_DRESSUP_SKINS)]["name"],
+            }
+            for idx, m in enumerate(manga_art[:6])
+        ]
+        banner_cover = _safe_local_cover(mall_pool[0].get("img") if mall_pool else None)
+        return _render_mine_service(
+            conn,
+            user,
+            kind="dressup",
+            page_title="装扮商城",
+            dressup_skins=MOBILE_DRESSUP_SKINS,
+            dressup_new=new_releases,
+            dressup_featured=mall_art,
+            banner_cover=banner_cover,
+        )
     finally:
         conn.close()
 
@@ -1980,7 +2038,7 @@ def mobile_mini():
     conn = get_conn()
     try:
         user = _get_current_user(conn)
-        return _render_mine_service(conn, user, kind="mini", page_title="在用小程序", mini_apps=MOBILE_MINI_APPS)
+        return _render_mine_service(conn, user, kind="mini", page_title="最近使用的小程序", mini_apps=MOBILE_MINI_APPS)
     finally:
         conn.close()
 
@@ -1990,7 +2048,7 @@ def mobile_free_data():
     conn = get_conn()
     try:
         user = _get_current_user(conn)
-        return _render_mine_service(conn, user, kind="free_data", page_title="免流量服务")
+        return _render_mine_service(conn, user, kind="free_data", page_title="免流服务")
     finally:
         conn.close()
 
@@ -2002,8 +2060,10 @@ def mobile_promo():
         user = _get_current_user(conn)
         promo_videos = [
             dict(r)
-            for r in conn.execute("SELECT bvid, title, views FROM videos ORDER BY views DESC LIMIT 12").fetchall()
+            for r in conn.execute("SELECT bvid, title, cover, views, duration FROM videos ORDER BY views DESC LIMIT 12").fetchall()
         ]
+        for v in promo_videos:
+            v["cover"] = _safe_local_cover(v.get("cover"))
         return _render_mine_service(conn, user, kind="promo", page_title="必火推广", promo_videos=promo_videos)
     finally:
         conn.close()
@@ -2017,18 +2077,24 @@ def mobile_listen():
         listen_videos = [
             dict(r)
             for r in conn.execute(
-                "SELECT bvid, title, cover, owner_name, duration FROM videos WHERE channel IN ('音乐','知识','科技') ORDER BY duration DESC, views DESC LIMIT 16"
+                """SELECT bvid, title, cover, owner_name, owner_avatar, duration,
+                          views, likes, coins, favorites, shares, danmaku_count
+                   FROM videos WHERE channel IN ('音乐','知识','科技')
+                   ORDER BY duration DESC, views DESC LIMIT 16"""
             ).fetchall()
         ]
         if len(listen_videos) < 8:
             listen_videos = [
                 dict(r)
                 for r in conn.execute(
-                    "SELECT bvid, title, cover, owner_name, duration FROM videos ORDER BY duration DESC LIMIT 16"
+                    """SELECT bvid, title, cover, owner_name, owner_avatar, duration,
+                              views, likes, coins, favorites, shares, danmaku_count
+                       FROM videos ORDER BY duration DESC LIMIT 16"""
                 ).fetchall()
             ]
         for v in listen_videos:
             v["cover"] = _safe_local_cover(v.get("cover"))
+            v["owner_avatar"] = _safe_local_cover(v.get("owner_avatar"))
         return _render_mine_service(conn, user, kind="listen", page_title="听视频", listen_videos=listen_videos)
     finally:
         conn.close()

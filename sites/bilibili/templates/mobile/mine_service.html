@@ -1,500 +1,1538 @@
 {% extends "mobile/base.html" %}
 {% set hide_bottom_nav = True %}
-{% block header %}
-<header class="m-topbar" style="border-bottom:1px solid var(--m-border)">
-  <div style="height:48px;padding:0 12px;display:flex;align-items:center;justify-content:center;position:relative">
-    <a href="{{ back_href }}" data-m-back="{{ back_href }}" style="position:absolute;left:12px;display:flex;align-items:center;color:var(--m-text-1);padding:4px" aria-label="返回">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-    </a>
-    <h1 style="margin:0;font-size:16px;font-weight:600;color:var(--m-text-1)">{{ page_title }}</h1>
-  </div>
-</header>
-{% endblock %}
-
+{% block header %}{% endblock %}
 {% block content %}
 <style>
-.ms-wrap{padding:12px 12px 28px;display:flex;flex-direction:column;gap:12px}
-.ms-card{background:var(--m-white);border-radius:12px;padding:14px;border:1px solid var(--m-border)}
-.ms-hero{border-radius:14px;padding:16px;color:#fff;background:linear-gradient(135deg,#ff6699,#fb7299 55%,#ff8fb3)}
-.ms-hero.blue{background:linear-gradient(135deg,#00a1d6,#00aeec 60%,#38bdf8)}
-.ms-hero.dark{background:linear-gradient(135deg,#1e293b,#334155)}
-.ms-hero.gold{background:linear-gradient(135deg,#d97706,#f59e0b)}
-.ms-hero h2{margin:0;font-size:17px;font-weight:700}
-.ms-hero p{margin:5px 0 0;font-size:12.5px;opacity:.92;line-height:1.45}
-.ms-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
-.ms-tab{padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--m-white);color:var(--m-text-2);border:1px solid var(--m-border);white-space:nowrap;text-decoration:none}
-.ms-tab.active{background:#ff6699;color:#fff;border-color:#ff6699}
-.ms-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.ms-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.ms-item{background:var(--m-white);border:1px solid var(--m-border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
-.ms-cover{width:100%;aspect-ratio:16/10;object-fit:cover;background:#eef2f7;display:block}
-.ms-cover.tall{aspect-ratio:3/4}
-.ms-cover.sq{aspect-ratio:1/1}
-.ms-ibody{padding:8px 9px;display:flex;flex-direction:column;gap:4px;flex:1}
-.ms-ititle{font-size:12.5px;font-weight:600;color:var(--m-text-1);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ms-isub{font-size:11px;color:var(--m-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ms-btn{border:0;background:#ff6699;color:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
-.ms-btn.blue{background:#00aeec}
-.ms-btn.ghost{background:var(--m-bg);color:var(--m-text-1);border:1px solid var(--m-border)}
-.ms-btn.done{background:#10b981;color:#fff}
-.ms-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--m-border)}
-.ms-row:last-child{border-bottom:0;padding-bottom:0}
-.ms-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
-.ms-kpi strong{display:block;font-size:16px;color:var(--m-text-1)}
-.ms-kpi span{font-size:11px;color:var(--m-text-3)}
-.ms-input{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:9px;border:1px solid var(--m-border);background:var(--m-bg);color:var(--m-text-1);font-size:13px}
-.ms-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#fff0f5;color:#ff6699}
-.ms-pill.blue{background:#e6f7fd;color:#00a1d6}
-.ms-pill.green{background:#e7f8f0;color:#0e8a5f}
-.ms-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(24,25,28,.9);color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;z-index:99;display:none}
-.ms-toast.show{display:block}
+/* Shared reset & native Bilibili Android typography tokens (calibrated 1:1 to tv.danmaku.bili APK) */
+.bn-page{min-height:100vh;background:#f6f7f9;color:#18191c;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;overflow-x:hidden;position:relative}
+.bn-page *{box-sizing:border-box}
+.bn-page a{color:inherit;text-decoration:none}
+.bn-bar{height:48px;padding:0 12px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:30;background:#fff}
+.bn-bar.trans{background:transparent}
+.bn-bar.gray{background:#f6f7f9}
+.bn-bar.dark{background:#2c2e33;color:#fff}
+.bn-bar.dark2{background:#0c181a;color:#fff}
+.bn-back{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:inherit}
+.bn-title-c{position:absolute;left:50%;transform:translateX(-50%);font-size:16.5px;font-weight:500;margin:0;white-space:nowrap}
+.bn-title-l{font-size:16.5px;font-weight:600;margin:0;white-space:nowrap}
+.bn-bar-right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13.5px}
+.bn-tabs{display:flex;align-items:center;background:#fff;border-bottom:1px solid #f1f2f3}
+.bn-tab{flex:1;text-align:center;padding:11px 4px 10px;font-size:14.5px;color:#61666d;position:relative;cursor:pointer;background:none;border:0}
+.bn-tab.on{color:#ff6699;font-weight:600}
+.bn-tab.on::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:22px;height:2.5px;border-radius:2px;background:#ff6699}
+.bn-card{background:#fff;border-radius:12px}
+.bn-toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);background:rgba(24,25,28,.88);color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;z-index:120;display:none;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.bn-toast.show{display:block}
+.bn-sheet-mask{position:fixed;inset:0;background:rgba(0,0,0,.46);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.bn-sheet-mask.open{display:flex}
+.bn-sheet{width:100%;max-width:440px;background:#fff;border-radius:16px 16px 0 0;padding:16px 16px 26px;max-height:78vh;overflow-y:auto}
+.bn-sub-bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;height:52px;background:#fff;border-top:1px solid #eceef0;display:flex;align-items:center;z-index:40}
+.bn-sub-bnav button,.bn-sub-bnav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:#61666d;font-size:10.5px;cursor:pointer;padding:0}
+.bn-sub-bnav .on{color:#ff6699;font-weight:600}
+.bn-input{width:100%;height:36px;border:1px solid #e3e5e7;border-radius:8px;padding:0 11px;font-size:13.5px;outline:none;background:#fff;color:#18191c}
+.bn-clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bn-clamp1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 1. WALLET (wallet.png) */
+.wl-sec-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 10px}
+.wl-sec-hd h2{margin:0;font-size:15.5px;font-weight:600;color:#18191c}
+.wl-pink-card{margin:0 12px;border-radius:14px;padding:18px 18px 14px;background:linear-gradient(135deg,#ff709e 0%,#ff5c8a 100%);color:#fff;box-shadow:0 6px 16px rgba(255,96,144,.22)}
+.wl-bal-row{display:flex;align-items:center;justify-content:space-between}
+.wl-bal-num{font-size:34px;font-weight:700;line-height:1.1;letter-spacing:-.5px}
+.wl-recharge-btn{background:#fff;color:#ff6699;border:0;border-radius:999px;padding:7px 24px;font-size:14px;font-weight:600;cursor:pointer}
+.wl-sub-row{margin-top:10px;font-size:13px;opacity:.95;display:flex;align-items:center;gap:12px}
+.wl-sub-div{width:1px;height:11px;background:rgba(255,255,255,.4)}
+.wl-foot-tip{margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22);font-size:11.5px;opacity:.88}
+.wl-inc-card{margin:0 12px;background:#fff;border-radius:14px;padding:12px}
+.wl-inc-banner{background:#fff2ef;border-radius:8px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#cf5c4c}
+.wl-inc-banner button{background:#ef5d4d;color:#fff;border:0;border-radius:999px;padding:4px 13px;font-size:12px;font-weight:600;cursor:pointer}
+.wl-inc-grid{display:grid;grid-template-columns:1fr 1fr;padding:16px 4px 6px;text-align:center;position:relative}
+.wl-inc-grid::after{content:"";position:absolute;left:50%;top:22px;bottom:10px;width:1px;background:#f1f2f3}
+.wl-coupon-grid{margin:0 12px;background:#fff;border-radius:14px;padding:18px 8px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.wl-coupon-it{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:#18191c}
+
+/* 2. CREATOR HOME / WORKS / DATA (creator_home.png, creator_works.png, creator_data.png) */
+.cr-top-wash{background:linear-gradient(155deg,#b5d6ff 0%,#dde7ff 42%,#ffe5f1 78%,#f6f7f9 100%);padding-bottom:8px}
+.cr-prof-card{margin:24px 12px 10px;background:#fff;border-radius:16px;padding:14px 14px 16px;position:relative;box-shadow:0 4px 14px rgba(24,25,28,.04)}
+.cr-av-pop{width:54px;height:54px;border-radius:50%;border:2.5px solid #fff;object-fit:cover;position:absolute;top:-16px;left:14px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.cr-chips{display:flex;align-items:center;gap:6px;margin-top:12px;flex-wrap:wrap}
+.cr-chip-gold{background:#f9e6c4;color:#8a5612;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px}
+.cr-chip-out{border:1px solid #d9e2ec;color:#61666d;font-size:11.5px;padding:2.5px 8px;border-radius:6px;background:#fff}
+.cr-kpi4{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin-top:16px}
+.cr-kpi4 strong{display:block;font-size:17px;font-weight:700;color:#18191c}
+.cr-kpi4 span{font-size:11.5px;color:#9499a0;margin-top:2px;display:block}
+.cr-notice{margin:0 12px 10px;background:#fffdf4;border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:7px;font-size:12.5px;color:#d98218}
+.cr-corner-tab{position:absolute;top:0;right:0;background:linear-gradient(135deg,#66b9ff,#2e9bff);color:#fff;padding:6px 12px 6px 14px;border-radius:0 14px 0 18px;font-size:12px;display:flex;align-items:center;gap:4px}
+.cr-work-item{background:#fff;padding:12px 14px;border-bottom:8px solid #f4f5f7}
+.cr-work-metrics{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-top:1px solid #f4f5f7;border-bottom:1px solid #f4f5f7;margin-top:10px;font-size:12px;color:#9499a0}
+.cr-work-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.cr-work-acts button,.cr-work-acts a{border:1px solid #e3e5e7;background:#fff;color:#18191c;border-radius:6px;padding:5px 12px;font-size:12.5px;cursor:pointer}
+.cr-dt-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.cr-dt-box{padding:12px 6px;border-radius:10px;text-align:center;position:relative}
+.cr-dt-box.on{background:#f4f6f9}
+.cr-dt-box.on::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:20px;height:3px;border-radius:2px;background:#22c55e}
+.cr-dt-box.pink-on{background:#fff5f8}
+.cr-dt-box.pink-on::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:20px;height:3px;border-radius:2px;background:#ff6699}
+
+/* 3. COURSES (courses.png) */
+.cs-search{flex:1;height:34px;border:1px solid #d8dce0;border-radius:999px;display:flex;align-items:center;gap:6px;padding:0 12px;background:#fff}
+.cs-search input{border:0;outline:none;flex:1;font-size:13.5px;background:transparent;color:#18191c}
+.cs-icon5{display:grid;grid-template-columns:repeat(5,1fr);padding:12px 6px 10px;background:#fff;text-align:center}
+.cs-icon5 button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:#18191c;cursor:pointer}
+.cs-cat-pills{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 10px;background:#fff}
+.cs-cat-pill{padding:5px 12px;border-radius:6px;font-size:13px;color:#61666d;background:transparent;border:0;white-space:nowrap;cursor:pointer}
+.cs-cat-pill.on{background:#fff0f5;color:#ff6699;font-weight:600}
+.cs-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 12px 72px;background:#fff}
+.cs-thumb{position:relative;border-radius:7px;overflow:hidden;aspect-ratio:16/10;background:#eef0f3}
+.cs-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.cs-badge-tr{position:absolute;top:5px;right:5px;padding:1px 6px;border-radius:4px;font-size:10.5px;font-weight:600;color:#fff;background:#00aeec}
+.cs-badge-tr.pink{background:#ff6699}
+.cs-thumb-bot{position:absolute;left:0;right:0;bottom:0;padding:12px 6px 4px;background:linear-gradient(transparent,rgba(0,0,0,.68));color:#fff;font-size:10.5px;display:flex;justify-content:space-between;align-items:center}
+
+/* 4. GAME CENTER (game.png) */
+.gm-dark-top{background:radial-gradient(circle at 80% 10%,#1b3536 0%,#0b1819 60%,#0a1314 100%);color:#fff;padding:0 0 22px}
+.gm-growth-card{margin:4px 12px 0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px}
+.gm-perk5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:12px;text-align:center}
+.gm-perk-ico{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);margin:0 auto 5px;display:flex;align-items:center;justify-content:center;position:relative}
+.gm-perk-badge{position:absolute;top:-5px;right:-10px;background:#f0483e;color:#fff;font-size:9px;padding:1px 4px;border-radius:4px;font-weight:600;white-space:nowrap}
+.gm-sheet-body{background:#fff;border-radius:18px 18px 0 0;margin-top:-12px;padding:12px 0 70px;min-height:60vh}
+.gm-assets{margin:0 12px;background:#f7f8fa;border-radius:12px;padding:11px 12px}
+.gm-quick5{display:grid;grid-template-columns:repeat(5,1fr);padding:14px 6px 10px;text-align:center;border-bottom:1px solid #f4f5f7}
+.gm-quick5 button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:#18191c;cursor:pointer}
+
+/* 5. MANGA (manga.png) */
+.mg-sub-pills{display:flex;gap:10px;padding:10px 14px;background:#fff;overflow-x:auto}
+.mg-sub-pill{padding:5px 16px;border-radius:999px;font-size:13px;background:#f6f7f9;color:#61666d;border:0;white-space:nowrap;cursor:pointer}
+.mg-sub-pill.on{background:#fff0f5;color:#ff6699;font-weight:600}
+.mg-rank-row{display:flex;align-items:stretch;padding:10px 14px;background:#fff;gap:10px;position:relative}
+.mg-rank-num{width:28px;flex-shrink:0;font-size:28px;font-weight:800;font-style:italic;color:#c98d63;line-height:1;padding-top:2px;text-align:center}
+.mg-rank-num.sm{font-size:18px;font-style:normal;color:#c99c7c}
+.mg-cover{width:84px;height:112px;border-radius:6px;object-fit:cover;flex-shrink:0;background:#eef0f3}
+.mg-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px 12px 24px;background:#fff}
+
+/* 6. CHARITY (charity.png) */
+.ch-top-bg{background:linear-gradient(180deg,#e4a66a 0%,#f3ce9f 48%,#f6f7f9 100%);padding-bottom:6px}
+.ch-hero-card{margin:8px 12px 12px;background:#fff;border-radius:16px;padding:10px;box-shadow:0 4px 14px rgba(24,25,28,.06)}
+.ch-proj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 12px}
+.ch-proj-card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(24,25,28,.04);display:flex;flex-direction:column}
+
+/* 7. COMMUNITY (community.png) */
+.cm-marquee{background:#fff9e6;color:#c48a14;font-size:12px;padding:7px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-sec-hd{text-align:center;font-size:15.5px;font-weight:700;padding:16px 0 10px;color:#18191c;display:flex;align-items:center;justify-content:center;gap:8px}
+.cm-slash-l,.cm-slash-r{display:inline-flex;gap:3px}
+.cm-slash-l i:first-child,.cm-slash-r i:last-child{display:inline-block;width:3px;height:11px;background:#ff6699;transform:skewX(-20deg);border-radius:2px}
+.cm-slash-l i:last-child,.cm-slash-r i:first-child{display:inline-block;width:3px;height:11px;background:#00aeec;transform:skewX(-20deg);border-radius:2px}
+.cm-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;padding:16px 8px;text-align:center}
+.cm-grid4 button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:#61666d;cursor:pointer}
+
+/* 8. SUPPORT (support.png) */
+.sp-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;padding:8px 10px 14px;text-align:center;background:#fff}
+.sp-ico-ring{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 6px}
+.sp-tabs{display:flex;gap:8px;padding:4px 14px 10px;background:#fff}
+.sp-tab{padding:6px 14px;border-radius:6px;border:1px solid #e3e5e7;background:#fff;color:#61666d;font-size:13px;cursor:pointer}
+.sp-tab.on{border-color:#ff6699;color:#ff6699;background:#fff8fa}
+.sp-faq-row{padding:14px;border-bottom:1px solid #f1f2f3;background:#fff}
+.sp-faq-row summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:14.5px;color:#18191c;cursor:pointer}
+.sp-faq-row summary::-webkit-details-marker{display:none}
+
+/* 9. MY LIVE (my_live.png) */
+.lv-wash{background:linear-gradient(155deg,#dff1fe 0%,#f2ecff 42%,#fff0f6 76%,#f6f7f9 100%);min-height:100vh;padding-bottom:28px}
+.lv-uc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 4px;padding:14px 6px 18px;text-align:center}
+.lv-uc-grid button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#18191c;cursor:pointer}
+
+/* 10. PROMO (promo.png) */
+.pr-top-red{background:linear-gradient(180deg,#a30c34 0%,#d9164a 68%,#f5f6f8 100%);padding-bottom:16px;color:#fff}
+.pr-price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.pr-price-btn{border:1px solid #e3e5e7;border-radius:10px;padding:12px 6px;background:#fff;text-align:center;cursor:pointer;color:#18191c}
+.pr-price-btn.on{border-color:#ff3366;background:#fff3f6;color:#d9164a}
+
+/* 11. LISTEN (listen.png) */
+.ls-shell{min-height:100vh;background:linear-gradient(180deg,#54504c 0%,#3e3b38 100%);color:#fff;display:flex;flex-direction:column}
+.ls-queue-strip{background:#2c2e33;padding:6px 12px 12px;display:flex;gap:10px;overflow-x:auto}
+.ls-qcard{width:104px;flex-shrink:0;border-radius:8px;overflow:hidden;background:#3a3d42;cursor:pointer;border:1.5px solid transparent}
+.ls-qcard.on{border-color:#ff6699}
+.ls-qcard img{width:100%;height:58px;object-fit:cover;display:block}
+.ls-eng5{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;margin:22px 14px 16px;color:rgba(255,255,255,.85);font-size:11.5px}
+.ls-eng5 button{border:0;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.ls-ctrl-row{display:flex;align-items:center;justify-content:space-between;padding:12px 26px 26px}
+.ls-ctrl-row button{border:0;background:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* 12. SCAN (scan.png) */
+.sc-full{min-height:100vh;background:radial-gradient(circle at 50% 42%,#2a2e36 0%,#14161a 78%);color:#fff;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.sc-beam{position:absolute;left:10%;right:10%;top:44%;height:3px;background:linear-gradient(90deg,transparent,#00aeec,#ff6699,#00aeec,transparent);box-shadow:0 0 18px rgba(0,174,236,.75);animation:scMove 2.6s ease-in-out infinite}
+@keyframes scMove{0%,100%{transform:translateY(-90px);opacity:.65}50%{transform:translateY(90px);opacity:1}}
+.sc-circle-btn{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);border:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;cursor:pointer}
 </style>
 
-<div class="ms-wrap">
-
-{# ==================== 1. WALLET (我的钱包) ==================== #}
+{# ==================== 1. WALLET (wallet.png) ==================== #}
 {% if kind == 'wallet' %}
-  <div class="ms-hero">
-    <div style="font-size:12px;opacity:.9">我的钱包 · B币与硬币账户</div>
-    <div style="display:flex;align-items:baseline;gap:18px;margin-top:8px">
-      <div><strong id="ms-bcoins" style="font-size:28px">{{ m_user.b_coins if m_user else 0 }}</strong> <span style="font-size:12.5px">B币</span></div>
-      <div><strong id="ms-coins" style="font-size:22px">{{ m_user.coins if m_user else 0 }}</strong> <span style="font-size:12.5px">硬币</span></div>
-    </div>
-    <p>余额与流水三端实时同步，可用于大会员续费、充电与会员购抵扣</p>
+<div class="bn-page">
+  <header class="bn-bar gray">
+    <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <h1 class="bn-title-c">我的钱包</h1>
+    <div class="bn-bar-right"><button type="button" onclick="msToast('B币账户已三端同步')" style="border:0;background:none;color:#18191c;padding:4px;cursor:pointer"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></div>
+  </header>
+
+  <div class="wl-sec-hd">
+    <h2>我的B币</h2>
+    <a href="#wl-tx-sec" style="font-size:13px;color:#9499a0">消费/充值记录 &rsaquo;</a>
   </div>
-  <div class="ms-card">
-    <div style="font-size:14px;font-weight:600;margin-bottom:10px">快速充值 B币</div>
-    <div class="ms-grid3">
-      {% for amt in (6, 18, 30, 68, 128, 198) %}
-      <button type="button" class="ms-btn ghost" style="border-radius:10px;padding:10px 6px;flex-direction:column" onclick="msRecharge({{ amt }})">
-        <strong style="font-size:15px;color:#ff6699">{{ amt }} B币</strong>
-        <span style="font-size:11px;color:var(--m-text-3)">¥{{ amt }}.00</span>
+
+  <div class="wl-pink-card">
+    <div class="wl-bal-row">
+      <div class="wl-bal-num" id="ms-bcoins">{{ m_user.b_coins if m_user else 0 }}</div>
+      <button type="button" class="wl-recharge-btn" onclick="document.getElementById('wl-pay-sheet').classList.add('open')">充值</button>
+    </div>
+    <div class="wl-sub-row">
+      <span>B币 <strong id="ms-bcoins-sub" style="font-weight:600">{{ m_user.b_coins if m_user else 0 }}</strong></span>
+      <span class="wl-sub-div"></span>
+      <span>硬币 {{ m_user.coins if m_user else 0 }} &rsaquo;</span>
+    </div>
+    <div class="wl-foot-tip">可用于解锁站内更多精彩内容与权益</div>
+  </div>
+
+  <div class="wl-sec-hd"><h2>我的收入</h2></div>
+  <div class="wl-inc-card">
+    <div class="wl-inc-banner">
+      <span>请确认收益结算模式</span>
+      <button type="button" onclick="msToast('收益结算账户已确认为默认模式')">去确认</button>
+    </div>
+    <div class="wl-inc-grid">
+      <div>
+        <div style="font-size:21px;font-weight:700">0 <span style="font-size:12.5px;font-weight:400;color:#61666d">贝壳</span></div>
+        <button type="button" onclick="msToast('当前可提现贝壳为 0')" style="margin-top:6px;border:0;background:none;color:#ff6699;font-size:12.5px;cursor:pointer">提现 &rsaquo;</button>
+      </div>
+      <div>
+        <div style="font-size:21px;font-weight:700">0.00 <span style="font-size:12.5px;font-weight:400;color:#61666d">福利红包</span></div>
+        <button type="button" onclick="msToast('满 10 元可发起红包提现')" style="margin-top:6px;border:0;background:none;color:#ff6699;font-size:12.5px;cursor:pointer">提现 &rsaquo;</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wl-sec-hd"><h2>卡券包</h2></div>
+  <div class="wl-coupon-grid">
+    <a class="wl-coupon-it" href="/m/manga">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.6"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M9 6v12"/><circle cx="15" cy="12" r="2.2"/></svg>
+      <span>漫画卡券包</span>
+    </a>
+    <a class="wl-coupon-it" href="/m/vip">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.6"><rect x="3" y="6" width="18" height="12" rx="2.5"/><polygon points="10.5 9.5 15 12 10.5 14.5" fill="#ff6699" stroke="none"/></svg>
+      <span>观影券</span>
+    </a>
+    <a class="wl-coupon-it" href="/m/mall">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.6"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M9 6v12"/><text x="15.5" y="14.5" text-anchor="middle" fill="#ff6699" font-size="8" font-weight="700" stroke="none">¥</text></svg>
+      <span>优惠券</span>
+    </a>
+  </div>
+
+  <div class="wl-sec-hd" id="wl-tx-sec"><h2>消费/充值记录 ({{ wallet_rows | length }})</h2></div>
+  <div class="bn-card" style="margin:0 12px 24px;padding:4px 14px">
+    {% for r in wallet_rows %}
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f4f5f7">
+      <div style="min-width:0">
+        <div style="font-size:13.5px;color:#18191c" class="bn-clamp1">{{ r.title }}</div>
+        <div style="font-size:11.5px;color:#9499a0;margin-top:2px">{{ r.created_at | fmt_datetime }}</div>
+      </div>
+      <strong style="font-size:14.5px;color:{{ '#0e8a5f' if r.amount > 0 else '#ff6699' }};flex-shrink:0;margin-left:10px">{{ '+' if r.amount > 0 else '' }}¥{{ r.amount }}</strong>
+    </div>
+    {% else %}
+    <div style="padding:20px 0;text-align:center;color:#9499a0;font-size:13px">暂无消费/充值记录</div>
+    {% endfor %}
+  </div>
+
+  <!-- Recharge Sheet -->
+  <div class="bn-sheet-mask" id="wl-pay-sheet" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="bn-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <strong style="font-size:16px">选择 B币 充值面额</strong>
+        <button type="button" onclick="document.getElementById('wl-pay-sheet').classList.remove('open')" style="border:0;background:none;font-size:20px;color:#9499a0;cursor:pointer">&times;</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+        {% for amt in (6, 18, 30, 68, 128, 198) %}
+        <button type="button" onclick="msRecharge({{ amt }})" style="border:1px solid #ffd1df;background:#fff8fa;border-radius:10px;padding:12px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px">
+          <strong style="font-size:16px;color:#ff6699">{{ amt }} B币</strong>
+          <span style="font-size:11.5px;color:#9499a0">¥{{ amt }}.00</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ==================== 2A. CREATOR HOME (creator_home.png) ==================== #}
+{% elif kind == 'creator' and sub_tab == 'home' %}
+<div class="bn-page">
+  <div class="cr-top-wash">
+    <header class="bn-bar trans">
+      <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+      <div style="position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:18px;align-items:center">
+        <h1 style="margin:0;font-size:16.5px;font-weight:700;position:relative;padding-bottom:4px">创作中心<span style="position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:18px;height:2.5px;border-radius:2px;background:#ff6699"></span></h1>
+        <button type="button" onclick="msToast('小B 创作助手已待命')" style="border:0;background:none;font-size:15.5px;color:#61666d;cursor:pointer">问问小B</button>
+      </div>
+      <div class="bn-bar-right"><a href="/m/creator?tab=works" style="font-size:12.5px;color:#61666d">稿件</a></div>
+    </header>
+
+    <div class="cr-prof-card">
+      <img class="cr-av-pop" src="{{ m_user.avatar if m_user else '/static/avatars/user_default.jpg' }}" alt="">
+      <div style="padding-left:64px;font-size:16px;font-weight:700;color:#18191c">{{ m_user.uname if m_user else '创作者' }}</div>
+      <div class="cr-chips">
+        <span class="cr-chip-gold">权益中心</span>
+        <span class="cr-chip-out">评论精选</span>
+        <span class="cr-chip-out">关闭互动</span>
+        <span style="margin-left:auto;font-size:12px;color:#61666d">2/18项权益 &rsaquo;</span>
+      </div>
+      <div class="cr-kpi4">
+        <div><strong>{{ creator_metrics.followers }}</strong><span>粉丝量</span></div>
+        <div><strong>{{ creator_metrics.views | fmt_count }}</strong><span>播放量</span></div>
+        <div><strong>{{ creator_metrics.danmaku if creator_metrics.danmaku else '-' }}</strong><span>弹幕量</span></div>
+        <a href="/m/creator?tab=works"><strong>{{ creator_metrics.works_count }}</strong><span>稿件数</span></a>
+      </div>
+    </div>
+  </div>
+
+  <a class="cr-notice" href="/m/activity">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="#f59e0b"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12z"/></svg>
+    <span class="bn-clamp1" style="flex:1">万元现金奖池！视频创作激励大赛，<u style="font-weight:600">去参赛&gt;&gt;</u></span>
+  </a>
+
+  <div class="bn-card" style="margin:0 12px 10px;padding:12px 14px;display:flex;align-items:center;gap:10px">
+    <div style="width:36px;height:36px;border-radius:10px;background:#eef8ff;display:flex;align-items:center;justify-content:center;color:#00aeec;flex-shrink:0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="3.5"/><path d="M8 3l3 3M16 3l-3 3"/><circle cx="9.5" cy="12.5" r="1" fill="currentColor"/><circle cx="14.5" cy="12.5" r="1" fill="currentColor"/></svg>
+    </div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:14.5px;font-weight:600">Hi，我是小B</div>
+      <div style="font-size:12px;color:#9499a0;margin-top:2px">你的创作搭子，随叫随到</div>
+    </div>
+    <button type="button" onclick="document.getElementById('cr-pub-sheet').classList.add('open')" style="border:1px solid #5bc0eb;background:#fff;color:#00a1d6;border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:600;cursor:pointer">去投稿</button>
+  </div>
+
+  <!-- 近30日数据 card -->
+  <div class="bn-card" style="margin:0 12px 10px;padding:14px;position:relative;overflow:hidden">
+    <a class="cr-corner-tab" href="/m/creator?tab=data">数据 &rsaquo;</a>
+    <div style="display:flex;align-items:baseline;gap:8px">
+      <strong style="font-size:15.5px">近30日数据</strong>
+      <span style="font-size:11.5px;color:#9499a0">更新至12月17日</span>
+    </div>
+    <div class="cr-kpi4" style="margin-top:14px">
+      <div><span style="margin:0 0 4px">涨粉 &rsaquo;</span><strong style="font-size:15px">{{ creator_metrics.followers }}</strong><span>昨日 -</span></div>
+      <div><span style="margin:0 0 4px">视频播放 &rsaquo;</span><strong style="font-size:15px">{{ creator_metrics.views | fmt_count }}</strong><span>昨日 -</span></div>
+      <div><span style="margin:0 0 4px">评论 &rsaquo;</span><strong style="font-size:15px">{{ creator_metrics.comments }}</strong><span>昨日 -</span></div>
+      <div><span style="margin:0 0 4px">弹幕 &rsaquo;</span><strong style="font-size:15px">{{ creator_metrics.danmaku }}</strong><span>昨日 -</span></div>
+    </div>
+    <div style="text-align:center;margin:10px 0 8px"><a href="/m/creator?tab=data" style="font-size:12px;color:#61666d">展开更多 &or;</a></div>
+    {% if latest_video %}
+    <div style="display:flex;gap:8px;align-items:stretch">
+      <a href="/m/video/{{ latest_video.bvid }}" style="flex:1;min-width:0;background:#f7f8fa;border-radius:10px;padding:8px;display:flex;gap:9px;align-items:center">
+        <img src="{{ latest_video.cover }}" alt="" style="width:82px;height:52px;border-radius:6px;object-fit:cover;flex-shrink:0">
+        <div style="min-width:0">
+          <div style="font-size:13px;font-weight:500;color:#18191c" class="bn-clamp1">{{ latest_video.title }}</div>
+          <div style="font-size:11.5px;color:#9499a0;margin-top:5px">点击率待提升，建议优化封标</div>
+        </div>
+      </a>
+      <a href="/m/creator?tab=works" style="width:36px;background:#f7f8fa;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11.5px;color:#61666d;flex-shrink:0"><span>更</span><span>多</span><span>&rsaquo;</span></a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- 创作灵感 card -->
+  <div class="bn-card" style="margin:0 12px 24px;padding:14px;position:relative;overflow:hidden">
+    <span class="cr-corner-tab">灵感 &rsaquo;</span>
+    <strong style="font-size:15.5px">创作灵感</strong>
+    <div style="display:flex;gap:12px;margin:12px 0;font-size:13px;color:#61666d;overflow-x:auto">
+      <span style="background:#fff0f5;color:#ff6699;font-weight:600;padding:3px 10px;border-radius:999px">全站</span>
+      <span>热点</span><span>日常</span><span>校园</span><span>影娱</span><span>游戏</span>
+    </div>
+    {% for topic, hot in (('整点电子榨菜', '266万'), ('年度数码好物实测', '184万'), ('周末宅家厨房挑战', '142万')) %}
+    <div style="background:#f7f8fa;border-radius:10px;padding:11px 12px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <div>
+        <div style="font-size:14px;font-weight:500;color:#18191c">{{ topic }}</div>
+        <div style="font-size:11.5px;color:#9499a0;margin-top:3px;display:inline-flex;align-items:center;gap:3px"><svg width="12" height="12" viewBox="0 0 24 24" fill="#ff6699"><path d="M12 2c2.8 3.2 6 6.4 6 10.5a6 6 0 1 1-12 0c0-2.5 1.4-4.8 3-6.6 0 2 1.2 3.1 2.5 3.1 0-2.4.8-4.8.5-7z"/></svg>{{ hot }}</div>
+      </div>
+      <button type="button" onclick="document.getElementById('cr-pub-sheet').classList.add('open')" style="border:1px solid #ff6699;background:#fff;color:#ff6699;border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:500;cursor:pointer">投稿</button>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Quick Publish Sheet -->
+  <div class="bn-sheet-mask" id="cr-pub-sheet" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="bn-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <strong style="font-size:16px">发布新稿件</strong>
+        <button type="button" onclick="document.getElementById('cr-pub-sheet').classList.remove('open')" style="border:0;background:none;font-size:20px;color:#9499a0;cursor:pointer">&times;</button>
+      </div>
+      <form id="ms-pub-form" style="display:flex;flex-direction:column;gap:10px" onsubmit="msPublish(event)">
+        <input class="bn-input" name="title" placeholder="输入视频稿件标题..." required>
+        <select class="bn-input" name="channel">
+          {% for ch in ('科技', '生活', '游戏', '知识', '动画', '音乐', '美食', '影视') %}<option value="{{ ch }}">{{ ch }}</option>{% endfor %}
+        </select>
+        <button type="submit" style="height:40px;border:0;border-radius:999px;background:#ff6699;color:#fff;font-size:14px;font-weight:600;cursor:pointer">立即投稿</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{# ==================== 2B. CREATOR WORKS (creator_works.png) ==================== #}
+{% elif kind == 'creator' and sub_tab == 'works' %}
+<div class="bn-page" style="background:#fff">
+  <header class="bn-bar">
+    <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <h1 class="bn-title-l">稿件管理</h1>
+    <div class="bn-bar-right">
+      <button type="button" onclick="document.getElementById('cr-pub-sheet').classList.add('open')" style="border:0;background:none;color:#ff6699;font-weight:600;font-size:13.5px;cursor:pointer">+ 投稿</button>
+      <button type="button" onclick="msToast('草稿箱暂无未发布草稿')" style="border:0;background:none;color:#18191c;font-size:13.5px;cursor:pointer">草稿箱</button>
+    </div>
+  </header>
+  <div class="bn-tabs">
+    <button type="button" class="bn-tab on">视频</button>
+    <button type="button" class="bn-tab" onclick="msToast('暂无图文稿件')">图文</button>
+    <button type="button" class="bn-tab" onclick="msToast('暂无音频稿件')">音频</button>
+  </div>
+  <a href="/m/activity" style="display:flex;align-items:center;gap:6px;background:#fffdf4;padding:9px 14px;font-size:12.5px;color:#d98218">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="#f59e0b" style="flex-shrink:0"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12z"/></svg>
+    <span>万元现金奖池！视频创作激励大赛，<u>去参赛&gt;&gt;</u></span>
+  </a>
+  <div style="padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #f4f5f7">
+    <div style="flex:1;height:34px;border-radius:999px;background:#f4f5f7;display:flex;align-items:center;gap:6px;padding:0 12px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9499a0" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input placeholder="搜索已发布稿件..." oninput="msFilterCards(this.value)" style="border:0;outline:none;background:transparent;flex:1;font-size:13px">
+    </div>
+    <span style="font-size:13px;color:#61666d;white-space:nowrap">筛选 ▽</span>
+  </div>
+  <div style="padding:9px 14px;border-bottom:1px solid #f4f5f7;display:flex;align-items:center;justify-content:space-between">
+    <span style="background:#f4f5f7;color:#61666d;font-size:12px;padding:5px 10px;border-radius:6px">▤ 合集管理</span>
+    <span style="font-size:12px;color:#9499a0">共 {{ my_videos | length }} 个稿件</span>
+  </div>
+
+  <div id="ms-card-list">
+    {% for v in my_videos %}
+    <div class="cr-work-item" data-kw="{{ v.title }} {{ v.channel }}">
+      <a href="/m/video/{{ v.bvid }}" style="display:flex;gap:11px">
+        <div style="width:136px;height:82px;border-radius:6px;overflow:hidden;position:relative;flex-shrink:0;background:#eef0f3">
+          <img src="{{ v.cover }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
+          <span style="position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.65);color:#fff;font-size:10.5px;padding:1px 5px;border-radius:4px">{{ v.duration | fmt_duration }}</span>
+        </div>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between">
+          <div style="font-size:14.5px;font-weight:500;color:#18191c;line-height:1.35" class="bn-clamp2"><span style="background:#fff0f5;color:#ff6699;font-size:10.5px;padding:1px 5px;border-radius:4px;margin-right:4px">{{ v.channel }}</span>{{ v.title }}</div>
+          <div style="font-size:12px;color:#9499a0">{{ v.pubdate | fmt_datetime }}</div>
+        </div>
+      </a>
+      <div class="cr-work-metrics">
+        <span style="display:inline-flex;align-items:center;gap:3px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><polygon points="10 9 15 12 10 15" fill="currentColor" stroke="none"/></svg>{{ v.views | fmt_count }}</span>
+        <span style="display:inline-flex;align-items:center;gap:3px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 10v11M15 5.88L14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88z"/></svg>{{ v.likes | fmt_count }}</span>
+        <span style="display:inline-flex;align-items:center;gap:3px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4M7 14h8M14 10h3"/></svg>{{ v.danmaku_count if v.danmaku_count else '-' }}</span>
+        <span style="display:inline-flex;align-items:center;gap:3px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L3 21l1.9-5.2A8.4 8.4 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5z"/></svg>{{ v.coins if v.coins else '-' }}</span>
+        <span style="display:inline-flex;align-items:center;gap:3px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5l5 5-5 5M20 10H9a5 5 0 0 0-5 5v4"/></svg>{{ v.shares if v.shares else '-' }}</span>
+      </div>
+      <div class="cr-work-acts">
+        <button type="button" onclick="msToast('已复制稿件分享链接')">分享</button>
+        <a href="/m/creator?tab=data">数据</a>
+        <a href="/m/video/{{ v.bvid }}">查看</a>
+        <button type="button" onclick="msToast('稿件状态：已过审正常展示')">更多</button>
+      </div>
+    </div>
+    {% else %}
+    <div style="padding:48px 20px;text-align:center;color:#9499a0;font-size:13.5px">
+      还没有发布视频稿件<br>
+      <button type="button" onclick="document.getElementById('cr-pub-sheet').classList.add('open')" style="margin-top:14px;border:0;background:#ff6699;color:#fff;border-radius:999px;padding:8px 22px;font-size:13.5px;font-weight:600;cursor:pointer">发布第一个视频</button>
+    </div>
+    {% endfor %}
+  </div>
+  <div style="text-align:center;padding:20px;font-size:12.5px;color:#9499a0;background:#f6f7f9">再怎么找也没有啦</div>
+
+  <div class="bn-sheet-mask" id="cr-pub-sheet" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="bn-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <strong style="font-size:16px">发布新稿件</strong>
+        <button type="button" onclick="document.getElementById('cr-pub-sheet').classList.remove('open')" style="border:0;background:none;font-size:20px;color:#9499a0;cursor:pointer">&times;</button>
+      </div>
+      <form id="ms-pub-form" style="display:flex;flex-direction:column;gap:10px" onsubmit="msPublish(event)">
+        <input class="bn-input" name="title" placeholder="输入视频稿件标题..." required>
+        <select class="bn-input" name="channel">
+          {% for ch in ('科技', '生活', '游戏', '知识', '动画', '音乐', '美食', '影视') %}<option value="{{ ch }}">{{ ch }}</option>{% endfor %}
+        </select>
+        <button type="submit" style="height:40px;border:0;border-radius:999px;background:#ff6699;color:#fff;font-size:14px;font-weight:600;cursor:pointer">立即投稿</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{# ==================== 2C. CREATOR DATA (creator_data.png) ==================== #}
+{% elif kind == 'creator' and sub_tab == 'data' %}
+<div class="bn-page" style="background:#f6f7f9">
+  <header class="bn-bar">
+    <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <h1 class="bn-title-c">数据中心</h1>
+    <div class="bn-bar-right"><a href="/m/creator?tab=works" style="font-size:12.5px;color:#61666d">稿件</a></div>
+  </header>
+  <div class="bn-tabs">
+    <button type="button" class="bn-tab on">数据概览</button>
+    <a class="bn-tab" href="/m/creator?tab=works">稿件分析</a>
+    <button type="button" class="bn-tab" onclick="msToast('近30天粉丝画像平稳')">粉丝分析</button>
+  </div>
+
+  <div style="background:#fff;padding:16px 14px 18px">
+    <div style="display:flex;align-items:baseline;gap:8px">
+      <strong style="font-size:16px">流量数据</strong>
+      <span style="font-size:11.5px;color:#9499a0">中午12点(北京时间)更新</span>
+      <span style="margin-left:auto;font-size:13px;color:#18191c">近30天 &or;</span>
+    </div>
+    <div class="cr-dt-kpi">
+      <div class="cr-dt-box on">
+        <div style="font-size:12.5px;color:#61666d">播放量</div>
+        <div style="font-size:21px;font-weight:700;margin:4px 0">{{ creator_metrics.views | fmt_count }}</div>
+        <div style="font-size:11.5px;color:#22c55e">+ 12.4%</div>
+      </div>
+      <div class="cr-dt-box">
+        <div style="font-size:12.5px;color:#61666d">空间访客</div>
+        <div style="font-size:21px;font-weight:700;margin:4px 0">{{ (creator_metrics.views // 8) if creator_metrics.views else 0 }}</div>
+        <div style="font-size:11.5px;color:#22c55e">+ 5.2%</div>
+      </div>
+      <div class="cr-dt-box">
+        <div style="font-size:12.5px;color:#61666d">净增粉丝</div>
+        <div style="font-size:21px;font-weight:700;margin:4px 0">{{ creator_metrics.followers }}</div>
+        <div style="font-size:11.5px;color:#9499a0">持平</div>
+      </div>
+    </div>
+
+    <!-- Native pink trend line chart -->
+    <svg viewBox="0 0 340 155" style="width:100%;height:auto;margin-top:14px;display:block">
+      {% for y, lbl in ((22, '400'), (54, '300'), (86, '200'), (118, '100'), (138, '0')) %}
+      <text x="2" y="{{ y + 3 }}" fill="#9499a0" font-size="10">{{ lbl }}</text>
+      <line x1="28" y1="{{ y }}" x2="328" y2="{{ y }}" stroke="#f1f2f3" stroke-dasharray="3 3"/>
+      {% endfor %}
+      <polyline fill="none" stroke="#ff6699" stroke-width="2" points="32,126 92,118 152,108 212,96 272,78 320,62"/>
+      <circle cx="320" cy="62" r="4.5" fill="#ff6699" stroke="#fff" stroke-width="1.5"/>
+      <rect x="303" y="38" width="32" height="17" rx="5" fill="#ff6699"/>
+      <text x="319" y="50" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">{{ creator_metrics.views | fmt_count }}</text>
+      <text x="32" y="152" fill="#9499a0" font-size="10">11-17</text>
+      <text x="92" y="152" fill="#9499a0" font-size="10">11-23</text>
+      <text x="152" y="152" fill="#9499a0" font-size="10">11-29</text>
+      <text x="212" y="152" fill="#9499a0" font-size="10">12-05</text>
+      <text x="272" y="152" fill="#9499a0" font-size="10">12-11</text>
+      <text x="306" y="152" fill="#9499a0" font-size="10">12-17</text>
+    </svg>
+  </div>
+
+  <div style="background:#fff;margin-top:8px;padding:16px 14px 24px">
+    <div style="display:flex;align-items:baseline;gap:8px">
+      <strong style="font-size:16px">互动数据</strong>
+      <span style="font-size:11.5px;color:#9499a0">中午12点(北京时间)更新</span>
+      <span style="margin-left:auto;font-size:13px;color:#18191c">近30天 &or;</span>
+    </div>
+    <div style="display:flex;gap:10px;margin:12px 0">
+      <span style="background:#fff0f5;color:#ff6699;font-size:13px;font-weight:600;padding:4px 14px;border-radius:999px">视频</span>
+      <span style="color:#61666d;font-size:13px;padding:4px 10px">专栏</span>
+    </div>
+    <div class="cr-dt-kpi">
+      <div class="cr-dt-box pink-on"><div style="font-size:12.5px;color:#61666d">点赞</div><div style="font-size:20px;font-weight:700;margin-top:4px">{{ creator_metrics.likes | fmt_count }}</div></div>
+      <div class="cr-dt-box"><div style="font-size:12.5px;color:#61666d">收藏</div><div style="font-size:20px;font-weight:700;margin-top:4px">{{ creator_metrics.favorites | fmt_count }}</div></div>
+      <div class="cr-dt-box"><div style="font-size:12.5px;color:#61666d">投币</div><div style="font-size:20px;font-weight:700;margin-top:4px">{{ creator_metrics.coins | fmt_count }}</div></div>
+      <div class="cr-dt-box"><div style="font-size:12.5px;color:#61666d">评论</div><div style="font-size:20px;font-weight:700;margin-top:4px">{{ creator_metrics.comments }}</div></div>
+      <div class="cr-dt-box"><div style="font-size:12.5px;color:#61666d">弹幕</div><div style="font-size:20px;font-weight:700;margin-top:4px">{{ creator_metrics.danmaku }}</div></div>
+      <div class="cr-dt-box"><div style="font-size:12.5px;color:#61666d">分享</div><div style="font-size:20px;font-weight:700;margin-top:4px">{{ creator_metrics.shares }}</div></div>
+    </div>
+  </div>
+</div>
+
+{# ==================== 3. COURSES (courses.png) ==================== #}
+{% elif kind == 'courses' %}
+<div class="bn-page" style="background:#fff">
+  <header class="bn-bar" style="gap:10px">
+    <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden">我的课程</h1>
+    <div class="cs-search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9499a0" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input placeholder="搜索想学的课程" oninput="msFilterCards(this.value)">
+    </div>
+  </header>
+
+  <div class="cs-icon5">
+    <button type="button" onclick="msToast('暂无可用课程优惠券')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="1.7"><rect x="3" y="6" width="18" height="12" rx="2"/><text x="12" y="15" text-anchor="middle" fill="#18191c" font-size="9" font-weight="700" stroke="none">¥</text></svg><span>券包</span></button>
+    <button type="button" onclick="msToast('已同步课程收藏夹')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="1.7"><polygon points="12 3 15 9 21 10 16.5 14.5 17.5 21 12 18 6.5 21 7.5 14.5 3 10 9 9 12 3"/></svg><span>收藏</span></button>
+    <button type="button" onclick="msToast('当前共 1 笔已购课程订单')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="1.7"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>课程订单</span></button>
+    <button type="button" onclick="msFilterCards('考研')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="1.7"><path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11.5v5.5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/></svg><span>考研专区</span></button>
+    <button type="button" onclick="msToast('请输入 12 位课程兑换码')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M8 10h8m-2-2l2 2-2 2M16 14H8m2 2l-2-2 2-2"/></svg><span>课程兑换</span></button>
+  </div>
+
+  <div style="display:flex;gap:22px;padding:6px 14px 10px;background:#fff;align-items:center">
+    <span style="font-size:15.5px;font-weight:700;color:#ff6699;position:relative;padding-bottom:6px">已购课程<i style="position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:18px;height:2.5px;border-radius:2px;background:#ff6699"></i></span>
+    <span style="font-size:15px;color:#9499a0;padding-bottom:6px" onclick="msToast('最近无课程观看记录')">观看记录</span>
+  </div>
+
+  {% if purchased_course %}
+  <div style="display:flex;gap:12px;padding:6px 14px 16px;background:#fff" onclick="msToast('正在继续学习：{{ purchased_course.title[:12] }}')">
+    <div style="width:128px;height:76px;border-radius:7px;overflow:hidden;position:relative;flex-shrink:0">
+      <img src="{{ purchased_course.cover }}" alt="{{ purchased_course.title }}" style="width:100%;height:100%;object-fit:cover;display:block">
+      <span style="position:absolute;top:0;right:0;background:#ff6699;color:#fff;font-size:10px;padding:1px 6px;border-radius:0 7px 0 6px;font-weight:600">已购</span>
+      <span style="position:absolute;right:5px;bottom:4px;color:#fff;font-size:10.5px;text-shadow:0 1px 3px rgba(0,0,0,.7)">{{ purchased_course.subtitle or '共14课时' }}</span>
+    </div>
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:2px 0">
+      <div style="font-size:15px;font-weight:600;color:#18191c" class="bn-clamp2">{{ purchased_course.title }}</div>
+      <div style="font-size:12.5px;color:#9499a0">暂未开始学习 · 共 {{ total_count }} 门课堂好课</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div style="padding:6px 14px 2px;font-size:16.5px;font-weight:700;color:#18191c">猜你喜欢</div>
+  <div class="cs-cat-pills">
+    <button type="button" class="cs-cat-pill on" onclick="msCourseCat(this,'')">全部课程</button>
+    <button type="button" class="cs-cat-pill" onclick="msCourseCat(this,'语')">语言学习</button>
+    <button type="button" class="cs-cat-pill" onclick="msCourseCat(this,'画')">兴趣绘画</button>
+    <button type="button" class="cs-cat-pill" onclick="msCourseCat(this,'课')">通识科普</button>
+    <button type="button" class="cs-cat-pill" onclick="msCourseCat(this,'考')">考研考证</button>
+  </div>
+
+  <div class="cs-grid2" id="ms-card-list">
+    {% for c in catalog %}
+    <div data-kw="{{ c.title }} {{ c.subtitle }}" data-title="{{ c.title[:14] }}" onclick="msToast('已加入学习计划：' + this.dataset.title)" style="cursor:pointer">
+      <div class="cs-thumb">
+        <img src="{{ c.cover }}" alt="{{ c.title }}" loading="lazy">
+        <span class="cs-badge-tr {{ 'pink' if loop.index % 3 == 0 else '' }}">{{ '出品' if loop.index % 3 == 0 else '独家' }}</span>
+        <div class="cs-thumb-bot">
+          <span>▶ {{ c.extra.score if c.extra and c.extra.score else '128.5万' }}</span>
+          <span>{{ c.subtitle or '共16课时' }}</span>
+        </div>
+      </div>
+      <div style="font-size:13.5px;font-weight:600;color:#18191c;margin-top:6px;line-height:1.35" class="bn-clamp2">{{ c.title }}</div>
+      <div style="font-size:11.5px;color:#9499a0;margin-top:3px" class="bn-clamp1">{{ c.subtitle or '体系精讲 · 全场景实战指南' }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <nav class="bn-sub-bnav">
+    <button type="button" onclick="msFilterCards('')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/></svg><span>首页</span></button>
+    <button type="button" onclick="msToast('已按学习热度排序')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="6" width="4" height="14" rx="1"/><rect x="16" y="9" width="4" height="11" rx="1"/></svg><span>热榜</span></button>
+    <button type="button" onclick="msFilterCards('语')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>分类</span></button>
+    <button type="button" class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 21.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 1.5z"/></svg><span>我的</span></button>
+  </nav>
+</div>
+
+{# ==================== 4. GAME CENTER (game.png) ==================== #}
+{% elif kind == 'game' %}
+<div class="bn-page" style="background:#fff">
+  <div class="gm-dark-top">
+    <header class="bn-bar dark2">
+      <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+      <img src="{{ m_user.avatar if m_user else '/static/avatars/user_default.jpg' }}" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.3)">
+      <h1 style="margin:0;font-size:15.5px;font-weight:600;color:#fff">游戏中心</h1>
+      <div class="bn-bar-right" style="color:#fff">
+        <span style="font-size:12px;opacity:.8">{{ total_count }} 款游戏</span>
+      </div>
+    </header>
+
+    <div class="gm-growth-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08)">
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <strong style="font-size:14px">成长计划 V1</strong>
+          <span style="font-size:11px;color:rgba(255,255,255,.55)">成长值 120/1000</span>
+        </div>
+        <button type="button" onclick="msToast('游戏中心 V1 权益生效中')" style="border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:3px 10px;font-size:11.5px;cursor:pointer">权益中心 &rsaquo;</button>
+      </div>
+      <div class="gm-perk5">
+        {% for nm, sub, badge in (('每月送券','最高领180元','待领取'),('等级礼包','1个可领取','待领取'),('云游畅玩','1天可领取','待领取'),('云游加时','100分钟','待领取'),('活动特权','专属直通','')) %}
+        <div onclick="msToast('已领取：{{ nm }}')" style="cursor:pointer">
+          <div class="gm-perk-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c7b299" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M12 7v13M3 12h18M8 7c0-2 1.5-3 4-1 2.5-2 4-1 4 1"/></svg>
+            {% if badge %}<span class="gm-perk-badge">{{ badge }}</span>{% endif %}
+          </div>
+          <div style="font-size:11px;font-weight:600">{{ nm }}</div>
+          <div style="font-size:9.5px;color:rgba(255,255,255,.5);margin-top:1px">{{ sub }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="gm-sheet-body">
+    <div class="gm-assets">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong style="font-size:14px;display:inline-flex;align-items:center;gap:5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.9"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r="1" fill="#ff6699"/><circle cx="17.5" cy="13" r="1" fill="#ff6699"/></svg>游戏资产</strong>
+        <span style="font-size:12px;color:#9499a0">查看全部 &rsaquo;</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:11.5px;color:#9499a0">
+        <div><strong style="display:block;font-size:15px;color:#18191c">3</strong>在玩游戏</div>
+        <div><strong style="display:block;font-size:15px;color:#18191c">42</strong>b服游玩天数</div>
+        <div><span style="display:inline-block;background:#fff;border:1px solid #e3e5e7;border-radius:999px;padding:1px 8px;font-size:10.5px;color:#61666d;margin-bottom:2px">去绑定</span><div>Steam游戏时长</div></div>
+      </div>
+    </div>
+
+    <div class="gm-quick5">
+      <button type="button" onclick="msToast('已进入 云畅玩')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg><span>云畅玩</span></button>
+      <button type="button" onclick="msToast('已进入 我的礼包')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12M3 12h18"/></svg><span>我的礼包</span></button>
+      <button type="button" onclick="msToast('已进入 活动中心')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="2.5"/><path d="M9 17h6"/></svg><span>活动中心</span></button>
+      <button type="button" onclick="msToast('已进入 小游戏中心')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><path d="M12 3a7 7 0 0 0-7 7v9l2.5-2 2.2 2 2.3-2 2.3 2 2.2-2 2.5 2v-9a7 7 0 0 0-7-7z"/><circle cx="9.5" cy="10" r="1" fill="#ff6699"/><circle cx="14.5" cy="10" r="1" fill="#ff6699"/></svg><span>小游戏中心</span></button>
+      <button type="button" onclick="msToast('已进入 代金券')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><text x="12" y="15" text-anchor="middle" fill="#ff6699" font-size="9" font-weight="700" stroke="none">¥</text></svg><span>代金券</span></button>
+    </div>
+
+    <div class="bn-tabs" style="padding:0 6px">
+      <button type="button" class="bn-tab on" style="font-size:13.5px">预约</button>
+      <button type="button" class="bn-tab" style="font-size:13.5px" onclick="msFilterCards('')">全部新游</button>
+      <button type="button" class="bn-tab" style="font-size:13.5px" onclick="msFilterCards('米哈游')">热门厂商</button>
+      <button type="button" class="bn-tab" style="font-size:13.5px" onclick="msToast('暂无待更新安装包')">更新</button>
+    </div>
+
+    <div style="padding:10px 12px 4px">
+      <input class="bn-input" placeholder="搜索游戏名称或厂商..." oninput="msFilterCards(this.value)" style="background:#f6f7f9;border-radius:999px;border:0">
+    </div>
+
+    <div id="ms-card-list" style="padding:2px 12px">
+      {% for g in catalog %}
+      <div data-kw="{{ g.title }} {{ g.subtitle }} {{ g.extra.developer_name if g.extra else '' }}" style="display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #f4f5f7">
+        <img src="{{ g.cover }}" alt="{{ g.title }}" style="width:54px;height:54px;border-radius:12px;object-fit:cover;flex-shrink:0;background:#eef0f3" loading="lazy">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14.5px;font-weight:600;color:#18191c" class="bn-clamp1">{{ g.title }}</div>
+          <div style="font-size:12px;color:#9499a0;margin-top:3px" class="bn-clamp1">{{ g.extra.developer_name if g.extra and g.extra.developer_name else 'B站游戏' }} · {{ g.subtitle or '预约领专属礼包' }}</div>
+        </div>
+        <button type="button" data-title="{{ g.title[:10] }}" onclick="this.style.background='#10b981';this.textContent='已预约';msToast('已预约 ' + this.dataset.title)" style="border:0;background:#ff6699;color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0">预约</button>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <nav class="bn-sub-bnav">
+    <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M8 10v4M6 12h4"/><circle cx="16" cy="11" r="1" fill="currentColor"/></svg><span>在玩</span></button>
+    <button type="button" onclick="msFilterCards('')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-24 12 12)"/></svg><span>找游戏</span></button>
+    <button type="button" onclick="msToast('今日福利礼包已刷新')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12M3 12h18"/></svg><span>开福日</span></button>
+    <button type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/></svg><span>排行榜</span></button>
+    <button type="button" class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="6.5" width="17" height="13" rx="3.5"/><circle cx="9.2" cy="13" r="1.2" fill="#fff"/><circle cx="14.8" cy="13" r="1.2" fill="#fff"/></svg><span>我的</span></button>
+  </nav>
+</div>
+
+{# ==================== 5. MANGA (manga.png) ==================== #}
+{% elif kind == 'manga' %}
+<div class="bn-page" style="background:#fff">
+  <header class="bn-bar" style="border-bottom:1px solid #f1f2f3">
+    <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden">哔哩哔哩漫画</h1>
+    <div style="margin:0 auto;display:flex;gap:26px;height:100%;align-items:center">
+      <button type="button" id="mg-tab-rec" onclick="msMangaMode('grid')" style="border:0;background:none;font-size:16px;color:#61666d;cursor:pointer;height:100%;position:relative">推荐</button>
+      <button type="button" id="mg-tab-rank" onclick="msMangaMode('rank')" style="border:0;background:none;font-size:16px;font-weight:700;color:#ff6699;cursor:pointer;height:100%;position:relative">排行<i style="position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:24px;height:3px;border-radius:2px;background:#ff6699"></i></button>
+      <button type="button" id="mg-tab-shelf" onclick="msMangaMode('shelf')" style="border:0;background:none;font-size:16px;color:#61666d;cursor:pointer;height:100%">书架(<strong id="ms-shelf-cnt" style="font-weight:600">{{ shelf_ids | length }}</strong>)</button>
+    </div>
+    <div style="width:32px"></div>
+  </header>
+
+  <div class="mg-sub-pills">
+    <button type="button" class="mg-sub-pill on" onclick="msMangaSub(this,'')">日漫榜</button>
+    <button type="button" class="mg-sub-pill" onclick="msMangaSub(this,'奇幻')">国漫榜</button>
+    <button type="button" class="mg-sub-pill" onclick="msMangaSub(this,'')">免费榜</button>
+    <span style="margin-left:auto;font-size:11.5px;color:#9499a0;align-self:center;white-space:nowrap">共 {{ total_count }} 部正版</span>
+  </div>
+
+  <!-- Authentic Ranking List View (default, matches manga.png 1:1) -->
+  <div id="mg-rank-view">
+    {% for m in catalog %}
+    {% set mc_id = (m.extra.official_mc_id if m.extra and m.extra.official_mc_id else 'mc' ~ m.id) %}
+    {% set in_shelf = mc_id in shelf_ids %}
+    <div class="mg-rank-row" data-kw="{{ m.title }} {{ m.subtitle }}" data-shelf="{{ '1' if in_shelf else '0' }}" data-mc="{{ mc_id }}">
+      <div class="mg-rank-num {{ 'sm' if loop.index > 3 else '' }}">{{ '%02d' % loop.index if loop.index > 3 else loop.index }}</div>
+      <img class="mg-cover" src="{{ m.cover }}" alt="{{ m.title }}" loading="lazy">
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:2px 0">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+          <div style="font-size:16px;font-weight:600;color:#18191c;line-height:1.3" class="bn-clamp2">{{ m.title }}</div>
+          <span style="font-size:13px;font-weight:700;color:{{ '#ff6699' if loop.index % 3 == 2 else ('#10b981' if loop.index % 3 == 0 else '#c2c7ce') }}">{{ '↑' if loop.index % 3 == 2 else ('↓' if loop.index % 3 == 0 else '=') }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px">
+          <div style="font-size:12px;color:#9499a0;line-height:1.55">
+            <div>{{ m.extra.author if m.extra and m.extra.author else '哔哩哔哩漫画正版' }}</div>
+            <div>{{ m.subtitle or '人气连载' }}</div>
+            <div>{{ m.extra.status if m.extra and m.extra.status else '持续更新中' }}</div>
+          </div>
+          <button type="button" onclick="msToggleManga(this, '{{ mc_id }}')" style="border:{{ '0' if in_shelf else '1px solid #ff6699' }};background:{{ '#10b981' if in_shelf else '#fff0f5' }};color:{{ '#fff' if in_shelf else '#ff6699' }};border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap">
+            {{ '已在书架' if in_shelf else '+ 追漫' }}
+          </button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{# ==================== 6. CHARITY (charity.png) ==================== #}
+{% elif kind == 'charity' %}
+<div class="bn-page" style="padding-bottom:64px">
+  <div class="ch-top-bg">
+    <header class="bn-bar trans">
+      <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+      <h1 class="bn-title-c" style="font-weight:600">哔哩哔哩公益</h1>
+      <div class="bn-bar-right"><button type="button" onclick="msToast('公益分享链接已复制')" style="border:0;background:none;cursor:pointer;font-size:16px">↗</button></div>
+    </header>
+    <div style="padding:10px 16px 14px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:18px;font-weight:700;color:#2e1d12">Hi, {{ m_user.uname if m_user else '热心小伙伴' }}</div>
+        <div style="font-size:12px;color:#5c3d28;margin-top:4px">没有人是一座孤岛，守护世界就是守护自己</div>
+        <div style="margin-top:8px;display:inline-flex;gap:8px;background:rgba(255,255,255,.72);padding:3px 10px;border-radius:999px;font-size:11.5px;color:#5c3d28">
+          <span>可用硬币 <strong id="ms-charity-coins">{{ m_user.coins if m_user else 0 }}</strong></span>
+          <span>·</span>
+          <span>已捐 <strong id="ms-charity-total">{{ my_donated_coins }}</strong> 币</span>
+        </div>
+      </div>
+      <div style="width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="#ff6699"><path d="M12 21s-7.5-4.7-7.5-10.5A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9C19.5 16.3 12 21 12 21z"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Featured Hero Card (matches charity.png video card) -->
+  <div class="ch-hero-card">
+    <div style="position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9">
+      <img src="{{ charity_hero_cover }}" alt="公益精选" style="width:100%;height:100%;object-fit:cover;display:block">
+      <span style="position:absolute;left:10px;top:10px;background:rgba(255,102,153,.92);color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px">特别公益企划</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 4px 2px;gap:8px">
+      <div>
+        <div style="font-size:15px;font-weight:700;color:#18191c">打开感官看世界 · 公益纪录短片</div>
+        <div style="font-size:12px;color:#9499a0;margin-top:2px">每一枚硬币都在点亮远方少年的课堂</div>
+      </div>
+      <button type="button" onclick="msDonate('{{ charity_projects[0].id }}', 1)" style="border:0;background:#ff6699;color:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;flex-shrink:0">投1币支持</button>
+    </div>
+  </div>
+
+  <!-- Charity Project Cards (matching 2-col cards in charity.png + live SQLite coin counter) -->
+  <div style="padding:4px 12px 12px;display:flex;flex-direction:column;gap:10px">
+    {% for p in charity_projects %}
+    <div class="bn-card" style="overflow:hidden;box-shadow:0 2px 8px rgba(24,25,28,.04)">
+      <div style="display:flex;gap:11px;padding:11px">
+        <div style="width:116px;height:86px;border-radius:9px;overflow:hidden;position:relative;flex-shrink:0">
+          <img src="{{ p.cover }}" alt="{{ p.title }}" style="width:100%;height:100%;object-fit:cover;display:block">
+          <span style="position:absolute;left:4px;top:4px;background:rgba(236,72,153,.9);color:#fff;font-size:10px;padding:1px 6px;border-radius:4px">{{ p.tag }}</span>
+        </div>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;color:#18191c" class="bn-clamp1">{{ p.title }}</div>
+            <div style="font-size:12px;color:#61666d;margin-top:3px;line-height:1.4" class="bn-clamp2">{{ p.desc }}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+            <span style="font-size:12px;color:#ff6699;font-weight:600" id="proj-cnt-{{ p.id }}">{{ p.donated }} 币</span>
+            <button type="button" onclick="msDonate('{{ p.id }}', 1)" style="border:0;background:#ff6699;color:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer">投 1 币支持</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <nav class="bn-sub-bnav">
+    <button type="button" class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="#ff6699"><path d="M12 20.5s-7-4.4-7-9.8A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.7c0 5.4-7 9.8-7 9.8z"/></svg><span>首页</span></button>
+    <button type="button" onclick="msToast('已展示全部 3 个进行中公益项目')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>项目</span></button>
+    <button type="button" onclick="msToast('月捐计划支持每月定时投币')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>月捐</span></button>
+    <button type="button" onclick="msToast('累计公益捐助 ' + document.getElementById('ms-charity-total').textContent + ' 枚硬币')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="6.5" width="17" height="13" rx="3.5"/><path d="M8.5 3.5l2.5 3M15.5 3.5l-2.5 3"/></svg><span>我的</span></button>
+  </nav>
+</div>
+
+{# ==================== 7. COMMUNITY CENTER (community.png) ==================== #}
+{% elif kind == 'community' %}
+<div class="bn-page" style="background:#f6f7f9;padding-bottom:24px">
+  <header class="bn-bar">
+    <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <h1 class="bn-title-c">社区中心</h1>
+    <div class="bn-bar-right"><button type="button" onclick="msToast('已复制社区中心链接')" style="border:0;background:none;font-size:16px;cursor:pointer">↗</button></div>
+  </header>
+
+  <div class="cm-marquee">近期发现部分以“免费抽奖”为名头骗取运费的诈骗账号，请大家提高警惕，切勿私下转账</div>
+
+  <!-- Vivid comic governance banner (matches community.png) -->
+  <div style="margin:10px 12px 2px;border-radius:12px;padding:16px 16px;background:linear-gradient(125deg,#0066e6 0%,#00a1f1 60%,#19d3da 100%);color:#fff;position:relative;overflow:hidden">
+    <span style="display:inline-block;background:#18191c;color:#facc15;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:4px">治理意见征询</span>
+    <div style="font-size:19px;font-weight:800;margin-top:6px;letter-spacing:.3px">共同维护友善社区氛围</div>
+    <div style="font-size:12px;opacity:.92;margin-top:4px">风纪委员会众裁已开启 · 你的每一票都至关重要</div>
+  </div>
+
+  <div class="cm-sec-hd"><span class="cm-slash-l"><i></i><i></i></span>自助工具<span class="cm-slash-r"><i></i><i></i></span></div>
+  <div class="bn-card" style="margin:0 12px">
+    <div class="cm-grid4">
+      {% for path_d, bg, lbl in (
+        ('M12 7v6M12 16.5h.01','#fb923c','社区违规申诉'),
+        ('M9 14l-4-4 4-4M5 10h10a4 4 0 0 1 0 8h-1','#3b82f6','账号找回申诉'),
+        ('M5 4v17M5 5h12l-2.5 4.5L17 14H5','#ef4444','黑产反馈'),
+        ('M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z','#f59e0b','账号封禁申诉'),
+        ('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 12l2 2 4-4','#f43f5e','妙评'),
+        ('M21 11.5a8.4 8.4 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L3 21l1.9-5.2A8.4 8.4 0 1 1 21 11.5zM9 11h6M9 14h4','#8b5cf6','辟谣专区'),
+        ('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM6 6l12 12','#94a3b8','小黑屋'),
+        ('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z','#3b82f6','全部')
+      ) %}
+      <button type="button" onclick="msToast('已进入：{{ lbl }}')">
+        <span style="width:36px;height:36px;border-radius:12px;background:{{ bg }};color:#fff;display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ path_d }}"/></svg></span>
+        <span>{{ lbl }}</span>
       </button>
       {% endfor %}
     </div>
   </div>
-  <div class="ms-card">
-    <div style="font-size:14px;font-weight:600;margin-bottom:6px">账单明细 ({{ wallet_rows | length }})</div>
-    {% for r in wallet_rows %}
-    <div class="ms-row">
-      <div>
-        <div style="font-size:13px;font-weight:500;color:var(--m-text-1)">{{ r.title }}</div>
-        <div class="ms-isub">{{ r.created_at | fmt_datetime }}</div>
-      </div>
-      <strong style="color:{{ '#0e8a5f' if r.amount > 0 else '#ff6699' }};font-size:14px">{{ '+' if r.amount > 0 else '' }}¥{{ r.amount }}</strong>
+
+  <div class="cm-sec-hd"><span class="cm-slash-l"><i></i><i></i></span>平台规则<span class="cm-slash-r"><i></i><i></i></span></div>
+  <div class="bn-card" style="margin:0 12px;padding:14px">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding-bottom:14px;border-bottom:1px solid #f4f5f7;font-size:12px;color:#61666d">
+      <div onclick="msToast('哔哩哔哩社区公约已加载')" style="cursor:pointer"><svg width="28" height="28" viewBox="0 0 24 24" fill="#38bdf8" style="display:block;margin:0 auto 5px"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9h8M8 13h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>社区公约</div>
+      <div onclick="msToast('小黑屋处罚条例已加载')" style="cursor:pointer"><svg width="28" height="28" viewBox="0 0 24 24" fill="#cbd5e1" style="display:block;margin:0 auto 5px"><rect x="4" y="3" width="14" height="17" rx="3"/><circle cx="17" cy="17" r="4.5" fill="#f43f5e"/><line x1="14.5" y1="14.5" x2="19.5" y2="19.5" stroke="#fff" stroke-width="1.8"/></svg>小黑屋处罚条例</div>
+      <div onclick="msToast('直播内容规范已加载')" style="cursor:pointer"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fde047" style="display:block;margin:0 auto 5px"><rect x="3" y="6" width="18" height="13" rx="3"/><circle cx="12" cy="12.5" r="3" fill="#fff"/></svg>直播规则</div>
     </div>
-    {% else %}
-    <div style="padding:18px 0;text-align:center;color:var(--m-text-3);font-size:12.5px">暂无账单记录</div>
-    {% endfor %}
+    <div style="padding-top:11px;display:flex;flex-direction:column;gap:10px;font-size:13.5px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="background:#e6f7fd;color:#00a1d6;font-size:11px;padding:1px 6px;border-radius:4px">公告</span><span>小管家的反谣小课堂 (2.1)</span><span style="background:#fff2e8;color:#f97316;font-size:10px;padding:1px 5px;border-radius:4px">热</span></div>
+      <div style="display:flex;align-items:center;gap:8px"><span style="background:#fff0f5;color:#ff6699;font-size:11px;padding:1px 6px;border-radius:4px">治理</span><span>涉企侵权与网络暴力治理专区</span></div>
+    </div>
   </div>
 
-{# ==================== 2. CREATOR STUDIO (创作中心 / 稿件管理 / 数据中心) ==================== #}
-{% elif kind == 'creator' %}
-  <div class="ms-tabs">
-    <a class="ms-tab {{ 'active' if sub_tab == 'home' else '' }}" href="/m/creator?tab=home">创作中心</a>
-    <a class="ms-tab {{ 'active' if sub_tab == 'works' else '' }}" href="/m/creator?tab=works">稿件管理 ({{ my_videos | length }})</a>
-    <a class="ms-tab {{ 'active' if sub_tab == 'data' else '' }}" href="/m/creator?tab=data">数据中心</a>
-  </div>
-  <div class="ms-card">
-    <div style="font-size:13.5px;font-weight:600;margin-bottom:10px">创作者数据概览</div>
-    <div class="ms-kpi-grid">
-      <div class="ms-kpi"><strong>{{ creator_metrics.views | fmt_count }}</strong><span>总播放</span></div>
-      <div class="ms-kpi"><strong>{{ creator_metrics.likes | fmt_count }}</strong><span>获赞</span></div>
-      <div class="ms-kpi"><strong>{{ creator_metrics.coins | fmt_count }}</strong><span>硬币</span></div>
-      <div class="ms-kpi"><strong>{{ creator_metrics.followers }}</strong><span>粉丝</span></div>
-    </div>
-  </div>
-  {% if sub_tab in ('home', 'works') %}
-  <div class="ms-card">
-    <div style="font-size:14px;font-weight:600;margin-bottom:10px">快速投稿视频</div>
-    <form id="ms-pub-form" style="display:flex;flex-direction:column;gap:8px" onsubmit="msPublish(event)">
-      <input class="ms-input" name="title" placeholder="输入视频稿件标题..." required>
+  <div class="cm-sec-hd"><span class="cm-slash-l"><i></i><i></i></span>风纪委员会 · 众裁案件<span class="cm-slash-r"><i></i><i></i></span></div>
+  <div style="display:flex;flex-direction:column;gap:10px;padding:0 12px">
+    {% for c in cases %}
+    <div class="bn-card" style="padding:13px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="background:#e6f7fd;color:#00a1d6;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:4px">{{ c.scene }} · {{ c.reason }}</span>
+        <span style="font-size:11.5px;color:#9499a0">{{ c.id }}</span>
+      </div>
+      <div style="margin:8px 0;padding:9px 10px;border-radius:8px;background:#f6f7f9;font-size:13px;color:#18191c">“{{ c.excerpt }}”</div>
+      <div style="font-size:12px;color:#9499a0;margin-bottom:10px">{{ c.context }}</div>
       <div style="display:flex;gap:8px">
-        <select class="ms-input" name="channel" style="flex:1">
-          {% for ch in ('科技', '生活', '游戏', '知识', '动画', '音乐', '美食', '影视') %}
-          <option value="{{ ch }}">{{ ch }}</option>
-          {% endfor %}
-        </select>
-        <button type="submit" class="ms-btn" style="flex-shrink:0">立即投稿</button>
-      </div>
-    </form>
-  </div>
-  <div class="ms-card">
-    <div style="font-size:14px;font-weight:600;margin-bottom:6px">我的稿件 ({{ my_videos | length }})</div>
-    {% for v in my_videos %}
-    <a class="ms-row" href="/m/video/{{ v.bvid }}" style="text-decoration:none">
-      <div style="display:flex;gap:10px;align-items:center;min-width:0;flex:1">
-        <img src="{{ v.cover }}" alt="" style="width:88px;height:54px;border-radius:7px;object-fit:cover;flex-shrink:0">
-        <div style="min-width:0">
-          <div class="ms-ititle">{{ v.title }}</div>
-          <div class="ms-isub">{{ v.channel }} · {{ v.views | fmt_count }}播放 · {{ v.likes | fmt_count }}赞</div>
-        </div>
-      </div>
-      <span class="ms-pill green">已过审</span>
-    </a>
-    {% else %}
-    <div style="padding:18px 0;text-align:center;color:var(--m-text-3);font-size:12.5px">还没有发布视频稿件，可在上方快速投稿</div>
-    {% endfor %}
-  </div>
-  {% endif %}
-  {% if sub_tab == 'data' %}
-  <div class="ms-card">
-    <div style="font-size:14px;font-weight:600;margin-bottom:8px">近 7 日创作收益与互动趋势</div>
-    <div class="ms-row"><span>完播率（近 7 天）</span><strong style="color:#00aeec">58.4%</strong></div>
-    <div class="ms-row"><span>粉丝互动占比</span><strong style="color:#ff6699">34.2%</strong></div>
-    <div class="ms-row"><span>最新稿件评论数</span><strong>{{ creator_comments | length }} 条</strong></div>
-  </div>
-  {% endif %}
-
-{# ==================== 3. COURSES (我的课程 / 课堂) ==================== #}
-{% elif kind == 'courses' %}
-  <div class="ms-hero blue">
-    <h2>我的课程 · B站课堂</h2>
-    <p>已同步 {{ total_count }} 门精选体系课程，覆盖语言、设计、编程与人文社科</p>
-  </div>
-  <div class="ms-card" style="padding:10px 12px">
-    <input class="ms-input" placeholder="筛选课程名称..." oninput="msFilterCards(this.value)">
-  </div>
-  <div class="ms-grid2" id="ms-card-list">
-    {% for c in catalog %}
-    <div class="ms-item" data-kw="{{ c.title }} {{ c.subtitle }}">
-      <img class="ms-cover" src="{{ c.cover }}" alt="{{ c.title }}" loading="lazy">
-      <div class="ms-ibody">
-        <div class="ms-ititle">{{ c.title }}</div>
-        <div class="ms-isub">{{ c.subtitle or '体系精讲课' }}</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:4px">
-          <span class="ms-pill blue">{{ c.extra.score if c.extra and c.extra.score else '精选' }}学习</span>
-          <button type="button" class="ms-btn ghost" style="padding:3px 9px;font-size:11px" data-title="{{ c.title[:12] }}" onclick="msToast('已加入学习计划：' + this.dataset.title)">去学习</button>
-        </div>
+        <button type="button" id="v-g-{{ c.id }}" onclick="msJudge('{{ c.id }}','guilty')" style="flex:1;height:34px;border:0;border-radius:999px;background:{{ '#10b981' if c.my_vote == 'guilty' else '#ff6699' }};color:#fff;font-size:12.5px;font-weight:600;cursor:pointer">判定违规 ({{ c.guilty_votes }})</button>
+        <button type="button" id="v-c-{{ c.id }}" onclick="msJudge('{{ c.id }}','clean')" style="flex:1;height:34px;border:{{ '0' if c.my_vote == 'clean' else '1px solid #e3e5e7' }};border-radius:999px;background:{{ '#10b981' if c.my_vote == 'clean' else '#f6f7f9' }};color:{{ '#fff' if c.my_vote == 'clean' else '#18191c' }};font-size:12.5px;font-weight:600;cursor:pointer">未违规 ({{ c.clean_votes }})</button>
       </div>
     </div>
     {% endfor %}
   </div>
+</div>
 
-{# ==================== 4. GAME CENTER (游戏中心) ==================== #}
-{% elif kind == 'game' %}
-  <div class="ms-hero dark">
-    <h2>哔哩哔哩游戏中心</h2>
-    <p>同步 {{ total_count }} 款热门与新游预约，支持一键预约开服提醒</p>
-  </div>
-  <div class="ms-card" style="padding:10px 12px">
-    <input class="ms-input" placeholder="搜索游戏名称或厂商..." oninput="msFilterCards(this.value)">
-  </div>
-  <div class="ms-card" id="ms-card-list" style="padding:6px 14px">
-    {% for g in catalog %}
-    <div class="ms-row" data-kw="{{ g.title }} {{ g.subtitle }} {{ g.extra.developer_name if g.extra else '' }}">
-      <img src="{{ g.cover }}" alt="{{ g.title }}" style="width:56px;height:56px;border-radius:12px;object-fit:cover;flex-shrink:0" loading="lazy">
-      <div style="flex:1;min-width:0">
-        <div class="ms-ititle">{{ g.title }}</div>
-        <div class="ms-isub">{{ g.extra.developer_name if g.extra and g.extra.developer_name else 'B站游戏' }} · {{ g.subtitle or '热门新游' }}</div>
-      </div>
-      <button type="button" class="ms-btn blue" style="padding:5px 12px;font-size:12px;flex-shrink:0" data-title="{{ g.title[:10] }}" onclick="this.classList.add('done');this.textContent='已预约';msToast('已预约 ' + this.dataset.title)">预约</button>
-    </div>
-    {% endfor %}
-  </div>
-
-{# ==================== 5. MANGA (漫画 + 共享书架 SQLite) ==================== #}
-{% elif kind == 'manga' %}
-  <div class="ms-hero">
-    <h2>哔哩哔哩漫画</h2>
-    <p>同步 {{ total_count }} 部正版高人气漫画 · 我的书架已追 <strong id="ms-shelf-cnt">{{ shelf_ids | length }}</strong> 部</p>
-  </div>
-  <div class="ms-card" style="padding:10px 12px">
-    <input class="ms-input" placeholder="搜索漫画名称或题材..." oninput="msFilterCards(this.value)">
-  </div>
-  <div class="ms-grid3" id="ms-card-list">
-    {% for m in catalog %}
-    {% set mc_id = (m.extra.official_mc_id if m.extra and m.extra.official_mc_id else 'mc' ~ m.id) %}
-    {% set in_shelf = mc_id in shelf_ids %}
-    <div class="ms-item" data-kw="{{ m.title }} {{ m.subtitle }}">
-      <img class="ms-cover tall" src="{{ m.cover }}" alt="{{ m.title }}" loading="lazy">
-      <div class="ms-ibody">
-        <div class="ms-ititle">{{ m.title }}</div>
-        <div class="ms-isub">{{ m.subtitle or '人气连载' }}</div>
-        <button type="button" class="ms-btn {{ 'done' if in_shelf else 'ghost' }}" style="margin-top:auto;padding:4px 8px;font-size:11px;width:100%" onclick="msToggleManga(this, '{{ mc_id }}')">
-          {{ '已在书架' if in_shelf else '+ 追漫' }}
-        </button>
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-
-{# ==================== 6. CHARITY (哔哩哔哩公益 + 共享捐赠 SQLite) ==================== #}
-{% elif kind == 'charity' %}
-  <div class="ms-hero" style="background:linear-gradient(135deg,#ec4899,#f43f5e)">
-    <h2>哔哩哔哩公益</h2>
-    <p>用硬币传递善意 · 当前可用硬币 <strong id="ms-charity-coins">{{ m_user.coins if m_user else 0 }}</strong> 枚 · 累计捐助 <strong id="ms-charity-total">{{ my_donated_coins }}</strong> 枚</p>
-  </div>
-  {% for p in charity_projects %}
-  <div class="ms-card">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-      <div>
-        <span class="ms-pill">{{ p.tag }}</span>
-        <div style="font-size:14.5px;font-weight:700;margin-top:6px;color:var(--m-text-1)">{{ p.title }}</div>
-      </div>
-      <strong style="color:#ff6699;font-size:13px;white-space:nowrap" id="proj-cnt-{{ p.id }}">{{ p.donated }} 币</strong>
-    </div>
-    <p style="margin:6px 0 10px;font-size:12.5px;color:var(--m-text-2);line-height:1.5">{{ p.desc }}</p>
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <span class="ms-isub">{{ p.org }}</span>
-      <button type="button" class="ms-btn" onclick="msDonate('{{ p.id }}', 1)">投 1 币支持</button>
-    </div>
-  </div>
-  {% endfor %}
-
-{# ==================== 7. COMMUNITY CENTER (社区中心 / 风纪委员会 + 共享 SQLite) ==================== #}
-{% elif kind == 'community' %}
-  <div class="ms-hero blue">
-    <h2>社区中心 · 风纪委员会</h2>
-    <p>共同维护友善社区氛围 · 众裁投票与 Web 端实时同步</p>
-  </div>
-  {% for c in cases %}
-  <div class="ms-card">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <span class="ms-pill blue">{{ c.scene }} · {{ c.reason }}</span>
-      <span class="ms-isub">{{ c.id }}</span>
-    </div>
-    <div style="margin:8px 0;padding:10px;border-radius:8px;background:var(--m-bg);font-size:12.5px;color:var(--m-text-1)">“{{ c.excerpt }}”</div>
-    <div style="font-size:12px;color:var(--m-text-3);margin-bottom:10px">{{ c.context }}</div>
-    <div style="display:flex;gap:8px">
-      <button type="button" class="ms-btn {{ 'done' if c.my_vote == 'guilty' else '' }}" style="flex:1" id="v-g-{{ c.id }}" onclick="msJudge('{{ c.id }}','guilty')">判定违规 ({{ c.guilty_votes }})</button>
-      <button type="button" class="ms-btn {{ 'done' if c.my_vote == 'clean' else 'ghost' }}" style="flex:1" id="v-c-{{ c.id }}" onclick="msJudge('{{ c.id }}','clean')">未违规 ({{ c.clean_votes }})</button>
-    </div>
-  </div>
-  {% endfor %}
-
-{# ==================== 8. ACTIVITY (有奖活动) ==================== #}
+{# ==================== 8. ACTIVITY (activity.png) ==================== #}
 {% elif kind == 'activity' %}
-  <div class="ms-hero gold">
-    <h2>有奖活动 · 官方征稿与赛事</h2>
-    <p>同步 {{ total_count }} 个官方进行中与精选活动</p>
+<div class="bn-page" style="background:#fff">
+  <header class="bn-bar" style="border-bottom:1px solid #f4f5f7">
+    <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+    <a class="bn-back" href="/m/mine" aria-label="关闭"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></a>
+    <h1 class="bn-title-l" style="font-weight:500">有奖活动</h1>
+    <div class="bn-bar-right"><span style="color:#61666d;font-size:18px">⋮</span></div>
+  </header>
+  <div class="bn-tabs">
+    <button type="button" class="bn-tab on">全部</button>
+    <button type="button" class="bn-tab" onclick="msToast('当前已报名 0 个征稿活动')">我参与的</button>
   </div>
-  <div class="ms-grid2">
+  <div style="padding:4px 14px 24px">
     {% for a in catalog %}
-    <div class="ms-item">
-      <img class="ms-cover" src="{{ a.cover }}" alt="{{ a.title }}" loading="lazy">
-      <div class="ms-ibody">
-        <div class="ms-ititle">{{ a.title }}</div>
-        <div class="ms-isub">{{ a.subtitle or '官方主题活动' }}</div>
-        <a href="/m/creator?tab=home" class="ms-btn ghost" style="margin-top:auto;padding:4px 8px;font-size:11px;text-decoration:none">参与投稿</a>
+    <a href="/m/creator?tab=home" style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f4f5f7;align-items:stretch">
+      <img src="{{ a.cover }}" alt="{{ a.title }}" style="width:86px;height:86px;border-radius:8px;object-fit:cover;flex-shrink:0;background:#eef0f3" loading="lazy">
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <div style="font-size:15px;font-weight:500;color:#18191c;line-height:1.35" class="bn-clamp2">{{ a.title }}</div>
+          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+            <span style="background:#f4f5f7;color:#61666d;font-size:11px;padding:2px 7px;border-radius:4px">征稿激励</span>
+            <span style="background:#f4f5f7;color:#61666d;font-size:11px;padding:2px 7px;border-radius:4px">高额奖池</span>
+            <span style="background:#f4f5f7;color:#61666d;font-size:11px;padding:2px 7px;border-radius:4px">二创</span>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#9499a0">{{ a.subtitle or '2026-12-17 至 2027-01-27' }}</div>
       </div>
-    </div>
+    </a>
     {% endfor %}
   </div>
+</div>
 
-{# ==================== 9. VIP (大会员中心) ==================== #}
+{# ==================== 9. VIP CENTER (vip.png underlying layout) ==================== #}
 {% elif kind == 'vip' %}
-  <div class="ms-hero">
-    <h2>大会员中心</h2>
-    <p>{{ m_user.vip_label if m_user and m_user.is_vip else '开通大会员，畅享 4K 臻彩视听与新番抢先看' }}</p>
-  </div>
-  <div class="ms-card">
-    <div style="font-size:14px;font-weight:600;margin-bottom:8px">大会员热播片单</div>
-    <div class="ms-grid2">
-      {% for s in vip_shows %}
-      <a class="ms-item" href="/m/video/{{ s.bvid }}" style="text-decoration:none">
-        <img class="ms-cover" src="{{ s.cover }}" alt="{{ s.title }}" loading="lazy">
-        <div class="ms-ibody">
-          <div class="ms-ititle">{{ s.title }}</div>
-          <div class="ms-isub">{{ s.ep_label }} · {{ s.score }}分</div>
+<div class="bn-page" style="background:#f6f7f9;padding-bottom:26px">
+  <div style="background:linear-gradient(180deg,#a8cbe8 0%,#d7e6f5 55%,#f6f7f9 100%);padding-bottom:12px">
+    <header class="bn-bar trans">
+      <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+      <h1 class="bn-title-c">大会员中心</h1>
+      <div class="bn-bar-right"><span style="font-size:16px">⋮</span></div>
+    </header>
+    <div style="margin:10px 12px 0;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <img src="{{ m_user.avatar if m_user else '/static/avatars/user_default.jpg' }}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0">
+        <div style="min-width:0">
+          <div style="display:flex;align-items:center;gap:6px"><strong style="font-size:15px">{{ m_user.uname if m_user else '正式会员' }}</strong><span style="background:#ff6699;color:#fff;font-size:10px;padding:1px 6px;border-radius:4px">大会员</span></div>
+          <div style="font-size:11.5px;color:#61666d;margin-top:3px">{{ m_user.vip_label if m_user and m_user.is_vip else '4K 臻彩视听与新番抢先看' }}</div>
         </div>
+      </div>
+      <a href="/m/wallet" style="background:#ff6699;color:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;flex-shrink:0">续费好礼</a>
+    </div>
+  </div>
+
+  <div class="bn-card" style="margin:4px 12px 10px;padding:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <strong style="font-size:15px">大会员核心权益</strong>
+      <span style="font-size:12px;color:#9499a0">查看更多 &rsaquo;</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:11.5px;color:#61666d;gap:6px">
+      <div><div style="width:40px;height:40px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center;margin:0 auto 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><polygon points="10 9 15 12 10 15" fill="currentColor" stroke="none"/></svg></div>免费看</div>
+      <div><div style="width:40px;height:40px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center;margin:0 auto 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>抢先看</div>
+      <div><div style="width:40px;height:40px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;font-size:11.5px;font-weight:800">4K</div>4K臻彩</div>
+      <div><div style="width:40px;height:40px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center;margin:0 auto 5px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4M7 14h8M14 10h3"/></svg></div>专属弹幕</div>
+    </div>
+  </div>
+
+  <div class="bn-card" style="margin:0 12px 10px;padding:13px 14px;display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:36px;height:36px;border-radius:50%;background:#fff0f5;color:#ff6699;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div>
+      <div>
+        <div style="font-size:14px;font-weight:600">专属等级加速包（每日+10经验）</div>
+        <div style="font-size:11.5px;color:#9499a0;margin-top:2px">观看视频1分钟即可领取，日限1次</div>
+      </div>
+    </div>
+    <button type="button" onclick="this.textContent='已领取';msToast('已领取今日 +10 大会员经验')" style="border:1px solid #ff6699;background:#fff;color:#ff6699;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0">领取</button>
+  </div>
+
+  <div class="bn-card" style="margin:0 12px;padding:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong style="font-size:15px">大会员热播片单</strong>
+      <span style="font-size:12px;color:#9499a0">4K 杜比视界</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      {% for s in vip_shows %}
+      <a href="/m/video/{{ s.bvid }}">
+        <div style="position:relative;border-radius:8px;overflow:hidden;aspect-ratio:16/10">
+          <img src="{{ s.cover }}" alt="{{ s.title }}" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">
+          <span style="position:absolute;top:5px;right:5px;background:#ff6699;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px">大会员</span>
+        </div>
+        <div style="font-size:13px;font-weight:600;color:#18191c;margin-top:5px" class="bn-clamp1">{{ s.title }}</div>
+        <div style="font-size:11.5px;color:#9499a0;margin-top:2px">{{ s.ep_label }} · {{ s.score }}分</div>
       </a>
       {% endfor %}
     </div>
   </div>
+</div>
 
-{# ==================== 10. MY LIVE (我的直播 + 共享 live_host_rooms SQLite) ==================== #}
+{# ==================== 10. MY LIVE (my_live.png) ==================== #}
 {% elif kind == 'my_live' %}
-  <div class="ms-hero blue">
-    <h2>我的直播 · 主播工作台</h2>
-    <p id="ms-live-meta">房间号 {{ host_room.room_id }} · 分区 {{ host_room.area }}</p>
+<div class="lv-wash">
+  <header class="bn-bar trans">
+    <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <h1 class="bn-title-c">我的直播</h1>
+    <div class="bn-bar-right"><button type="button" onclick="msToast('暂无直播通知')" style="border:0;background:none;color:#18191c;padding:4px;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button></div>
+  </header>
+
+  <div class="bn-card" style="margin:6px 12px 12px;padding:14px;display:flex;align-items:center;gap:12px">
+    <img src="{{ m_user.avatar if m_user else '/static/avatars/user_default.jpg' }}" alt="" style="width:54px;height:54px;border-radius:50%;object-fit:cover;flex-shrink:0">
+    <div>
+      <div style="display:flex;align-items:center;gap:7px">
+        <strong style="font-size:16px">{{ m_user.uname if m_user else '主播' }}</strong>
+        <span style="background:#8a9099;color:#fff;font-size:10.5px;padding:1px 7px;border-radius:999px">主播 Lv.12</span>
+      </div>
+      <div style="font-size:12.5px;color:#9499a0;margin-top:5px" id="ms-live-meta">房间号 {{ host_room.room_id }} · 分区 {{ host_room.area }} · 电池: 0</div>
+    </div>
   </div>
-  <div class="ms-card">
-    <div style="font-size:14px;font-weight:600;margin-bottom:10px">直播间配置</div>
+
+  <div class="bn-card" style="margin:0 12px 12px;padding:14px 8px 6px">
+    <div style="font-size:15.5px;font-weight:600;padding:0 8px 6px">用户中心</div>
+    <div class="lv-uc-grid">
+      {% for path_d, clr, lbl in (
+        ('M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z','#6c8eff','我的关注'),
+        ('M12 7v5l3 2M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0','#6c8eff','观看历史'),
+        ('M4 10h16v10H4zM12 10v10M4 14h16M8 10c0-2 1.5-3 4-1 2.5-2 4-1 4 1','#6c8eff','获奖记录'),
+        ('M6 4h12v16H6zM9 9h6M9 13h6M9 17h4','#6c8eff','工坊订单'),
+        ('M12 3a4 4 0 0 1 4 4v5a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4zM5 12a7 7 0 0 0 14 0','#ff6699','聊天室主播'),
+        ('M12 3c3 3 6 6 6 10a6 6 0 1 1-12 0c0-2.5 1.5-5 3-6.5 0 2 1.2 3 2.5 3 0-2 .8-4 .5-6.5z','#ff6699','直播活动'),
+        ('M8 4l4 2 4-2 4 3-2 4-2-1v10H8V10l-2 1-2-4 4-3z','#ff6699','装扮中心'),
+        ('M6 8h12l1 12H5L6 8zM9 8V6a3 3 0 0 1 6 0v2','#ff6699','我的仓库'),
+        ('M7 4h10v16H7zM12 8l-2 4h4l-2 4','#f59e0b','充值商店'),
+        ('M12 5v14M5 12h14M5 15a7 7 0 0 0 14 0','#f59e0b','大航海'),
+        ('M3 7h18v10H3zM9 7v10','#f59e0b','我的门票'),
+        ('M4 6h16v12H4zM9 12h6M12 9v6','#f59e0b','消费记录')
+      ) %}
+      <button type="button" onclick="msToast('已进入：{{ lbl }}')">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{ clr }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ path_d }}"/></svg>
+        <span>{{ lbl }}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bn-card" style="margin:0 12px;padding:14px">
+    <div style="font-size:14.5px;font-weight:600;margin-bottom:10px">主播开播配置</div>
     <form style="display:flex;flex-direction:column;gap:10px" onsubmit="msSaveLive(event)">
-      <input class="ms-input" name="title" value="{{ host_room.title }}" placeholder="输入直播间标题" required>
-      <select class="ms-input" name="area">
+      <input class="bn-input" name="title" value="{{ host_room.title }}" placeholder="输入直播间标题" required>
+      <select class="bn-input" name="area">
         {% for ar in ('科技', '游戏', '娱乐', '学习', '生活', '音乐') %}
         <option value="{{ ar }}" {{ 'selected' if host_room.area == ar else '' }}>{{ ar }}</option>
         {% endfor %}
       </select>
       <div style="display:flex;gap:8px">
-        <button type="submit" class="ms-btn" style="flex:1">保存直播间设置</button>
-        <a href="/m/live/{{ host_room.room_id }}" class="ms-btn blue" style="text-decoration:none">进入直播间</a>
+        <button type="submit" style="flex:1;height:38px;border:0;border-radius:999px;background:#ff6699;color:#fff;font-size:13.5px;font-weight:600;cursor:pointer">保存直播间设置</button>
+        <a href="/m/live/{{ host_room.room_id }}" style="height:38px;padding:0 16px;border-radius:999px;background:#00aeec;color:#fff;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center">进入直播间</a>
       </div>
     </form>
   </div>
+</div>
 
-{# ==================== 11. SUPPORT (联系客服) ==================== #}
+{# ==================== 11. SUPPORT (support.png) ==================== #}
 {% elif kind == 'support' %}
-  <div class="ms-hero blue">
-    <h2>联系客服 · 帮助中心</h2>
-    <p>自助查询常见问题或提交反馈工单</p>
+<div class="bn-page" style="background:#f6f7f9;padding-bottom:28px">
+  <header class="bn-bar" style="border-bottom:1px solid #f4f5f7">
+    <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+    <a class="bn-back" href="/m/mine" aria-label="关闭"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></a>
+    <h1 class="bn-title-l" style="font-weight:500">客服中心</h1>
+    <div class="bn-bar-right"><span style="color:#61666d;font-size:18px">⋮</span></div>
+  </header>
+
+  <div style="background:#fff;padding:14px 14px 4px;font-size:16px;font-weight:700">自助服务</div>
+  <div class="sp-grid4">
+    {% for path_d, bg, fg, lbl in (
+      ('M12 7v5l3 2M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0','#fef5e4','#e89e3c','历史留言'),
+      ('M9 14l-4-4 4-4M5 10h11a4 4 0 0 1 0 8h-1','#fceef3','#e06389','账号找回申诉'),
+      ('M21 11.5a8.4 8.4 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L3 21l1.9-5.2A8.4 8.4 0 1 1 21 11.5zM12 8v4M12 15h.01','#fceef3','#e06389','社区违规申诉'),
+      ('M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5','#fef5e4','#e89e3c','稿件申诉'),
+      ('M7 3h10v18H7zM11 17h2','#fceef3','#e06389','手机换绑'),
+      ('M4 8h16a3 3 0 0 1 0 8H4a3 3 0 0 1 0-8zM8 10v4M6 12h4','#eaf6fd','#2fa5de','游戏常见问题'),
+      ('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 10h8M12 7v10','#fceef3','#e06389','大会员续费'),
+      ('M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0','#fef5e4','#e89e3c','账号注销')
+    ) %}
+    <div onclick="msToast('已打开自助入口：{{ lbl }}')" style="cursor:pointer">
+      <div class="sp-ico-ring" style="background:{{ bg }};color:{{ fg }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ path_d }}"/></svg></div>
+      <div style="font-size:12px;color:#18191c">{{ lbl }}</div>
+    </div>
+    {% endfor %}
   </div>
-  <div class="ms-card">
-    <div style="font-size:14px;font-weight:600;margin-bottom:8px">常见问题 FAQ</div>
+  <div style="background:#fff;text-align:center;padding-bottom:10px;display:flex;justify-content:center;gap:5px"><i style="width:5px;height:5px;border-radius:50%;background:#ff6699"></i><i style="width:5px;height:5px;border-radius:50%;background:#e3e5e7"></i></div>
+
+  <div style="background:#fff;margin-top:8px;padding-top:14px">
+    <div style="padding:0 14px 10px;font-size:16px;font-weight:700">猜你想问</div>
+    <div class="sp-tabs">
+      <button type="button" class="sp-tab on" onclick="msSupportTab(this, 0)">猜你想问</button>
+      <button type="button" class="sp-tab" onclick="msSupportTab(this, 1)">账号相关</button>
+      <button type="button" class="sp-tab" onclick="msSupportTab(this, 2)">付费增值</button>
+    </div>
     {% for f in faqs %}
-    <details style="padding:8px 0;border-bottom:1px solid var(--m-border)">
-      <summary style="font-size:13px;font-weight:600;color:var(--m-text-1);cursor:pointer">{{ f.q }}</summary>
-      <p style="margin:6px 0 0;font-size:12.5px;color:var(--m-text-2);line-height:1.55">{{ f.a }}</p>
+    <details class="sp-faq-row" data-cat="{{ 1 if loop.index <= 3 else 2 }}">
+      <summary><span>{{ f.q }}</span><span style="color:#9499a0;font-size:13px">&or;</span></summary>
+      <p style="margin:9px 0 0;font-size:13px;color:#61666d;line-height:1.6">{{ f.a }}</p>
     </details>
     {% endfor %}
-  </div>
-  <div class="ms-card">
-    <div style="font-size:14px;font-weight:600;margin-bottom:8px">在线工单反馈</div>
-    <form style="display:flex;flex-direction:column;gap:8px" onsubmit="event.preventDefault();this.reset();msToast('工单已提交，客服将尽快回复')">
-      <input class="ms-input" placeholder="简述您遇到的问题（账号/订单/稿件）..." required>
-      <button type="submit" class="ms-btn">提交人工服务工单</button>
-    </form>
+    <div style="padding:12px 14px 16px;font-size:12.5px;color:#9499a0">更多问题请前往 <a href="/m/community" style="color:#00aeec">社区中心</a> 查看哦</div>
   </div>
 
-{# ==================== 12. CAST (投屏 · 哔哩必连) ==================== #}
+  <div style="background:#fff;margin-top:8px;padding:14px">
+    <div style="font-size:16px;font-weight:700">联系客服</div>
+    <div style="font-size:12.5px;color:#9499a0;margin:4px 0 10px">点击分类可以查看更多具体问题哦</div>
+    <form style="display:flex;gap:8px" onsubmit="event.preventDefault();this.reset();msToast('工单已提交，客服将尽快回复')">
+      <input class="bn-input" placeholder="输入遇到的问题（账号/订单/稿件）..." required>
+      <button type="submit" style="border:0;background:#ff6699;color:#fff;border-radius:8px;padding:0 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">提交</button>
+    </form>
+  </div>
+</div>
+
+{# ==================== 12. CAST (cast.png bottom-sheet modal) ==================== #}
 {% elif kind == 'cast' %}
-  <div class="ms-hero dark">
-    <h2>投屏 · 哔哩必连</h2>
-    <p>电视看 B 站新方式 · 手机秒变智能节目单，同一局域网自动发现大屏设备</p>
-  </div>
-  <div class="ms-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <strong style="font-size:14px">附近可投屏设备</strong>
-      <button type="button" class="ms-btn ghost" style="padding:4px 10px;font-size:11.5px" onclick="msToast('已重新扫描局域网 DLNA / 云视听小电视设备')">重新扫描</button>
-    </div>
-    {% for dev in cast_devices %}
-    <div class="ms-row">
-      <div>
-        <div style="font-size:13.5px;font-weight:600">{{ dev.name }}</div>
-        <div class="ms-isub">{{ dev.protocol }} · {{ dev.status }}</div>
-      </div>
-      <button type="button" class="ms-btn blue" style="padding:5px 12px;font-size:12px" onclick="this.classList.add('done');this.textContent='已连接';msToast('已连接至 {{ dev.name }}')">连接投屏</button>
-    </div>
-    {% endfor %}
-  </div>
+<div class="bn-page" style="background:rgba(24,25,28,.55);display:flex;flex-direction:column;justify-content:flex-end;min-height:100vh">
+  <div style="background:#fff;border-radius:20px 20px 0 0;padding:20px 20px 30px;position:relative;min-height:70vh;display:flex;flex-direction:column">
+    <a href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回" style="position:absolute;right:16px;top:16px;width:28px;height:28px;border-radius:50%;background:#f4f5f7;color:#9499a0;display:flex;align-items:center;justify-content:center;font-size:16px">&times;</a>
 
-{# ==================== 13. SCAN (扫一扫) ==================== #}
-{% elif kind == 'scan' %}
-  <div class="ms-card" style="background:#0f172a;color:#fff;text-align:center;padding:24px 16px">
-    <div style="width:190px;height:190px;margin:0 auto;border:2px solid #00aeec;border-radius:16px;position:relative;display:grid;place-items:center;background:rgba(0,174,236,.08)">
-      <div style="width:154px;height:2px;background:#00aeec;box-shadow:0 0 10px #00aeec"></div>
-      <div style="position:absolute;bottom:10px;font-size:11.5px;opacity:.85">将二维码放入框内自动扫描</div>
+    <div style="text-align:center;margin-top:16px">
+      <h1 style="margin:0;font-size:20px;font-weight:600;display:inline-flex;align-items:center;gap:8px;color:#18191c">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#61666d" stroke-width="1.8"><rect x="3" y="5" width="18" height="13" rx="2.5"/><path d="M8 21h8"/></svg>
+        <span style="color:#d0d4da;font-weight:300">|</span> 哔哩必连
+      </h1>
+      <div style="font-size:13px;color:#9499a0;margin-top:6px">电视看B站新方式</div>
     </div>
-    <p style="margin:14px 0 0;font-size:12.5px;opacity:.85">支持扫描视频码、UP主名片、大会员登录码与会员购核销码</p>
-  </div>
-  <div class="ms-card">
-    <div style="font-size:14px;font-weight:600;margin-bottom:8px">从相册识别预设二维码</div>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <a href="/m/mall/item/{{ scan_sample_item_id }}" class="ms-btn ghost" style="justify-content:space-between;border-radius:10px;text-decoration:none"><span>识别：会员购限定手办商品码</span><span>前往 &rsaquo;</span></a>
-      <a href="/m/space" class="ms-btn ghost" style="justify-content:space-between;border-radius:10px;text-decoration:none"><span>识别：我的个人主页名片码</span><span>前往 &rsaquo;</span></a>
-      <a href="/m/popular" class="ms-btn ghost" style="justify-content:space-between;border-radius:10px;text-decoration:none"><span>识别：热门必看合集二维码</span><span>前往 &rsaquo;</span></a>
-    </div>
-  </div>
 
-{# ==================== 14. DRESSUP (个性装扮) ==================== #}
-{% elif kind == 'dressup' %}
-  <div class="ms-hero">
-    <h2>个性装扮 · 精选头图与主题皮肤</h2>
-    <p>自定义客户端主题色调、空间头图与专属头像挂件</p>
-  </div>
-  <div class="ms-grid2">
-    {% for skin in dressup_skins %}
-    <div class="ms-card" style="padding:12px">
-      <div style="height:68px;border-radius:9px;background:{{ skin.grad }};margin-bottom:8px;display:flex;align-items:flex-end;padding:7px;color:#fff;font-size:12px;font-weight:600">{{ skin.name }}</div>
-      <div class="ms-isub" style="margin-bottom:8px">{{ skin.desc }}</div>
-      <button type="button" class="ms-btn ghost" style="width:100%;padding:5px;font-size:12px" onclick="document.documentElement.style.setProperty('--m-pink','{{ skin.accent }}');msToast('已切换主题装扮：{{ skin.name }}')">立即使用</button>
-    </div>
-    {% endfor %}
-  </div>
-
-{# ==================== 15. MINI PROGRAMS (在用小程序) ==================== #}
-{% elif kind == 'mini' %}
-  <div class="ms-hero blue">
-    <h2>在用小程序 · 小程序中心</h2>
-    <p>无需安装，即点即用的轻量化工具与互动小组件</p>
-  </div>
-  <div class="ms-card">
-    <div style="font-size:14px;font-weight:600;margin-bottom:6px">最近使用的小程序</div>
-    {% for mp in mini_apps %}
-    <div class="ms-row">
-      <div>
-        <div style="font-size:13.5px;font-weight:600">{{ mp.name }}</div>
-        <div class="ms-isub">{{ mp.desc }}</div>
-      </div>
-      <a href="{{ mp.href }}" class="ms-btn ghost" style="padding:5px 12px;font-size:12px;text-decoration:none">打开</a>
-    </div>
-    {% endfor %}
-  </div>
-
-{# ==================== 16. FREE DATA (免流量服务) ==================== #}
-{% elif kind == 'free_data' %}
-  <div class="ms-hero blue">
-    <h2>免流量服务 · 哔哩哔哩免流卡</h2>
-    <p>运营商定向免流权益，看视频、刷番剧与听视频免专属流量</p>
-  </div>
-  <div class="ms-card">
-    <div class="ms-row">
-      <div><strong>当前网络免流状态</strong><div class="ms-isub">Wi-Fi / 蜂窝网络自动识别</div></div>
-      <span class="ms-pill green" id="ms-fd-state">已激活免流提醒</span>
-    </div>
-    <div class="ms-row"><span>覆盖范围</span><span class="ms-isub">客户端内视频、番剧、直播与离线缓存</span></div>
-    <div class="ms-row"><span>不免流提示</span><span class="ms-isub">第三方广告与外部网页不计入定向免流</span></div>
-    <div style="margin-top:12px">
-      <button type="button" class="ms-btn blue" style="width:100%" onclick="const s=document.getElementById('ms-fd-state');s.textContent='已绑定哔哩哔哩免流卡';msToast('免流状态已刷新校验')">检测并激活定向免流</button>
-    </div>
-  </div>
-
-{# ==================== 17. PROMO BOOST (必火推广) ==================== #}
-{% elif kind == 'promo' %}
-  <div class="ms-hero gold">
-    <h2>必火推广 · 创作内容加热</h2>
-    <p>面向创作者的精准曝光投放，助力优质视频触达兴趣观众</p>
-  </div>
-  <div class="ms-card">
-    <div style="font-size:14px;font-weight:600;margin-bottom:10px">创建推广加热订单</div>
-    <form style="display:flex;flex-direction:column;gap:10px" onsubmit="event.preventDefault();msToast('必火推广计划已提交，预计 15 分钟内开始投放')">
-      <select class="ms-input">
-        {% for v in promo_videos %}
-        <option>{{ v.title[:28] }} ({{ v.views | fmt_count }}播放)</option>
-        {% endfor %}
-      </select>
-      <div class="ms-grid3">
-        <div class="ms-card" style="padding:8px;text-align:center"><strong>¥30</strong><div class="ms-isub">约 2,500 曝光</div></div>
-        <div class="ms-card" style="padding:8px;text-align:center;border-color:#ff6699"><strong>¥98</strong><div class="ms-isub">约 9,000 曝光</div></div>
-        <div class="ms-card" style="padding:8px;text-align:center"><strong>¥298</strong><div class="ms-isub">约 3.2万 曝光</div></div>
-      </div>
-      <button type="submit" class="ms-btn">提交必火推广计划</button>
-    </form>
-  </div>
-
-{# ==================== 18. LISTEN VIDEO (听视频) ==================== #}
-{% elif kind == 'listen' %}
-  <div class="ms-hero dark">
-    <h2>听视频 · 后台音频播放</h2>
-    <p>精选知识、音乐与长音频播客，支持熄屏连播与定时关闭</p>
-  </div>
-  <div class="ms-card" id="ms-audio-bar" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-    <div style="min-width:0">
-      <div style="font-size:12px;color:#00aeec;font-weight:600">正在听</div>
-      <div id="ms-audio-title" class="ms-ititle">{{ listen_videos[0].title if listen_videos else '暂无曲目' }}</div>
-    </div>
-    <button type="button" class="ms-btn" id="ms-audio-btn" onclick="this.textContent=this.textContent==='暂停'?'继续听':'暂停'">暂停</button>
-  </div>
-  <div class="ms-card" style="padding:6px 14px">
-    {% for v in listen_videos %}
-    <div class="ms-row">
-      <a href="/m/video/{{ v.bvid }}" style="display:flex;gap:10px;align-items:center;text-decoration:none;flex:1;min-width:0">
-        <img src="{{ v.cover }}" alt="" style="width:68px;height:44px;border-radius:7px;object-fit:cover;flex-shrink:0">
-        <div style="min-width:0">
-          <div class="ms-ititle">{{ v.title }}</div>
-          <div class="ms-isub">{{ v.owner_name }} · {{ v.duration | fmt_duration }}</div>
+    <div id="cast-intro" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:34px;padding:28px 6px">
+      <div style="display:flex;align-items:center;gap:18px">
+        <div style="width:82px;height:66px;border-radius:16px;background:#fff0f5;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none"><rect x="6" y="10" width="28" height="22" rx="4" stroke="#ff6699" stroke-width="2.4" fill="#fff"/><polygon points="18,17 25,21 18,25" fill="#ff6699"/><rect x="28" y="18" width="14" height="22" rx="3" stroke="#ff6699" stroke-width="2.4" fill="#ffe3ee"/></svg>
         </div>
-      </a>
-      <button type="button" class="ms-btn ghost" style="padding:4px 10px;font-size:11.5px;flex-shrink:0" data-title="{{ v.title }}" onclick="document.getElementById('ms-audio-title').textContent=this.dataset.title;document.getElementById('ms-audio-btn').textContent='暂停';msToast('已切换听视频音频')">收听</button>
+        <div>
+          <div style="font-size:16px;font-weight:600;color:#18191c">手机变身“智能节目单”</div>
+          <div style="font-size:12.5px;color:#9499a0;margin-top:5px">手机选择视频，电视即刻播放</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:18px">
+        <div style="width:82px;height:66px;border-radius:16px;background:#fff0f5;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none"><rect x="8" y="12" width="32" height="24" rx="5" stroke="#ff6699" stroke-width="2.4" fill="#fff"/><line x1="14" y1="19" x2="28" y2="19" stroke="#ff6699" stroke-width="2.2" stroke-linecap="round"/><line x1="20" y1="24" x2="34" y2="24" stroke="#ff8fb3" stroke-width="2.2" stroke-linecap="round"/><polygon points="21,27 27,30 21,33" fill="#ff6699"/></svg>
+        </div>
+        <div>
+          <div style="font-size:16px;font-weight:600;color:#18191c">弹幕互动，精彩无限</div>
+          <div style="font-size:12.5px;color:#9499a0;margin-top:5px">视频配合弹幕食用体验更佳</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cast-devices" style="display:none;flex:1;padding:18px 0">
+      <div style="font-size:13px;color:#9499a0;margin-bottom:8px">已发现同一局域网下的大屏设备</div>
+      {% for dev in cast_devices %}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f4f5f7">
+        <div>
+          <div style="font-size:14.5px;font-weight:600">{{ dev.name }}</div>
+          <div style="font-size:12px;color:#9499a0;margin-top:2px">{{ dev.protocol }} · {{ dev.status }}</div>
+        </div>
+        <button type="button" onclick="this.style.background='#10b981';this.textContent='已连接';msToast('已连接至 {{ dev.name }}')" style="border:0;background:#ff6699;color:#fff;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;cursor:pointer">投屏</button>
+      </div>
+      {% endfor %}
+    </div>
+
+    <button type="button" id="cast-start-btn" onclick="document.getElementById('cast-intro').style.display='none';document.getElementById('cast-devices').style.display='block';this.textContent='重新搜索附近电视设备';msToast('正在搜索同局域网云视听小电视与 DLNA 设备')" style="width:100%;height:46px;border:0;border-radius:999px;background:#ff6699;color:#fff;font-size:16px;font-weight:600;cursor:pointer">开启哔哩必连</button>
+  </div>
+</div>
+
+{# ==================== 13. SCAN (scan.png) ==================== #}
+{% elif kind == 'scan' %}
+<div class="sc-full">
+  <header class="bn-bar trans" style="color:#fff">
+    <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <h1 class="bn-title-c" style="color:#fff">扫描二维码</h1>
+  </header>
+  <div class="sc-beam"></div>
+  <div style="text-align:center;color:rgba(255,255,255,.72);font-size:13px;padding:0 24px">将二维码/条形码放入屏幕中，即可自动扫描</div>
+  <div style="display:flex;justify-content:space-between;padding:24px 44px 42px">
+    <a class="sc-circle-btn" href="/m/space"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="10" cy="8" r="3.5"/><path d="M4 19c0-3 2.5-5 6-5"/><rect x="14" y="13" width="6" height="6" rx="1"/></svg><span>我的名片</span></a>
+    <button type="button" class="sc-circle-btn" onclick="document.getElementById('sc-album-sheet').classList.add('open')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6-3-3-4 4"/></svg><span>相册</span></button>
+  </div>
+  <div class="bn-sheet-mask" id="sc-album-sheet" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="bn-sheet" style="color:#18191c">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <strong style="font-size:15.5px">从相册识别二维码</strong>
+        <button type="button" onclick="document.getElementById('sc-album-sheet').classList.remove('open')" style="border:0;background:none;font-size:20px;color:#9499a0;cursor:pointer">&times;</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <a href="/m/mall/item/{{ scan_sample_item_id }}" style="padding:12px;background:#f6f7f9;border-radius:10px;display:flex;justify-content:space-between;font-size:13.5px"><span>会员购限定手办商品码</span><span style="color:#ff6699">识别前往 &rsaquo;</span></a>
+        <a href="/m/space" style="padding:12px;background:#f6f7f9;border-radius:10px;display:flex;justify-content:space-between;font-size:13.5px"><span>我的个人主页名片码</span><span style="color:#ff6699">识别前往 &rsaquo;</span></a>
+        <a href="/m/popular" style="padding:12px;background:#f6f7f9;border-radius:10px;display:flex;justify-content:space-between;font-size:13.5px"><span>热门必看合集二维码</span><span style="color:#ff6699">识别前往 &rsaquo;</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ==================== 14. DRESSUP (dressup.png) ==================== #}
+{% elif kind == 'dressup' %}
+<div class="bn-page" style="background:linear-gradient(180deg,#f5eeff 0%,#f7f8fa 28%);padding-bottom:66px">
+  <header class="bn-bar trans" style="gap:8px">
+    <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <h1 style="margin:0;font-size:17px;font-weight:800;letter-spacing:.3px;white-space:nowrap">装扮商城</h1>
+    <div style="flex:1;height:32px;border-radius:999px;background:#fff;border:1px solid #f3d4e3;display:flex;align-items:center;gap:6px;padding:0 11px;font-size:12.5px;color:#9499a0">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9499a0" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>搜索装扮、收藏集</span>
+    </div>
+  </header>
+
+  <div style="margin:6px 12px 12px;border-radius:14px;overflow:hidden;position:relative;height:132px;background:linear-gradient(120deg,#b7d0ff,#d9ccff)">
+    <img src="{{ banner_cover }}" alt="精选收藏集" style="width:100%;height:100%;object-fit:cover;opacity:.92;display:block">
+    <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(45,35,90,.65),transparent);padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff">
+      <div>
+        <div style="font-size:18px;font-weight:800">限定收藏集 · 冬季上新</div>
+        <div style="font-size:12px;opacity:.9;margin-top:3px">专属动态卡片 · 空间头图 · 主题色调</div>
+      </div>
+      <span style="align-self:flex-start;background:#fff;color:#18191c;font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px">立即支持</span>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);padding:4px 8px 12px;text-align:center;font-size:11.5px;color:#18191c">
+    {% for path_d, lbl in (
+      ('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z','全部'),
+      ('M3 17l3-9 6 4 6-4 3 9H3z','游戏'),
+      ('M4 13a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-1v-6h3M4 13v4a2 2 0 0 0 2 2h1v-6H4','虚拟'),
+      ('M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-.5-1.5 0-2 1.5-1 3-1a4 4 0 0 0 4-4A9 9 0 0 0 12 3z','原创'),
+      ('M3.5 6.5h17v12h-17zM8.5 3.5l2.5 3M15.5 3.5l-2.5 3','动画'),
+      ('M12 3l2.6 5.3L20.5 9l-4.2 4 1 5.8L12 16l-5.3 2.8 1-5.8-4.2-4 5.9-.7L12 3z','活动')
+    ) %}
+    <div onclick="msToast('已筛选分类：{{ lbl }}')" style="cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="1.8" style="display:block;margin:0 auto 4px"><path d="{{ path_d }}"/></svg>{{ lbl }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="bn-card" style="margin:0 12px 12px;padding:14px 12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong style="font-size:15.5px">新品推荐</strong>
+      <span style="font-size:12px;color:#9499a0">查看更多 &rsaquo;</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+      {% for item in dressup_new[:3] %}
+      <div onclick="document.documentElement.style.setProperty('--m-pink','{{ item.accent }}');msToast('已应用主题色：{{ item.skin_name }}')" style="cursor:pointer">
+        <div style="position:relative;border-radius:8px;overflow:hidden;aspect-ratio:3/4">
+          <img src="{{ item.cover }}" alt="{{ item.title }}" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">
+          <span style="position:absolute;top:5px;right:5px;background:#ff6699;color:#fff;font-size:9.5px;padding:1px 5px;border-radius:4px">新品开售</span>
+        </div>
+        <div style="font-size:12.5px;font-weight:600;margin-top:5px" class="bn-clamp1">{{ item.title }}</div>
+        <div style="font-size:11px;color:#9499a0;margin-top:2px"><strong style="color:#18191c;font-size:13px">¥{{ item.price }}</strong> {{ item.sold }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bn-card" style="margin:0 12px;padding:12px">
+    <div style="display:flex;gap:18px;margin-bottom:12px;font-size:14.5px;color:#61666d">
+      <span style="color:#18191c;font-weight:700;position:relative;padding-bottom:4px">精选<i style="position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:16px;height:2.5px;border-radius:2px;background:#ff6699"></i></span>
+      <span>表情包</span><span>头像挂件</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+      {% for item in dressup_featured %}
+      <div onclick="msToast('已预览装扮：{{ item.title[:10] }}')" style="cursor:pointer">
+        <div style="position:relative;border-radius:8px;overflow:hidden;aspect-ratio:1/1">
+          <img src="{{ item.cover }}" alt="{{ item.title }}" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy">
+          {% if loop.index == 1 %}<span style="position:absolute;top:4px;right:4px;background:#f97316;color:#fff;font-size:9.5px;padding:1px 5px;border-radius:4px">日榜TOP4</span>{% endif %}
+        </div>
+        <div style="font-size:12px;margin-top:4px" class="bn-clamp1">{{ item.title }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <nav class="bn-sub-bnav">
+    <button type="button" class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/></svg><span>首页</span></button>
+    <button type="button" onclick="msToast('本周将上新 6 套限定装扮')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>上新日历</span></button>
+    <button type="button" onclick="msToast('已切换热榜排序')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 15v-3M12 15V9M16 15v-5"/></svg><span>热榜</span></button>
+    <button type="button" onclick="msToast('已拥有 4 套默认主题')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/></svg><span>我的</span></button>
+  </nav>
+</div>
+
+{# ==================== 15. MINI PROGRAMS (mini.png) ==================== #}
+{% elif kind == 'mini' %}
+<div class="bn-page" style="background:#fff">
+  <header class="bn-bar">
+    <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <h1 class="bn-title-c">最近使用的小程序</h1>
+    <div class="bn-bar-right"><span style="font-size:17px">☰</span></div>
+  </header>
+
+  <div style="padding:8px 16px">
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 0">
+      <div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#ff5c93,#ff944d);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;flex-shrink:0">∞</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:15.5px;font-weight:600;color:#18191c">小程序中心</div>
+        <div style="font-size:12.5px;color:#9499a0;margin-top:3px">最新小程序都在这里~</div>
+      </div>
+      <button type="button" onclick="msToast('已展开全部小程序推荐')" style="border:0;background:#ff6699;color:#fff;border-radius:999px;padding:6px 18px;font-size:13px;font-weight:600;cursor:pointer">打开</button>
+    </div>
+
+    {% for mp in mini_apps %}
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #f4f5f7">
+      <div style="width:42px;height:42px;border-radius:50%;background:#f0f8ff;color:#00aeec;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;flex-shrink:0">{{ mp.name[:1] }}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14.5px;font-weight:600;color:#18191c">{{ mp.name }}</div>
+        <div style="font-size:12px;color:#9499a0;margin-top:2px">{{ mp.desc }}</div>
+      </div>
+      <a href="{{ mp.href }}" style="background:#fff0f5;color:#ff6699;border-radius:999px;padding:6px 16px;font-size:12.5px;font-weight:600">打开</a>
+    </div>
+    {% endfor %}
+
+    <div style="text-align:center;padding:24px 0;font-size:13px;color:#9499a0">暂时无更多内容</div>
+  </div>
+</div>
+
+{# ==================== 16. FREE DATA (free_data.png) ==================== #}
+{% elif kind == 'free_data' %}
+<div class="bn-page" style="background:#f4f5f7;padding-bottom:26px">
+  <header class="bn-bar" style="border-bottom:1px solid #f1f2f3">
+    <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+    <a class="bn-back" href="/m/mine" aria-label="关闭"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></a>
+    <h1 class="bn-title-l" style="font-weight:500">免流服务</h1>
+  </header>
+
+  <div style="background:#fff;padding:10px 12px 0">
+    <div style="border-radius:10px;padding:18px 16px;background:linear-gradient(125deg,#7dd3fc 0%,#93c5fd 55%,#bae6fd 100%);color:#0f3a6d">
+      <div style="font-size:11.5px;font-weight:600;opacity:.85">中国移动 × bilibili</div>
+      <div style="font-size:21px;font-weight:900;color:#fff;text-shadow:0 2px 0 #1d4ed8;margin-top:4px">流量会员全都有</div>
+      <div style="margin-top:8px;display:inline-block;background:#fef08a;color:#1e293b;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:5px;border:1.5px solid #1e293b">B站大会员 + 15GB定向流量月月领</div>
+    </div>
+    <div class="bn-tabs" style="margin-top:4px;border-bottom:0">
+      <button type="button" class="bn-tab on" onclick="msCarrier(this,'移动')">移动</button>
+      <button type="button" class="bn-tab" onclick="msCarrier(this,'电信')">电信</button>
+      <button type="button" class="bn-tab" onclick="msCarrier(this,'联通')">联通</button>
+    </div>
+  </div>
+
+  <div style="padding:10px 12px;display:flex;flex-direction:column;gap:10px" id="fd-cards">
+    {% for title, desc, ribbon, chips in (
+      ('哔哩哔哩会员流量包','大会员月卡 + 15GB 定向流量月月领','首月0.01元',True),
+      ('积分 · 兑大会员','1380 运营商积分兑换大会员月卡','',False),
+      ('新装宽带送年卡','办理千兆宽带，限时送大会员年卡','',False),
+      ('测网龄送通用流量','老用户网龄检测，最高领 10GB 流量','',False),
+      ('专享免流卡激活','已办理免流卡用户一键开启定向免流提醒','',False)
+    ) %}
+    <div class="bn-card" style="padding:14px;position:relative;overflow:hidden;display:flex;gap:12px;align-items:center">
+      {% if ribbon %}<span style="position:absolute;top:0;right:0;background:#00aeec;color:#fff;font-size:11px;font-weight:600;padding:2px 10px;border-radius:0 12px 0 8px">{{ ribbon }}</span>{% endif %}
+      <div style="width:40px;height:40px;border-radius:50%;background:#e6f7fd;color:#00a1d6;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg></div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:15px;font-weight:600;color:#18191c"><span class="fd-prefix">移动</span>·{{ title }}</div>
+        <div style="font-size:12px;color:#9499a0;margin-top:3px">{{ desc }}</div>
+        {% if chips %}
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button type="button" onclick="msToast('已领取大会员免流权益')" style="border:1px solid #ff6699;background:#fff;color:#ff6699;border-radius:4px;padding:4px 10px;font-size:12px;cursor:pointer">大会员领取 &rsaquo;</button>
+          <button type="button" onclick="msToast('15GB 定向免流包已激活')" style="border:1px solid #ff6699;background:#fff;color:#ff6699;border-radius:4px;padding:4px 10px;font-size:12px;cursor:pointer">领取流量 &rsaquo;</button>
+        </div>
+        {% endif %}
+      </div>
+      <span style="color:#c2c7ce">&rsaquo;</span>
     </div>
     {% endfor %}
   </div>
+</div>
+
+{# ==================== 17. PROMO BOOST (promo.png underlying layout) ==================== #}
+{% elif kind == 'promo' %}
+<div class="bn-page" style="background:#f5f6f8;padding-bottom:76px">
+  <div class="pr-top-red">
+    <header class="bn-bar trans" style="color:#fff">
+      <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+      <h1 class="bn-title-c" style="color:#fff">必火推广</h1>
+      <div class="bn-bar-right"><a href="/m/support" style="color:#fff;display:inline-flex;padding:4px" aria-label="客服"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="3.5" height="6" rx="1.5"/><rect x="17.5" y="13" width="3.5" height="6" rx="1.5"/></svg></a></div>
+    </header>
+    <div style="text-align:center;padding:8px 16px 14px">
+      <div style="font-size:24px;font-weight:900;letter-spacing:1px">让好内容不缺流量</div>
+      <div style="display:inline-block;margin-top:8px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 14px;font-size:12px">AI | 不知道怎么投？试试投放助手 &rsaquo;</div>
+    </div>
+  </div>
+
+  <div class="bn-card" style="margin:-8px 12px 10px;padding:14px">
+    <div style="font-size:15px;font-weight:700;margin-bottom:10px">你想加热的作品是</div>
+    <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px">
+      {% for v in promo_videos[:6] %}
+      <div onclick="document.querySelectorAll('.pr-vpick').forEach(e=>e.style.borderColor='transparent');this.style.borderColor='#ff3366';msToast('已选择推广作品：{{ v.title[:10] }}')" class="pr-vpick" style="width:128px;flex-shrink:0;border:2px solid {{ '#ff3366' if loop.index == 1 else 'transparent' }};border-radius:8px;overflow:hidden;cursor:pointer">
+        <div style="position:relative;height:74px">
+          <img src="{{ v.cover }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
+          <span style="position:absolute;left:5px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;padding:1px 4px;border-radius:3px">▶ {{ v.views | fmt_count }}</span>
+        </div>
+        <div style="padding:5px;font-size:11.5px;color:#18191c" class="bn-clamp1">{{ v.title }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bn-card" style="margin:0 12px 10px;padding:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong style="font-size:15px">你想要投放的金额</strong>
+      <span style="font-size:12px;color:#9499a0">专业版 &rsaquo;</span>
+    </div>
+    <div class="pr-price-grid">
+      {% for price, orig, exp in ((35,50,'约3,500曝光'),(70,100,'约8,200曝光'),(140,200,'约1.8万曝光'),(210,300,'约2.9万曝光'),(350,500,'约5.1万曝光'),(98,128,'自定义预算')) %}
+      <button type="button" class="pr-price-btn {{ 'on' if loop.index == 1 else '' }}" onclick="msPickPromo(this, {{ price }}, {{ orig }})">
+        <div style="font-size:16px;font-weight:700">¥{{ price }}</div>
+        <div style="font-size:11px;color:#9499a0;text-decoration:line-through">¥{{ orig }}</div>
+        <div style="font-size:10.5px;color:#61666d;margin-top:2px">{{ exp }}</div>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="bn-card" style="margin:0 12px;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px">
+    <span style="display:inline-flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="#d9164a"><rect x="3" y="6" width="18" height="12" rx="2.5"/></svg>优惠券</span>
+    <span style="color:#d9164a;font-weight:600">7折券，最高减200元 &rsaquo;</span>
+  </div>
+
+  <div style="position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;background:#fff;border-top:1px solid #eceef0;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;z-index:40">
+    <div>
+      <div><strong id="pr-pay-now" style="font-size:20px;color:#d9164a">¥35</strong> <span id="pr-pay-orig" style="font-size:12px;color:#9499a0;text-decoration:line-through">¥50</span></div>
+      <div style="font-size:11px;color:#d9164a">新人限时立减已应用</div>
+    </div>
+    <button type="button" onclick="msToast('必火推广订单已创建，预计 15 分钟内开始加热')" style="border:0;background:linear-gradient(90deg,#ff3b6b,#d9164a);color:#fff;border-radius:999px;padding:11px 34px;font-size:15px;font-weight:700;cursor:pointer">立即加热</button>
+  </div>
+</div>
+
+{# ==================== 18. LISTEN VIDEO (listen.png) ==================== #}
+{% elif kind == 'listen' %}
+<div class="ls-shell">
+  <header class="bn-bar dark">
+    <a class="bn-back" href="{{ back_href }}" data-m-back="{{ back_href }}" aria-label="返回"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <h1 class="bn-title-c" style="color:#fff">听视频 <span style="font-size:12px;opacity:.75">&and;</span></h1>
+    <div class="bn-bar-right"><button type="button" onclick="document.getElementById('ls-list-sheet').classList.add('open')" style="border:0;background:none;color:#fff;font-size:18px;cursor:pointer">⋮</button></div>
+  </header>
+
+  <div class="ls-queue-strip">
+    {% for v in listen_videos[:5] %}
+    <div class="ls-qcard {{ 'on' if loop.index == 1 else '' }}" onclick="msListenPick({{ loop.index0 }})">
+      <img src="{{ v.cover }}" alt="">
+      <div style="padding:4px 6px">
+        <div style="font-size:11px;color:#fff" class="bn-clamp1">{{ v.title }}</div>
+        <div style="font-size:9.5px;color:#9499a0;margin-top:1px">{{ '我的收藏' if loop.index == 1 else ('稍后再看' if loop.index == 2 else '精选播单') }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% set cur = listen_videos[0] if listen_videos else None %}
+  {% if cur %}
+  <div style="flex:1;padding:16px 20px 0;display:flex;flex-direction:column">
+    <div style="position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/10;box-shadow:0 12px 28px rgba(0,0,0,.32)">
+      <img id="ls-cover" src="{{ cur.cover }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
+      <a id="ls-vlink" href="/m/video/{{ cur.bvid }}" style="position:absolute;right:10px;bottom:10px;background:rgba(24,25,28,.72);backdrop-filter:blur(6px);color:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;display:inline-flex;align-items:center;gap:5px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><polygon points="10 9 15 12 10 15" fill="#fff" stroke="none"/></svg>播放视频</a>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:18px">
+      <div id="ls-title" style="font-size:17.5px;font-weight:700;line-height:1.4" class="bn-clamp2">{{ cur.title }}</div>
+      <span style="opacity:.7;padding-top:4px">&or;</span>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:9px;margin-top:14px">
+      <img id="ls-av" src="{{ cur.owner_avatar }}" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover">
+      <span id="ls-up" style="font-size:13.5px;opacity:.9">{{ cur.owner_name }}</span>
+      <button type="button" onclick="this.textContent=this.textContent==='+ 关注'?'已关注':'+ 关注';msToast('已更新 UP 主关注状态')" style="border:0;background:#ff6699;color:#fff;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600;cursor:pointer">+ 关注</button>
+    </div>
+
+    <div style="margin-top:auto">
+      <div class="ls-eng5">
+        <button type="button" onclick="msToast('已点赞')"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10v11M15 5.88L14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88z"/></svg><span id="ls-likes">{{ cur.likes | fmt_count }}</span></button>
+        <button type="button" onclick="msToast('已投币支持')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.5 9h7M12 9v7M9.5 13c0 2 1 3 2.5 3s2.5-1 2.5-3"/></svg><span id="ls-coins">{{ cur.coins | fmt_count }}</span></button>
+        <button type="button" onclick="msToast('已加入收藏')"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 3 15 9 21 10 16.5 14.5 17.5 21 12 18 6.5 21 7.5 14.5 3 10 9 9 12 3"/></svg><span id="ls-favs">{{ cur.favorites | fmt_count }}</span></button>
+        <a id="ls-clink" href="/m/video/{{ cur.bvid }}?tab=comments" style="display:flex;flex-direction:column;align-items:center;gap:5px"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L3 21l1.9-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg><span id="ls-dm">{{ cur.danmaku_count | fmt_count }}</span></a>
+        <button type="button" onclick="msToast('音频链接已复制')"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M14 5l7 6-7 6v-4c-5 0-8.5 1.6-11 5 1-5 4-10 11-11V5z"/></svg><span id="ls-shares">{{ cur.shares | fmt_count }}</span></button>
+      </div>
+
+      <div style="padding:0 4px">
+        <div style="height:3px;background:rgba(255,255,255,.22);border-radius:2px;position:relative">
+          <div style="width:18%;height:100%;background:#fff;border-radius:2px"></div>
+          <span style="position:absolute;left:18%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#18191c;width:18px;height:14px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#18191c" stroke-width="2.5"><rect x="3" y="6" width="18" height="13" rx="3"/><circle cx="9.5" cy="12.5" r="1.3" fill="#18191c"/><circle cx="14.5" cy="12.5" r="1.3" fill="#18191c"/></svg></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:rgba(255,255,255,.65);margin-top:8px">
+          <span>00:18</span>
+          <span id="ls-dur">{{ cur.duration | fmt_duration }}</span>
+        </div>
+      </div>
+
+      <div class="ls-ctrl-row">
+        <button type="button" id="ls-spd" onclick="msListenSpeed()" style="font-size:12px;font-weight:700;background:rgba(255,255,255,.18);padding:4px 8px;border-radius:6px">1.0x</button>
+        <button type="button" onclick="msListenStep(-1)" aria-label="上一首"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+        <button type="button" id="ls-play-btn" onclick="this.dataset.paused=this.dataset.paused==='1'?'0':'1';this.innerHTML=this.dataset.paused==='1'?'<svg width=34 height=34 viewBox=0 0 24 24 fill=currentColor><polygon points=7,5 19,12 7,19 /></svg>':'<svg width=34 height=34 viewBox=0 0 24 24 fill=currentColor><rect x=6 y=5 width=4 height=14 rx=1.2 /><rect x=14 y=5 width=4 height=14 rx=1.2 /></svg>'" style="width:54px;height:54px"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></button>
+        <button type="button" onclick="msListenStep(1)" aria-label="下一首"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+        <button type="button" onclick="document.getElementById('ls-list-sheet').classList.add('open')" aria-label="播放列表"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h11M4 18h9"/><polygon points="17 13 21 16 17 19" fill="currentColor" stroke="none"/></svg></button>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="bn-sheet-mask" id="ls-list-sheet" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="bn-sheet" style="background:#26282c;color:#fff">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <strong>听视频播放列表 ({{ listen_videos | length }})</strong>
+        <button type="button" onclick="document.getElementById('ls-list-sheet').classList.remove('open')" style="border:0;background:none;font-size:20px;color:#9499a0;cursor:pointer">&times;</button>
+      </div>
+      {% for v in listen_videos %}
+      <div onclick="msListenPick({{ loop.index0 }});document.getElementById('ls-list-sheet').classList.remove('open')" style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer">
+        <img src="{{ v.cover }}" alt="" style="width:54px;height:36px;border-radius:5px;object-fit:cover;flex-shrink:0">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px" class="bn-clamp1">{{ v.title }}</div>
+          <div style="font-size:11px;color:#9499a0">{{ v.owner_name }} · {{ v.duration | fmt_duration }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<script>
+window._lsTracks = {{ listen_videos | tojson }};
+window._lsIdx = 0;
+function msFmtDur(s){ s=Math.max(0,Number(s||0)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function msListenPick(idx){
+  const list = window._lsTracks || [];
+  if(!list.length) return;
+  window._lsIdx = ((idx % list.length) + list.length) % list.length;
+  const v = list[window._lsIdx];
+  document.getElementById('ls-cover').src = v.cover;
+  document.getElementById('ls-title').textContent = v.title;
+  document.getElementById('ls-up').textContent = v.owner_name;
+  document.getElementById('ls-av').src = v.owner_avatar;
+  document.getElementById('ls-vlink').href = '/m/video/' + v.bvid;
+  document.getElementById('ls-clink').href = '/m/video/' + v.bvid + '?tab=comments';
+  document.getElementById('ls-likes').textContent = v.likes;
+  document.getElementById('ls-coins').textContent = v.coins;
+  document.getElementById('ls-favs').textContent = v.favorites;
+  document.getElementById('ls-dm').textContent = v.danmaku_count;
+  document.getElementById('ls-shares').textContent = v.shares;
+  document.getElementById('ls-dur').textContent = msFmtDur(v.duration);
+  document.querySelectorAll('.ls-qcard').forEach((el,i)=>el.classList.toggle('on', i===window._lsIdx));
+}
+function msListenStep(d){ msListenPick((window._lsIdx || 0) + d); }
+function msListenSpeed(){
+  const spds = ['1.0x','1.25x','1.5x','2.0x'];
+  const el = document.getElementById('ls-spd');
+  el.textContent = spds[(spds.indexOf(el.textContent) + 1) % spds.length];
+  msToast('播放倍速：' + el.textContent);
+}
+</script>
 {% endif %}
 
-</div>
-<div class="ms-toast" id="ms-toast"></div>
+<div class="bn-toast" id="ms-toast"></div>
 
 <script>
 function msToast(msg){
@@ -503,7 +1541,7 @@ function msToast(msg){
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(window._msToastTimer);
-  window._msToastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  window._msToastTimer = setTimeout(() => el.classList.remove('show'), 2100);
 }
 function msFilterCards(q){
   const k = (q || '').trim().toLowerCase();
@@ -511,14 +1549,54 @@ function msFilterCards(q){
     el.style.display = (!k || el.dataset.kw.toLowerCase().includes(k)) ? '' : 'none';
   });
 }
+function msCourseCat(btn, kw){
+  document.querySelectorAll('.cs-cat-pill').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  msFilterCards(kw);
+}
+function msCarrier(btn, name){
+  btn.parentElement.querySelectorAll('.bn-tab').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.fd-prefix').forEach(s => s.textContent = name);
+  msToast('已切换至中国' + name + '免流专区');
+}
+function msPickPromo(btn, price, orig){
+  document.querySelectorAll('.pr-price-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('pr-pay-now').textContent = '¥' + price;
+  document.getElementById('pr-pay-orig').textContent = '¥' + orig;
+}
+function msSupportTab(btn, cat){
+  document.querySelectorAll('.sp-tab').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.sp-faq-row').forEach(r => {
+    r.style.display = (cat === 0 || Number(r.dataset.cat) === cat) ? '' : 'none';
+  });
+}
+function msMangaMode(mode){
+  document.querySelectorAll('#mg-rank-view .mg-rank-row').forEach(r => {
+    r.style.display = (mode === 'shelf' && r.dataset.shelf !== '1') ? 'none' : '';
+  });
+  msToast(mode === 'shelf' ? '仅显示我的追漫书架' : '已切换漫画列表');
+}
+function msMangaSub(btn, kw){
+  document.querySelectorAll('.mg-sub-pill').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const k = (kw || '').toLowerCase();
+  document.querySelectorAll('#mg-rank-view .mg-rank-row').forEach(r => {
+    r.style.display = (!k || (r.dataset.kw || '').toLowerCase().includes(k)) ? '' : 'none';
+  });
+}
 async function msRecharge(amount){
   const r = await fetch('/api/pay/recharge', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({amount})});
   const d = await r.json();
   if(d.ok){
     const bc = document.getElementById('ms-bcoins');
+    const bcs = document.getElementById('ms-bcoins-sub');
     if(bc && d.b_coins !== undefined) bc.textContent = d.b_coins;
-    msToast('充值成功 +' + amount + ' B币，正在刷新明细');
-    setTimeout(() => location.reload(), 650);
+    if(bcs && d.b_coins !== undefined) bcs.textContent = d.b_coins;
+    msToast('充值成功 +' + amount + ' B币');
+    setTimeout(() => location.reload(), 550);
   } else {
     msToast(d.error || '请先登录');
   }
@@ -530,7 +1608,7 @@ async function msPublish(e){
   const d = await r.json();
   if(d.ok){
     msToast('投稿成功，已同步至稿件管理与个人空间');
-    setTimeout(() => location.reload(), 650);
+    setTimeout(() => location.reload(), 550);
   } else {
     msToast(d.error || '投稿失败');
   }
@@ -539,8 +1617,12 @@ async function msToggleManga(btn, mcId){
   const r = await fetch('/m/api/manga/shelf', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mc_id:mcId})});
   const d = await r.json();
   if(d.ok){
-    btn.className = 'ms-btn ' + (d.in_shelf ? 'done' : 'ghost');
+    btn.style.background = d.in_shelf ? '#10b981' : '#fff0f5';
+    btn.style.color = d.in_shelf ? '#fff' : '#ff6699';
+    btn.style.border = d.in_shelf ? '0' : '1px solid #ff6699';
     btn.textContent = d.in_shelf ? '已在书架' : '+ 追漫';
+    const row = btn.closest('.mg-rank-row');
+    if(row) row.dataset.shelf = d.in_shelf ? '1' : '0';
     const sc = document.getElementById('ms-shelf-cnt');
     if(sc) sc.textContent = d.shelf_count;
     msToast(d.in_shelf ? '已加入追漫书架' : '已移出书架');
@@ -567,9 +1649,9 @@ async function msJudge(caseId, verdict){
   if(d.ok){
     const g = document.getElementById('v-g-' + caseId);
     const c = document.getElementById('v-c-' + caseId);
-    if(g){ g.textContent = '判定违规 (' + d.guilty_votes + ')'; g.className = 'ms-btn ' + (verdict === 'guilty' ? 'done' : ''); }
-    if(c){ c.textContent = '未违规 (' + d.clean_votes + ')'; c.className = 'ms-btn ' + (verdict === 'clean' ? 'done' : 'ghost'); }
-    msToast('风纪投票已记录并同步至社区中心');
+    if(g){ g.textContent = '判定违规 (' + d.guilty_votes + ')'; g.style.background = verdict === 'guilty' ? '#10b981' : '#ff6699'; }
+    if(c){ c.textContent = '未违规 (' + d.clean_votes + ')'; c.style.background = verdict === 'clean' ? '#10b981' : '#f6f7f9'; c.style.color = verdict === 'clean' ? '#fff' : '#18191c'; }
+    msToast('风纪投票已记录并同步');
   }
 }
 async function msSaveLive(e){
@@ -579,7 +1661,7 @@ async function msSaveLive(e){
   const d = await r.json();
   if(d.ok){
     const meta = document.getElementById('ms-live-meta');
-    if(meta) meta.textContent = '房间号 ' + d.room_id + ' · 分区 ' + d.area;
+    if(meta) meta.textContent = '房间号 ' + d.room_id + ' · 分区 ' + d.area + ' · 电池: 0';
     msToast('直播间配置已保存并持久化');
   } else {
     msToast(d.error || '保存失败');
