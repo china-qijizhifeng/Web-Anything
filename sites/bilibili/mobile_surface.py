@@ -9,6 +9,7 @@ import json
 import pathlib
 import time
 from typing import Any
+from urllib.parse import urlsplit
 
 from flask import Blueprint, abort, jsonify, redirect, render_template, request
 
@@ -99,7 +100,29 @@ def _get_current_user(conn: Any) -> dict[str, Any] | None:
     return dict(row) if row else None
 
 
-def _mobile_ctx(conn: Any, user: dict[str, Any] | None, *, bottom_tab: str = "home", top_tab: str = "recommends") -> dict[str, Any]:
+def _resolve_mobile_back(default: str = "/m") -> str:
+    raw = (request.args.get("back") or request.referrer or "").strip()
+    if not raw:
+        return default
+    parts = urlsplit(raw)
+    path = parts.path or ""
+    if path.startswith("/wa/bilibili/"):
+        path = path[len("/wa/bilibili"):]
+    if not (path == "/m" or path.startswith("/m/")):
+        return default
+    if path == request.path:
+        return default
+    return f"{path}?{parts.query}" if parts.query else path
+
+
+def _mobile_ctx(
+    conn: Any,
+    user: dict[str, Any] | None,
+    *,
+    bottom_tab: str = "home",
+    top_tab: str = "recommends",
+    back_default: str = "/m",
+) -> dict[str, Any]:
     stats = {"following": 0, "dynamics": 0, "unread_msgs": 0, "favs": 0, "watch_later": 0, "history": 0, "caches": 0}
     if user:
         uid = user["uid"]
@@ -129,6 +152,7 @@ def _mobile_ctx(conn: Any, user: dict[str, Any] | None, *, bottom_tab: str = "ho
         "m_stats": stats,
         "m_alt_users": alt_users,
         "m_sample_covers": sample_covers,
+        "back_href": _resolve_mobile_back(back_default),
     }
 
 
@@ -582,6 +606,22 @@ def _ensure_mall_tables(conn: Any) -> None:
             created_at INTEGER NOT NULL,
             PRIMARY KEY (uid, item_id)
         );
+        CREATE TABLE IF NOT EXISTS mall_orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            order_no TEXT NOT NULL,
+            uid INTEGER NOT NULL,
+            item_id TEXT NOT NULL,
+            title TEXT NOT NULL,
+            img TEXT NOT NULL DEFAULT '',
+            sku_label TEXT NOT NULL DEFAULT '',
+            shop_id TEXT NOT NULL DEFAULT 'shop_self',
+            shop_name TEXT NOT NULL DEFAULT '哔哩哔哩会员购自营店',
+            unit_price REAL NOT NULL DEFAULT 0,
+            qty INTEGER NOT NULL DEFAULT 1,
+            total_amount REAL NOT NULL DEFAULT 0,
+            status TEXT NOT NULL DEFAULT 'paid',
+            created_at INTEGER NOT NULL
+        );
         """
     )
 
@@ -748,7 +788,7 @@ def mobile_mall_item(item_id: str):
             )
             if is_wished:
                 detail["wish_count"] = int(detail["wish_count"]) + 1
-        ctx = _mobile_ctx(conn, user, bottom_tab="mall", top_tab="")
+        ctx = _mobile_ctx(conn, user, bottom_tab="mall", top_tab="", back_default="/m/mall")
         return render_template(
             "mobile/mall_detail.html",
             item=item,
@@ -828,7 +868,7 @@ def mobile_mall_shop(shop_id: str):
             shop_goods.sort(key=lambda x: -abs(hash(x["id"])) % 500)
         cart_cnt = _cart_count(conn, uid)
         fans_display = shop["fans"] + (1 if is_followed else 0)
-        ctx = _mobile_ctx(conn, user, bottom_tab="mall", top_tab="")
+        ctx = _mobile_ctx(conn, user, bottom_tab="mall", top_tab="", back_default="/m/mall")
         return render_template(
             "mobile/mall_shop.html",
             shop=shop,
@@ -928,7 +968,7 @@ def mobile_mall_cart():
         checked_total_fmt = int(checked_total) if float(checked_total).is_integer() else round(checked_total, 2)
         in_cart_ids = {it["item_id"] for g in groups.values() for it in g["items"]}
         recs = [g for g in pool if g["id"] not in in_cart_ids][:8]
-        ctx = _mobile_ctx(conn, user, bottom_tab="mall", top_tab="")
+        ctx = _mobile_ctx(conn, user, bottom_tab="mall", top_tab="", back_default="/m/mall")
         return render_template(
             "mobile/mall_cart.html",
             cart_groups=list(groups.values()),
@@ -1064,15 +1104,30 @@ def mobile_mall_cart_checkout():
         now = int(time.time())
         total_paid = 0.0
         count = 0
-        for r in rows:
+        for idx_r, r in enumerate(rows, start=1):
             item = by_id.get(r["item_id"])
             if not item:
                 continue
             qty = int(r["qty"] or 1)
-            amt_f = float(r["unit_price"] or item["price"]) * qty
+            unit_p = float(r["unit_price"] or item["price"])
+            amt_f = unit_p * qty
             amt = max(1, int(round(amt_f)))
             total_paid += amt_f
             count += qty
+            sid = r["shop_id"] if r["shop_id"] in MALL_SHOPS else _shop_for_cat(item.get("cat") or "goods")["id"]
+            shop = MALL_SHOPS[sid]
+            sku_lbl = (r["sku_label"] or "").strip() or f"{item['title'][:14]} 标准款"
+            order_no = f"BM{time.strftime('%Y%m%d%H%M', time.localtime(now))}{now % 100:02d}{idx_r:02d}"
+            conn.execute(
+                """INSERT INTO mall_orders(
+                       order_no, uid, item_id, title, img, sku_label, shop_id, shop_name,
+                       unit_price, qty, total_amount, status, created_at
+                   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?)""",
+                (
+                    order_no, user["uid"], item["id"], item["title"], item.get("img", ""),
+                    sku_lbl, shop["id"], shop["name"], unit_p, qty, amt_f, now,
+                ),
+            )
             conn.execute(
                 "INSERT INTO wallet_transactions(uid, kind, amount, title, created_at) VALUES (?, 'mall', ?, ?, ?)",
                 (user["uid"], amt, f"会员购 · {item['title'][:20]} ×{qty}", now),
@@ -1086,6 +1141,77 @@ def mobile_mall_cart_checkout():
             "total": int(total_paid) if float(total_paid).is_integer() else round(total_paid, 2),
             "cart_cnt": _cart_count(conn, user["uid"]),
         })
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/mall/orders")
+def mobile_mall_orders():
+    """Dedicated 会员购 我的订单页, backed by SQLite mall_orders."""
+    active_status = (request.args.get("status") or "all").strip()
+    if active_status not in ("all", "paid", "shipped", "completed", "cancelled"):
+        active_status = "all"
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        uid = user["uid"] if user else None
+        _ensure_mall_tables(conn)
+        counts = {"all": 0, "paid": 0, "shipped": 0, "completed": 0, "cancelled": 0}
+        orders: list[dict[str, Any]] = []
+        if uid is not None:
+            all_rows = conn.execute(
+                "SELECT * FROM mall_orders WHERE uid = ? ORDER BY created_at DESC, id DESC", (uid,)
+            ).fetchall()
+            counts["all"] = len(all_rows)
+            for r in all_rows:
+                st = r["status"] if r["status"] in counts else "paid"
+                counts[st] += 1
+                if active_status != "all" and st != active_status:
+                    continue
+                row_d = dict(r)
+                up = float(row_d.get("unit_price") or 0)
+                tp = float(row_d.get("total_amount") or 0)
+                row_d["unit_price_fmt"] = int(up) if up.is_integer() else round(up, 2)
+                row_d["total_fmt"] = int(tp) if tp.is_integer() else round(tp, 2)
+                orders.append(row_d)
+        pool = load_mall_goods()
+        ordered_ids = {o["item_id"] for o in orders}
+        recs = [g for g in pool if g["id"] not in ordered_ids][:8]
+        cart_cnt = _cart_count(conn, uid)
+        ctx = _mobile_ctx(conn, user, bottom_tab="mall", top_tab="", back_default="/m/mall")
+        return render_template(
+            "mobile/mall_orders.html",
+            orders=orders,
+            counts=counts,
+            active_status=active_status,
+            recs=recs,
+            cart_cnt=cart_cnt,
+            **ctx,
+        )
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/mall/orders/<int:order_id>/status", methods=["POST"])
+def mobile_mall_order_status(order_id: int):
+    body = request.get_json(silent=True) or {}
+    action = str(body.get("action") or "").strip()
+    next_status = {"confirm": "completed", "cancel": "cancelled"}.get(action)
+    if not next_status:
+        return jsonify({"ok": False, "error": "不支持的操作"}), 400
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        _ensure_mall_tables(conn)
+        row = conn.execute("SELECT id, title FROM mall_orders WHERE id = ? AND uid = ?", (order_id, user["uid"])).fetchone()
+        if not row:
+            return jsonify({"ok": False, "error": "订单不存在"}), 404
+        conn.execute("UPDATE mall_orders SET status = ? WHERE id = ? AND uid = ?", (next_status, order_id, user["uid"]))
+        record_sync_event(conn, "mobile", "mall_order", f"订单状态更新 {next_status}: {row['title'][:14]}", uid=user["uid"])
+        conn.commit()
+        return jsonify({"ok": True, "order_id": order_id, "status": next_status})
     finally:
         conn.close()
 
@@ -1105,6 +1231,7 @@ def mobile_mall_order():
         user = _get_current_user(conn)
         if not user:
             return jsonify({"ok": False, "error": "请先登录"}), 401
+        _ensure_mall_tables(conn)
         now = int(time.time())
         raw_total = body.get("pay_amount")
         try:
@@ -1114,13 +1241,26 @@ def mobile_mall_order():
         amt = max(1, int(round(paid)))
         suffix = f" ({sku_label}×{qty})" if sku_label else (f" ×{qty}" if qty > 1 else "")
         order_title = f"会员购 · {item['title'][:22]}{suffix}"
+        shop = _shop_for_cat(item.get("cat") or "goods")
+        order_no = f"BM{time.strftime('%Y%m%d%H%M', time.localtime(now))}{now % 100:02d}01"
+        conn.execute(
+            """INSERT INTO mall_orders(
+                   order_no, uid, item_id, title, img, sku_label, shop_id, shop_name,
+                   unit_price, qty, total_amount, status, created_at
+               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?)""",
+            (
+                order_no, user["uid"], item["id"], item["title"], item.get("img", ""),
+                sku_label or f"{item['title'][:14]} 标准款", shop["id"], shop["name"],
+                round(paid / qty, 2), qty, paid, now,
+            ),
+        )
         conn.execute(
             "INSERT INTO wallet_transactions(uid, kind, amount, title, created_at) VALUES (?, 'mall', ?, ?, ?)",
             (user["uid"], amt, order_title, now),
         )
         record_sync_event(conn, "mobile", "mall_order", f"会员购下单 {item['title'][:16]}", uid=user["uid"])
         conn.commit()
-        cnt = int(conn.execute("SELECT COUNT(*) FROM wallet_transactions WHERE uid = ? AND kind = 'mall'", (user["uid"],)).fetchone()[0])
+        cnt = int(conn.execute("SELECT COUNT(*) FROM mall_orders WHERE uid = ?", (user["uid"],)).fetchone()[0])
         return jsonify({"ok": True, "order_cnt": cnt, "title": item["title"], "price": round(paid, 2) if not float(paid).is_integer() else int(paid), "qty": qty, "sku": sku_label})
     finally:
         conn.close()
@@ -1204,7 +1344,7 @@ def mobile_settings():
     conn = get_conn()
     try:
         user = _get_current_user(conn)
-        ctx = _mobile_ctx(conn, user, bottom_tab="mine", top_tab="")
+        ctx = _mobile_ctx(conn, user, bottom_tab="mine", top_tab="", back_default="/m/mine")
         return render_template("mobile/settings.html", **ctx)
     finally:
         conn.close()
@@ -1243,7 +1383,7 @@ def mobile_space(target_uid: int | None = None):
                 (profile_uid,),
             ).fetchall()
         ]
-        ctx = _mobile_ctx(conn, user, bottom_tab="mine", top_tab="")
+        ctx = _mobile_ctx(conn, user, bottom_tab="mine", top_tab="", back_default="/m/mine")
         return render_template(
             "mobile/space.html",
             profile=profile,
@@ -1262,7 +1402,7 @@ def mobile_space(target_uid: int | None = None):
 
 @mobile_bp.route("/live/<room_id>")
 def mobile_live_room(room_id: str):
-    """Native Mobile Live Room — stays 100% inside /m shell and shares live_danmaku SQLite table."""
+    """Native Mobile Live Room — stays 100% inside /m shell and shares live_danmaku & live_host_rooms."""
     conn = get_conn()
     try:
         user = _get_current_user(conn)
@@ -1270,6 +1410,17 @@ def mobile_live_room(room_id: str):
         room = next((r for r in rooms if str(r["id"]) == str(room_id)), None) or (
             rooms[0] if rooms else {"id": room_id, "title": "正在直播", "cover": "/static/portals/mall_hero.jpg", "subtitle": "娱乐"}
         )
+        host = conn.execute(
+            "SELECT r.*, u.uname, u.avatar FROM live_host_rooms r JOIN users u ON u.uid = r.uid WHERE r.room_id = ?",
+            (str(room_id),),
+        ).fetchone()
+        if host:
+            room = {
+                **room,
+                "id": str(host["room_id"]),
+                "title": host["title"],
+                "subtitle": f"{host['uname']} · {host['area']}",
+            }
         danmaku_rows = [
             dict(r)
             for r in conn.execute(
@@ -1278,7 +1429,7 @@ def mobile_live_room(room_id: str):
             ).fetchall()
         ]
         danmaku_rows.reverse()
-        ctx = _mobile_ctx(conn, user, bottom_tab="home", top_tab="live")
+        ctx = _mobile_ctx(conn, user, bottom_tab="home", top_tab="live", back_default="/m/channel/live")
         return render_template("mobile/live_room.html", room=room, danmaku_rows=danmaku_rows, **ctx)
     finally:
         conn.close()
@@ -1298,7 +1449,586 @@ def mobile_pgc_detail(vertical: str, item_id: str):
         ep_total = 12 if vertical in ("anime", "guochuang", "tv") else (1 if vertical == "movie" else 6)
         ep = min(ep, ep_total)
         related = [x for x in pool if x["id"] != item["id"]][:8]
-        ctx = _mobile_ctx(conn, user, bottom_tab="home", top_tab="anime" if vertical in ("anime", "guochuang") else "cinema")
+        pgc_fallback = "/m/channel/anime" if vertical in ("anime", "guochuang") else "/m/channel/cinema"
+        ctx = _mobile_ctx(conn, user, bottom_tab="home", top_tab="anime" if vertical in ("anime", "guochuang") else "cinema", back_default=pgc_fallback)
         return render_template("mobile/pgc_player.html", item=item, ep=ep, ep_total=ep_total, related=related, **ctx)
+    finally:
+        conn.close()
+
+
+# ==============================================================================
+# Native Mobile '/m/mine' Service Subpages (18 Semantically Aligned /m/* Views)
+# Backed by real captured_catalog.json assets + shared SQLite tables.
+# ==============================================================================
+
+_SITE_ROOT = pathlib.Path(__file__).resolve().parent
+_FALLBACK_COVER = "/static/portals/mall_hero.jpg"
+
+MOBILE_CHARITY_PROJECTS: list[dict[str, Any]] = [
+    {
+        "id": "charity-school",
+        "tag": "教育助学",
+        "title": "哔哩哔哩快乐奖学金",
+        "desc": "为乡村中学热爱科学、艺术与动画的青少年提供全年学习用品与兴趣社团资助。",
+        "org": "上海哔哩哔哩公益基金会",
+        "base_coins": 12480,
+    },
+    {
+        "id": "charity-library",
+        "tag": "科创启蒙",
+        "title": "乡村少年科创与科普图书馆",
+        "desc": "联合百位知识区 UP 主共建校园科普角，配齐编程套件、天文望远镜与科普读物。",
+        "org": "B站知识区公益联盟",
+        "base_coins": 8930,
+    },
+    {
+        "id": "charity-cats",
+        "tag": "动物保护",
+        "title": "校园与社区流浪猫科学绝育救助",
+        "desc": "支持高校动保社团开展 TNR 科学救助、疫苗接种与冬季保暖猫窝计划。",
+        "org": "小电视爱心守护计划",
+        "base_coins": 15620,
+    },
+]
+
+MOBILE_JUDGEMENT_CASES: list[dict[str, Any]] = [
+    {
+        "id": "JC-9041",
+        "scene": "视频评论区",
+        "reason": "恶意刷屏广告",
+        "excerpt": "加群领免费内部资源 xxx8888 限时有效！！！",
+        "context": "该评论在 10 分钟内于 14 个热门科技视频评论区重复发布相同引流文案。",
+        "base_guilty": 84,
+        "base_clean": 6,
+    },
+    {
+        "id": "JC-9042",
+        "scene": "番剧弹幕",
+        "reason": "恶意剧透 / 引战",
+        "excerpt": "剧透警告：下集主角直接领便当，没看漫画的别瞎猜了",
+        "context": "在当季新番第 1 话正片高潮处连续发送原著结局剧透并嘲讽动画党观众。",
+        "base_guilty": 71,
+        "base_clean": 18,
+    },
+    {
+        "id": "JC-9043",
+        "scene": "动态评论区",
+        "reason": "人身攻击争议",
+        "excerpt": "这个评测的测试方法不够严谨，建议补一下室温对照数据",
+        "context": "观众就数码测评方法提出质疑，语气直接但未含脏话或人格侮辱。",
+        "base_guilty": 9,
+        "base_clean": 76,
+    },
+]
+
+MOBILE_SUPPORT_FAQS: list[dict[str, str]] = [
+    {"q": "我要如何投稿视频或专栏稿件？", "a": "在「我的 → 创作中心」或底部粉色「+」按钮即可快速填写稿件标题、选择分区并发布，内容将实时同步至三端个人空间与动态。"},
+    {"q": "如何修改昵称、个人签名与账号信息？", "a": "进入「我的 → 设置」或 Web 端个人中心，修改昵称或个人签名后保存即可实时生效。"},
+    {"q": "哔哩哔哩游戏账号如何查询与管理？", "a": "在「我的 → 游戏中心」可浏览全部热门与新游预约，一键预约后将推送开服提醒。"},
+    {"q": "大会员有哪些核心权益？", "a": "开通大会员可畅享正版番剧/国创/电影抢先看、1080P60/4K 杜比视界高码率画质、每月 B币券返还与会员购专属折扣。"},
+    {"q": "硬币与 B币怎么获取和使用？", "a": "在「我的钱包」可查看 B币/硬币余额及三端流水明细并随时充值；硬币可用于视频投币与哔哩哔哩公益捐助。"},
+    {"q": "会员购预售商品和漫展门票什么时候发货/出票？", "a": "展演电子票购票成功后实时出票；预售周边将按商品详情页标注的预计出货月份依次安排发货，可在「会员购订单」跟踪状态。"},
+]
+
+MOBILE_CAST_DEVICES: list[dict[str, str]] = [
+    {"name": "客厅电视 · 云视听小电视 4K", "protocol": "哔哩必连 · 同局域网", "status": "在线可投屏"},
+    {"name": "卧室投影仪 · 极米 RS Pro", "protocol": "DLNA 协议", "status": "在线可投屏"},
+    {"name": "书房大屏 · Studio Display", "protocol": "无线投屏 · 1080P60", "status": "待机唤醒"},
+]
+
+MOBILE_DRESSUP_SKINS: list[dict[str, str]] = [
+    {"name": "经典樱花粉", "desc": "官方默认活力主题", "accent": "#ff6699", "grad": "linear-gradient(135deg,#ff6699,#fb7299)"},
+    {"name": "小电视晴空蓝", "desc": "清爽弹幕科技蓝调", "accent": "#00aeec", "grad": "linear-gradient(135deg,#00a1d6,#38bdf8)"},
+    {"name": "星夜幻紫", "desc": "赛博霓虹夜间氛围", "accent": "#8b5cf6", "grad": "linear-gradient(135deg,#6d28d9,#a855f7)"},
+    {"name": "初夏薄荷绿", "desc": "轻盈护眼森系配色", "accent": "#10b981", "grad": "linear-gradient(135deg,#059669,#34d399)"},
+]
+
+MOBILE_MINI_APPS: list[dict[str, str]] = [
+    {"name": "B站课堂随身学", "desc": "随时刷体系课程与学习笔记", "href": "/m/courses"},
+    {"name": "漫展与会员购日历", "desc": "查看展演票务与限定手办上新", "href": "/m/mall?cat=ticket"},
+    {"name": "每周必看精选榜", "desc": "每周五更新的全站高口碑视频合集", "href": "/m/popular?sub=weekly"},
+    {"name": "UP主创作灵感箱", "desc": "管理稿件数据并快速发布新投稿", "href": "/m/creator?tab=home"},
+]
+
+
+def _safe_local_cover(raw_cover: str | None) -> str:
+    cov = str(raw_cover or "").strip()
+    if cov.startswith("/static/"):
+        target = (_SITE_ROOT / cov.lstrip("/")).resolve()
+        try:
+            if target.is_file() and target.is_relative_to((_SITE_ROOT / "static").resolve()):
+                return cov
+        except Exception:
+            pass
+    return _FALLBACK_COVER
+
+
+def _safe_captured_items(vertical: str, limit: int = 30) -> tuple[list[dict[str, Any]], int]:
+    raw = captured_data.get_captured_vertical(vertical, 0)
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for row in raw:
+        title = str(row.get("title") or "").strip()
+        if not title or "<redacted" in title or title in seen:
+            continue
+        seen.add(title)
+        sub = str(row.get("subtitle") or "").strip()
+        if "<redacted" in sub:
+            sub = ""
+        out.append({
+            "id": str(row.get("id") or f"{vertical}-{len(out)}"),
+            "title": title,
+            "subtitle": sub,
+            "cover": _safe_local_cover(row.get("cover")),
+            "extra": dict(row.get("extra") or {}),
+        })
+    return out[:limit], len(out)
+
+
+def _render_mine_service(
+    conn: Any,
+    user: dict[str, Any] | None,
+    *,
+    kind: str,
+    page_title: str,
+    **extra_ctx: Any,
+) -> str:
+    ctx = _mobile_ctx(conn, user, bottom_tab="mine", top_tab="", back_default="/m/mine")
+    return render_template("mobile/mine_service.html", kind=kind, page_title=page_title, **extra_ctx, **ctx)
+
+
+@mobile_bp.route("/wallet")
+def mobile_wallet():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        uid = user["uid"] if user else DEFAULT_ACTIVE_UID
+        wallet_rows = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT * FROM wallet_transactions WHERE uid = ? ORDER BY created_at DESC, id DESC LIMIT 30",
+                (uid,),
+            ).fetchall()
+        ]
+        return _render_mine_service(conn, user, kind="wallet", page_title="我的钱包", wallet_rows=wallet_rows)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/creator")
+def mobile_creator():
+    sub_tab = (request.args.get("tab") or "home").strip()
+    if sub_tab not in ("home", "works", "data"):
+        sub_tab = "home"
+    page_title = {"home": "创作中心", "works": "稿件管理", "data": "数据中心"}[sub_tab]
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        uid = user["uid"] if user else DEFAULT_ACTIVE_UID
+        my_videos = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT * FROM videos WHERE owner_mid = ? ORDER BY pubdate DESC, views DESC LIMIT 30",
+                (uid,),
+            ).fetchall()
+        ]
+        for v in my_videos:
+            v["cover"] = _safe_local_cover(v.get("cover"))
+        creator_comments: list[dict[str, Any]] = []
+        if my_videos:
+            bvids = [v["bvid"] for v in my_videos]
+            ph = ",".join("?" for _ in bvids)
+            creator_comments = [
+                dict(r)
+                for r in conn.execute(
+                    f"SELECT * FROM comments WHERE bvid IN ({ph}) ORDER BY created_at DESC LIMIT 20",
+                    bvids,
+                ).fetchall()
+            ]
+        creator_metrics = {
+            "views": sum(int(v.get("views") or 0) for v in my_videos),
+            "likes": sum(int(v.get("likes") or 0) for v in my_videos),
+            "coins": sum(int(v.get("coins") or 0) for v in my_videos),
+            "followers": int(user.get("follower_count") or 0) if user else 0,
+        }
+        return _render_mine_service(
+            conn,
+            user,
+            kind="creator",
+            page_title=page_title,
+            sub_tab=sub_tab,
+            my_videos=my_videos,
+            creator_comments=creator_comments,
+            creator_metrics=creator_metrics,
+        )
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/courses")
+def mobile_courses():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        catalog, total_count = _safe_captured_items("cheese", 30)
+        return _render_mine_service(conn, user, kind="courses", page_title="我的课程", catalog=catalog, total_count=total_count)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/game")
+def mobile_game_center():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        catalog, total_count = _safe_captured_items("game", 30)
+        return _render_mine_service(conn, user, kind="game", page_title="游戏中心", catalog=catalog, total_count=total_count)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/manga")
+def mobile_manga():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        uid = user["uid"] if user else DEFAULT_ACTIVE_UID
+        catalog, total_count = _safe_captured_items("manga", 36)
+        shelf_ids = {
+            str(r["mc_id"])
+            for r in conn.execute("SELECT mc_id FROM manga_shelf WHERE uid = ?", (uid,)).fetchall()
+        }
+        return _render_mine_service(
+            conn,
+            user,
+            kind="manga",
+            page_title="漫画",
+            catalog=catalog,
+            total_count=total_count,
+            shelf_ids=shelf_ids,
+        )
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/manga/shelf", methods=["POST"])
+def mobile_api_manga_shelf():
+    body = request.get_json(silent=True) or {}
+    mc_id = str(body.get("mc_id") or "").strip()[:32]
+    if not mc_id:
+        return jsonify({"ok": False, "error": "漫画编号无效"}), 400
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        uid = user["uid"]
+        exists = conn.execute("SELECT 1 FROM manga_shelf WHERE uid = ? AND mc_id = ?", (uid, mc_id)).fetchone()
+        if exists:
+            conn.execute("DELETE FROM manga_shelf WHERE uid = ? AND mc_id = ?", (uid, mc_id))
+            in_shelf = False
+        else:
+            conn.execute(
+                "INSERT INTO manga_shelf(uid, mc_id, chapter, updated_at) VALUES (?, ?, 1, ?)",
+                (uid, mc_id, int(time.time())),
+            )
+            in_shelf = True
+        record_sync_event(conn, "mobile", "manga_shelf", f"{'追漫' if in_shelf else '移出书架'} {mc_id}", uid=uid)
+        conn.commit()
+        cnt = int(conn.execute("SELECT COUNT(*) FROM manga_shelf WHERE uid = ?", (uid,)).fetchone()[0])
+        return jsonify({"ok": True, "mc_id": mc_id, "in_shelf": in_shelf, "shelf_count": cnt})
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/charity")
+def mobile_charity():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        uid = user["uid"] if user else DEFAULT_ACTIVE_UID
+        totals_by_proj = {
+            str(r["project_id"]): int(r["total"] or 0)
+            for r in conn.execute("SELECT project_id, COALESCE(SUM(coins), 0) AS total FROM charity_donations GROUP BY project_id").fetchall()
+        }
+        my_donated_coins = int(
+            conn.execute("SELECT COALESCE(SUM(coins), 0) FROM charity_donations WHERE uid = ?", (uid,)).fetchone()[0]
+        )
+        projects = [
+            {**p, "donated": int(p["base_coins"]) + totals_by_proj.get(p["id"], 0)}
+            for p in MOBILE_CHARITY_PROJECTS
+        ]
+        return _render_mine_service(
+            conn,
+            user,
+            kind="charity",
+            page_title="哔哩哔哩公益",
+            charity_projects=projects,
+            my_donated_coins=my_donated_coins,
+        )
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/charity/donate", methods=["POST"])
+def mobile_api_charity_donate():
+    body = request.get_json(silent=True) or {}
+    project_id = str(body.get("project_id") or "").strip()[:48]
+    proj = next((p for p in MOBILE_CHARITY_PROJECTS if p["id"] == project_id), None)
+    if not proj:
+        return jsonify({"ok": False, "error": "公益项目不存在"}), 404
+    try:
+        coins = int(body.get("coins") or 1)
+    except (TypeError, ValueError):
+        coins = 1
+    coins = max(1, min(10, coins))
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        uid = user["uid"]
+        cur_coins = int(conn.execute("SELECT coins FROM users WHERE uid = ?", (uid,)).fetchone()[0])
+        if cur_coins < coins:
+            return jsonify({"ok": False, "error": "可用硬币不足"}), 400
+        conn.execute("UPDATE users SET coins = coins - ? WHERE uid = ?", (coins, uid))
+        conn.execute(
+            "INSERT INTO charity_donations(uid, project_id, coins, created_at) VALUES (?, ?, ?, ?)",
+            (uid, project_id, coins, int(time.time())),
+        )
+        record_sync_event(conn, "mobile", "charity_donate", f"公益捐助 {proj['title'][:14]} +{coins}币", uid=uid)
+        conn.commit()
+        coins_left = int(conn.execute("SELECT coins FROM users WHERE uid = ?", (uid,)).fetchone()[0])
+        my_total = int(conn.execute("SELECT COALESCE(SUM(coins), 0) FROM charity_donations WHERE uid = ?", (uid,)).fetchone()[0])
+        proj_add = int(
+            conn.execute("SELECT COALESCE(SUM(coins), 0) FROM charity_donations WHERE project_id = ?", (project_id,)).fetchone()[0]
+        )
+        return jsonify({
+            "ok": True,
+            "project_id": project_id,
+            "coins_left": coins_left,
+            "my_total": my_total,
+            "project_total": int(proj["base_coins"]) + proj_add,
+        })
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/community")
+def mobile_community():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        uid = user["uid"] if user else DEFAULT_ACTIVE_UID
+        votes_rows = conn.execute("SELECT case_id, uid, verdict FROM judgement_votes").fetchall()
+        cases = []
+        for c in MOBILE_JUDGEMENT_CASES:
+            my_vote = ""
+            g_add = 0
+            cl_add = 0
+            for vr in votes_rows:
+                if vr["case_id"] == c["id"]:
+                    if vr["verdict"] == "guilty":
+                        g_add += 1
+                    elif vr["verdict"] == "clean":
+                        cl_add += 1
+                    if vr["uid"] == uid:
+                        my_vote = vr["verdict"]
+            cases.append({
+                **c,
+                "guilty_votes": c["base_guilty"] + g_add,
+                "clean_votes": c["base_clean"] + cl_add,
+                "my_vote": my_vote,
+            })
+        return _render_mine_service(conn, user, kind="community", page_title="社区中心", cases=cases)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/activity")
+def mobile_activity():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        catalog, total_count = _safe_captured_items("activity", 15)
+        return _render_mine_service(conn, user, kind="activity", page_title="有奖活动", catalog=catalog, total_count=total_count)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/vip")
+def mobile_vip():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        rows = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT bvid, title, cover, channel, views FROM videos WHERE channel IN ('动画','影视','纪录片','音乐','知识') ORDER BY views DESC LIMIT 8"
+            ).fetchall()
+        ]
+        if len(rows) < 6:
+            rows = [dict(r) for r in conn.execute("SELECT bvid, title, cover, channel, views FROM videos ORDER BY views DESC LIMIT 8").fetchall()]
+        vip_shows = [
+            {
+                "bvid": r["bvid"],
+                "title": r["title"],
+                "cover": _safe_local_cover(r.get("cover")),
+                "ep_label": f"{r.get('channel') or '精选'} · 4K臻彩",
+                "score": f"{9.2 + (idx % 7) * 0.1:.1f}",
+            }
+            for idx, r in enumerate(rows[:6])
+        ]
+        return _render_mine_service(conn, user, kind="vip", page_title="大会员中心", vip_shows=vip_shows)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/my-live")
+def mobile_my_live():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        uid = user["uid"] if user else DEFAULT_ACTIVE_UID
+        row = conn.execute("SELECT * FROM live_host_rooms WHERE uid = ?", (uid,)).fetchone()
+        if row:
+            host_room = dict(row)
+        else:
+            uname = user["uname"] if user else "我的"
+            host_room = {
+                "uid": uid,
+                "room_id": f"host-{uid}",
+                "title": f"{uname} 的互动直播间",
+                "area": "科技",
+            }
+        return _render_mine_service(conn, user, kind="my_live", page_title="我的直播", host_room=host_room)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/api/my-live/update", methods=["POST"])
+def mobile_api_my_live_update():
+    body = request.get_json(silent=True) or {}
+    title = str(body.get("title") or "").strip()[:60]
+    area = str(body.get("area") or "科技").strip()[:20]
+    if not title:
+        return jsonify({"ok": False, "error": "请填写直播间标题"}), 400
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        if not user:
+            return jsonify({"ok": False, "error": "请先登录"}), 401
+        uid = user["uid"]
+        existing = conn.execute("SELECT room_id FROM live_host_rooms WHERE uid = ?", (uid,)).fetchone()
+        room_id = str(existing["room_id"]) if existing else f"host-{uid}"
+        conn.execute(
+            """INSERT INTO live_host_rooms(uid, room_id, title, area) VALUES (?, ?, ?, ?)
+               ON CONFLICT(uid) DO UPDATE SET title = excluded.title, area = excluded.area""",
+            (uid, room_id, title, area),
+        )
+        record_sync_event(conn, "mobile", "live_host_update", f"更新直播间《{title[:16]}》", uid=uid)
+        conn.commit()
+        return jsonify({"ok": True, "room_id": room_id, "title": title, "area": area})
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/support")
+def mobile_support():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        return _render_mine_service(conn, user, kind="support", page_title="联系客服", faqs=MOBILE_SUPPORT_FAQS)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/cast")
+def mobile_cast():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        return _render_mine_service(conn, user, kind="cast", page_title="投屏 · 哔哩必连", cast_devices=MOBILE_CAST_DEVICES)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/scan")
+def mobile_scan():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        pool = load_mall_goods()
+        sample_item_id = pool[0]["id"] if pool else "mg-gpw5"
+        return _render_mine_service(conn, user, kind="scan", page_title="扫一扫", scan_sample_item_id=sample_item_id)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/dressup")
+def mobile_dressup():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        return _render_mine_service(conn, user, kind="dressup", page_title="个性装扮", dressup_skins=MOBILE_DRESSUP_SKINS)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/mini")
+def mobile_mini():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        return _render_mine_service(conn, user, kind="mini", page_title="在用小程序", mini_apps=MOBILE_MINI_APPS)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/free-data")
+def mobile_free_data():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        return _render_mine_service(conn, user, kind="free_data", page_title="免流量服务")
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/promo")
+def mobile_promo():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        promo_videos = [
+            dict(r)
+            for r in conn.execute("SELECT bvid, title, views FROM videos ORDER BY views DESC LIMIT 12").fetchall()
+        ]
+        return _render_mine_service(conn, user, kind="promo", page_title="必火推广", promo_videos=promo_videos)
+    finally:
+        conn.close()
+
+
+@mobile_bp.route("/listen")
+def mobile_listen():
+    conn = get_conn()
+    try:
+        user = _get_current_user(conn)
+        listen_videos = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT bvid, title, cover, owner_name, duration FROM videos WHERE channel IN ('音乐','知识','科技') ORDER BY duration DESC, views DESC LIMIT 16"
+            ).fetchall()
+        ]
+        if len(listen_videos) < 8:
+            listen_videos = [
+                dict(r)
+                for r in conn.execute(
+                    "SELECT bvid, title, cover, owner_name, duration FROM videos ORDER BY duration DESC LIMIT 16"
+                ).fetchall()
+            ]
+        for v in listen_videos:
+            v["cover"] = _safe_local_cover(v.get("cover"))
+        return _render_mine_service(conn, user, kind="listen", page_title="听视频", listen_videos=listen_videos)
     finally:
         conn.close()

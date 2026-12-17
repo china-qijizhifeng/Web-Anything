@@ -3,13 +3,13 @@
 <!-- Official Bilibili Android '我的' Top Utility Icons (calibrated to mob_tab_mine.png) -->
 <header class="m-mine-topbar">
   <div class="m-mine-top-icons">
-    <a href="/m/popular" title="投屏推荐" aria-label="投屏">
+    <a href="/m/cast" title="投屏推荐" aria-label="投屏">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="13" rx="2.5"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>
     </a>
-    <a href="/m/search" title="扫一扫" aria-label="扫一扫">
+    <a href="/m/scan" title="扫一扫" aria-label="扫一扫">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><line x1="6" y1="12" x2="18" y2="12"/></svg>
     </a>
-    <a href="/m/mall?cat=goods" title="个性装扮" aria-label="个性装扮">
+    <a href="/m/dressup" title="个性装扮" aria-label="个性装扮">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l4 2 4-2 4 3-2 4-2-1v10H8V10l-2 1-2-4 4-3z"/></svg>
     </a>
     <button type="button" id="m-dark-toggle" title="夜间模式" aria-label="夜间模式">
@@ -57,7 +57,7 @@
     {% endif %}
 
     <!-- Pink VIP Banner Card -->
-    <a class="m-mine-vip-banner" href="/m/mall?cat=figure">
+    <a class="m-mine-vip-banner" href="/m/vip">
       <div>
         <div class="m-mine-vip-t">您的特惠福利已到账</div>
         <div class="m-mine-vip-s">大会员x联合会员低至4.0折 &rsaquo;</div>
@@ -171,24 +171,24 @@
       </button>
     </div>
     <div class="m-mine-grid4">
-      <a href="/m/space?tab=videos">
+      <a href="/m/creator?tab=home">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f5a623" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
         <span>创作中心</span>
       </a>
-      <a href="/m/space?tab=videos">
+      <a href="/m/creator?tab=works">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f5a623" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><polygon points="10 11 15 14 10 17" fill="#f5a623" stroke="none"/></svg>
         <span>稿件管理</span>
       </a>
-      <a href="/m/space?tab=dynamic#stats">
+      <a href="/m/creator?tab=data">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f5a623" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><polyline points="7 13 10.5 9.5 13.5 12 17 8.5"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
         <span>数据中心</span>
       </a>
-      <a href="/m/popular?sub=weekly">
+      <a href="/m/activity">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f5a623" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v17"/><path d="M5 5h12l-2.5 4.5L17 14H5"/></svg>
         <span>有奖活动</span>
       </a>
     </div>
-    <a class="m-mine-tip-strip" href="/m/popular?sub=must">
+    <a class="m-mine-tip-strip" href="/m/activity">
       <span>你的喜欢，不止「一键三连」 &raquo;</span>
       <span style="color:#ff6699">点击前往 &rsaquo;</span>
     </a>
@@ -198,51 +198,51 @@
   <section class="m-mine-section">
     <div class="m-mine-sec-head"><h2>我的服务</h2></div>
     <div class="m-mine-grid4">
-      <a href="/m/channel/live?from=mini">
+      <a href="/m/mini">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8.5 12c0-1.4 1.1-2.5 2.5-2.5s2.5 2.5 2.5 2.5 1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5"/></svg>
         <span>在用小程序</span>
       </a>
-      <a href="/m/channel/tech">
+      <a href="/m/courses">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><line x1="9" y1="8" x2="16" y2="8"/><line x1="9" y1="12" x2="14" y2="12"/></svg>
         <span>我的课程</span>
       </a>
-      <a href="/m/settings#net">
+      <a href="/m/free-data">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
         <span>免流量服务</span>
       </a>
-      <a href="/m/mall?cat=goods">
+      <a href="/m/dressup">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8" stroke-linejoin="round"><path d="M8 4l4 2 4-2 4 3-2 4-2-1v10H8V10l-2 1-2-4 4-3z"/></svg>
         <span>个性装扮</span>
       </a>
-      <a href="/m/mine?tab=orders">
+      <a href="/m/wallet">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M15 12h6v3h-6a1.5 1.5 0 0 1 0-3z"/></svg>
         <span>我的钱包</span>
       </a>
-      <a href="/m/channel/game">
+      <a href="/m/game">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r="1" fill="#ff6699"/><circle cx="17.5" cy="13" r="1" fill="#ff6699"/></svg>
         <span>游戏中心</span>
       </a>
-      <a href="/m/mine?tab=orders">
+      <a href="/m/mall/orders">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8" stroke-linejoin="round"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
         <span>会员购订单</span>
       </a>
-      <a href="/m/channel/live?from=live">
+      <a href="/m/my-live">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="3"/></svg>
         <span>我的直播</span>
       </a>
-      <a href="/m/channel/anime">
+      <a href="/m/manga">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2.5"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="9" y1="12" x2="20" y2="12"/></svg>
         <span>漫画</span>
       </a>
-      <a href="/m/popular?sub=rank">
+      <a href="/m/promo">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><path d="M12 3c3 3 6 6.2 6 10a6 6 0 1 1-12 0c0-2.5 1.5-5 3.2-6.8C9.2 8.2 10.5 9.5 12 9.5c0-2.5.8-4.5 0-6.5z"/></svg>
         <span>必火推广</span>
       </a>
-      <a href="/m/mine?tab=messages">
+      <a href="/m/community">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-8 8H5l2-3.5A8 8 0 1 1 21 12z"/><line x1="9" y1="10.5" x2="15" y2="10.5"/><line x1="9" y1="14" x2="13" y2="14"/></svg>
         <span>社区中心</span>
       </a>
-      <a href="/m/channel/life">
+      <a href="/m/charity">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>
         <span>哔哩哔哩公益</span>
       </a>
@@ -253,12 +253,12 @@
   <section class="m-mine-section" style="padding-bottom:14px">
     <div class="m-mine-sec-head"><h2>更多服务</h2></div>
     <div class="m-mine-more-list">
-      <a class="m-mine-more-row" href="/m/mine?tab=messages">
+      <a class="m-mine-more-row" href="/m/support">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="3.5" height="6" rx="1.5"/><rect x="17.5" y="13" width="3.5" height="6" rx="1.5"/></svg>
         <span>联系客服</span>
         <i>&rsaquo;</i>
       </a>
-      <a class="m-mine-more-row" href="/m/channel/music">
+      <a class="m-mine-more-row" href="/m/listen">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6699" stroke-width="1.8"><path d="M4 14a8 8 0 0 1 16 0"/><path d="M4 14v4a2 2 0 0 0 2 2h1v-6H4zM20 14v4a2 2 0 0 1-2 2h-1v-6h3z"/></svg>
         <span>听视频</span>
         <i>&rsaquo;</i>

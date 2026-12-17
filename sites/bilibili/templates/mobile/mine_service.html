@@ -1,0 +1,589 @@
+{% extends "mobile/base.html" %}
+{% set hide_bottom_nav = True %}
+{% block header %}
+<header class="m-topbar" style="border-bottom:1px solid var(--m-border)">
+  <div style="height:48px;padding:0 12px;display:flex;align-items:center;justify-content:center;position:relative">
+    <a href="{{ back_href }}" data-m-back="{{ back_href }}" style="position:absolute;left:12px;display:flex;align-items:center;color:var(--m-text-1);padding:4px" aria-label="返回">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </a>
+    <h1 style="margin:0;font-size:16px;font-weight:600;color:var(--m-text-1)">{{ page_title }}</h1>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<style>
+.ms-wrap{padding:12px 12px 28px;display:flex;flex-direction:column;gap:12px}
+.ms-card{background:var(--m-white);border-radius:12px;padding:14px;border:1px solid var(--m-border)}
+.ms-hero{border-radius:14px;padding:16px;color:#fff;background:linear-gradient(135deg,#ff6699,#fb7299 55%,#ff8fb3)}
+.ms-hero.blue{background:linear-gradient(135deg,#00a1d6,#00aeec 60%,#38bdf8)}
+.ms-hero.dark{background:linear-gradient(135deg,#1e293b,#334155)}
+.ms-hero.gold{background:linear-gradient(135deg,#d97706,#f59e0b)}
+.ms-hero h2{margin:0;font-size:17px;font-weight:700}
+.ms-hero p{margin:5px 0 0;font-size:12.5px;opacity:.92;line-height:1.45}
+.ms-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.ms-tab{padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--m-white);color:var(--m-text-2);border:1px solid var(--m-border);white-space:nowrap;text-decoration:none}
+.ms-tab.active{background:#ff6699;color:#fff;border-color:#ff6699}
+.ms-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ms-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ms-item{background:var(--m-white);border:1px solid var(--m-border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.ms-cover{width:100%;aspect-ratio:16/10;object-fit:cover;background:#eef2f7;display:block}
+.ms-cover.tall{aspect-ratio:3/4}
+.ms-cover.sq{aspect-ratio:1/1}
+.ms-ibody{padding:8px 9px;display:flex;flex-direction:column;gap:4px;flex:1}
+.ms-ititle{font-size:12.5px;font-weight:600;color:var(--m-text-1);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ms-isub{font-size:11px;color:var(--m-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-btn{border:0;background:#ff6699;color:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.ms-btn.blue{background:#00aeec}
+.ms-btn.ghost{background:var(--m-bg);color:var(--m-text-1);border:1px solid var(--m-border)}
+.ms-btn.done{background:#10b981;color:#fff}
+.ms-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--m-border)}
+.ms-row:last-child{border-bottom:0;padding-bottom:0}
+.ms-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.ms-kpi strong{display:block;font-size:16px;color:var(--m-text-1)}
+.ms-kpi span{font-size:11px;color:var(--m-text-3)}
+.ms-input{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:9px;border:1px solid var(--m-border);background:var(--m-bg);color:var(--m-text-1);font-size:13px}
+.ms-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#fff0f5;color:#ff6699}
+.ms-pill.blue{background:#e6f7fd;color:#00a1d6}
+.ms-pill.green{background:#e7f8f0;color:#0e8a5f}
+.ms-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(24,25,28,.9);color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;z-index:99;display:none}
+.ms-toast.show{display:block}
+</style>
+
+<div class="ms-wrap">
+
+{# ==================== 1. WALLET (我的钱包) ==================== #}
+{% if kind == 'wallet' %}
+  <div class="ms-hero">
+    <div style="font-size:12px;opacity:.9">我的钱包 · B币与硬币账户</div>
+    <div style="display:flex;align-items:baseline;gap:18px;margin-top:8px">
+      <div><strong id="ms-bcoins" style="font-size:28px">{{ m_user.b_coins if m_user else 0 }}</strong> <span style="font-size:12.5px">B币</span></div>
+      <div><strong id="ms-coins" style="font-size:22px">{{ m_user.coins if m_user else 0 }}</strong> <span style="font-size:12.5px">硬币</span></div>
+    </div>
+    <p>余额与流水三端实时同步，可用于大会员续费、充电与会员购抵扣</p>
+  </div>
+  <div class="ms-card">
+    <div style="font-size:14px;font-weight:600;margin-bottom:10px">快速充值 B币</div>
+    <div class="ms-grid3">
+      {% for amt in (6, 18, 30, 68, 128, 198) %}
+      <button type="button" class="ms-btn ghost" style="border-radius:10px;padding:10px 6px;flex-direction:column" onclick="msRecharge({{ amt }})">
+        <strong style="font-size:15px;color:#ff6699">{{ amt }} B币</strong>
+        <span style="font-size:11px;color:var(--m-text-3)">¥{{ amt }}.00</span>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="ms-card">
+    <div style="font-size:14px;font-weight:600;margin-bottom:6px">账单明细 ({{ wallet_rows | length }})</div>
+    {% for r in wallet_rows %}
+    <div class="ms-row">
+      <div>
+        <div style="font-size:13px;font-weight:500;color:var(--m-text-1)">{{ r.title }}</div>
+        <div class="ms-isub">{{ r.created_at | fmt_datetime }}</div>
+      </div>
+      <strong style="color:{{ '#0e8a5f' if r.amount > 0 else '#ff6699' }};font-size:14px">{{ '+' if r.amount > 0 else '' }}¥{{ r.amount }}</strong>
+    </div>
+    {% else %}
+    <div style="padding:18px 0;text-align:center;color:var(--m-text-3);font-size:12.5px">暂无账单记录</div>
+    {% endfor %}
+  </div>
+
+{# ==================== 2. CREATOR STUDIO (创作中心 / 稿件管理 / 数据中心) ==================== #}
+{% elif kind == 'creator' %}
+  <div class="ms-tabs">
+    <a class="ms-tab {{ 'active' if sub_tab == 'home' else '' }}" href="/m/creator?tab=home">创作中心</a>
+    <a class="ms-tab {{ 'active' if sub_tab == 'works' else '' }}" href="/m/creator?tab=works">稿件管理 ({{ my_videos | length }})</a>
+    <a class="ms-tab {{ 'active' if sub_tab == 'data' else '' }}" href="/m/creator?tab=data">数据中心</a>
+  </div>
+  <div class="ms-card">
+    <div style="font-size:13.5px;font-weight:600;margin-bottom:10px">创作者数据概览</div>
+    <div class="ms-kpi-grid">
+      <div class="ms-kpi"><strong>{{ creator_metrics.views | fmt_count }}</strong><span>总播放</span></div>
+      <div class="ms-kpi"><strong>{{ creator_metrics.likes | fmt_count }}</strong><span>获赞</span></div>
+      <div class="ms-kpi"><strong>{{ creator_metrics.coins | fmt_count }}</strong><span>硬币</span></div>
+      <div class="ms-kpi"><strong>{{ creator_metrics.followers }}</strong><span>粉丝</span></div>
+    </div>
+  </div>
+  {% if sub_tab in ('home', 'works') %}
+  <div class="ms-card">
+    <div style="font-size:14px;font-weight:600;margin-bottom:10px">快速投稿视频</div>
+    <form id="ms-pub-form" style="display:flex;flex-direction:column;gap:8px" onsubmit="msPublish(event)">
+      <input class="ms-input" name="title" placeholder="输入视频稿件标题..." required>
+      <div style="display:flex;gap:8px">
+        <select class="ms-input" name="channel" style="flex:1">
+          {% for ch in ('科技', '生活', '游戏', '知识', '动画', '音乐', '美食', '影视') %}
+          <option value="{{ ch }}">{{ ch }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="ms-btn" style="flex-shrink:0">立即投稿</button>
+      </div>
+    </form>
+  </div>
+  <div class="ms-card">
+    <div style="font-size:14px;font-weight:600;margin-bottom:6px">我的稿件 ({{ my_videos | length }})</div>
+    {% for v in my_videos %}
+    <a class="ms-row" href="/m/video/{{ v.bvid }}" style="text-decoration:none">
+      <div style="display:flex;gap:10px;align-items:center;min-width:0;flex:1">
+        <img src="{{ v.cover }}" alt="" style="width:88px;height:54px;border-radius:7px;object-fit:cover;flex-shrink:0">
+        <div style="min-width:0">
+          <div class="ms-ititle">{{ v.title }}</div>
+          <div class="ms-isub">{{ v.channel }} · {{ v.views | fmt_count }}播放 · {{ v.likes | fmt_count }}赞</div>
+        </div>
+      </div>
+      <span class="ms-pill green">已过审</span>
+    </a>
+    {% else %}
+    <div style="padding:18px 0;text-align:center;color:var(--m-text-3);font-size:12.5px">还没有发布视频稿件，可在上方快速投稿</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if sub_tab == 'data' %}
+  <div class="ms-card">
+    <div style="font-size:14px;font-weight:600;margin-bottom:8px">近 7 日创作收益与互动趋势</div>
+    <div class="ms-row"><span>完播率（近 7 天）</span><strong style="color:#00aeec">58.4%</strong></div>
+    <div class="ms-row"><span>粉丝互动占比</span><strong style="color:#ff6699">34.2%</strong></div>
+    <div class="ms-row"><span>最新稿件评论数</span><strong>{{ creator_comments | length }} 条</strong></div>
+  </div>
+  {% endif %}
+
+{# ==================== 3. COURSES (我的课程 / 课堂) ==================== #}
+{% elif kind == 'courses' %}
+  <div class="ms-hero blue">
+    <h2>我的课程 · B站课堂</h2>
+    <p>已同步 {{ total_count }} 门精选体系课程，覆盖语言、设计、编程与人文社科</p>
+  </div>
+  <div class="ms-card" style="padding:10px 12px">
+    <input class="ms-input" placeholder="筛选课程名称..." oninput="msFilterCards(this.value)">
+  </div>
+  <div class="ms-grid2" id="ms-card-list">
+    {% for c in catalog %}
+    <div class="ms-item" data-kw="{{ c.title }} {{ c.subtitle }}">
+      <img class="ms-cover" src="{{ c.cover }}" alt="{{ c.title }}" loading="lazy">
+      <div class="ms-ibody">
+        <div class="ms-ititle">{{ c.title }}</div>
+        <div class="ms-isub">{{ c.subtitle or '体系精讲课' }}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:4px">
+          <span class="ms-pill blue">{{ c.extra.score if c.extra and c.extra.score else '精选' }}学习</span>
+          <button type="button" class="ms-btn ghost" style="padding:3px 9px;font-size:11px" data-title="{{ c.title[:12] }}" onclick="msToast('已加入学习计划：' + this.dataset.title)">去学习</button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+{# ==================== 4. GAME CENTER (游戏中心) ==================== #}
+{% elif kind == 'game' %}
+  <div class="ms-hero dark">
+    <h2>哔哩哔哩游戏中心</h2>
+    <p>同步 {{ total_count }} 款热门与新游预约，支持一键预约开服提醒</p>
+  </div>
+  <div class="ms-card" style="padding:10px 12px">
+    <input class="ms-input" placeholder="搜索游戏名称或厂商..." oninput="msFilterCards(this.value)">
+  </div>
+  <div class="ms-card" id="ms-card-list" style="padding:6px 14px">
+    {% for g in catalog %}
+    <div class="ms-row" data-kw="{{ g.title }} {{ g.subtitle }} {{ g.extra.developer_name if g.extra else '' }}">
+      <img src="{{ g.cover }}" alt="{{ g.title }}" style="width:56px;height:56px;border-radius:12px;object-fit:cover;flex-shrink:0" loading="lazy">
+      <div style="flex:1;min-width:0">
+        <div class="ms-ititle">{{ g.title }}</div>
+        <div class="ms-isub">{{ g.extra.developer_name if g.extra and g.extra.developer_name else 'B站游戏' }} · {{ g.subtitle or '热门新游' }}</div>
+      </div>
+      <button type="button" class="ms-btn blue" style="padding:5px 12px;font-size:12px;flex-shrink:0" data-title="{{ g.title[:10] }}" onclick="this.classList.add('done');this.textContent='已预约';msToast('已预约 ' + this.dataset.title)">预约</button>
+    </div>
+    {% endfor %}
+  </div>
+
+{# ==================== 5. MANGA (漫画 + 共享书架 SQLite) ==================== #}
+{% elif kind == 'manga' %}
+  <div class="ms-hero">
+    <h2>哔哩哔哩漫画</h2>
+    <p>同步 {{ total_count }} 部正版高人气漫画 · 我的书架已追 <strong id="ms-shelf-cnt">{{ shelf_ids | length }}</strong> 部</p>
+  </div>
+  <div class="ms-card" style="padding:10px 12px">
+    <input class="ms-input" placeholder="搜索漫画名称或题材..." oninput="msFilterCards(this.value)">
+  </div>
+  <div class="ms-grid3" id="ms-card-list">
+    {% for m in catalog %}
+    {% set mc_id = (m.extra.official_mc_id if m.extra and m.extra.official_mc_id else 'mc' ~ m.id) %}
+    {% set in_shelf = mc_id in shelf_ids %}
+    <div class="ms-item" data-kw="{{ m.title }} {{ m.subtitle }}">
+      <img class="ms-cover tall" src="{{ m.cover }}" alt="{{ m.title }}" loading="lazy">
+      <div class="ms-ibody">
+        <div class="ms-ititle">{{ m.title }}</div>
+        <div class="ms-isub">{{ m.subtitle or '人气连载' }}</div>
+        <button type="button" class="ms-btn {{ 'done' if in_shelf else 'ghost' }}" style="margin-top:auto;padding:4px 8px;font-size:11px;width:100%" onclick="msToggleManga(this, '{{ mc_id }}')">
+          {{ '已在书架' if in_shelf else '+ 追漫' }}
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+{# ==================== 6. CHARITY (哔哩哔哩公益 + 共享捐赠 SQLite) ==================== #}
+{% elif kind == 'charity' %}
+  <div class="ms-hero" style="background:linear-gradient(135deg,#ec4899,#f43f5e)">
+    <h2>哔哩哔哩公益</h2>
+    <p>用硬币传递善意 · 当前可用硬币 <strong id="ms-charity-coins">{{ m_user.coins if m_user else 0 }}</strong> 枚 · 累计捐助 <strong id="ms-charity-total">{{ my_donated_coins }}</strong> 枚</p>
+  </div>
+  {% for p in charity_projects %}
+  <div class="ms-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <div>
+        <span class="ms-pill">{{ p.tag }}</span>
+        <div style="font-size:14.5px;font-weight:700;margin-top:6px;color:var(--m-text-1)">{{ p.title }}</div>
+      </div>
+      <strong style="color:#ff6699;font-size:13px;white-space:nowrap" id="proj-cnt-{{ p.id }}">{{ p.donated }} 币</strong>
+    </div>
+    <p style="margin:6px 0 10px;font-size:12.5px;color:var(--m-text-2);line-height:1.5">{{ p.desc }}</p>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="ms-isub">{{ p.org }}</span>
+      <button type="button" class="ms-btn" onclick="msDonate('{{ p.id }}', 1)">投 1 币支持</button>
+    </div>
+  </div>
+  {% endfor %}
+
+{# ==================== 7. COMMUNITY CENTER (社区中心 / 风纪委员会 + 共享 SQLite) ==================== #}
+{% elif kind == 'community' %}
+  <div class="ms-hero blue">
+    <h2>社区中心 · 风纪委员会</h2>
+    <p>共同维护友善社区氛围 · 众裁投票与 Web 端实时同步</p>
+  </div>
+  {% for c in cases %}
+  <div class="ms-card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="ms-pill blue">{{ c.scene }} · {{ c.reason }}</span>
+      <span class="ms-isub">{{ c.id }}</span>
+    </div>
+    <div style="margin:8px 0;padding:10px;border-radius:8px;background:var(--m-bg);font-size:12.5px;color:var(--m-text-1)">“{{ c.excerpt }}”</div>
+    <div style="font-size:12px;color:var(--m-text-3);margin-bottom:10px">{{ c.context }}</div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="ms-btn {{ 'done' if c.my_vote == 'guilty' else '' }}" style="flex:1" id="v-g-{{ c.id }}" onclick="msJudge('{{ c.id }}','guilty')">判定违规 ({{ c.guilty_votes }})</button>
+      <button type="button" class="ms-btn {{ 'done' if c.my_vote == 'clean' else 'ghost' }}" style="flex:1" id="v-c-{{ c.id }}" onclick="msJudge('{{ c.id }}','clean')">未违规 ({{ c.clean_votes }})</button>
+    </div>
+  </div>
+  {% endfor %}
+
+{# ==================== 8. ACTIVITY (有奖活动) ==================== #}
+{% elif kind == 'activity' %}
+  <div class="ms-hero gold">
+    <h2>有奖活动 · 官方征稿与赛事</h2>
+    <p>同步 {{ total_count }} 个官方进行中与精选活动</p>
+  </div>
+  <div class="ms-grid2">
+    {% for a in catalog %}
+    <div class="ms-item">
+      <img class="ms-cover" src="{{ a.cover }}" alt="{{ a.title }}" loading="lazy">
+      <div class="ms-ibody">
+        <div class="ms-ititle">{{ a.title }}</div>
+        <div class="ms-isub">{{ a.subtitle or '官方主题活动' }}</div>
+        <a href="/m/creator?tab=home" class="ms-btn ghost" style="margin-top:auto;padding:4px 8px;font-size:11px;text-decoration:none">参与投稿</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+{# ==================== 9. VIP (大会员中心) ==================== #}
+{% elif kind == 'vip' %}
+  <div class="ms-hero">
+    <h2>大会员中心</h2>
+    <p>{{ m_user.vip_label if m_user and m_user.is_vip else '开通大会员，畅享 4K 臻彩视听与新番抢先看' }}</p>
+  </div>
+  <div class="ms-card">
+    <div style="font-size:14px;font-weight:600;margin-bottom:8px">大会员热播片单</div>
+    <div class="ms-grid2">
+      {% for s in vip_shows %}
+      <a class="ms-item" href="/m/video/{{ s.bvid }}" style="text-decoration:none">
+        <img class="ms-cover" src="{{ s.cover }}" alt="{{ s.title }}" loading="lazy">
+        <div class="ms-ibody">
+          <div class="ms-ititle">{{ s.title }}</div>
+          <div class="ms-isub">{{ s.ep_label }} · {{ s.score }}分</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+{# ==================== 10. MY LIVE (我的直播 + 共享 live_host_rooms SQLite) ==================== #}
+{% elif kind == 'my_live' %}
+  <div class="ms-hero blue">
+    <h2>我的直播 · 主播工作台</h2>
+    <p id="ms-live-meta">房间号 {{ host_room.room_id }} · 分区 {{ host_room.area }}</p>
+  </div>
+  <div class="ms-card">
+    <div style="font-size:14px;font-weight:600;margin-bottom:10px">直播间配置</div>
+    <form style="display:flex;flex-direction:column;gap:10px" onsubmit="msSaveLive(event)">
+      <input class="ms-input" name="title" value="{{ host_room.title }}" placeholder="输入直播间标题" required>
+      <select class="ms-input" name="area">
+        {% for ar in ('科技', '游戏', '娱乐', '学习', '生活', '音乐') %}
+        <option value="{{ ar }}" {{ 'selected' if host_room.area == ar else '' }}>{{ ar }}</option>
+        {% endfor %}
+      </select>
+      <div style="display:flex;gap:8px">
+        <button type="submit" class="ms-btn" style="flex:1">保存直播间设置</button>
+        <a href="/m/live/{{ host_room.room_id }}" class="ms-btn blue" style="text-decoration:none">进入直播间</a>
+      </div>
+    </form>
+  </div>
+
+{# ==================== 11. SUPPORT (联系客服) ==================== #}
+{% elif kind == 'support' %}
+  <div class="ms-hero blue">
+    <h2>联系客服 · 帮助中心</h2>
+    <p>自助查询常见问题或提交反馈工单</p>
+  </div>
+  <div class="ms-card">
+    <div style="font-size:14px;font-weight:600;margin-bottom:8px">常见问题 FAQ</div>
+    {% for f in faqs %}
+    <details style="padding:8px 0;border-bottom:1px solid var(--m-border)">
+      <summary style="font-size:13px;font-weight:600;color:var(--m-text-1);cursor:pointer">{{ f.q }}</summary>
+      <p style="margin:6px 0 0;font-size:12.5px;color:var(--m-text-2);line-height:1.55">{{ f.a }}</p>
+    </details>
+    {% endfor %}
+  </div>
+  <div class="ms-card">
+    <div style="font-size:14px;font-weight:600;margin-bottom:8px">在线工单反馈</div>
+    <form style="display:flex;flex-direction:column;gap:8px" onsubmit="event.preventDefault();this.reset();msToast('工单已提交，客服将尽快回复')">
+      <input class="ms-input" placeholder="简述您遇到的问题（账号/订单/稿件）..." required>
+      <button type="submit" class="ms-btn">提交人工服务工单</button>
+    </form>
+  </div>
+
+{# ==================== 12. CAST (投屏 · 哔哩必连) ==================== #}
+{% elif kind == 'cast' %}
+  <div class="ms-hero dark">
+    <h2>投屏 · 哔哩必连</h2>
+    <p>电视看 B 站新方式 · 手机秒变智能节目单，同一局域网自动发现大屏设备</p>
+  </div>
+  <div class="ms-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong style="font-size:14px">附近可投屏设备</strong>
+      <button type="button" class="ms-btn ghost" style="padding:4px 10px;font-size:11.5px" onclick="msToast('已重新扫描局域网 DLNA / 云视听小电视设备')">重新扫描</button>
+    </div>
+    {% for dev in cast_devices %}
+    <div class="ms-row">
+      <div>
+        <div style="font-size:13.5px;font-weight:600">{{ dev.name }}</div>
+        <div class="ms-isub">{{ dev.protocol }} · {{ dev.status }}</div>
+      </div>
+      <button type="button" class="ms-btn blue" style="padding:5px 12px;font-size:12px" onclick="this.classList.add('done');this.textContent='已连接';msToast('已连接至 {{ dev.name }}')">连接投屏</button>
+    </div>
+    {% endfor %}
+  </div>
+
+{# ==================== 13. SCAN (扫一扫) ==================== #}
+{% elif kind == 'scan' %}
+  <div class="ms-card" style="background:#0f172a;color:#fff;text-align:center;padding:24px 16px">
+    <div style="width:190px;height:190px;margin:0 auto;border:2px solid #00aeec;border-radius:16px;position:relative;display:grid;place-items:center;background:rgba(0,174,236,.08)">
+      <div style="width:154px;height:2px;background:#00aeec;box-shadow:0 0 10px #00aeec"></div>
+      <div style="position:absolute;bottom:10px;font-size:11.5px;opacity:.85">将二维码放入框内自动扫描</div>
+    </div>
+    <p style="margin:14px 0 0;font-size:12.5px;opacity:.85">支持扫描视频码、UP主名片、大会员登录码与会员购核销码</p>
+  </div>
+  <div class="ms-card">
+    <div style="font-size:14px;font-weight:600;margin-bottom:8px">从相册识别预设二维码</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <a href="/m/mall/item/{{ scan_sample_item_id }}" class="ms-btn ghost" style="justify-content:space-between;border-radius:10px;text-decoration:none"><span>识别：会员购限定手办商品码</span><span>前往 &rsaquo;</span></a>
+      <a href="/m/space" class="ms-btn ghost" style="justify-content:space-between;border-radius:10px;text-decoration:none"><span>识别：我的个人主页名片码</span><span>前往 &rsaquo;</span></a>
+      <a href="/m/popular" class="ms-btn ghost" style="justify-content:space-between;border-radius:10px;text-decoration:none"><span>识别：热门必看合集二维码</span><span>前往 &rsaquo;</span></a>
+    </div>
+  </div>
+
+{# ==================== 14. DRESSUP (个性装扮) ==================== #}
+{% elif kind == 'dressup' %}
+  <div class="ms-hero">
+    <h2>个性装扮 · 精选头图与主题皮肤</h2>
+    <p>自定义客户端主题色调、空间头图与专属头像挂件</p>
+  </div>
+  <div class="ms-grid2">
+    {% for skin in dressup_skins %}
+    <div class="ms-card" style="padding:12px">
+      <div style="height:68px;border-radius:9px;background:{{ skin.grad }};margin-bottom:8px;display:flex;align-items:flex-end;padding:7px;color:#fff;font-size:12px;font-weight:600">{{ skin.name }}</div>
+      <div class="ms-isub" style="margin-bottom:8px">{{ skin.desc }}</div>
+      <button type="button" class="ms-btn ghost" style="width:100%;padding:5px;font-size:12px" onclick="document.documentElement.style.setProperty('--m-pink','{{ skin.accent }}');msToast('已切换主题装扮：{{ skin.name }}')">立即使用</button>
+    </div>
+    {% endfor %}
+  </div>
+
+{# ==================== 15. MINI PROGRAMS (在用小程序) ==================== #}
+{% elif kind == 'mini' %}
+  <div class="ms-hero blue">
+    <h2>在用小程序 · 小程序中心</h2>
+    <p>无需安装，即点即用的轻量化工具与互动小组件</p>
+  </div>
+  <div class="ms-card">
+    <div style="font-size:14px;font-weight:600;margin-bottom:6px">最近使用的小程序</div>
+    {% for mp in mini_apps %}
+    <div class="ms-row">
+      <div>
+        <div style="font-size:13.5px;font-weight:600">{{ mp.name }}</div>
+        <div class="ms-isub">{{ mp.desc }}</div>
+      </div>
+      <a href="{{ mp.href }}" class="ms-btn ghost" style="padding:5px 12px;font-size:12px;text-decoration:none">打开</a>
+    </div>
+    {% endfor %}
+  </div>
+
+{# ==================== 16. FREE DATA (免流量服务) ==================== #}
+{% elif kind == 'free_data' %}
+  <div class="ms-hero blue">
+    <h2>免流量服务 · 哔哩哔哩免流卡</h2>
+    <p>运营商定向免流权益，看视频、刷番剧与听视频免专属流量</p>
+  </div>
+  <div class="ms-card">
+    <div class="ms-row">
+      <div><strong>当前网络免流状态</strong><div class="ms-isub">Wi-Fi / 蜂窝网络自动识别</div></div>
+      <span class="ms-pill green" id="ms-fd-state">已激活免流提醒</span>
+    </div>
+    <div class="ms-row"><span>覆盖范围</span><span class="ms-isub">客户端内视频、番剧、直播与离线缓存</span></div>
+    <div class="ms-row"><span>不免流提示</span><span class="ms-isub">第三方广告与外部网页不计入定向免流</span></div>
+    <div style="margin-top:12px">
+      <button type="button" class="ms-btn blue" style="width:100%" onclick="const s=document.getElementById('ms-fd-state');s.textContent='已绑定哔哩哔哩免流卡';msToast('免流状态已刷新校验')">检测并激活定向免流</button>
+    </div>
+  </div>
+
+{# ==================== 17. PROMO BOOST (必火推广) ==================== #}
+{% elif kind == 'promo' %}
+  <div class="ms-hero gold">
+    <h2>必火推广 · 创作内容加热</h2>
+    <p>面向创作者的精准曝光投放，助力优质视频触达兴趣观众</p>
+  </div>
+  <div class="ms-card">
+    <div style="font-size:14px;font-weight:600;margin-bottom:10px">创建推广加热订单</div>
+    <form style="display:flex;flex-direction:column;gap:10px" onsubmit="event.preventDefault();msToast('必火推广计划已提交，预计 15 分钟内开始投放')">
+      <select class="ms-input">
+        {% for v in promo_videos %}
+        <option>{{ v.title[:28] }} ({{ v.views | fmt_count }}播放)</option>
+        {% endfor %}
+      </select>
+      <div class="ms-grid3">
+        <div class="ms-card" style="padding:8px;text-align:center"><strong>¥30</strong><div class="ms-isub">约 2,500 曝光</div></div>
+        <div class="ms-card" style="padding:8px;text-align:center;border-color:#ff6699"><strong>¥98</strong><div class="ms-isub">约 9,000 曝光</div></div>
+        <div class="ms-card" style="padding:8px;text-align:center"><strong>¥298</strong><div class="ms-isub">约 3.2万 曝光</div></div>
+      </div>
+      <button type="submit" class="ms-btn">提交必火推广计划</button>
+    </form>
+  </div>
+
+{# ==================== 18. LISTEN VIDEO (听视频) ==================== #}
+{% elif kind == 'listen' %}
+  <div class="ms-hero dark">
+    <h2>听视频 · 后台音频播放</h2>
+    <p>精选知识、音乐与长音频播客，支持熄屏连播与定时关闭</p>
+  </div>
+  <div class="ms-card" id="ms-audio-bar" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+    <div style="min-width:0">
+      <div style="font-size:12px;color:#00aeec;font-weight:600">正在听</div>
+      <div id="ms-audio-title" class="ms-ititle">{{ listen_videos[0].title if listen_videos else '暂无曲目' }}</div>
+    </div>
+    <button type="button" class="ms-btn" id="ms-audio-btn" onclick="this.textContent=this.textContent==='暂停'?'继续听':'暂停'">暂停</button>
+  </div>
+  <div class="ms-card" style="padding:6px 14px">
+    {% for v in listen_videos %}
+    <div class="ms-row">
+      <a href="/m/video/{{ v.bvid }}" style="display:flex;gap:10px;align-items:center;text-decoration:none;flex:1;min-width:0">
+        <img src="{{ v.cover }}" alt="" style="width:68px;height:44px;border-radius:7px;object-fit:cover;flex-shrink:0">
+        <div style="min-width:0">
+          <div class="ms-ititle">{{ v.title }}</div>
+          <div class="ms-isub">{{ v.owner_name }} · {{ v.duration | fmt_duration }}</div>
+        </div>
+      </a>
+      <button type="button" class="ms-btn ghost" style="padding:4px 10px;font-size:11.5px;flex-shrink:0" data-title="{{ v.title }}" onclick="document.getElementById('ms-audio-title').textContent=this.dataset.title;document.getElementById('ms-audio-btn').textContent='暂停';msToast('已切换听视频音频')">收听</button>
+    </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+</div>
+<div class="ms-toast" id="ms-toast"></div>
+
+<script>
+function msToast(msg){
+  const el = document.getElementById('ms-toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._msToastTimer);
+  window._msToastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function msFilterCards(q){
+  const k = (q || '').trim().toLowerCase();
+  document.querySelectorAll('#ms-card-list [data-kw]').forEach(el => {
+    el.style.display = (!k || el.dataset.kw.toLowerCase().includes(k)) ? '' : 'none';
+  });
+}
+async function msRecharge(amount){
+  const r = await fetch('/api/pay/recharge', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({amount})});
+  const d = await r.json();
+  if(d.ok){
+    const bc = document.getElementById('ms-bcoins');
+    if(bc && d.b_coins !== undefined) bc.textContent = d.b_coins;
+    msToast('充值成功 +' + amount + ' B币，正在刷新明细');
+    setTimeout(() => location.reload(), 650);
+  } else {
+    msToast(d.error || '请先登录');
+  }
+}
+async function msPublish(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const r = await fetch('/api/creator/publish', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({title:fd.get('title'), channel:fd.get('channel'), surface:'mobile'})});
+  const d = await r.json();
+  if(d.ok){
+    msToast('投稿成功，已同步至稿件管理与个人空间');
+    setTimeout(() => location.reload(), 650);
+  } else {
+    msToast(d.error || '投稿失败');
+  }
+}
+async function msToggleManga(btn, mcId){
+  const r = await fetch('/m/api/manga/shelf', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mc_id:mcId})});
+  const d = await r.json();
+  if(d.ok){
+    btn.className = 'ms-btn ' + (d.in_shelf ? 'done' : 'ghost');
+    btn.textContent = d.in_shelf ? '已在书架' : '+ 追漫';
+    const sc = document.getElementById('ms-shelf-cnt');
+    if(sc) sc.textContent = d.shelf_count;
+    msToast(d.in_shelf ? '已加入追漫书架' : '已移出书架');
+  }
+}
+async function msDonate(projectId, coins){
+  const r = await fetch('/m/api/charity/donate', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({project_id:projectId, coins})});
+  const d = await r.json();
+  if(d.ok){
+    const cc = document.getElementById('ms-charity-coins');
+    if(cc) cc.textContent = d.coins_left;
+    const ct = document.getElementById('ms-charity-total');
+    if(ct) ct.textContent = d.my_total;
+    const pc = document.getElementById('proj-cnt-' + projectId);
+    if(pc) pc.textContent = d.project_total + ' 币';
+    msToast('感谢支持公益，已捐出 ' + coins + ' 枚硬币');
+  } else {
+    msToast(d.error || '捐助失败');
+  }
+}
+async function msJudge(caseId, verdict){
+  const r = await fetch('/api/judgement/vote', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({case_id:caseId, verdict})});
+  const d = await r.json();
+  if(d.ok){
+    const g = document.getElementById('v-g-' + caseId);
+    const c = document.getElementById('v-c-' + caseId);
+    if(g){ g.textContent = '判定违规 (' + d.guilty_votes + ')'; g.className = 'ms-btn ' + (verdict === 'guilty' ? 'done' : ''); }
+    if(c){ c.textContent = '未违规 (' + d.clean_votes + ')'; c.className = 'ms-btn ' + (verdict === 'clean' ? 'done' : 'ghost'); }
+    msToast('风纪投票已记录并同步至社区中心');
+  }
+}
+async function msSaveLive(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const r = await fetch('/m/api/my-live/update', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({title:fd.get('title'), area:fd.get('area')})});
+  const d = await r.json();
+  if(d.ok){
+    const meta = document.getElementById('ms-live-meta');
+    if(meta) meta.textContent = '房间号 ' + d.room_id + ' · 分区 ' + d.area;
+    msToast('直播间配置已保存并持久化');
+  } else {
+    msToast(d.error || '保存失败');
+  }
+}
+</script>
+{% endblock %}
